@@ -27,22 +27,20 @@ from .errors import (
     ConfigurationError,
     TransportError,
 )
-from .auth import (
+from .messages import (
     CREDENTIAL_HEADERS,
-    same_origin,
-)
-from .cache import request_key
-from .streaming import (
     AsyncStream,
+    same_origin,
+    OpMethod,
+    Response,
     Stream,
 )
-from .request import OpMethod
-from .response import Response
+from .cache import request_key
 
 if TYPE_CHECKING:
     from collections.abc import Generator, Callable
     from typing import Any
-    from .request import Request
+    from .messages import Request
     from .runtime import Runtime
 
 

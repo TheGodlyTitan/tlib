@@ -15,17 +15,17 @@ from urllib.parse import parse_qsl, urlsplit
 import json
 
 from .errors import ConfigurationError
-from .streaming import (
+from .messages import (
     AsyncStream,
+    Response,
     Stream,
 )
-from .response import Response
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Callable, Sequence, Mapping
     from pathlib import Path as FilePath
     from typing import Any
-    from .request import Request
+    from .messages import Request
 
 
 __all__ = (

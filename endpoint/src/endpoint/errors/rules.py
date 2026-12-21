@@ -16,7 +16,7 @@ from .status import (
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
-    from endpoint.response import Response
+    from endpoint.messages import Response
 
 
 __all__ = (

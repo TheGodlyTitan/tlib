@@ -13,7 +13,7 @@ from random import uniform
 from .errors import ConfigurationError
 
 if TYPE_CHECKING:
-    from .response import Response
+    from .messages import Response
 
 
 __all__ = (

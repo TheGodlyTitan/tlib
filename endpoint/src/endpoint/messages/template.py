@@ -8,24 +8,22 @@ silently becoming two.
 from __future__ import annotations
 from typing import TYPE_CHECKING
 from dataclasses import dataclass, field
-from urllib.parse import quote
 import re
 
-from .errors import (
+from endpoint.errors import (
     RequestValidationError,
     DefinitionError,
 )
-from .params import query_scalar
+
+from .segments import encode_segment
 
 if TYPE_CHECKING:
     from collections.abc import Iterator, Mapping
 
 
 __all__ = (
-    "encode_segment",
     "PARAM_PATTERN",
     "PathTemplate",
-    "SEGMENT_SAFE",
     "BRACED_RUN",
 )
 
@@ -33,33 +31,8 @@ __all__ = (
 PARAM_PATTERN = re.compile(r"\{([A-Za-z_][A-Za-z0-9_]*)\}")
 """Matches one ``{name}`` placeholder. Names follow Python identifiers."""
 
-
 BRACED_RUN = re.compile(r"\{[^{}]*\}")
 """Matches any braced run, so a malformed placeholder can be reported."""
-
-
-SEGMENT_SAFE = ":@!$&'()*+,;="
-"""Characters left literal inside a path segment.
-
-RFC 3986 allows each of these in a ``pchar``, so encoding them would
-corrupt an identifier that legitimately contains one. A namespaced id
-such as ``minecraft:apple`` is the common case, and percent-encoding its
-colon produces a path the API does not recognise.
-
-``/``, ``?``, ``#``, ``%`` and space are absent, so each is encoded.
-``/`` is the one that matters: an id containing a slash must stay one
-segment rather than widening the path it is substituted into.
-"""
-
-
-def encode_segment(value: object) -> str:
-    """Return `value` percent-encoded as exactly one path segment.
-
-    Reserved characters outside `SEGMENT_SAFE` are encoded, ``/``
-    included. The text itself is what `query_scalar` gives, so a value
-    reads the same in a path as in a query.
-    """
-    return quote(query_scalar(value), safe=SEGMENT_SAFE)
 
 
 @dataclass(frozen=True, slots=True)

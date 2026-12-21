@@ -7,7 +7,9 @@ applied. A transport sends it and nothing more.
 from __future__ import annotations
 from typing import TYPE_CHECKING
 from dataclasses import dataclass, replace, field
-from enum import StrEnum
+
+from .method import IDEMPOTENT_METHODS
+from .headers import merge_headers
 
 if TYPE_CHECKING:
     from collections.abc import Sequence, Mapping
@@ -15,43 +17,8 @@ if TYPE_CHECKING:
 
 
 __all__ = (
-    "IDEMPOTENT_METHODS",
-    "RequestOptions",
-    "merge_headers",
-    "OpMethod",
     "Request",
 )
-
-
-class OpMethod(StrEnum):
-    """The HTTP method an operation uses.
-
-    Members cover the methods APIs use in practice. A method outside this
-    set is passed as a plain string, since nothing in the framework
-    assumes a method implies CRUD behaviour.
-    """
-
-    GET     = "GET"
-    POST    = "POST"
-    PUT     = "PUT"
-    PATCH   = "PATCH"
-    DELETE  = "DELETE"
-    HEAD    = "HEAD"
-    OPTIONS = "OPTIONS"
-
-
-IDEMPOTENT_METHODS: frozenset[str] = frozenset({
-    OpMethod.GET,
-    OpMethod.PUT,
-    OpMethod.DELETE,
-    OpMethod.HEAD,
-    OpMethod.OPTIONS,
-})
-"""Methods a retry may repeat without risking a duplicate side effect.
-
-``POST`` and ``PATCH`` are absent: repeating one can create a second
-resource or apply a change twice.
-"""
 
 
 @dataclass(frozen=True, slots=True)
@@ -136,43 +103,3 @@ class Request:
         # A followed or signed URL may carry a credential in its query.
         address = self.url.partition("?")[0]
         return f"{self.method} {address}"
-
-
-@dataclass(frozen=True, slots=True)
-class RequestOptions:
-    """Per-call settings an operation accepts by declaring a parameter.
-
-    An operation opts in with ``options: RequestOptions | None = None``.
-    The parameter is recognised by its annotation, whatever its name.
-
-    Attributes
-    ----------
-    timeout : `float` | `None`
-        Seconds for one attempt. `None` uses the client's.
-    deadline : `float` | `None`
-        Seconds for the whole call, retries and waits included. `None`
-        uses the client's.
-    idempotency_key : `str` | `None`
-        The key that lets the API recognise a repeated mutation. `None`
-        generates one where the client declares a header for it.
-    headers : `Mapping[str, str]`
-        Extra headers, winning over every declared one.
-    """
-
-    timeout:         float | None      = None
-    deadline:        float | None      = None
-    idempotency_key: str | None        = field(default=None, repr=False)
-    headers:         Mapping[str, str] = field(
-        default_factory = dict,
-        repr            = False,
-    )
-
-
-def merge_headers(
-    base:  Mapping[str, str],
-    extra: Mapping[str, str],
-) -> dict[str, str]:
-    """Return `extra` merged over `base`, names compared without case."""
-    replaced = {name.lower() for name in extra}
-    kept     = {k: v for k, v in base.items() if k.lower() not in replaced}
-    return {**kept, **extra}

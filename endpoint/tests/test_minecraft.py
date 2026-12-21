@@ -24,7 +24,7 @@ from endpoint import (
     Response,
 )
 from endpoint.testing import AsyncMockTransport, MockTransport, from_manifest, Route
-from endpoint.paths import PathTemplate
+from endpoint.messages import PathTemplate
 
 from minecraft.client import AsyncMinecraft, Minecraft
 from minecraft.errors import ServerNotFoundError, WorldNotFoundError

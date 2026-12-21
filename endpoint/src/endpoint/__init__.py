@@ -64,8 +64,18 @@ from .errors import (
     RequestError,
     ErrorRule,
 )
-from .params import (
+from .messages import (
+    RequestOptions,
+    PathTemplate,
+    AsyncStream,
     QueryStyle,
+    OpMethod,
+    Response,
+    Request,
+    Result,
+    Stream,
+)
+from .params import (
     Location,
     Header,
     Param,
@@ -131,12 +141,6 @@ from .operations import (
     resource,
     Mount,
 )
-from .request import (
-    RequestOptions,
-    OpMethod,
-    Request,
-)
-from .paths import PathTemplate
 from .runtime import (
     ResponseObserver,
     RequestObserver,
@@ -145,14 +149,6 @@ from .runtime import (
 from .client import (
     AsyncClient,
     Client,
-)
-from .response import (
-    Response,
-    Result,
-)
-from .streaming import (
-    AsyncStream,
-    Stream,
 )
 from .transport import (
     AsyncHTTPXTransport,

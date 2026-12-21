@@ -19,42 +19,38 @@ from .errors import (
     ConfigurationError,
     response_error,
 )
-from .params import (
+from .messages import (
+    IDEMPOTENT_METHODS,
+    RequestOptions,
+    merge_headers,
     encode_query,
     query_scalar,
+    AsyncStream,
+    check_fixed,
     JSON_MEDIA,
     bare_media,
+    Response,
+    Request,
+    Result,
+    Stream,
+)
+from .params import (
     Location,
     Query,
 )
 from .adapters import ModelConverter
 from .codecs import find_codec
-from .streaming import (
-    AsyncStream,
-    Stream,
-)
 from .execution import Call
-from .request import (
-    IDEMPOTENT_METHODS,
-    RequestOptions,
-    merge_headers,
-    Request,
-)
-from .response import (
-    Response,
-    Result,
-)
-from .paths import encode_segment
 
 if TYPE_CHECKING:
     from collections.abc import Sequence, Mapping
     from typing import Any
     from .errors import ErrorRule
+    from .messages import PathTemplate
     from .binding import (
         ArgumentSpec,
         BindingPlan,
     )
-    from .paths import PathTemplate
     from .execution import Reply
     from .runtime import Runtime
 
@@ -67,7 +63,6 @@ __all__ = (
     "encode_argument",
     "decode_result",
     "RequestPlan",
-    "check_fixed",
     "decode_body",
     "encode_body",
     "encode_part",
@@ -383,18 +378,6 @@ def to_builtins(runtime: Runtime, value: object) -> Any:
     what the same model sends as a JSON body.
     """
     return json.loads(runtime.adapter.encode(value))
-
-
-def check_fixed(name: str, declared: object, supplied: object) -> None:
-    """Raise if a call contradicts a value its mount fixed.
-
-    Compared as path text, so an enum member and its value agree.
-    """
-    if encode_segment(declared) != encode_segment(supplied):
-        raise RequestValidationError(
-            f"path parameter {name!r} is fixed to {declared!r} by the mount "
-            f"and cannot be {supplied!r}",
-        )
 
 
 # ── Responses ────────────────────────────────────────────────────────────────

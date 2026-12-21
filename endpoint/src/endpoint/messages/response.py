@@ -7,17 +7,18 @@ decodes on demand. It exposes the transport's own response object under
 from __future__ import annotations
 from typing import TYPE_CHECKING
 from dataclasses import dataclass, field
-from collections.abc import Mapping
 from urllib.parse import urljoin
 from math import isfinite
 import json
 import re
 
-from .errors import ResponseDecodingError
-from .params import bare_media
+from endpoint.errors import ResponseDecodingError
+
+from .media import bare_media
+from .headers import Headers
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Mapping
     from typing import Any
     from .request import Request
 
@@ -26,44 +27,17 @@ __all__ = (
     "EMPTY_STATUSES",
     "LINK_PATTERN",
     "Response",
-    "Headers",
-    "Result",
 )
 
 
 EMPTY_STATUSES: frozenset[int] = frozenset({204, 205, 304})
 """Statuses whose responses carry no body by definition."""
 
-
 LINK_PATTERN = re.compile(
     r"<([^>]*)>[^<]*?;\s*rel=(?:\"([^\"]*)\"|([^\s;,\"]+))",
     re.IGNORECASE,
 )
 """Matches one ``<url>; rel=name`` entry of a ``Link`` header."""
-
-
-class Headers(Mapping[str, str]):
-    """Response headers, looked up without regard to case.
-
-    Iterating yields lowercase names.
-    """
-
-    __slots__ = ("_items",)
-
-    def __init__(self, items: Mapping[str, str]) -> None:
-        self._items = {name.lower(): value for name, value in items.items()}
-
-    def __getitem__(self, name: str) -> str:
-        return self._items[name.lower()]
-
-    def __iter__(self) -> Iterator[str]:
-        return iter(self._items)
-
-    def __len__(self) -> int:
-        return len(self._items)
-
-    def __repr__(self) -> str:
-        return repr(self._items)
 
 
 @dataclass(frozen=True, slots=True)
@@ -212,16 +186,3 @@ class Response:
 
     def __str__(self) -> str:
         return f"<Response {self.status_code} {len(self.content)}b>"
-
-
-@dataclass(frozen=True, slots=True)
-class Result[T]:
-    """A decoded value together with the response that carried it.
-
-    Annotate an operation ``-> Result[Page]`` where a caller needs both
-    the model and a header: a ``Link`` to the next page, an ``ETag``, a
-    rate limit.
-    """
-
-    value:    T
-    response: Response

@@ -17,21 +17,19 @@ from .errors import (
     ConfigurationError,
     DefinitionError,
 )
-from .params import (
-    encode_query,
-    JSON_MEDIA,
-    QueryStyle,
-)
-from .auth import same_origin
-from .codecs import DEFAULT_CODECS
-from .request import OpMethod
-from .paths import (
+from .messages import (
     encode_segment,
     PathTemplate,
+    encode_query,
+    check_fixed,
+    same_origin,
+    JSON_MEDIA,
+    QueryStyle,
+    OpMethod,
 )
+from .codecs import DEFAULT_CODECS
 from .pipeline import (
     decode_result,
-    check_fixed,
     build_call,
     is_stream,
 )
@@ -44,6 +42,11 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
     from typing import Any
     from .errors import ErrorRule
+    from .messages import (
+        RequestOptions,
+        Response,
+        Request,
+    )
     from .adapters import ResponseAdapter
     from .auth import Auth
     from .cache import (
@@ -53,12 +56,7 @@ if TYPE_CHECKING:
     from .codecs import Codec
     from .retry import RetryPolicy
     from .execution import Call
-    from .request import (
-        RequestOptions,
-        Request,
-    )
     from .pipeline import RequestPlan
-    from .response import Response
 
 
 __all__ = (

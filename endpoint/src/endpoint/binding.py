@@ -31,6 +31,7 @@ from .errors import (
     RequestValidationError,
     DefinitionError,
 )
+from .messages import RequestOptions
 from .params import (
     Location,
     Param,
@@ -38,12 +39,11 @@ from .params import (
     Body,
     Path,
 )
-from .request import RequestOptions
 
 if TYPE_CHECKING:
     from collections.abc import Container, Callable, Sequence, Mapping
     from typing import Any
-    from .paths import PathTemplate
+    from .messages import PathTemplate
 
 
 __all__ = (

@@ -24,7 +24,7 @@ import sqlite3
 import time
 
 if TYPE_CHECKING:
-    from .request import Request
+    from .messages import Request
 
 
 __all__ = (

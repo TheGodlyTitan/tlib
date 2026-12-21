@@ -41,14 +41,14 @@ from endpoint.errors import (
     STATUS_ERRORS,
     status_error,
 )
-from endpoint.params import encode_query
-from endpoint.auth import same_origin
-from endpoint.cache import request_key
-from endpoint.binding import plan_binding
-from endpoint.paths import (
+from endpoint.messages import (
     encode_segment,
     PathTemplate,
+    encode_query,
+    same_origin,
 )
+from endpoint.cache import request_key
+from endpoint.binding import plan_binding
 from endpoint.testing import MockTransport
 
 

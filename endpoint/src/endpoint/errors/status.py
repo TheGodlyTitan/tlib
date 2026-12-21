@@ -5,7 +5,7 @@ from .base import EndpointError
 
 if TYPE_CHECKING:
     from typing import Any
-    from endpoint.response import Response
+    from endpoint.messages import Response
 
 
 __all__ = (

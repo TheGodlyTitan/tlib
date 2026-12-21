@@ -20,7 +20,10 @@ from typing import TYPE_CHECKING, ClassVar, Self, cast
 from inspect import iscoroutinefunction
 
 from .errors import ConfigurationError
-from .params import JSON_MEDIA
+from .messages import (
+    PathTemplate,
+    JSON_MEDIA,
+)
 from .adapters import StdlibAdapter
 from .codecs import DEFAULT_CODECS
 from .transport import (
@@ -29,7 +32,6 @@ from .transport import (
     require_async,
     require_sync,
 )
-from .paths import PathTemplate
 from .runtime import (
     direct_call,
     follow_call,
@@ -46,6 +48,7 @@ if TYPE_CHECKING:
     from types import TracebackType
     from typing import Any
     from .errors import ErrorRule
+    from .messages import RequestOptions
     from .adapters import ResponseAdapter
     from .auth import Auth
     from .cache import (
@@ -58,7 +61,6 @@ if TYPE_CHECKING:
         ResponseObserver,
         RequestObserver,
     )
-    from .request import RequestOptions
 
 
 __all__ = (

@@ -24,18 +24,18 @@ from .errors import (
     ConfigurationError,
     TransportError,
 )
-from .streaming import (
+from .messages import (
     AsyncStream,
+    Response,
     Stream,
 )
-from .response import Response
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Iterator
     from types import TracebackType
     from typing import Any
     import httpx
-    from .request import Request
+    from .messages import Request
 
 
 __all__ = (

@@ -23,6 +23,11 @@ from typing import TYPE_CHECKING, Concatenate, Protocol, overload, cast
 from functools import update_wrapper
 
 from .errors import DefinitionError
+from .messages import (
+    PathTemplate,
+    AsyncStream,
+    Stream,
+)
 from .binding import (
     plan_binding,
     type_hints,
@@ -33,11 +38,6 @@ from .runtime import (
     SyncComponent,
     Declaration,
 )
-from .streaming import (
-    AsyncStream,
-    Stream,
-)
-from .paths import PathTemplate
 from .pipeline import (
     process_response,
     RequestPlan,
@@ -52,11 +52,11 @@ if TYPE_CHECKING:
     from collections.abc import Coroutine, Callable, Mapping
     from typing import Any
     from .errors import ErrorRule
+    from .messages import OpMethod
     from .execution import (
         Reply,
         Call,
     )
-    from .request import OpMethod
     from .runtime import Runtime
 
 

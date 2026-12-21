@@ -19,7 +19,7 @@ from .errors import (
     ResponseDecodingError,
     RequestEncodingError,
 )
-from .params import flatten_pairs
+from .messages import flatten_pairs
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping

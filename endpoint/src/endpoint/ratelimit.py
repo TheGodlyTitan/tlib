@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 from dataclasses import dataclass
 
 if TYPE_CHECKING:
-    from .response import Response
+    from .messages import Response
 
 
 __all__ = (
