@@ -7,8 +7,8 @@
 | Client | Host, credentials, transport, adapter, policies, lifetime | Build URLs or decode bodies |
 | Namespace, Resource | A path, its children, inherited settings | Send anything |
 | Operation | One call's signature, path and contract | Hold state between calls |
-| Pipeline (`pipeline.py`) | Arguments to request; reply to result | Block, await or retry |
-| Engine (`execution.py`) | Attempts, redirects, deadline, cache, signing | Know about models |
+| Binding | A signature to an argument plan | Read an argument's value |
+| Engine | Attempts, redirects, deadline, cache, signing, encoding and decoding bodies | Know which operation it serves |
 | Transport | One HTTP exchange | Retry, redirect or interpret a status |
 | Codec | Bytes to plain values, per media type | Know about models |
 | Adapter | JSON or plain values to models | Negotiate content |
@@ -56,12 +56,31 @@ The first one that applies wins:
 | Error for a status | operation, nearest component, client, framework |
 | Response model | `response=`, return annotation, component `MODEL` |
 
-## Dependency direction
+## Packages
 
-`errors`, `paths` and `params` import nothing above them. The pipeline and
-engine sit on those. Declarations sit on the pipeline, and clients on
-declarations. Model libraries are imported only inside the adapter that
-needs them, and `httpx` only inside a transport.
+A package holds one subject and a module holds one class or one job.
+`errors/` is the exception: its classes are grouped by what failed. A
+package imports only from packages in the layers above it, never from one
+in its own layer:
+
+| Layer | Packages |
+|---|---|
+| 1 | `errors` |
+| 2 | `messages`: requests, responses, streams, and values as text |
+| 3 | `params`, `adapters`, `auth`, `cache`, `codecs`, `transports`, `retry`, `ratelimit`, `pagination`, `testing` |
+| 4 | `engine`, `binding` |
+| 5 | `clients`, `components` |
+| 6 | `mounts`, `operations` |
+
+One annotation crosses the order: `errors` names `Response`, because an
+`HTTPStatusError` carries one. `tests/test_layers.py` enforces the table
+and the one-class rule.
+
+A package's `__init__.py` lists what other packages may use. SDKs import
+from `endpoint` and `endpoint.testing` alone.
+
+Model libraries are imported only inside the adapter that needs them, and
+`httpx` only inside a transport.
 
 ## Known limitations
 

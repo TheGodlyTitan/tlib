@@ -36,7 +36,7 @@ credentials.
 - `Request` hides headers, parameters and body in its `repr`, auth objects
   mask their secrets, and logs carry neither queries nor headers.
 
-A custom `Auth` that sets an unusual header should know that only the
-headers in `endpoint.auth.CREDENTIAL_HEADERS` are stripped from headers
-**you** set by hand. What `apply` adds is never sent across origins,
+A custom `Auth` that sets an unusual header should know that only
+`Authorization`, `Proxy-Authorization`, `Cookie` and `X-Api-Key` are
+stripped from headers **you** set by hand. What `apply` adds is never sent across origins,
 because `apply` is not called there.

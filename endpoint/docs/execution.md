@@ -14,17 +14,18 @@ Declaration (one set of rules, mode-free)
 ```
 
 Everything else is mode-free and written once, retries, redirects,
-deadlines and caching included: `execution.py` holds them in a generator
-that yields each step, and a driver per mode runs the steps. Only these
+deadlines and caching included: `engine/` holds them in a generator that
+yields each step, and a driver per mode runs the steps. Only these
 differ:
 
-| Module | What differs |
+| Package | What differs |
 |---|---|
-| `client.py` | `Client` vs `AsyncClient` -- one `close()` awaits |
-| `transport.py` | Two protocols and two HTTPX implementations |
-| `operations.py` | `Operation` returns `T`; `AsyncOperation` returns a coroutine |
-| `execution.py` | `run_sync` calls each step; `run_async` also awaits it |
-| `streaming.py`, `pagination.py` | An iterator, and an async iterator |
+| `clients/` | `Client` vs `AsyncClient` -- one `close()` awaits |
+| `transports/` | Two protocols and two HTTPX implementations |
+| `operations/` | `Operation` returns `T`; `AsyncOperation` returns a coroutine |
+| `engine/drivers.py` | `run_sync` calls each step; `run_async` also awaits it |
+| `messages/`, `pagination/` | An iterator, and an async iterator |
+| `components/`, `cache/`, `testing/` | A class per mode |
 
 `plan_call` and `process_response` neither block nor await, which is what
 lets both operation descriptors share them.

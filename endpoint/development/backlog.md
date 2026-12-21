@@ -6,12 +6,12 @@ Improvements found and not yet made. Bugs and open questions are in the
 | ID | Source | Description | Affects | Priority | Depends on | Phase | Status |
 |---|---|---|---|---|---|---|---|
 | B-01 | Minecraft | Generate the blocking tree with `endpoint.twin` | Example | Low | none | Next Minecraft change | Open |
-| B-03 | PokéAPI | Typed references that know their target model | `client` | Deferred | A second linked API | Unscheduled | Deferred |
+| B-03 | PokéAPI | Typed references that know their target model | `clients` | Deferred | A second linked API | Unscheduled | Deferred |
 | B-04 | GitHub | Infer a page walk's type from its operation | `pagination`, `operations` | Medium | none | After release | Open |
 | B-05 | Open-Meteo | Marker defaults for a whole operation | `binding` | Low | A second comma-list API | Unscheduled | Deferred |
 | B-06 | NWS | Select a model by requested format | `operations` | Deferred | A second such API | Unscheduled | Deferred |
-| B-07 | FRED | Decode error bodies through the client's codecs | `errors`, `pipeline` | Medium | none | Before release if cheap | Open |
-| B-08 | Stripe | Read a date-form `Retry-After` | `response` | Low | none | After release | Open |
+| B-07 | FRED | Decode error bodies through the client's codecs | `errors`, `engine` | Medium | none | Before release if cheap | Open |
+| B-08 | Stripe | Read a date-form `Retry-After` | `messages` | Low | none | After release | Open |
 | B-10 | Congress.gov | Run the Congress, FRED and Stripe clients live | Examples | Medium | Owner supplies keys | Does not block release | Blocked |
 | B-11 | Scrydex | Move the credit cap onto `on_request` | `examples/scrydex` | Low | none | Next Scrydex change | Open |
 
