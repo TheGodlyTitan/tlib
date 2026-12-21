@@ -1,6 +1,7 @@
 # 000 — Directory restructure
 
-Status: proposed 2026-12-21; awaiting owner decision.
+Status: implemented 2026-12-21, with the default answer to each owner
+decision. See "Result" at the end.
 Source: review of `src/endpoint/` as it stood in the working tree on
 2026-12-21, and the owner's direction that each module hold one class or one
 responsibility.
@@ -485,3 +486,20 @@ Line counts will rise slightly when it does.
 `AGENTS.md:43` says development notes live in `local/<package>/`, while
 `development/roadmap.md` §5 puts them here in `development/`. This proposal
 follows the roadmap. One of the two should be corrected.
+
+## Result
+
+Implemented in one commit per package. Each was tested before the next.
+
+| Check | Result |
+|---|---|
+| `pytest`, Python 3.14 and 3.12 | 675 passed: the original 539 and 136 layer tests |
+| `pytest`, Python 3.12 with the oldest dependencies | 613 passed; Congress and one Stripe test left out, as in CI |
+| `mypy`, `pyright`, `ruff`, `check_imports.py` | clean |
+| Definitions compared before and after | 210 of 210 present; 4 differ, all named under "Changes beyond moving code" |
+| Types seen by a user of the wheel | correct |
+| `import endpoint`, median of 10 runs, measured twice | 333 and 315 ms before, 343 and 341 ms after |
+
+The import cost was about 10 to 25 ms, not the 145 ms estimated above.
+
+Not tested: Linux, and the changed CI workflow.

@@ -461,9 +461,7 @@ endpoint/
 │   ├── progress.md         # Progress Tracker
 │   ├── backlog.md          # Task Backlog
 │   └── proposals/          # Improvement Proposals
-│       ├── 001-component-binding/
-│       ├── 002-model-adapters/
-│       ├── 003-pagination/
+│       ├── completed/      # Implemented Proposals
 │       └── ...
 └── tests/
     ├── unit/
@@ -513,6 +511,8 @@ development/proposals/001-component-binding/
 | `notes.md` | Owner ideas, observations, requirements, and unresolved questions. |
 | `proposal.md` | Agent-generated architectural design and implementation roadmap. |
 | `prompt.md` | Implementation instructions, phased tasks, and verification requirements. |
+
+An implemented proposal moves to `development/proposals/completed/`.
 
 Preserve the distinction between owner-authored decisions and
 agent-generated recommendations.

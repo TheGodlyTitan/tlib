@@ -30,12 +30,12 @@ called for.
 
 | # | Decision | Answer | Work |
 |---|---|---|---|
-| 1 | Make `StdlibAdapter` the default ([002](proposals/002-model-adapters/proposal.md)) | Yes | B-02, done |
-| 2 | `cache=` revalidates by `ETag` ([004](proposals/004-execution-engine/proposal.md)) | Yes, with entries kept apart by credential | B-12, done |
-| 3 | `media_type=` rejects a mislabelled response ([006](proposals/006-codecs-streaming/proposal.md)) | Yes | B-13, done |
-| 4 | Pagination lives in the core ([003](proposals/003-pagination/proposal.md)) | Yes, as it is | none |
-| 5 | Values fixed by a mount are final ([001](proposals/001-component-binding/proposal.md)) | Yes, `request()` included | B-14, done |
-| 6 | Malformed JSON raises `ResponseDecodingError` ([002](proposals/002-model-adapters/proposal.md)) | Yes | B-15, done |
+| 1 | Make `StdlibAdapter` the default ([002](proposals/completed/002-model-adapters/proposal.md)) | Yes | B-02, done |
+| 2 | `cache=` revalidates by `ETag` ([004](proposals/completed/004-execution-engine/proposal.md)) | Yes, with entries kept apart by credential | B-12, done |
+| 3 | `media_type=` rejects a mislabelled response ([006](proposals/completed/006-codecs-streaming/proposal.md)) | Yes | B-13, done |
+| 4 | Pagination lives in the core ([003](proposals/completed/003-pagination/proposal.md)) | Yes, as it is | none |
+| 5 | Values fixed by a mount are final ([001](proposals/completed/001-component-binding/proposal.md)) | Yes, `request()` included | B-14, done |
+| 6 | Malformed JSON raises `ResponseDecodingError` ([002](proposals/completed/002-model-adapters/proposal.md)) | Yes | B-15, done |
 | 7 | `follow_request` is removed ([changelog](../CHANGELOG.md)) | Yes, with no deprecation | none |
 | 8 | Version and compatibility policy ([compatibility](../docs/compatibility.md)) | Yes, with CI testing the oldest versions | B-16, written; not yet run on GitHub |
 | 9 | Release: name, version, publishing | `endpoint`, `0.1.0`, not yet | below |
@@ -74,6 +74,12 @@ Written before the work was done, so the defects named here are now fixed.
    installs only current versions, so the floors would drift unnoticed.
 9. Publishing cannot be undone, and B-02, B-09 and B-12 to B-15 change what
    callers see. The name stays, provisionally, until PyPI accepts it.
+
+### Directory restructure
+
+[Proposal 000](proposals/completed/000-directory-restructure/proposal.md) was
+implemented on 2026-12-21, with its three default answers. The framework is
+now 18 packages, and `tests/test_layers.py` enforces their order.
 
 ### Release conditions
 

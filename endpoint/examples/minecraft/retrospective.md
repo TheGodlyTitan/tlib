@@ -17,7 +17,7 @@ download and a cursor walk.
 
 ## Infrastructure Improved
 
-- Parent `ERRORS` and `AUTH` reach nested resources ([007](../../development/proposals/007-error-resolution/proposal.md))
+- Parent `ERRORS` and `AUTH` reach nested resources ([007](../../development/proposals/completed/007-error-resolution/proposal.md))
 
 ## Architectural Findings
 
