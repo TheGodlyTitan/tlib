@@ -157,8 +157,7 @@ Each resource is mounted beneath the selected bill and supplies a listing operat
 ### `client.py`
 
 ```python
-from endpoint import Client, namespace
-from endpoint.auth import ApiKeyAuth
+from endpoint import ApiKeyAuth, Client, namespace
 
 from .bills.namespace import Bills
 from .bills.collection import BillCollection

@@ -7,10 +7,15 @@ import re
 import pytest
 
 import endpoint
+import endpoint.testing
 
 
-ROOT  = Path(__file__).parents[1]
-PAGES = [
+ROOT   = Path(__file__).parents[1]
+PUBLIC = {
+    "endpoint":         endpoint,
+    "endpoint.testing": endpoint.testing,
+}
+PAGES  = [
     page for page in [
         ROOT / "README.md",
         *ROOT.glob("docs/**/*.md"),
@@ -33,9 +38,14 @@ def test_links_resolve_and_imports_exist(page):
         except SyntaxError:
             continue        # a fragment, such as one parameter
         for node in ast.walk(tree):
-            if isinstance(node, ast.ImportFrom) and node.module == "endpoint":
-                for name in node.names:
-                    assert name.name in endpoint.__all__, name.name
+            if not isinstance(node, ast.ImportFrom) or node.level:
+                continue
+            module = node.module or ""
+            if module.partition(".")[0] != "endpoint":
+                continue
+            assert module in PUBLIC, f"{module} is not a public module"
+            for name in node.names:
+                assert name.name in PUBLIC[module].__all__, name.name
 
 
 def test_the_reference_names_every_export():

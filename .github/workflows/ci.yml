@@ -124,6 +124,18 @@ jobs:
           /tmp/clean/bin/pip install dist/*.whl
           cd /tmp && clean/bin/python -c "import endpoint, endpoint.testing"
 
+      # The repository's own mypy run reads the source, so only a check of the
+      # installed wheel notices when py.typed is missing and users get `Any`.
+      - name: Type-check a user of the wheel
+        run: |
+          cat > /tmp/consumer.py <<'EOF'
+          from typing import assert_type
+          from endpoint import Client
+
+          assert_type(Client(host="https://api.test").request("GET", "/", int), int)
+          EOF
+          cd /tmp && mypy --strict --python-executable clean/bin/python consumer.py
+
       # Collects the agent-infrastructure self-checks under
       # python-coding/scripts. A package's testpaths excludes .agents/,
       # so the path is named explicitly here.
