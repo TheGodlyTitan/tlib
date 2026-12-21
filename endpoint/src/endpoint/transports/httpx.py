@@ -1,0 +1,83 @@
+from __future__ import annotations
+from typing import TYPE_CHECKING
+
+from endpoint.messages import Stream
+
+from .httpx_messages import (
+    translate_errors,
+    build_response,
+    send_kwargs,
+    build_head,
+)
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
+    from types import TracebackType
+    from typing import Any
+    import httpx
+    from endpoint.messages import (
+        Response,
+        Request,
+    )
+
+
+__all__ = (
+    "HTTPXTransport",
+)
+
+
+class HTTPXTransport:
+    """Sends requests through a blocking ``httpx.Client``.
+
+    Parameters
+    ----------
+    client
+        An externally managed client to use instead of a new one. The
+        transport does not close a client it was given, since whoever
+        created it owns its lifetime.
+    """
+
+    def __init__(
+        self,
+        client:  httpx.Client | None = None,
+        timeout: float               = 30.0,
+        **options: Any,
+    ) -> None:
+        import httpx
+
+        self.owns_client = client is None
+        self.client      = client or httpx.Client(timeout=timeout, **options)
+
+    def send(self, request: Request) -> Response:
+        """Return the response to `request`."""
+        with translate_errors(request):
+            raw = self.client.request(**send_kwargs(request))
+        return build_response(raw, request)
+
+    def stream(self, request: Request) -> Stream:
+        """Return the response to `request` with its body unread."""
+        with translate_errors(request):
+            built = self.client.build_request(**send_kwargs(request))
+            raw   = self.client.send(built, stream=True)
+
+        def chunks() -> Iterator[bytes]:
+            with translate_errors(request):
+                yield from raw.iter_bytes()
+
+        return Stream(build_head(raw, request), chunks(), raw.close)
+
+    def close(self) -> None:
+        """Close the client, unless it was supplied from outside."""
+        if self.owns_client:
+            self.client.close()
+
+    def __enter__(self) -> HTTPXTransport:
+        return self
+
+    def __exit__(
+        self,
+        exc_type:  type[BaseException] | None,
+        exc_value: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> None:
+        self.close()

@@ -26,7 +26,7 @@ from .messages import (
 )
 from .adapters import StdlibAdapter
 from .codecs import DEFAULT_CODECS
-from .transport import (
+from .transports import (
     AsyncHTTPXTransport,
     HTTPXTransport,
     require_async,

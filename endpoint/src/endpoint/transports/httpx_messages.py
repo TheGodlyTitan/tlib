@@ -1,0 +1,106 @@
+"""Converts requests, responses and errors to and from HTTPX's own."""
+from __future__ import annotations
+from typing import TYPE_CHECKING
+from urllib.parse import urlencode, quote
+from contextlib import contextmanager
+
+from endpoint.errors import (
+    RequestValidationError,
+    EndpointTimeoutError,
+    TransportError,
+)
+from endpoint.messages import Response
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
+    from typing import Any
+    import httpx
+    from endpoint.messages import Request
+
+
+__all__ = (
+    "translate_errors",
+    "build_response",
+    "complete_url",
+    "send_kwargs",
+    "build_head",
+)
+
+
+def build_response(raw: httpx.Response, request: Request) -> Response:
+    """Return one framework response built from an HTTPX response."""
+    return Response(
+        status_code = raw.status_code,
+        headers     = {k.lower(): v for k, v in raw.headers.items()},
+        content     = raw.content,
+        request     = request,
+        raw         = raw,
+        elapsed     = raw.elapsed.total_seconds() if raw.is_closed else None,
+    )
+
+
+def build_head(raw: httpx.Response, request: Request) -> Response:
+    """Return the framework response of a stream, its body unread."""
+    return Response(
+        status_code = raw.status_code,
+        headers     = {k.lower(): v for k, v in raw.headers.items()},
+        request     = request,
+        raw         = raw,
+    )
+
+
+@contextmanager
+def translate_errors(request: Request) -> Iterator[None]:
+    """Raise the framework's own error for any HTTPX raises inside.
+
+    Raises
+    ------
+    `EndpointTimeoutError`
+        If a network operation timed out.
+    `TransportError`
+        If the request failed in any other way.
+    `RequestValidationError`
+        If the URL cannot be sent at all.
+    """
+    import httpx
+
+    try:
+        yield
+    except httpx.TimeoutException as exc:
+        raise EndpointTimeoutError(f"{request} timed out") from exc
+    except httpx.HTTPError as exc:
+        raise TransportError(f"{request} failed: {exc}") from exc
+    except httpx.InvalidURL as exc:
+        raise RequestValidationError(f"{request} is not sendable: {exc}") from exc
+
+
+def complete_url(request: Request) -> str:
+    """Return the request's URL with its parameters encoded into it.
+
+    Encoded here because HTTPX releases disagree on a value that already
+    holds a percent sign, and some send it as a different value.
+    """
+    if not request.params:
+        return request.url
+    url    = request.url.partition("#")[0]
+    joiner = "&" if "?" in url else "?"
+    query  = urlencode(request.params, quote_via=quote)
+    return f"{url}{joiner}{query}"
+
+
+def send_kwargs(request: Request) -> dict[str, Any]:
+    """Return the keyword arguments one request becomes for HTTPX."""
+    kwargs: dict[str, Any] = {
+        "method":  request.method,
+        "url":     complete_url(request),
+        "headers": dict(request.headers),
+    }
+
+    if request.content is not None:
+        kwargs["content"] = request.content
+    if request.files is not None:
+        kwargs["files"] = dict(request.files)
+    if request.timeout is not None:
+        kwargs["timeout"] = request.timeout
+
+    return kwargs

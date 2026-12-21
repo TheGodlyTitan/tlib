@@ -112,6 +112,12 @@ from .codecs import (
     XMLCodec,
     Codec,
 )
+from .transports import (
+    AsyncHTTPXTransport,
+    AsyncTransport,
+    HTTPXTransport,
+    SyncTransport,
+)
 from .retry import (
     RetryBudget,
     RetryPolicy,
@@ -149,12 +155,6 @@ from .runtime import (
 from .client import (
     AsyncClient,
     Client,
-)
-from .transport import (
-    AsyncHTTPXTransport,
-    AsyncTransport,
-    HTTPXTransport,
-    SyncTransport,
 )
 
 

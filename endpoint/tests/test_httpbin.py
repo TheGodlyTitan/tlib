@@ -30,7 +30,7 @@ from endpoint import (
     BearerAuth,
     BasicAuth,
 )
-from endpoint.transport import (
+from endpoint.transports import (
     AsyncHTTPXTransport,
     HTTPXTransport,
 )
