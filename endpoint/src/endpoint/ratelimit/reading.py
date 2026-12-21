@@ -1,19 +1,12 @@
-"""Holds the reader for the rate-limit headers most APIs report.
-
-``X-RateLimit-Limit``, ``X-RateLimit-Remaining`` and
-``X-RateLimit-Reset`` are a convention rather than a standard, so any of
-them may be absent and each reads as unknown when it is.
-"""
 from __future__ import annotations
 from typing import TYPE_CHECKING
 from dataclasses import dataclass
 
 if TYPE_CHECKING:
-    from .messages import Response
+    from endpoint.messages import Response
 
 
 __all__ = (
-    "RateLimitTracker",
     "integer_header",
     "RateLimit",
 )
@@ -75,32 +68,6 @@ class RateLimit:
         if not self.is_known:
             return "rate limit unknown"
         return f"{self.remaining}/{self.limit} requests remaining"
-
-
-class RateLimitTracker:
-    """Keeps the latest allowance reading, and counts responses.
-
-    Pass one to a client as its `on_response` observer.
-
-    Notes
-    -----
-    Holds one reading, not a history, so a client shared across tasks
-    reports whichever response landed last.
-    """
-
-    def __init__(self) -> None:
-        self.current   = RateLimit()
-        self.responses = 0
-
-    def __call__(self, response: Response) -> None:
-        """Record one response's allowance headers."""
-        self.responses += 1
-        reading = RateLimit.read(response)
-        if reading.is_known:
-            self.current = reading
-
-    def __str__(self) -> str:
-        return f"{self.responses} response(s), {self.current}"
 
 
 def integer_header(response: Response, name: str) -> int | None:
