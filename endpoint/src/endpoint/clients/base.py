@@ -5,7 +5,7 @@ from endpoint.errors import ConfigurationError
 from endpoint.messages import PathTemplate
 from endpoint.adapters import StdlibAdapter
 from endpoint.codecs import DEFAULT_CODECS
-from endpoint.runtime import Runtime
+from endpoint.engine import Runtime
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -19,7 +19,7 @@ if TYPE_CHECKING:
     )
     from endpoint.codecs import Codec
     from endpoint.retry import RetryPolicy
-    from endpoint.runtime import (
+    from endpoint.engine import (
         ResponseObserver,
         RequestObserver,
     )

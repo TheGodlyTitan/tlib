@@ -1,0 +1,157 @@
+from __future__ import annotations
+from typing import TYPE_CHECKING
+
+from endpoint.errors import RequestValidationError
+from endpoint.messages import (
+    RequestOptions,
+    merge_headers,
+    encode_query,
+    check_fixed,
+    JSON_MEDIA,
+)
+from endpoint.params import (
+    Location,
+    Query,
+)
+from endpoint.engine import (
+    to_builtins,
+    build_call,
+    is_stream,
+)
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence, Mapping
+    from endpoint.engine import (
+        Runtime,
+        Call,
+    )
+    from endpoint.binding import ArgumentSpec
+    from .plan import RequestPlan
+
+
+__all__ = (
+    "encode_argument",
+    "plan_call",
+)
+
+
+def plan_call(
+    plan:    RequestPlan,
+    runtime: Runtime,
+    bound:   Mapping[str, object],
+    fixed:   frozenset[str],
+    args:    Sequence[object],
+    kwargs:  Mapping[str, object],
+) -> Call:
+    """Return the call one operation's arguments resolve to.
+
+    Values from `bound` fill path placeholders the call did not supply,
+    which is how a component bound with `.bind()` feeds its children.
+
+    Parameters
+    ----------
+    fixed
+        Names in `bound` set by a mount, which a call may not change.
+
+    Raises
+    ------
+    `RequestValidationError`
+        If the arguments do not satisfy the declaration, contradict a
+        mount, or leave a path placeholder without a value.
+    """
+    supplied = plan.binding.arguments(args, kwargs, bound)
+
+    path_values: dict[str, object]     = dict(bound)
+    query:       list[tuple[str, str]] = []
+    headers:     dict[str, str]        = {}
+    body:        object                = None
+    media                              = JSON_MEDIA
+
+    for spec in plan.binding.specs:
+        if spec.name not in supplied:
+            continue
+        value  = supplied[spec.name]
+        marker = spec.marker
+
+        match spec.location:
+            case Location.PATH:
+                if spec.wire in fixed:
+                    check_fixed(spec.wire, bound[spec.wire], value)
+                if value is not None and marker.encoder is not None:
+                    value = marker.encoder(value)
+                path_values[spec.wire] = value
+            case Location.QUERY:
+                query.extend(encode_argument(runtime, spec, value))
+            case Location.HEADER:
+                if value is not None:
+                    headers[spec.wire] = marker.render(value)
+            case Location.BODY:
+                body  = value
+                media = getattr(marker, "media_type", media)
+
+    missing = sorted(
+        name for name in plan.path.params if path_values.get(name) is None
+    )
+    if missing:
+        listed = ", ".join(missing)
+        raise RequestValidationError(
+            f"{plan.method} {plan.path.template} is missing a value for "
+            f"{listed}; supply it as an argument or with .bind()",
+        )
+
+    options = supplied.get(plan.binding.options or "")
+    if options is not None and not isinstance(options, RequestOptions):
+        raise RequestValidationError(
+            f"argument {plan.binding.options!r} must be a RequestOptions, "
+            f"got {type(options).__name__}",
+        )
+
+    if plan.media_type is not None:
+        headers = merge_headers({"Accept": plan.media_type}, headers)
+
+    return build_call(
+        runtime,
+        plan.method,
+        f"{plan.host or runtime.base_url}{plan.path.render(path_values)}",
+        query     = query,
+        headers   = headers,
+        body      = body,
+        media     = media,
+        options   = options,
+        accepts   = plan.accepts,
+        signed    = plan.auth,
+        retry     = plan.retry,
+        is_stream = is_stream(plan.response),
+    )
+
+
+def encode_argument(
+    runtime: Runtime,
+    spec:    ArgumentSpec,
+    value:   object,
+) -> list[tuple[str, str]]:
+    """Return one query argument as the pairs it sends.
+
+    Raises
+    ------
+    `RequestValidationError`
+        If a `Query(spread=True)` argument is not a model or a mapping.
+    """
+    marker = spec.marker
+    assert isinstance(marker, Query)
+
+    if value is None:
+        return [(spec.wire, "")] if marker.send_none else []
+    if not marker.spread:
+        return encode_query(spec.wire, value, marker.style, marker.render)
+
+    fields = to_builtins(runtime, value)
+    if not isinstance(fields, dict):
+        raise RequestValidationError(
+            f"argument {spec.name!r} spreads into query parameters, so it "
+            f"must be a model or a mapping, got {type(value).__name__}",
+        )
+    return [
+        pair for name, item in fields.items() if item is not None
+        for pair in encode_query(name, item, marker.style, marker.render)
+    ]

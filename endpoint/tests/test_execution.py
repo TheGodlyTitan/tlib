@@ -44,7 +44,7 @@ from endpoint import (
     Stream,
     Body,
 )
-from endpoint import execution
+from endpoint.engine import attempts, drivers, hops
 from endpoint.testing import AsyncMockTransport, MockTransport, Route
 
 
@@ -177,7 +177,8 @@ def clock(monkeypatch):
             waits.append(seconds)
             cls.now += seconds
 
-    monkeypatch.setattr(execution, "time", Clock)
+    for module in (attempts, drivers, hops):
+        monkeypatch.setattr(module, "time", Clock)
     Clock.waits = waits
     return Clock
 

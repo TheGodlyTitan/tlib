@@ -11,7 +11,7 @@ value, makes no request, and leaves the original untouched.
 """
 from __future__ import annotations
 from typing import TYPE_CHECKING, ClassVar, cast
-from dataclasses import dataclass, replace, field
+from dataclasses import replace
 
 from .errors import (
     ConfigurationError,
@@ -20,235 +20,30 @@ from .errors import (
 from .messages import (
     encode_segment,
     PathTemplate,
-    encode_query,
     check_fixed,
-    same_origin,
     JSON_MEDIA,
-    QueryStyle,
-    OpMethod,
 )
-from .codecs import DEFAULT_CODECS
-from .pipeline import (
+from .engine import (
     decode_result,
-    build_call,
-    is_stream,
-)
-from .execution import (
+    direct_call,
     run_async,
     run_sync,
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping
+    from collections.abc import Mapping
     from typing import Any
     from .errors import ErrorRule
-    from .messages import (
-        RequestOptions,
-        Response,
-        Request,
-    )
-    from .adapters import ResponseAdapter
-    from .auth import Auth
-    from .cache import (
-        AsyncCache,
-        Cache,
-    )
-    from .codecs import Codec
-    from .retry import RetryPolicy
-    from .execution import Call
-    from .pipeline import RequestPlan
+    from .messages import RequestOptions
+    from .engine import Runtime
 
 
 __all__ = (
-    "ResponseObserver",
-    "RequestObserver",
     "AsyncComponent",
     "BaseComponent",
     "SyncComponent",
     "Declaration",
-    "direct_call",
-    "follow_call",
-    "Runtime",
 )
-
-
-type ResponseObserver = Callable[[Response], None]
-"""Reads one response and returns nothing.
-
-Observes rather than intercepts: it cannot replace a response, retry a
-request, or stop one being judged.
-
-Called synchronously in both execution modes, so an observer must not
-block or await. One that needs to do I/O queues the work instead.
-"""
-
-
-type RequestObserver = Callable[[Request], None]
-"""Reads one request about to be sent, before credentials are applied.
-
-Raising from it refuses the request, which is how a spending cap is
-enforced. Called once per attempt and once per redirect hop.
-"""
-
-
-@dataclass(frozen=True, slots=True)
-class Runtime:
-    """Everything a mounted declaration needs to execute one call.
-
-    Built by a client and passed down the mount tree unchanged, so a
-    nested resource shares its client's transport, credentials and
-    adapter without knowing which client it belongs to.
-
-    Attributes
-    ----------
-    transport : `Any`
-        The transport to send through. Typed loosely because one runtime
-        serves both execution modes; the client has already verified it
-        matches.
-    base_url : `str`
-        The scheme and host, with no trailing slash. Path templates are
-        appended to it.
-    query_params : `tuple[tuple[str, str], ...]`
-        Client-level query parameters added to every request, such as
-        Congress.gov's ``format=json``.
-    cache : `Cache` | `AsyncCache` | `None`
-        Where GET responses carrying an ``ETag`` are kept for
-        revalidation. `None` keeps nothing.
-    on_response : `Callable[[Response], None]` | `None`
-        Called with every response the transport returns, before the
-        status is judged, so a rejected one is seen too. `None` observes
-        nothing.
-    errors : `Mapping[int, ErrorRule]`
-        The client's own status overrides, in force for every component
-        beneath it. A component's or an operation's own map wins over
-        this one.
-    on_request : `RequestObserver` | `None`
-        Called with every request before it is signed and sent. Raising
-        refuses it.
-    retry : `RetryPolicy` | `None`
-        When to repeat a failed attempt. `None` never does.
-    deadline : `float` | `None`
-        Seconds a whole call may take, retries included.
-    max_redirects : `int`
-        Redirects one attempt follows. Zero returns the 3xx itself.
-    idempotency_header : `str` | `None`
-        The header carrying an idempotency key. `None` where the API
-        reads none.
-    codecs : `Mapping[str, Codec]`
-        The codec per media type, for a body that is not JSON.
-    plans : `dict[Any, RequestPlan]`
-        Plans already resolved for this client, filled as operations are
-        first called. Kept here so two clients never share one.
-    """
-
-    transport:    Any
-    base_url:     str
-    adapter:      ResponseAdapter
-    auth:         Auth | None                  = None
-    headers:      Mapping[str, str]            = field(default_factory=dict)
-    query_params: tuple[tuple[str, str], ...]  = ()
-    timeout:      float | None                 = None
-    cache:        Cache | AsyncCache | None    = None
-    on_response:  ResponseObserver | None      = None
-    errors:       Mapping[int, ErrorRule]      = field(default_factory=dict)
-    on_request:   RequestObserver | None       = None
-    retry:        RetryPolicy | None           = None
-    deadline:     float | None                 = None
-    max_redirects:      int                    = 0
-    idempotency_header: str | None             = None
-    codecs:       Mapping[str, Codec]          = field(
-        default_factory = lambda: DEFAULT_CODECS,
-    )
-    plans:        dict[Any, RequestPlan]       = field(
-        default_factory = dict,
-        repr            = False,
-        compare         = False,
-    )
-
-    def url_for(self, path: str) -> str:
-        """Return the absolute URL for one already-rendered path.
-
-        A path that is already absolute is returned unchanged, so a URL
-        an API supplied in a response body -- a pagination link, a
-        redirect target -- can be sent without being concatenated onto
-        the host a second time.
-        """
-        if path.startswith(("http://", "https://")):
-            return path
-        return f"{self.base_url}{path}"
-
-    def is_own_origin(self, url: str) -> bool:
-        """Return whether `url` shares an origin with this client's host.
-
-        Credentials go only to the host the client was configured for. A
-        URL read out of a response body is data, not configuration, so it
-        is checked before anything is attached to it.
-        """
-        return same_origin(url, self.base_url)
-
-
-def direct_call(
-    runtime:  Runtime,
-    method:   str,
-    url:      str,
-    response: Any,
-    params:   Mapping[str, object] | None,
-    headers:  Mapping[str, str] | None,
-    body:     object,
-    media:    str,
-    options:  RequestOptions | None,
-    signed:   bool,
-) -> Call:
-    """Return the call one imperative request makes.
-
-    Parameters
-    ----------
-    params
-        Query parameters. A `None` value is omitted.
-    signed
-        Whether to send credentials where the URL is the client's own.
-        A URL pointing elsewhere is never signed, and its query is left
-        alone, since either would break or leak through a signed URL.
-    """
-    query = [
-        pair for name, value in (params or {}).items() if value is not None
-        for pair in encode_query(name, value, QueryStyle.REPEAT)
-    ]
-    is_own = runtime.is_own_origin(url)
-    call   = build_call(
-        runtime,
-        str(method),
-        url,
-        query     = query,
-        headers   = headers or {},
-        body      = body,
-        media     = media,
-        options   = options,
-        signed    = signed and is_own,
-        is_stream = is_stream(response),
-        defaults  = is_own,
-    )
-    return call if is_own else call.without_credentials()
-
-
-def follow_call(runtime: Runtime, url: str, response: Any) -> Call:
-    """Return the GET for one URL an API supplied.
-
-    The URL is sent as given: its query is neither reordered nor added
-    to, so a signed or filtered link survives intact. Credentials are
-    attached only when it is on the client's own origin, because a
-    response body is data and may name any host it likes.
-    """
-    is_own = runtime.is_own_origin(url)
-    call   = build_call(
-        runtime,
-        OpMethod.GET,
-        url,
-        signed    = is_own,
-        is_stream = is_stream(response),
-        defaults  = False,
-    )
-    return call if is_own else call.without_credentials()
 
 
 class Declaration:

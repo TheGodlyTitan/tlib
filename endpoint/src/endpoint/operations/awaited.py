@@ -3,17 +3,17 @@ from typing import TYPE_CHECKING, overload
 from functools import update_wrapper
 
 from endpoint.errors import DefinitionError
+from endpoint.engine import run_async
 from endpoint.runtime import SyncComponent
-from endpoint.pipeline import process_response
-from endpoint.execution import run_async
 
+from .results import process_response
 from .base import BaseOperation
 
 if TYPE_CHECKING:
     from collections.abc import Coroutine, Callable
     from typing import Any
+    from endpoint.engine import Reply
     from endpoint.runtime import AsyncComponent
-    from endpoint.execution import Reply
 
 
 __all__ = (

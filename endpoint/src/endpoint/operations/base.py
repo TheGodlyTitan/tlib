@@ -15,20 +15,19 @@ from endpoint.runtime import (
     AsyncComponent,
     Declaration,
 )
-from endpoint.pipeline import (
-    RequestPlan,
-    plan_call,
-)
+
+from .plan import RequestPlan
+from .arguments import plan_call
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
     from typing import Any
     from endpoint.errors import ErrorRule
-    from endpoint.runtime import (
-        BaseComponent,
+    from endpoint.engine import (
         Runtime,
+        Call,
     )
-    from endpoint.execution import Call
+    from endpoint.runtime import BaseComponent
 
 
 __all__ = (
@@ -129,7 +128,7 @@ class BaseOperation[OwnerT: BaseComponent, **P, T](Declaration):
         """
         runtime = component.require_runtime()
         key     = (self, component.prefix.template, component.lineage)
-        cached  = runtime.plans.get(key)
+        cached: RequestPlan | None = runtime.plans.get(key)
         if cached is not None:
             return cached
 

@@ -8,12 +8,12 @@ from endpoint.transports import (
     HTTPXTransport,
     require_sync,
 )
-from endpoint.pipeline import decode_result
-from endpoint.runtime import (
+from endpoint.engine import (
+    decode_result,
     direct_call,
     follow_call,
+    run_sync,
 )
-from endpoint.execution import run_sync
 
 from .base import BaseClient
 

@@ -131,6 +131,11 @@ from .pagination import (
     paginate_async,
     paginate,
 )
+from .engine import (
+    ResponseObserver,
+    RequestObserver,
+    Runtime,
+)
 from .clients import (
     AsyncClient,
     Client,
@@ -152,11 +157,6 @@ from .operations import (
     AsyncOperation,
     Operation,
     operation,
-)
-from .runtime import (
-    ResponseObserver,
-    RequestObserver,
-    Runtime,
 )
 
 
