@@ -42,66 +42,123 @@ from .errors import (
     UnprocessableEntityError,
     ResponseValidationError,
     RequestValidationError,
-    ResponseDecodingError,
-    RequestEncodingError,
-    EndpointTimeoutError,
     DeadlineExceededError,
+    ResponseDecodingError,
+    EndpointTimeoutError,
+    RequestEncodingError,
     AuthenticationError,
     InternalServerError,
     ConfigurationError,
-    HTTPStatusError,
     NotModifiedError,
-    DefinitionError,
-    PaginationError,
     BadRequestError,
+    DefinitionError,
+    HTTPStatusError,
+    PaginationError,
+    ForbiddenError,
     RateLimitError,
     TransportError,
-    ForbiddenError,
-    ResponseError,
-    EndpointError,
     ConflictError,
+    EndpointError,
     NotFoundError,
+    ResponseError,
     RequestError,
     ErrorRule,
 )
-from .params  import QueryStyle, Location, Header, Query, Param, Path, Body
-from .request import RequestOptions, OpMethod, Request
-from .cache   import MemoryCache, SQLiteCache, AsyncCache, Cache
-from .auth    import ApiKeyAuth, BearerAuth, BasicAuth, NoAuth, Auth
-from .paths   import PathTemplate
-from .runtime import ResponseObserver, RequestObserver, Runtime
-from .client  import AsyncClient, Client
-from .response   import Response, Result
-from .streaming  import AsyncStream, Stream
-from .retry      import RetryBudget, RetryPolicy
-from .ratelimit  import RateLimitTracker, integer_header, RateLimit
-from .pagination import paginate_async, paginate
-from .codecs     import FORM_MEDIA, FormCodec, CSVCodec, XMLCodec, Codec
-from .adapters   import (
-    ResponseAdapter,
+from .params import (
+    QueryStyle,
+    Location,
+    Header,
+    Param,
+    Query,
+    Body,
+    Path,
+)
+from .adapters import (
     AdapterRegistry,
     PydanticAdapter,
-    MsgspecAdapter,
+    ResponseAdapter,
     ModelConverter,
+    MsgspecAdapter,
     StdlibAdapter,
     DictAdapter,
 )
-from .transport  import (
-    AsyncHTTPXTransport,
-    HTTPXTransport,
-    AsyncTransport,
-    SyncTransport,
+from .auth import (
+    ApiKeyAuth,
+    BearerAuth,
+    BasicAuth,
+    NoAuth,
+    Auth,
 )
-from .components import AsyncNamespace, AsyncResource, Namespace, Resource
+from .cache import (
+    MemoryCache,
+    SQLiteCache,
+    AsyncCache,
+    Cache,
+)
+from .codecs import (
+    FORM_MEDIA,
+    FormCodec,
+    CSVCodec,
+    XMLCodec,
+    Codec,
+)
+from .retry import (
+    RetryBudget,
+    RetryPolicy,
+)
+from .ratelimit import (
+    RateLimitTracker,
+    integer_header,
+    RateLimit,
+)
+from .pagination import (
+    paginate_async,
+    paginate,
+)
+from .components import (
+    AsyncNamespace,
+    AsyncResource,
+    Namespace,
+    Resource,
+)
 from .operations import (
     AsyncDeclarator,
-    AsyncOperation,
     async_operation,
+    AsyncOperation,
+    Operation,
     namespace,
     operation,
-    Operation,
     resource,
     Mount,
+)
+from .request import (
+    RequestOptions,
+    OpMethod,
+    Request,
+)
+from .paths import PathTemplate
+from .runtime import (
+    ResponseObserver,
+    RequestObserver,
+    Runtime,
+)
+from .client import (
+    AsyncClient,
+    Client,
+)
+from .response import (
+    Response,
+    Result,
+)
+from .streaming import (
+    AsyncStream,
+    Stream,
+)
+from .transport import (
+    AsyncHTTPXTransport,
+    AsyncTransport,
+    HTTPXTransport,
+    SyncTransport,
 )
 
 

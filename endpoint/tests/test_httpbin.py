@@ -30,7 +30,10 @@ from endpoint import (
     BearerAuth,
     BasicAuth,
 )
-from endpoint.transport import AsyncHTTPXTransport, HTTPXTransport
+from endpoint.transport import (
+    AsyncHTTPXTransport,
+    HTTPXTransport,
+)
 from endpoint.twin import main as twin
 from httpbin import AsyncHTTPBin, HTTPBin
 from loopback import LoopbackServer

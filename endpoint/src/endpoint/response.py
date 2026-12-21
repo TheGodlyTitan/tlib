@@ -6,8 +6,8 @@ decodes on demand. It exposes the transport's own response object under
 """
 from __future__ import annotations
 from typing import TYPE_CHECKING
-from collections.abc import Mapping
 from dataclasses import dataclass, field
+from collections.abc import Mapping
 from urllib.parse import urljoin
 from math import isfinite
 import json
@@ -19,7 +19,6 @@ from .params import bare_media
 if TYPE_CHECKING:
     from collections.abc import Iterator
     from typing import Any
-
     from .request import Request
 
 
@@ -34,6 +33,7 @@ __all__ = (
 
 EMPTY_STATUSES: frozenset[int] = frozenset({204, 205, 304})
 """Statuses whose responses carry no body by definition."""
+
 
 LINK_PATTERN = re.compile(
     r"<([^>]*)>[^<]*?;\s*rel=(?:\"([^\"]*)\"|([^\s;,\"]+))",

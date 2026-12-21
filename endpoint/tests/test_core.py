@@ -37,12 +37,18 @@ from endpoint import (
     Path,
     Body,
 )
-from endpoint.errors import status_error, STATUS_ERRORS
-from endpoint.paths import PathTemplate, encode_segment
+from endpoint.errors import (
+    STATUS_ERRORS,
+    status_error,
+)
 from endpoint.params import encode_query
-from endpoint.binding import plan_binding
-from endpoint.cache import request_key
 from endpoint.auth import same_origin
+from endpoint.cache import request_key
+from endpoint.binding import plan_binding
+from endpoint.paths import (
+    encode_segment,
+    PathTemplate,
+)
 from endpoint.testing import MockTransport
 
 

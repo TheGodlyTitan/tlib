@@ -17,37 +17,53 @@ Inference is the convenience; a marker is the contract. Every example in
 an SDK cannot see.
 """
 from __future__ import annotations
-from typing import TYPE_CHECKING, Annotated, get_args, get_origin, get_type_hints
-from dataclasses import dataclass
+from typing import (
+    TYPE_CHECKING,
+    get_type_hints,
+    get_origin,
+    Annotated,
+    get_args,
+)
 from inspect import Parameter, signature
+from dataclasses import dataclass
 
-from .errors import DefinitionError, RequestValidationError
-from .params import Location, Query, Param, Path, Body
+from .errors import (
+    RequestValidationError,
+    DefinitionError,
+)
+from .params import (
+    Location,
+    Param,
+    Query,
+    Body,
+    Path,
+)
 from .request import RequestOptions
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Container, Mapping, Sequence
+    from collections.abc import Container, Callable, Sequence, Mapping
     from typing import Any
-
     from .paths import PathTemplate
 
 
 __all__ = (
     "BOUND_PARAM_NAMES",
-    "NamedAnnotation",
-    "MARKER_NAMES",
-    "BindingPlan",
-    "ArgumentSpec",
     "annotated_marker",
-    "names_options",
+    "BODY_PARAM_NAME",
+    "NamedAnnotation",
     "resolve_marker",
+    "names_options",
+    "ArgumentSpec",
+    "MARKER_NAMES",
     "plan_binding",
+    "BindingPlan",
     "type_hints",
 )
 
 
 BOUND_PARAM_NAMES: frozenset[str] = frozenset({"self", "cls"})
 """Signature parameters that belong to the descriptor, not the request."""
+
 
 BODY_PARAM_NAME = "body"
 """The parameter name inference reads as the request body."""

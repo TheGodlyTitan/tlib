@@ -11,32 +11,37 @@ afresh at every hop.
 """
 from __future__ import annotations
 from typing import TYPE_CHECKING
-from base64 import b64decode, b64encode
 from dataclasses import dataclass, replace
-from functools import partial
-from inspect import isawaitable
+from base64 import b64decode, b64encode
 from urllib.parse import urljoin
+from inspect import isawaitable
+from functools import partial
 import asyncio
 import json
 import logging
 import time
 
-from .auth import CREDENTIAL_HEADERS, same_origin
-from .cache import request_key
 from .errors import (
-    EndpointTimeoutError,
     DeadlineExceededError,
+    EndpointTimeoutError,
     ConfigurationError,
     TransportError,
 )
+from .auth import (
+    CREDENTIAL_HEADERS,
+    same_origin,
+)
+from .cache import request_key
+from .streaming import (
+    AsyncStream,
+    Stream,
+)
 from .request import OpMethod
 from .response import Response
-from .streaming import AsyncStream, Stream
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Generator
+    from collections.abc import Generator, Callable
     from typing import Any
-
     from .request import Request
     from .runtime import Runtime
 
@@ -49,20 +54,22 @@ __all__ = (
     "open_attempts",
     "follow_hops",
     "write_entry",
-    "read_entry",
     "may_repeat",
+    "read_entry",
     "run_async",
-    "run_sync",
     "exchange",
+    "run_sync",
     "head_of",
     "Reply",
     "Steps",
-    "Step",
     "Call",
+    "Step",
+    "LOG",
 )
 
 
 LOG = logging.getLogger("endpoint")
+
 
 REDIRECT_STATUSES: frozenset[int] = frozenset({301, 302, 303, 307, 308})
 """Statuses whose ``Location`` names where to go instead."""
@@ -71,8 +78,10 @@ REDIRECT_STATUSES: frozenset[int] = frozenset({301, 302, 303, 307, 308})
 type Step = Callable[[], Any]
 """One action the engine asks its driver to perform."""
 
+
 type Reply = Response | Stream | AsyncStream
 """What a transport hands back: a whole response, or an open one."""
+
 
 type Steps[T] = Generator[Step, Any, T]
 """A generator of steps, resumed with each step's result."""

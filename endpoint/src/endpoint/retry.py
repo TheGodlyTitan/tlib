@@ -7,8 +7,8 @@ all, given its method, its idempotency key and its body, is decided by
 from __future__ import annotations
 from typing import TYPE_CHECKING
 from dataclasses import dataclass
-from random import uniform
 from threading import Lock
+from random import uniform
 
 from .errors import ConfigurationError
 

@@ -17,10 +17,10 @@ Not implemented, and not planned here: ``Cache-Control`` semantics,
 reach for ``hishel`` instead.
 """
 from __future__ import annotations
-from typing import TYPE_CHECKING, Protocol, runtime_checkable, Final
+from typing import TYPE_CHECKING, runtime_checkable, Protocol, Final
 from hashlib import sha256
-import sqlite3
 import json
+import sqlite3
 import time
 
 if TYPE_CHECKING:
@@ -31,8 +31,8 @@ __all__ = (
     "DEFAULT_TTL",
     "MemoryCache",
     "SQLiteCache",
-    "AsyncCache",
     "request_key",
+    "AsyncCache",
     "Cache",
 )
 

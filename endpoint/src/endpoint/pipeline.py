@@ -6,62 +6,75 @@ result", lives here. None of it blocks and none of it awaits, so both
 execution modes share all of it.
 """
 from __future__ import annotations
-from typing import TYPE_CHECKING, get_args, get_origin
+from typing import TYPE_CHECKING, get_origin, get_args
 from dataclasses import dataclass
 from datetime import date, time
-from enum import Enum
 from uuid import uuid4
+from enum import Enum
 import json
 
 from .errors import (
-    ResponseDecodingError,
     RequestValidationError,
+    ResponseDecodingError,
     ConfigurationError,
     response_error,
 )
-from .adapters import ModelConverter
-from .codecs import find_codec
-from .execution import Call
 from .params import (
-    query_scalar,
     encode_query,
-    bare_media,
+    query_scalar,
     JSON_MEDIA,
+    bare_media,
     Location,
     Query,
 )
+from .adapters import ModelConverter
+from .codecs import find_codec
+from .streaming import (
+    AsyncStream,
+    Stream,
+)
+from .execution import Call
+from .request import (
+    IDEMPOTENT_METHODS,
+    RequestOptions,
+    merge_headers,
+    Request,
+)
+from .response import (
+    Response,
+    Result,
+)
 from .paths import encode_segment
-from .request import IDEMPOTENT_METHODS, RequestOptions, merge_headers, Request
-from .response import Response, Result
-from .streaming import AsyncStream, Stream
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping, Sequence
+    from collections.abc import Sequence, Mapping
     from typing import Any
-
-    from .binding import ArgumentSpec, BindingPlan
     from .errors import ErrorRule
-    from .execution import Reply
+    from .binding import (
+        ArgumentSpec,
+        BindingPlan,
+    )
     from .paths import PathTemplate
+    from .execution import Reply
     from .runtime import Runtime
 
 
 __all__ = (
     "UNLABELLED_MEDIA",
-    "process_response",
     "check_media_type",
-    "check_fixed",
-    "decode_result",
+    "process_response",
     "accepts_any_2xx",
     "encode_argument",
+    "decode_result",
+    "RequestPlan",
+    "check_fixed",
     "decode_body",
-    "to_builtins",
     "encode_body",
     "encode_part",
-    "RequestPlan",
+    "to_builtins",
     "build_call",
-    "plan_call",
     "is_stream",
+    "plan_call",
 )
 
 

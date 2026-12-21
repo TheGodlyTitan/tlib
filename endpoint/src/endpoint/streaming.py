@@ -19,7 +19,6 @@ if TYPE_CHECKING:
         Iterator,
     )
     from types import TracebackType
-
     from .response import Response
 
 

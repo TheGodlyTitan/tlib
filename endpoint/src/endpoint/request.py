@@ -6,11 +6,11 @@ applied. A transport sends it and nothing more.
 """
 from __future__ import annotations
 from typing import TYPE_CHECKING
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, replace, field
 from enum import StrEnum
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping, Sequence
+    from collections.abc import Sequence, Mapping
     from typing import Any
 
 

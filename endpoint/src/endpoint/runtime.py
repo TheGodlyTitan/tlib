@@ -11,42 +11,65 @@ value, makes no request, and leaves the original untouched.
 """
 from __future__ import annotations
 from typing import TYPE_CHECKING, ClassVar, cast
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, replace, field
 
-from .errors import ConfigurationError, DefinitionError
-from .paths import encode_segment, PathTemplate
-from .execution import run_async, run_sync
-from .pipeline import build_call, check_fixed, decode_result, is_stream
+from .errors import (
+    ConfigurationError,
+    DefinitionError,
+)
+from .params import (
+    encode_query,
+    JSON_MEDIA,
+    QueryStyle,
+)
+from .auth import same_origin
 from .codecs import DEFAULT_CODECS
 from .request import OpMethod
-from .params import encode_query, JSON_MEDIA, QueryStyle
-from .auth import same_origin
+from .paths import (
+    encode_segment,
+    PathTemplate,
+)
+from .pipeline import (
+    decode_result,
+    check_fixed,
+    build_call,
+    is_stream,
+)
+from .execution import (
+    run_async,
+    run_sync,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
     from typing import Any
-
-    from .adapters import ResponseAdapter
     from .errors import ErrorRule
-    from .execution import Call
-    from .pipeline import RequestPlan
-    from .request import Request, RequestOptions
-    from .response import Response
-    from .cache import AsyncCache, Cache
+    from .adapters import ResponseAdapter
+    from .auth import Auth
+    from .cache import (
+        AsyncCache,
+        Cache,
+    )
     from .codecs import Codec
     from .retry import RetryPolicy
-    from .auth import Auth
+    from .execution import Call
+    from .request import (
+        RequestOptions,
+        Request,
+    )
+    from .pipeline import RequestPlan
+    from .response import Response
 
 
 __all__ = (
     "ResponseObserver",
     "RequestObserver",
+    "AsyncComponent",
+    "BaseComponent",
+    "SyncComponent",
+    "Declaration",
     "direct_call",
     "follow_call",
-    "Declaration",
-    "AsyncComponent",
-    "SyncComponent",
-    "BaseComponent",
     "Runtime",
 )
 
@@ -60,6 +83,7 @@ request, or stop one being judged.
 Called synchronously in both execution modes, so an observer must not
 block or await. One that needs to do I/O queues the work instead.
 """
+
 
 type RequestObserver = Callable[[Request], None]
 """Reads one request about to be sent, before credentials are applied.

@@ -6,10 +6,10 @@ business, and it never follows a request past the origin it was
 configured for.
 """
 from __future__ import annotations
-from typing import TYPE_CHECKING, Protocol, runtime_checkable
-from base64 import b64encode
+from typing import TYPE_CHECKING, runtime_checkable, Protocol
 from dataclasses import dataclass
 from urllib.parse import urlsplit
+from base64 import b64encode
 
 from .errors import ConfigurationError
 
@@ -32,6 +32,7 @@ __all__ = (
 
 DEFAULT_PORTS: dict[str, int] = {"http": 80, "https": 443}
 """The port each scheme uses when a URL does not name one."""
+
 
 CREDENTIAL_HEADERS: frozenset[str] = frozenset({
     "authorization",

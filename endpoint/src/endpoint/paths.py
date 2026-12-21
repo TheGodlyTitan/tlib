@@ -7,28 +7,32 @@ silently becoming two.
 """
 from __future__ import annotations
 from typing import TYPE_CHECKING
-from urllib.parse import quote
 from dataclasses import dataclass, field
+from urllib.parse import quote
 import re
 
-from .errors import DefinitionError, RequestValidationError
+from .errors import (
+    RequestValidationError,
+    DefinitionError,
+)
 from .params import query_scalar
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping, Iterator
+    from collections.abc import Iterator, Mapping
 
 
 __all__ = (
     "encode_segment",
-    "SEGMENT_SAFE",
     "PARAM_PATTERN",
     "PathTemplate",
+    "SEGMENT_SAFE",
     "BRACED_RUN",
 )
 
 
 PARAM_PATTERN = re.compile(r"\{([A-Za-z_][A-Za-z0-9_]*)\}")
 """Matches one ``{name}`` placeholder. Names follow Python identifiers."""
+
 
 BRACED_RUN = re.compile(r"\{[^{}]*\}")
 """Matches any braced run, so a malformed placeholder can be reported."""

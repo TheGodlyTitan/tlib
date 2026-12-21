@@ -24,17 +24,17 @@ if TYPE_CHECKING:
 __all__ = (
     "encode_collection",
     "flatten_pairs",
-    "query_scalar",
     "encode_query",
-    "bare_media",
-    "QueryStyle",
+    "query_scalar",
     "JSON_MEDIA",
+    "QueryStyle",
+    "bare_media",
     "Location",
     "Header",
-    "Query",
     "Param",
-    "Path",
+    "Query",
     "Body",
+    "Path",
 )
 
 

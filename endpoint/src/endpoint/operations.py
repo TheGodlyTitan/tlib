@@ -23,33 +23,49 @@ from typing import TYPE_CHECKING, Concatenate, Protocol, overload, cast
 from functools import update_wrapper
 
 from .errors import DefinitionError
+from .binding import (
+    plan_binding,
+    type_hints,
+)
 from .runtime import (
     AsyncComponent,
     BaseComponent,
     SyncComponent,
     Declaration,
 )
-from .request import OpMethod
-from .binding import plan_binding, type_hints
+from .streaming import (
+    AsyncStream,
+    Stream,
+)
 from .paths import PathTemplate
-from .pipeline import process_response, plan_call, RequestPlan
-from .execution import run_async, run_sync
-from .streaming import AsyncStream, Stream
+from .pipeline import (
+    process_response,
+    RequestPlan,
+    plan_call,
+)
+from .execution import (
+    run_async,
+    run_sync,
+)
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping, Coroutine
+    from collections.abc import Coroutine, Callable, Mapping
     from typing import Any
-
     from .errors import ErrorRule
-    from .execution import Call, Reply
+    from .execution import (
+        Reply,
+        Call,
+    )
+    from .request import OpMethod
     from .runtime import Runtime
 
 
 __all__ = (
-    "AsyncOperation",
-    "async_operation",
     "AsyncDeclarator",
+    "async_operation",
+    "AsyncOperation",
     "BaseOperation",
+    "check_mount",
     "Operation",
     "namespace",
     "operation",

@@ -20,33 +20,45 @@ from typing import TYPE_CHECKING, ClassVar, Self, cast
 from inspect import iscoroutinefunction
 
 from .errors import ConfigurationError
+from .params import JSON_MEDIA
 from .adapters import StdlibAdapter
 from .codecs import DEFAULT_CODECS
-from .params import JSON_MEDIA
-from .paths import PathTemplate
-from .runtime import direct_call, follow_call, Runtime
-from .pipeline import decode_result
-from .execution import run_async, run_sync
 from .transport import (
     AsyncHTTPXTransport,
     HTTPXTransport,
     require_async,
     require_sync,
 )
+from .paths import PathTemplate
+from .runtime import (
+    direct_call,
+    follow_call,
+    Runtime,
+)
+from .pipeline import decode_result
+from .execution import (
+    run_async,
+    run_sync,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
     from types import TracebackType
     from typing import Any
-
-    from .adapters import ResponseAdapter
-    from .runtime import RequestObserver, ResponseObserver
-    from .request import RequestOptions
     from .errors import ErrorRule
-    from .cache import AsyncCache, Cache
+    from .adapters import ResponseAdapter
+    from .auth import Auth
+    from .cache import (
+        AsyncCache,
+        Cache,
+    )
     from .codecs import Codec
     from .retry import RetryPolicy
-    from .auth import Auth
+    from .runtime import (
+        ResponseObserver,
+        RequestObserver,
+    )
+    from .request import RequestOptions
 
 
 __all__ = (

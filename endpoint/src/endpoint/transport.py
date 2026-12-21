@@ -13,43 +13,44 @@ call are not interchangeable. `httpx` supplies both clients, so both
 implementations are thin.
 """
 from __future__ import annotations
-from typing import TYPE_CHECKING, Protocol, runtime_checkable
-from contextlib import contextmanager
+from typing import TYPE_CHECKING, runtime_checkable, Protocol
+from urllib.parse import urlencode, quote
 from inspect import iscoroutinefunction
-from urllib.parse import quote, urlencode
+from contextlib import contextmanager
 
 from .errors import (
-    EndpointTimeoutError,
     RequestValidationError,
+    EndpointTimeoutError,
     ConfigurationError,
     TransportError,
 )
+from .streaming import (
+    AsyncStream,
+    Stream,
+)
 from .response import Response
-from .streaming import AsyncStream, Stream
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Iterator
     from types import TracebackType
     from typing import Any
-
     import httpx
-
     from .request import Request
 
 
 __all__ = (
     "AsyncHTTPXTransport",
     "translate_errors",
-    "complete_url",
-    "build_response",
-    "build_head",
-    "HTTPXTransport",
-    "AsyncTransport",
-    "require_async",
     "sends_coroutine",
-    "require_sync",
+    "AsyncTransport",
+    "HTTPXTransport",
+    "build_response",
     "SyncTransport",
+    "require_async",
+    "complete_url",
+    "require_sync",
     "send_kwargs",
+    "build_head",
 )
 
 

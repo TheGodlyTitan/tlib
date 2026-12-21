@@ -9,13 +9,16 @@ is both faster and stricter than going through plain values first. An
 SDK may still register one under ``application/json``.
 """
 from __future__ import annotations
-from typing import TYPE_CHECKING, Protocol, runtime_checkable, NoReturn
+from typing import TYPE_CHECKING, runtime_checkable, NoReturn, Protocol
 from urllib.parse import parse_qsl, urlencode
 from xml.etree import ElementTree
 import csv
 import io
 
-from .errors import ResponseDecodingError, RequestEncodingError
+from .errors import (
+    ResponseDecodingError,
+    RequestEncodingError,
+)
 from .params import flatten_pairs
 
 if TYPE_CHECKING:
@@ -24,12 +27,15 @@ if TYPE_CHECKING:
 
 
 __all__ = (
+    "StrictTreeBuilder",
     "DEFAULT_CODECS",
-    "find_codec",
-    "FormCodec",
-    "XMLCodec",
-    "CSVCodec",
+    "decode_text",
     "FORM_MEDIA",
+    "find_codec",
+    "local_name",
+    "FormCodec",
+    "CSVCodec",
+    "XMLCodec",
     "Codec",
 )
 

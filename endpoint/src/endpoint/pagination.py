@@ -21,9 +21,9 @@ if TYPE_CHECKING:
 
 
 __all__ = (
+    "paginate_async",
     "PAGE_CEILING",
     "PageGuard",
-    "paginate_async",
     "paginate",
 )
 
