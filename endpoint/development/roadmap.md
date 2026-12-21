@@ -437,14 +437,14 @@ implementation limitation, or discovered requirement warrants doing so.
 ```text
 endpoint/
 ├── pyproject.toml
-├── README.md
-├── src/
-│   └── endpoint/
-├── docs/
+├── README.md               # Project About
+├── src/                    # Source Code
+│   └── endpoint/               
+├── docs/                   # Source Documentation
 │   ├── architecture/
 │   ├── specifications/
 │   └── guides/
-├── examples/
+├── examples/               # API Wrapper Examples - Example Driven Development
 │   ├── minecraft/
 │   ├── jsonplaceholder/
 │   ├── pokemon/
@@ -455,11 +455,12 @@ endpoint/
 │   ├── fred/
 │   ├── stripe/
 │   └── httpbin/
-├── development/
-│   ├── roadmap.md
-│   ├── progress.md
-│   ├── backlog.md
-│   └── proposals/
+├── development/            # Development Documents
+│   ├── roadmap.md          # Development Roadmap
+|   ├── issues.md           # Recorded Issues
+│   ├── progress.md         # Progress Tracker
+│   ├── backlog.md          # Task Backlog
+│   └── proposals/          # Improvement Proposals
 │       ├── 001-component-binding/
 │       ├── 002-model-adapters/
 │       ├── 003-pagination/

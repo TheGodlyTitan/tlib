@@ -56,13 +56,13 @@ where = ["src"]
 
 [tool.ruff]
 # Matches the parent repository's configuration so one style governs both
-# trees. python-standards states why no formatter is configured.
+# trees. python-coding states why no formatter is configured.
 line-length = 88
 target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "W505"]
-# E221/E251/E272 reject the deliberate column alignment python-standards
+# E221/E251/E272 reject the deliberate column alignment python-coding
 # mandates for keyword-argument blocks and assignment runs.
 ignore = ["E221", "E251", "E272"]
 

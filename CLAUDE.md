@@ -21,6 +21,6 @@ that one resolves in a clone without the junction.
 ## Settings
 
 `.claude/settings.json` is committed and portable: the `deny`/`ask` permissions
-and the `PostToolUse` hooks that run the python-standards checks on edited
+and the `PostToolUse` hooks that run the python-coding checks on edited
 Python. `.claude/settings.local.json` holds machine-specific values (the
 interpreter path) and is gitignored.

@@ -163,13 +163,13 @@ pytest                                             # no network required
 And the parent repository's own checkers:
 
 ```bash
-python ../.agents/skills/python-standards/scripts/check_style.py \
+python ../.agents/skills/python-coding/scripts/check_style.py \
     src tests examples                  # 0 errors, 13 judged warnings
-python ../.agents/skills/python-standards/scripts/check_naming.py \
+python ../.agents/skills/python-coding/scripts/check_naming.py \
     src/endpoint                        # 0 errors, 0 warnings
-python ../.agents/skills/python-standards/scripts/check_imports.py \
+python ../.agents/skills/python-coding/scripts/check_imports.py \
     src --root endpoint                 # 0 violations
-python -I ../.agents/skills/python-standards/scripts/lint_docs.py \
+python -I ../.agents/skills/python-coding/scripts/lint_docs.py \
     src examples --root .               # 0 errors
 ```
 

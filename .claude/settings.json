@@ -21,7 +21,18 @@
           {
             "type": "command",
             "shell": "bash",
-            "command": "python -c \"import json,sys,re,subprocess as s; d=json.load(sys.stdin); p=((d.get('tool_input') or {}).get('file_path')) or ''; p=p.replace(chr(92),'/'); m = p.endswith('.py') and re.search(r'(^|/)(src|tests)/', p); [s.run([sys.executable, '.agents/skills/python-standards/scripts/check_style.py', p]), s.run([sys.executable, '-I', '.agents/skills/python-standards/scripts/lint_docs.py', p, '--root', '.'])] if m else None\""
+            "command": "python -c \"import json,sys,re,subprocess as s; d=json.load(sys.stdin); p=((d.get('tool_input') or {}).get('file_path')) or ''; p=p.replace(chr(92),'/'); m = p.endswith('.py') and re.search(r'(^|/)(src|tests)/', p); [s.run([sys.executable, '.agents/skills/python-coding/scripts/check_style.py', p]), s.run([sys.executable, '.agents/skills/python-coding/scripts/check_typing.py', p]), s.run([sys.executable, '-I', '.agents/skills/python-coding/scripts/lint_docs.py', p, '--root', '.'])] if m else None\""
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR:-.}/.trail/hook.cjs\" session-start || exit 0",
+            "timeout": 10
           }
         ]
       }

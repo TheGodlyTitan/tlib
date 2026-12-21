@@ -41,7 +41,7 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "W505"]
-# E221/E251/E272 reject the deliberate column alignment python-standards
+# E221/E251/E272 reject the deliberate column alignment python-coding
 # mandates for keyword-argument blocks and assignment runs.
 ignore = ["E221", "E251", "E272"]
 

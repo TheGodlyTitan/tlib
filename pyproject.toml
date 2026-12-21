@@ -8,7 +8,7 @@
 # up, so a package's copy wins for its own tree and this one is the default
 # for everything outside a package.
 #
-# It exists because the python-standards checkers resolve their limits by
+# It exists because the python-coding checkers resolve their limits by
 # walking up from the file under test. Without it, nothing under .claude/
 # has a limit source and the checkers' own self-tests fail.
 #
