@@ -141,15 +141,17 @@ from .components import (
     Namespace,
     Resource,
 )
+from .mounts import (
+    namespace,
+    resource,
+    Mount,
+)
 from .operations import (
     AsyncDeclarator,
     async_operation,
     AsyncOperation,
     Operation,
-    namespace,
     operation,
-    resource,
-    Mount,
 )
 from .runtime import (
     ResponseObserver,

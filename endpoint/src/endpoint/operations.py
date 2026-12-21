@@ -32,10 +32,8 @@ from .binding import (
     plan_binding,
     type_hints,
 )
-from .clients import BaseClient
 from .runtime import (
     AsyncComponent,
-    BaseComponent,
     SyncComponent,
     Declaration,
 )
@@ -54,11 +52,14 @@ if TYPE_CHECKING:
     from typing import Any
     from .errors import ErrorRule
     from .messages import OpMethod
+    from .runtime import (
+        BaseComponent,
+        Runtime,
+    )
     from .execution import (
         Reply,
         Call,
     )
-    from .runtime import Runtime
 
 
 __all__ = (
@@ -66,12 +67,8 @@ __all__ = (
     "async_operation",
     "AsyncOperation",
     "BaseOperation",
-    "check_mount",
     "Operation",
-    "namespace",
     "operation",
-    "resource",
-    "Mount",
 )
 
 
@@ -299,180 +296,6 @@ class AsyncOperation[OwnerT: AsyncComponent, **P, T](BaseOperation[OwnerT, P, T]
         return call
 
 
-class Mount[CompT: BaseComponent](Declaration):
-    """One child component declared on a client, namespace or resource.
-
-    Resolves its child's mount path by joining the declared path beneath
-    its parent's, then hands the child the parent's runtime and bound
-    values. A static binding supplied at declaration time is fixed: a
-    later `bind` or argument naming a different value is rejected rather
-    than silently replacing it.
-
-    Attributes
-    ----------
-    kind : `str`
-        Either ``namespace`` or ``resource``, which decides where this
-        mount is legal.
-    """
-
-    def __init__(
-        self,
-        path:    str | None,
-        kind:    str,
-        fn:      Callable[..., CompT],
-        statics: Mapping[str, object],
-    ) -> None:
-        self.declared = path
-        self.kind     = kind
-        self.fn       = fn
-        self.statics  = dict(statics)
-        self.name     = fn.__name__
-        self.child: type[CompT] | None = None
-
-    def __set_name__(self, owner: type[Any], name: str) -> None:
-        """Record the declared name and check the mount is legal here."""
-        self.name = name
-        check_mount(self.kind, owner, name)
-
-    def resolve_child(self) -> type[CompT]:
-        """Return the component class this mount yields.
-
-        Read from the declaration's return annotation, since the body is
-        never called.
-
-        Raises
-        ------
-        `DefinitionError`
-            If the return annotation is missing, cannot be resolved, or is
-            not a component.
-        """
-        if self.child is not None:
-            return self.child
-
-        hints      = type_hints(self.fn)
-        annotation = hints.get("return")
-
-        written = self.fn.__annotations__.get("return")
-        if annotation is None and written is not None:
-            raise DefinitionError(
-                f"@{self.kind} {self.name!r} returns {written!r}, which cannot "
-                f"be resolved at runtime; declare the component at module "
-                f"level and import it outside TYPE_CHECKING",
-            )
-        if annotation is None:
-            raise DefinitionError(
-                f"@{self.kind} {self.name!r} has no return annotation; it "
-                f"must name the component class it mounts",
-            )
-        if not (isinstance(annotation, type)
-                and issubclass(annotation, BaseComponent)):
-            raise DefinitionError(
-                f"@{self.kind} {self.name!r} returns {annotation!r}, which is "
-                f"not a Namespace or Resource subclass",
-            )
-
-        child      = cast("type[CompT]", annotation)
-        self.child = child
-        return child
-
-    def template(self) -> PathTemplate:
-        """Return the path this mount declares, or its child's own."""
-        child = self.resolve_child()
-        if self.declared is not None:
-            return PathTemplate.parse(self.declared)
-        return child.path_template()
-
-    def placeholders(self, seen: frozenset[type]) -> frozenset[str]:
-        """Return the path parameters of this mount and all beneath it."""
-        child = self.resolve_child()
-        return self.template().params | child.declared_params(seen)
-
-    @overload
-    def __get__(self, obj: None, owner: type[Any]) -> Mount[CompT]: ...
-    @overload
-    def __get__(self, obj: object, owner: type[Any]) -> CompT: ...
-    def __get__(
-        self,
-        obj:   object | None,
-        owner: type[Any],
-    ) -> Mount[CompT] | CompT:
-        """Return the descriptor on the class, a mounted child otherwise."""
-        if obj is None:
-            return self
-
-        child = self.resolve_child()
-
-        if isinstance(obj, BaseClient):
-            runtime = obj.require_runtime()
-            parent  = PathTemplate.parse("/")
-            bound: dict[str, object] = dict(obj.bound)
-            fixed:   frozenset[str]                  = frozenset()
-            lineage: tuple[type[BaseComponent], ...] = ()
-        elif isinstance(obj, BaseComponent):
-            runtime = obj.require_runtime()
-            parent  = obj.prefix
-            bound   = dict(obj.bound)
-            fixed   = obj.fixed
-            lineage = obj.lineage
-        else:
-            raise DefinitionError(
-                f"@{self.kind} {self.name!r} is declared on "
-                f"{type(obj).__name__}, which is neither a client nor a "
-                f"component",
-            )
-
-        prefix  = parent.join(self.template())
-        unknown = self.statics.keys() - prefix.params
-        if unknown and (unknown := unknown - child.declared_params()):
-            raise DefinitionError(
-                f"@{self.kind} {self.name!r} fixes {sorted(unknown)}, which "
-                f"no path beneath it names",
-            )
-
-        instance = child()
-        instance.attach(
-            runtime = runtime,
-            prefix  = prefix,
-            bound   = {**bound, **self.statics},
-            fixed   = fixed | self.statics.keys(),
-            lineage = lineage,
-        )
-        return instance
-
-    def __repr__(self) -> str:
-        return f"<Mount {self.kind} {self.name} {self.declared}>"
-
-
-def check_mount(kind: str, owner: type[Any], name: str) -> None:
-    """Raise if a mount of `kind` is not legal on `owner`.
-
-    Enforces the rule separating the two component kinds: a namespace is
-    reachable directly from a client, a resource is not. Checked while
-    the class is being defined, so the rule never becomes a question
-    about which one to use.
-
-    Raises
-    ------
-    `DefinitionError`
-        If a namespace is mounted on a component, or a resource on a
-        client.
-    """
-    on_client = issubclass(owner, BaseClient)
-
-    if kind == "namespace" and not on_client:
-        raise DefinitionError(
-            f"{owner.__name__}.{name} is declared with @namespace but "
-            f"{owner.__name__} is not a Client; a namespace mounts on a "
-            f"client and a resource mounts on a namespace or resource",
-        )
-    if kind == "resource" and on_client:
-        raise DefinitionError(
-            f"{owner.__name__}.{name} is declared with @resource but "
-            f"{owner.__name__} is a Client; use @namespace for a component "
-            f"reachable directly from the client",
-        )
-
-
 def operation[OwnerT: SyncComponent, **P, T](
     method:     str | OpMethod,
     path:       str                                     = "/",
@@ -607,56 +430,3 @@ def async_operation(
             retry      = retry,
         )
     return cast("AsyncDeclarator", decorate)
-
-
-def namespace[CompT: BaseComponent](
-    path: str | None = None,
-    **statics: object,
-) -> Callable[[Callable[..., CompT]], Mount[CompT]]:
-    """Mount a namespace on a client, at `path`.
-
-    Keyword arguments beyond `path` are static bindings: path parameters
-    fixed at declaration time, which the caller never supplies.
-
-    Parameters
-    ----------
-    path
-        Where to mount, relative to the client's host. `None` uses the
-        component's own `PATH`.
-
-    Examples
-    --------
-    .. code-block:: python
-
-        class Congress(Client):
-            HOST = "https://api.congress.gov"
-
-            @namespace(path="/{version}/bill", version="v3")
-            def bills(self) -> Bills: ...
-    """
-    def decorate(fn: Callable[..., CompT]) -> Mount[CompT]:
-        return Mount(path=path, kind="namespace", fn=fn, statics=statics)
-    return decorate
-
-
-def resource[CompT: BaseComponent](
-    path: str | None = None,
-    **statics: object,
-) -> Callable[[Callable[..., CompT]], Mount[CompT]]:
-    """Mount a resource beneath a namespace or another resource.
-
-    Takes the same arguments as `namespace`. The two differ only in
-    where they are legal, which `check_mount` enforces while the class
-    is being defined.
-
-    Examples
-    --------
-    .. code-block:: python
-
-        class Bills(Namespace[Bill]):
-            @resource(path="/{congress}/{bill_type}/{bill_number}/actions")
-            def actions(self) -> Actions: ...
-    """
-    def decorate(fn: Callable[..., CompT]) -> Mount[CompT]:
-        return Mount(path=path, kind="resource", fn=fn, statics=statics)
-    return decorate
