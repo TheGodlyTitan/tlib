@@ -32,6 +32,7 @@ from .binding import (
     plan_binding,
     type_hints,
 )
+from .clients import BaseClient
 from .runtime import (
     AsyncComponent,
     BaseComponent,
@@ -399,8 +400,6 @@ class Mount[CompT: BaseComponent](Declaration):
         if obj is None:
             return self
 
-        from .client import BaseClient
-
         child = self.resolve_child()
 
         if isinstance(obj, BaseClient):
@@ -458,8 +457,6 @@ def check_mount(kind: str, owner: type[Any], name: str) -> None:
         If a namespace is mounted on a component, or a resource on a
         client.
     """
-    from .client import BaseClient
-
     on_client = issubclass(owner, BaseClient)
 
     if kind == "namespace" and not on_client:

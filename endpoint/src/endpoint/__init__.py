@@ -131,6 +131,10 @@ from .pagination import (
     paginate_async,
     paginate,
 )
+from .clients import (
+    AsyncClient,
+    Client,
+)
 from .components import (
     AsyncNamespace,
     AsyncResource,
@@ -151,10 +155,6 @@ from .runtime import (
     ResponseObserver,
     RequestObserver,
     Runtime,
-)
-from .client import (
-    AsyncClient,
-    Client,
 )
 
 
