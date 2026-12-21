@@ -7,8 +7,6 @@ they came, because neither dataclasses nor `TypedDict` check them.
 """
 from __future__ import annotations
 from typing import (
-    TYPE_CHECKING,
-    get_type_hints,
     is_typeddict,
     NotRequired,
     get_origin,
@@ -22,34 +20,30 @@ from typing import (
 )
 from dataclasses import is_dataclass, MISSING, fields
 from collections.abc import Collection, Mapping
-from datetime import datetime, date, time
 from types import UnionType, NoneType
+from datetime import date, time
 from decimal import Decimal
 from enum import Enum
 from uuid import UUID
 
-from .errors import DefinitionError
+from endpoint.errors import DefinitionError
 
-if TYPE_CHECKING:
-    from dataclasses import Field
+from .mismatch import Mismatch
+from .libraries import adapter_advice
+from .fields import (
+    member_types,
+    wire_name,
+)
 
 
 __all__ = (
-    "OWNING_ADAPTERS",
     "build_dataclass",
-    "adapter_advice",
     "expect_mapping",
     "build_mapping",
     "build_scalar",
-    "member_types",
     "build_items",
     "build_union",
     "build_value",
-    "plain_value",
-    "fill_type",
-    "wire_name",
-    "Mismatch",
-    "SCALARS",
     "PARSED",
 )
 
@@ -57,20 +51,8 @@ __all__ = (
 SCALARS = (str, int, float, bool)
 """Types a JSON scalar already is, passed through without a check."""
 
-
 PARSED = (Decimal, UUID)
 """Types constructed from their text."""
-
-
-OWNING_ADAPTERS: dict[str, str] = {
-    "pydantic": "PydanticAdapter",
-    "msgspec":  "MsgspecAdapter",
-}
-"""The adapter to name for a model from each library not built here."""
-
-
-class Mismatch(ValueError):
-    """A value does not have the shape its declared type needs."""
 
 
 def build_value(value: Any, target: Any, at: str = "$") -> Any:
@@ -249,81 +231,8 @@ def build_scalar(value: Any, kind: type, at: str) -> Any:
     raise Mismatch(f"{at}: cannot build {kind.__name__} from {value!r}")
 
 
-def adapter_advice(kind: type) -> str | None:
-    """Return which adapter a foreign model needs, or `None` if not one."""
-    for base in kind.__mro__:
-        owner = OWNING_ADAPTERS.get(base.__module__.partition(".")[0])
-        if owner is not None:
-            return (
-                f"{kind.__name__}; set ADAPTER = {owner} on the client, or "
-                f"AdapterRegistry to mix model libraries"
-            )
-    return None
-
-
-def member_types(target: Any, kind: type) -> dict[str, Any]:
-    """Return a class's field types, its own type parameters filled in.
-
-    Raises
-    ------
-    `DefinitionError`
-        If an annotation names something not importable at runtime.
-    """
-    try:
-        hints = get_type_hints(kind)
-    except NameError as exc:
-        raise DefinitionError(
-            f"{kind.__qualname__} has a field whose type cannot be resolved "
-            f"at runtime: {exc}",
-        ) from exc
-
-    filled = dict(zip(getattr(kind, "__parameters__", ()), get_args(target)))
-    return {name: fill_type(hint, filled) for name, hint in hints.items()}
-
-
-def fill_type(hint: Any, filled: Mapping[Any, Any]) -> Any:
-    """Return `hint` with each type parameter replaced by its argument."""
-    if isinstance(hint, TypeVar):
-        return filled.get(hint, Any)
-    parameters = getattr(hint, "__parameters__", ())
-    if not parameters or isinstance(hint, type):
-        return hint
-    return hint[tuple(filled.get(name, Any) for name in parameters)]
-
-
 def expect_mapping(value: Any, at: str) -> Mapping[str, Any]:
     """Return `value` if it is an object, or raise `Mismatch`."""
     if isinstance(value, Mapping):
         return value
     raise Mismatch(f"{at}: expected an object, got {type(value).__name__}")
-
-
-def wire_name(spec: Field[Any]) -> str:
-    """Return the key one dataclass field is sent and read under."""
-    return str(spec.metadata.get("alias", spec.name))
-
-
-def plain_value(value: Any) -> Any:
-    """Return one object the `json` module cannot write as one it can.
-
-    Raises
-    ------
-    `TypeError`
-        If nothing here knows the type, as `json` expects of a hook.
-    """
-    if is_dataclass(value) and not isinstance(value, type):
-        items = ((wire_name(f), getattr(value, f.name)) for f in fields(value))
-        return {name: item for name, item in items if item is not None}
-    if isinstance(value, Enum):
-        return value.value
-    if isinstance(value, (date, datetime, time)):
-        return value.isoformat()
-    if isinstance(value, (set, frozenset)):
-        return list(value)
-    if isinstance(value, PARSED):
-        return str(value)
-    advice = adapter_advice(type(value))
-    raise TypeError(
-        f"StdlibAdapter cannot write {advice}" if advice is not None
-        else f"{type(value).__name__} is not JSON serialisable",
-    )

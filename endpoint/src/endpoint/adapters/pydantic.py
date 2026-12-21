@@ -1,0 +1,111 @@
+from __future__ import annotations
+from typing import TYPE_CHECKING
+import json
+
+from endpoint.errors import (
+    ResponseValidationError,
+    ResponseDecodingError,
+    RequestEncodingError,
+)
+
+from .dumping import plain_value
+from .parsing import parse_json
+
+if TYPE_CHECKING:
+    from typing import Any
+
+
+__all__ = (
+    "PydanticAdapter",
+)
+
+
+class PydanticAdapter:
+    """Validates responses into Pydantic v2 models.
+
+    Handles any type a ``TypeAdapter`` accepts, so ``list[Card]`` and
+    ``Page[Card]`` work alongside a plain model. Adapters are cached per
+    target type, since building one is the expensive half.
+
+    Notes
+    -----
+    Requires ``pydantic>=2``, which the framework does not depend on.
+    """
+
+    def __init__(self) -> None:
+        from pydantic import TypeAdapter
+
+        self.type_adapter = TypeAdapter
+        self.cache: dict[Any, Any] = {}
+
+    def adapter_for(self, target: Any) -> Any:
+        """Return the cached ``TypeAdapter`` for one target type."""
+        try:
+            cached = self.cache.get(target)
+        except TypeError:
+            return self.type_adapter(target)
+
+        if cached is None:
+            cached = self.type_adapter(target)
+            self.cache[target] = cached
+        return cached
+
+    def decode(self, content: bytes, target: Any) -> Any:
+        """Return `content` validated against `target`.
+
+        The Pydantic error stays available as ``__cause__``.
+        """
+        if not content:
+            return None
+        if target is None:
+            return parse_json(content)
+
+        from pydantic import ValidationError
+
+        try:
+            return self.adapter_for(target).validate_json(content)
+        except ValidationError as exc:
+            # A located one is a `Json` field: the body itself did parse.
+            if any(
+                error["type"] == "json_invalid" and not error["loc"]
+                for error in exc.errors()
+            ):
+                raise ResponseDecodingError(
+                    f"response body is not valid JSON: {exc}",
+                ) from exc
+            raise ResponseValidationError(
+                f"response does not satisfy {target!r}: {exc}",
+            ) from exc
+
+    def convert(self, value: Any, target: Any) -> Any:
+        """Return plain values validated against `target`."""
+        from pydantic import ValidationError
+
+        try:
+            return self.adapter_for(target).validate_python(value)
+        except ValidationError as exc:
+            raise ResponseValidationError(
+                f"response does not satisfy {target!r}: {exc}",
+            ) from exc
+
+    def encode(self, value: Any) -> bytes:
+        """Return `value` serialised as JSON, by alias where one is set.
+
+        A model's fields holding `None` are omitted. A plain mapping's
+        are kept.
+        """
+        if isinstance(value, bytes):
+            return value
+        try:
+            return json.dumps(value, default=self.dump_model).encode("utf-8")
+        except (TypeError, ValueError) as exc:
+            raise RequestEncodingError(
+                f"cannot serialise {type(value).__name__} as JSON: {exc}",
+            ) from exc
+
+    def dump_model(self, value: Any) -> Any:
+        """Return one object `json` cannot write as plain values."""
+        dump = getattr(value, "model_dump", None)
+        if dump is not None:
+            return dump(mode="json", by_alias=True, exclude_none=True)
+        return plain_value(value)

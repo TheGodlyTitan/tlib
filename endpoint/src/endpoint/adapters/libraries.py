@@ -1,0 +1,58 @@
+from __future__ import annotations
+from typing import get_args, Any
+
+
+__all__ = (
+    "MODEL_LIBRARIES",
+    "OWNING_ADAPTERS",
+    "model_libraries",
+    "value_libraries",
+    "adapter_advice",
+)
+
+
+OWNING_ADAPTERS: dict[str, str] = {
+    "pydantic": "PydanticAdapter",
+    "msgspec":  "MsgspecAdapter",
+}
+"""The adapter to name for a model from each library not built here."""
+
+MODEL_LIBRARIES: frozenset[str] = frozenset(OWNING_ADAPTERS)
+"""Packages whose types only their own adapter can build."""
+
+
+def adapter_advice(kind: type) -> str | None:
+    """Return which adapter a foreign model needs, or `None` if not one."""
+    for base in kind.__mro__:
+        owner = OWNING_ADAPTERS.get(base.__module__.partition(".")[0])
+        if owner is not None:
+            return (
+                f"{kind.__name__}; set ADAPTER = {owner} on the client, or "
+                f"AdapterRegistry to mix model libraries"
+            )
+    return None
+
+
+def model_libraries(target: Any) -> frozenset[str]:
+    """Return which of `MODEL_LIBRARIES` a type is built from.
+
+    Reads class ancestry and type arguments, so it imports nothing.
+    """
+    target = getattr(target, "__value__", target)
+    found  = {
+        base.__module__.partition(".")[0]
+        for base in getattr(target, "__mro__", ())
+    }
+    nested = [model_libraries(argument) for argument in get_args(target)]
+    return MODEL_LIBRARIES.intersection(found).union(*nested)
+
+
+def value_libraries(value: Any) -> frozenset[str]:
+    """Return which of `MODEL_LIBRARIES` a value's own models come from."""
+    if isinstance(value, dict):
+        items = list(value.values())
+    elif isinstance(value, (list, tuple, set, frozenset)):
+        items = list(value)
+    else:
+        return model_libraries(type(value))
+    return frozenset().union(*(value_libraries(item) for item in items))
