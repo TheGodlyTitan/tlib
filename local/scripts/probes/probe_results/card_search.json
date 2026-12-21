@@ -1,0 +1,57 @@
+{
+    "probe": "card_search",
+    "armed_at": "2026-11-28T03:07:41.872567+00:00",
+    "path": "/pokemon/v1/cards",
+    "control": 48186,
+    "questions": {
+        "plain": {
+            "q": "name:Charizard",
+            "asks": "is `q` served at all, in the simplest form that exists",
+            "status": 200,
+            "total_count": 237,
+            "verdict": "filtered -- total_count 237 of 48,186"
+        },
+        "spaced": {
+            "q": "name:Charizard supertype:Pokemon",
+            "asks": "does a two-term AND survive -- httpx sends the space as `+`",
+            "status": 200,
+            "total_count": 235,
+            "verdict": "filtered -- total_count 235 of 48,186"
+        },
+        "exact": {
+            "q": "!supertype:\"Pok\u00e9mon\"",
+            "asks": "does the exact marker parse, in the form an enum renders to",
+            "status": 200,
+            "total_count": 39864,
+            "verdict": "filtered -- total_count 39,864 of 48,186"
+        },
+        "group": {
+            "q": "subtypes:(Basic OR Stage)",
+            "asks": "does the parenthesised OR `any_of` renders to parse",
+            "status": 500,
+            "total_count": null,
+            "verdict": "rejected -- HTTP 500"
+        },
+        "negated": {
+            "q": "-!subtypes:ex",
+            "asks": "does the negated-exact form parse -- `none_of` on an enum needs it",
+            "status": 400,
+            "total_count": null,
+            "verdict": "rejected -- HTTP 400"
+        },
+        "unknown": {
+            "q": "notafield:xyz",
+            "asks": "is an unknown field ignored at full cost, or rejected",
+            "status": 200,
+            "total_count": 0,
+            "verdict": "filtered -- total_count 0 of 48,186"
+        },
+        "fuzzy": {
+            "q": "name:charzard~1",
+            "asks": "is `fuzzy()` parsed, or ignored -- the one helper with no local form",
+            "status": 400,
+            "total_count": null,
+            "verdict": "rejected -- HTTP 400"
+        }
+    }
+}

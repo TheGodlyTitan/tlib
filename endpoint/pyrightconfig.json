@@ -1,0 +1,9 @@
+{
+  "include": ["src", "examples", "typecheck.py"],
+  "extraPaths": ["src", "examples"],
+  "typeCheckingMode": "standard",
+  "pythonVersion": "3.12",
+  "reportMissingImports": false,
+  "reportUnusedCallResult": false,
+  "reportUnusedCoroutine": false
+}

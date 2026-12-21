@@ -1,0 +1,11 @@
+{
+  "id": "srv_004",
+  "owner_account_id": "acc_001",
+  "version": "1.21",
+  "status": "offline",
+  "online_players": 0,
+  "name": "Creative World",
+  "game_mode": "creative",
+  "max_players": 50,
+  "is_public": false
+}

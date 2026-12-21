@@ -1,0 +1,3 @@
+interface:
+  display_name: "Extend a search operator"
+  short_description: "Align typed filters, remote search and SQLite queries"

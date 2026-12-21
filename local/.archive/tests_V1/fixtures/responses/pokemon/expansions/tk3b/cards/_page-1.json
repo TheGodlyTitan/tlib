@@ -1,0 +1,1158 @@
+{
+  "endpoint": "/pokemon/v1/en/expansions/tk3b/cards",
+  "params": {
+    "page": 1,
+    "page_size": 100,
+    "language": "en"
+  },
+  "captured": "2026-11-12",
+  "status": 200,
+  "cache_key": "pokemon/expansions%2Ftk3b%2Fcards?language=en&page=1&page_size=100",
+  "payload": {
+    "data": [
+      {
+        "id": "tk3b-1",
+        "name": "Geodude",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Fighting"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Fighting"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Stone Throw",
+            "text": "Choose 2 of your opponent's Benched Pokémon. This attack does 10 damage to each of them. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+            "damage": null
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Grass",
+            "value": "+10"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Lightning",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "1",
+        "printed_number": "1/11",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "●",
+        "artist": "Ken Sugimori",
+        "national_pokedex_numbers": [
+          74
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk3b-1/small",
+            "medium": "https://images.scrydex.com/pokemon/tk3b-1/medium",
+            "large": "https://images.scrydex.com/pokemon/tk3b-1/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk3b",
+          "name": "DP Trainer Kit Lucario",
+          "series": "Diamond & Pearl",
+          "code": null,
+          "total": 11,
+          "printed_total": 11,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2007/09/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk3b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk3b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 1,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "85691",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk3b-1/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk3b-2",
+        "name": "Graveler",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Fighting"
+        ],
+        "hp": "90",
+        "evolves_from": [
+          "Geodude"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Fighting",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Rock Cannon",
+            "text": "Flip a coin until you get tails. This attack does 30 damage times the number of heads.",
+            "damage": "30×"
+          },
+          {
+            "cost": [
+              "Fighting",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Rock Slide",
+            "text": "Does 10 damage to 2 of your opponent's Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+            "damage": "40"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Grass",
+            "value": "+20"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Lightning",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 3,
+        "rules": [],
+        "number": "2",
+        "printed_number": "2/11",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "●",
+        "artist": "Mitsuhiro Arita",
+        "national_pokedex_numbers": [
+          75
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk3b-2/small",
+            "medium": "https://images.scrydex.com/pokemon/tk3b-2/medium",
+            "large": "https://images.scrydex.com/pokemon/tk3b-2/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk3b",
+          "name": "DP Trainer Kit Lucario",
+          "series": "Diamond & Pearl",
+          "code": null,
+          "total": 11,
+          "printed_total": 11,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2007/09/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk3b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk3b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 2,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "85893",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk3b-2/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk3b-3",
+        "name": "Lucario",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Fighting"
+        ],
+        "hp": "90",
+        "evolves_from": [
+          "Riolu"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Feint",
+            "text": "This attack's damage isn't affected by Resistance.",
+            "damage": "30"
+          },
+          {
+            "cost": [
+              "Fighting",
+              "Fighting"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Aura Sphere",
+            "text": "Does 20 damage to 1 of your opponent's Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+            "damage": "40"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Psychic",
+            "value": "+20"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "3",
+        "printed_number": "3/11",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "●",
+        "artist": "Kent Kanetsuna",
+        "national_pokedex_numbers": [
+          448
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk3b-3/small",
+            "medium": "https://images.scrydex.com/pokemon/tk3b-3/medium",
+            "large": "https://images.scrydex.com/pokemon/tk3b-3/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk3b",
+          "name": "DP Trainer Kit Lucario",
+          "series": "Diamond & Pearl",
+          "code": null,
+          "total": 11,
+          "printed_total": 11,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2007/09/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk3b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk3b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 3,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "86875",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk3b-3/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk3b-4",
+        "name": "Machoke",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Fighting"
+        ],
+        "hp": "80",
+        "evolves_from": [
+          "Machop"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Fighting",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Karate Chop",
+            "text": "Does 40 minus 10 damage for each damage counter on Machoke.",
+            "damage": "40-"
+          },
+          {
+            "cost": [
+              "Fighting",
+              "Fighting",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Seismic Toss",
+            "text": null,
+            "damage": "60"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Psychic",
+            "value": "+20"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "4",
+        "printed_number": "4/11",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "●",
+        "artist": "Kouki Saitou",
+        "national_pokedex_numbers": [
+          67
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk3b-4/small",
+            "medium": "https://images.scrydex.com/pokemon/tk3b-4/medium",
+            "large": "https://images.scrydex.com/pokemon/tk3b-4/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk3b",
+          "name": "DP Trainer Kit Lucario",
+          "series": "Diamond & Pearl",
+          "code": null,
+          "total": 11,
+          "printed_total": 11,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2007/09/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk3b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk3b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 4,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "86982",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk3b-4/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk3b-5",
+        "name": "Machop",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Fighting"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Fighting"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Low Kick",
+            "text": null,
+            "damage": "20"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Psychic",
+            "value": "+10"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "5",
+        "printed_number": "5/11",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "●",
+        "artist": "Atsuko Nishida",
+        "national_pokedex_numbers": [
+          66
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk3b-5/small",
+            "medium": "https://images.scrydex.com/pokemon/tk3b-5/medium",
+            "large": "https://images.scrydex.com/pokemon/tk3b-5/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk3b",
+          "name": "DP Trainer Kit Lucario",
+          "series": "Diamond & Pearl",
+          "code": null,
+          "total": 11,
+          "printed_total": 11,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2007/09/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk3b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk3b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 5,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "86996",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk3b-5/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk3b-6",
+        "name": "Riolu",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Fighting"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Fighting"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Wild Kick",
+            "text": "Flip a coin. If tails, this attack does nothing.",
+            "damage": "30"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Psychic",
+            "value": "+10"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "6",
+        "printed_number": "6/11",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "●",
+        "artist": "Ken Sugimori",
+        "national_pokedex_numbers": [
+          447
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk3b-6/small",
+            "medium": "https://images.scrydex.com/pokemon/tk3b-6/medium",
+            "large": "https://images.scrydex.com/pokemon/tk3b-6/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk3b",
+          "name": "DP Trainer Kit Lucario",
+          "series": "Diamond & Pearl",
+          "code": null,
+          "total": 11,
+          "printed_total": 11,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2007/09/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk3b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk3b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 6,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "88753",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk3b-6/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk3b-7",
+        "name": "Starly",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Colorless"
+        ],
+        "hp": "50",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Gust",
+            "text": null,
+            "damage": "10"
+          },
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Quick Attack",
+            "text": "Flip a coin. If heads, this attack does 10 damage plus 20 more damage.",
+            "damage": "10+"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Lightning",
+            "value": "+10"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Fighting",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "7",
+        "printed_number": "7/11",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "●",
+        "artist": "Ken Sugimori",
+        "national_pokedex_numbers": [
+          396
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk3b-7/small",
+            "medium": "https://images.scrydex.com/pokemon/tk3b-7/medium",
+            "large": "https://images.scrydex.com/pokemon/tk3b-7/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk3b",
+          "name": "DP Trainer Kit Lucario",
+          "series": "Diamond & Pearl",
+          "code": null,
+          "total": 11,
+          "printed_total": 11,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2007/09/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk3b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk3b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 7,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "89522",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk3b-7/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk3b-8",
+        "name": "Energy Search",
+        "supertype": "Trainer",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [
+          "Search your deck for a basic Energy card, show it to your opponent, and put it into your hand. Shuffle your deck afterward."
+        ],
+        "number": "8",
+        "printed_number": "8/11",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "●",
+        "artist": "Kai Ishikawa",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk3b-8/small",
+            "medium": "https://images.scrydex.com/pokemon/tk3b-8/medium",
+            "large": "https://images.scrydex.com/pokemon/tk3b-8/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk3b",
+          "name": "DP Trainer Kit Lucario",
+          "series": "Diamond & Pearl",
+          "code": null,
+          "total": 11,
+          "printed_total": 11,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2007/09/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk3b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk3b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 8,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "85247",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk3b-8/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk3b-9",
+        "name": "Potion",
+        "supertype": "Trainer",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [
+          "Remove 2 damage counters from 1 of your Pokémon (remove 1 damage counter if that Pokémon has only 1)."
+        ],
+        "number": "9",
+        "printed_number": "9/11",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "●",
+        "artist": "Shin-ichi Yoshikawa",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk3b-9/small",
+            "medium": "https://images.scrydex.com/pokemon/tk3b-9/medium",
+            "large": "https://images.scrydex.com/pokemon/tk3b-9/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk3b",
+          "name": "DP Trainer Kit Lucario",
+          "series": "Diamond & Pearl",
+          "code": null,
+          "total": 11,
+          "printed_total": 11,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2007/09/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk3b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk3b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 9,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "88345",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk3b-9/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk3b-10",
+        "name": "Quick Ball",
+        "supertype": "Trainer",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [
+          "Reveal cards from your deck until you reveal a Pokémon. Show that Pokémon to your opponent and put it into your hand. Shuffle the other revealed cards back into your deck. (If you don't reveal a Pokémon, shuffle all the revealed cards back into your deck.)"
+        ],
+        "number": "10",
+        "printed_number": "10/11",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "●",
+        "artist": "Ryo Ueda",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk3b-10/small",
+            "medium": "https://images.scrydex.com/pokemon/tk3b-10/medium",
+            "large": "https://images.scrydex.com/pokemon/tk3b-10/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk3b",
+          "name": "DP Trainer Kit Lucario",
+          "series": "Diamond & Pearl",
+          "code": null,
+          "total": 11,
+          "printed_total": 11,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2007/09/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk3b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk3b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 10,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "88478",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk3b-10/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk3b-11",
+        "name": "Fighting Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "11",
+        "printed_number": "11/11",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "●",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk3b-11/small",
+            "medium": "https://images.scrydex.com/pokemon/tk3b-11/medium",
+            "large": "https://images.scrydex.com/pokemon/tk3b-11/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk3b",
+          "name": "DP Trainer Kit Lucario",
+          "series": "Diamond & Pearl",
+          "code": null,
+          "total": 11,
+          "printed_total": 11,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2007/09/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk3b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk3b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 11,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "85443",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk3b-11/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      }
+    ],
+    "page": 1,
+    "page_size": 100,
+    "count": 11,
+    "total_count": 11
+  }
+}

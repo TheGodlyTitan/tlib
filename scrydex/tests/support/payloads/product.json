@@ -1,0 +1,54 @@
+{
+  "id": "me1-s1",
+  "name": "Mega Evolution Booster Pack",
+  "type": "Booster Pack",
+  "description": "Mega Evolve Your Strength to the Next Stage!\nStriving to become stronger, Pok\u00e9mon of all types are putting everything on the line to become Mega Evolution Pok\u00e9mon ex! Harness the strong aura of Mega Lucario ex, embrace the overflowing power of Mega Gardevoir ex, and team up with more of these powerful Pok\u00e9mon that boast devastating attacks and massive HP. But consider your strategy carefully\u2014extra power brings extra risks! Choose your Pok\u00e9mon partners and prepare for the biggest battles you\u2019ve ever seen in the Pok\u00e9mon TCG: Mega Evolution expansion!\n\nEach pack contains 10 cards.",
+  "images": [
+    {
+      "type": "front",
+      "small": "https://images.scrydex.com/pokemon/me1-s1/small",
+      "medium": "https://images.scrydex.com/pokemon/me1-s1/medium",
+      "large": "https://images.scrydex.com/pokemon/me1-s1/large"
+    }
+  ],
+  "expansion": {
+    "id": "me1",
+    "name": "Mega Evolution",
+    "series": "Mega Evolution",
+    "code": "MEG",
+    "total": 188,
+    "printed_total": 132,
+    "language": "English",
+    "language_code": "EN",
+    "release_date": "2025/09/26",
+    "is_online_only": false
+  },
+  "expansion_sort_order": 1,
+  "variants": [
+    {
+      "name": "normal",
+      "prices": [
+        {
+          "condition": "U",
+          "is_perfect": false,
+          "is_signed": false,
+          "is_error": false,
+          "type": "raw",
+          "low": 7.39,
+          "market": 7.13,
+          "currency": "USD",
+          "trends": {
+            "days_1": {
+              "price_change": 0.25,
+              "percent_change": 3.63
+            },
+            "days_7": {
+              "price_change": -0.76,
+              "percent_change": -9.63
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

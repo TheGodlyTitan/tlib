@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "INVALID_REQUEST",
+    "message": "The request could not be processed.",
+    "request_id": "req_400"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "UNAUTHENTICATED",
+    "message": "A valid bearer token is required.",
+    "request_id": "req_401"
+  }
+}

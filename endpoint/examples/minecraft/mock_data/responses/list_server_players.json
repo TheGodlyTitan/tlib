@@ -1,0 +1,24 @@
+{
+  "data": [
+    {
+      "id": "plr_001",
+      "account_id": "acc_001",
+      "server_id": "srv_001",
+      "world_id": "wld_001",
+      "username": "OakBuilder",
+      "online": true
+    },
+    {
+      "id": "plr_002",
+      "account_id": "acc_002",
+      "server_id": "srv_001",
+      "world_id": "wld_001",
+      "username": "CaveExplorer",
+      "online": true
+    }
+  ],
+  "pagination": {
+    "has_more": false,
+    "next_cursor": null
+  }
+}

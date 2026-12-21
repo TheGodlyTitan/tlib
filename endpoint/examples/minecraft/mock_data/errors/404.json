@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "SERVER_NOT_FOUND",
+    "message": "The requested server does not exist.",
+    "request_id": "req_404"
+  }
+}

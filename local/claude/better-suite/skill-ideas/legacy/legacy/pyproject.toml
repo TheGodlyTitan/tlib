@@ -1,0 +1,144 @@
+[project]
+name = "scrydex.py"
+version = "1.0.0"
+description = "Unofficial asynchronous Python SDK for the Scrydex API"
+readme = "README.md"
+authors = [
+  {name = "DevTommy"},
+]
+# PEP 639. The table form and the "License ::" classifier are both
+# deprecated by setuptools, which is what raised them at build time.
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+keywords = [
+  "scrydex",
+  "pokemon",
+  "tcg",
+  "trading-cards",
+  "api",
+  "sdk",
+  "async",
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Framework :: AsyncIO",
+  "Framework :: Pydantic :: 2",
+  "Topic :: Games/Entertainment",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Typing :: Typed",
+]
+dependencies = [
+  "aiosqlite>=0.21.0",
+  "httpx>=0.24.0",
+  "pydantic>=2.0.0",
+]
+
+[project.optional-dependencies]
+# Development only, and none of it is imported by the package. The three
+# runtime dependencies above are still three.
+dev = [
+  "pytest>=8.0",
+  "pytest-asyncio>=1.5",
+  "pytest-cov>=5.0",
+  "ruff>=0.14",
+  "mypy>=1.13",
+]
+
+[build-system]
+# >=77 for the PEP 639 license expression above.
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project.urls]
+Homepage = "https://github.com/TheGodlyTitan/scrydex.py"
+Repository = "https://github.com/TheGodlyTitan/scrydex.py"
+Documentation = "https://github.com/TheGodlyTitan/scrydex.py#readme"
+Issues = "https://github.com/TheGodlyTitan/scrydex.py/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+# PEP 561. The Typing :: Typed classifier is a claim that a caller's own
+# type checker can see these annotations, and without the marker it cannot.
+[tool.setuptools.package-data]
+scrydex = ["py.typed"]
+
+[tool.pytest.ini_options]
+# `tests`, so a bare `pytest` is the whole suite. The split is the
+# directory and nothing else: `pytest tests/unit` is the free group and
+# `pytest tests/integration` is the live one. Spending nothing is said
+# out loud by naming `tests/unit`, not by a flag that has to be
+# remembered -- and the live group skips itself with no credentials in
+# the environment, so a bare `pytest` in CI or a fresh clone is still
+# free. See tests/README.md for the three commands.
+testpaths = ["tests"]
+# "src" so the suite runs from a clone with nothing installed: the package
+# is read out of src/ rather than off site-packages, so a contributor
+# reaches `pytest` without an install step. "tests" so
+# `from support.fakes import ...` resolves: without the second entry a
+# bare pytest raises `ModuleNotFoundError: No module named 'support'`.
+pythonpath = ["src", "tests"]
+asyncio_mode = "auto"
+# Required, not optional: pytest-asyncio 1.5.0 emits a
+# PytestDeprecationWarning on every run while this is unset, and "function"
+# is the value it says it will default to. The one fixture that needs a
+# session loop -- the integration client -- opts out at its own decorator.
+asyncio_default_fixture_loop_scope = "function"
+# `--import-mode=importlib` is safe now that no test module imports another:
+# the four that did read `support/` instead, and nothing under `tests/`
+# relies on a test file being importable by name. It is also what lets the
+# mirrored layout carry two files of the same basename.
+addopts = "--strict-markers --strict-config --import-mode=importlib -ra"
+xfail_strict = true
+markers = [
+  "integration: calls the live Scrydex API, costs money, needs credentials",
+  "credits(n): the credits one integration test declares it spends. The ledger fails the test if more were sent, and --credits N refuses the session at collection if the declarations exceed N.",
+]
+
+[tool.ruff]
+# ruff's own default is a moving target across its minor releases, so the
+# selection is pinned here: a push should not start failing because the
+# linter grew an opinion.
+line-length = 88
+# The floor is the oldest interpreter the suite passes on, not the newest
+# release (v4/007 retired D-8's "newest stable" policy). The two tool
+# versions below are the same promise read by a linter and a type checker:
+# they are not independent choices, so if the floor moves, all three move
+# together, and CI's matrix proves the ends.
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F"]
+
+[tool.ruff.lint.per-file-ignores]
+# The facades are re-exports and nothing else — architecture.md requires
+# `from scrydex.pokemon import *` to be the whole game — so the star
+# import there is the design rather than a shortcut. tests/test_surface.py
+# is what holds them to it.
+"src/scrydex/**/__init__.py" = ["F403", "F405"]
+
+[tool.coverage.run]
+# The package as it is imported, which `pythonpath` above means
+# is the one under src/. Branch coverage is on because the gaps worth
+# finding here are untaken branches -- a `refresh=True` path nothing
+# exercises reads as covered by line count alone.
+source = ["src/scrydex"]
+branch = true
+
+[tool.coverage.report]
+# Every module has a `TYPE_CHECKING` block and none of their bodies run,
+# so counting them as missed would be noise rather than a gap.
+exclude_also = ['if TYPE_CHECKING:']
+
+[tool.mypy]
+files = ["src/scrydex"]
+python_version = "3.12"
+ignore_missing_imports = true

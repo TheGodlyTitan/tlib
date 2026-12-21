@@ -1,0 +1,2981 @@
+{
+  "endpoint": "/pokemon/v1/en/expansions/tk7b/cards",
+  "params": {
+    "page": 1,
+    "page_size": 100,
+    "language": "en"
+  },
+  "captured": "2026-11-12",
+  "status": 200,
+  "cache_key": "pokemon/expansions%2Ftk7b%2Fcards?language=en&page=1&page_size=100",
+  "payload": {
+    "data": [
+      {
+        "id": "tk7b-1",
+        "name": "Fletchling",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Colorless"
+        ],
+        "hp": "50",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Me First",
+            "text": "Draw a card.",
+            "damage": null
+          },
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Peck",
+            "text": null,
+            "damage": "20"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Lightning",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Fighting",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "1",
+        "printed_number": "1/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "5ban Graphics",
+        "national_pokedex_numbers": [
+          661
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk7b-1/small",
+            "medium": "https://images.scrydex.com/pokemon/tk7b-1/medium",
+            "large": "https://images.scrydex.com/pokemon/tk7b-1/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk7b",
+          "name": "XY Trainer Kit Bisharp",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/11/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk7b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk7b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 1,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98147",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk7b-1/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk7b-2",
+        "name": "Metal Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "2",
+        "printed_number": "2/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk7b-2/small",
+            "medium": "https://images.scrydex.com/pokemon/tk7b-2/medium",
+            "large": "https://images.scrydex.com/pokemon/tk7b-2/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk7b",
+          "name": "XY Trainer Kit Bisharp",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/11/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk7b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk7b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 2,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98148",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk7b-2/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk7b-3",
+        "name": "Metal Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "3",
+        "printed_number": "3/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk7b-3/small",
+            "medium": "https://images.scrydex.com/pokemon/tk7b-3/medium",
+            "large": "https://images.scrydex.com/pokemon/tk7b-3/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk7b",
+          "name": "XY Trainer Kit Bisharp",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/11/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk7b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk7b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 3,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98149",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk7b-3/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk7b-4",
+        "name": "Vigoroth",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Colorless"
+        ],
+        "hp": "90",
+        "evolves_from": [
+          "Slakoth"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Scratch",
+            "text": null,
+            "damage": "20"
+          },
+          {
+            "cost": [
+              "Colorless",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Reckless Charge",
+            "text": "Flip a coin. If tails, this Pokémon does 20 damage to itself.",
+            "damage": "70"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "4",
+        "printed_number": "4/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Suwama Chiaki",
+        "national_pokedex_numbers": [
+          288
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk7b-4/small",
+            "medium": "https://images.scrydex.com/pokemon/tk7b-4/medium",
+            "large": "https://images.scrydex.com/pokemon/tk7b-4/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk7b",
+          "name": "XY Trainer Kit Bisharp",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/11/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk7b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk7b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 4,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98159",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk7b-4/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk7b-5",
+        "name": "Metal Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "5",
+        "printed_number": "5/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk7b-5/small",
+            "medium": "https://images.scrydex.com/pokemon/tk7b-5/medium",
+            "large": "https://images.scrydex.com/pokemon/tk7b-5/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk7b",
+          "name": "XY Trainer Kit Bisharp",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/11/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk7b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk7b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 5,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98150",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk7b-5/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk7b-6",
+        "name": "Metal Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "6",
+        "printed_number": "6/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk7b-6/small",
+            "medium": "https://images.scrydex.com/pokemon/tk7b-6/medium",
+            "large": "https://images.scrydex.com/pokemon/tk7b-6/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk7b",
+          "name": "XY Trainer Kit Bisharp",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/11/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk7b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk7b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 6,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98151",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk7b-6/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk7b-7",
+        "name": "Metal Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "7",
+        "printed_number": "7/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk7b-7/small",
+            "medium": "https://images.scrydex.com/pokemon/tk7b-7/medium",
+            "large": "https://images.scrydex.com/pokemon/tk7b-7/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk7b",
+          "name": "XY Trainer Kit Bisharp",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/11/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk7b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk7b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 7,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98152",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk7b-7/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk7b-8",
+        "name": "Metal Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "8",
+        "printed_number": "8/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk7b-8/small",
+            "medium": "https://images.scrydex.com/pokemon/tk7b-8/medium",
+            "large": "https://images.scrydex.com/pokemon/tk7b-8/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk7b",
+          "name": "XY Trainer Kit Bisharp",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/11/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk7b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk7b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 8,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98153",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk7b-8/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk7b-9",
+        "name": "Metal Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "9",
+        "printed_number": "9/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk7b-9/small",
+            "medium": "https://images.scrydex.com/pokemon/tk7b-9/medium",
+            "large": "https://images.scrydex.com/pokemon/tk7b-9/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk7b",
+          "name": "XY Trainer Kit Bisharp",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/11/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk7b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk7b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 9,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98154",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk7b-9/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk7b-10",
+        "name": "Metal Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "10",
+        "printed_number": "10/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk7b-10/small",
+            "medium": "https://images.scrydex.com/pokemon/tk7b-10/medium",
+            "large": "https://images.scrydex.com/pokemon/tk7b-10/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk7b",
+          "name": "XY Trainer Kit Bisharp",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/11/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk7b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk7b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 10,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98155",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk7b-10/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk7b-11",
+        "name": "Honedge",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Metal"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Metal"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Pierce",
+            "text": null,
+            "damage": "10"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fire",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Psychic",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "11",
+        "printed_number": "11/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "5ban Graphics",
+        "national_pokedex_numbers": [
+          679
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk7b-11/small",
+            "medium": "https://images.scrydex.com/pokemon/tk7b-11/medium",
+            "large": "https://images.scrydex.com/pokemon/tk7b-11/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk7b",
+          "name": "XY Trainer Kit Bisharp",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/11/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk7b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk7b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 11,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98160",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk7b-11/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk7b-12",
+        "name": "Bidoof",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Colorless"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Hyper Fang",
+            "text": "Flip a coin. If tails, this attack does nothing.",
+            "damage": "40"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 3,
+        "rules": [],
+        "number": "12",
+        "printed_number": "12/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Kagemaru Himeno",
+        "national_pokedex_numbers": [
+          399
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk7b-12/small",
+            "medium": "https://images.scrydex.com/pokemon/tk7b-12/medium",
+            "large": "https://images.scrydex.com/pokemon/tk7b-12/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk7b",
+          "name": "XY Trainer Kit Bisharp",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/11/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk7b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk7b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 12,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98161",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk7b-12/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk7b-13",
+        "name": "Pawniard",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Metal"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Metal"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Pierce",
+            "text": null,
+            "damage": "10"
+          },
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Cut",
+            "text": null,
+            "damage": "20"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fire",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Psychic",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "13",
+        "printed_number": "13/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Kouki Saitou",
+        "national_pokedex_numbers": [
+          624
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk7b-13/small",
+            "medium": "https://images.scrydex.com/pokemon/tk7b-13/medium",
+            "large": "https://images.scrydex.com/pokemon/tk7b-13/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk7b",
+          "name": "XY Trainer Kit Bisharp",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/11/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk7b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk7b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 13,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98162",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk7b-13/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk7b-14",
+        "name": "Doublade",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Metal"
+        ],
+        "hp": "80",
+        "evolves_from": [
+          "Honedge"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Metal",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Dual Blades",
+            "text": "Flip 2 coins. This attack does 30 damage times the number of heads.",
+            "damage": "30×"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fire",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Psychic",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "14",
+        "printed_number": "14/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "5ban Graphics",
+        "national_pokedex_numbers": [
+          680
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk7b-14/small",
+            "medium": "https://images.scrydex.com/pokemon/tk7b-14/medium",
+            "large": "https://images.scrydex.com/pokemon/tk7b-14/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk7b",
+          "name": "XY Trainer Kit Bisharp",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/11/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk7b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk7b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 14,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98163",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk7b-14/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk7b-15",
+        "name": "Slakoth",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Colorless"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Big Yawn",
+            "text": "Both Active Pokémon are now Asleep.",
+            "damage": null
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 3,
+        "rules": [],
+        "number": "15",
+        "printed_number": "15/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Midori Harada",
+        "national_pokedex_numbers": [
+          287
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk7b-15/small",
+            "medium": "https://images.scrydex.com/pokemon/tk7b-15/medium",
+            "large": "https://images.scrydex.com/pokemon/tk7b-15/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk7b",
+          "name": "XY Trainer Kit Bisharp",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/11/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk7b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk7b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 15,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98164",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk7b-15/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk7b-16",
+        "name": "Bisharp",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Metal"
+        ],
+        "hp": "90",
+        "evolves_from": [
+          "Pawniard"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Metal"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Wicked Jab",
+            "text": "Flip a coin. If heads, your opponent's Active Pokémon is now Paralyzed.",
+            "damage": "20"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fire",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Psychic",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "16",
+        "printed_number": "16/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Kagemaru Himeno",
+        "national_pokedex_numbers": [
+          625
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk7b-16/small",
+            "medium": "https://images.scrydex.com/pokemon/tk7b-16/medium",
+            "large": "https://images.scrydex.com/pokemon/tk7b-16/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk7b",
+          "name": "XY Trainer Kit Bisharp",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/11/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk7b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk7b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 16,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98165",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk7b-16/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk7b-17",
+        "name": "Patrat",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Colorless"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Safety Check",
+            "text": "Look at 1 of your face-down Prize cards.",
+            "damage": null
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "17",
+        "printed_number": "17/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Kyoko Umemoto",
+        "national_pokedex_numbers": [
+          504
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk7b-17/small",
+            "medium": "https://images.scrydex.com/pokemon/tk7b-17/medium",
+            "large": "https://images.scrydex.com/pokemon/tk7b-17/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk7b",
+          "name": "XY Trainer Kit Bisharp",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/11/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk7b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk7b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 17,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98166",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk7b-17/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk7b-18",
+        "name": "Metal Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "18",
+        "printed_number": "18/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk7b-18/small",
+            "medium": "https://images.scrydex.com/pokemon/tk7b-18/medium",
+            "large": "https://images.scrydex.com/pokemon/tk7b-18/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk7b",
+          "name": "XY Trainer Kit Bisharp",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/11/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk7b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk7b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 18,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98156",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk7b-18/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk7b-19",
+        "name": "Tierno",
+        "supertype": "Trainer",
+        "subtypes": [
+          "Supporter"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [
+          "Draw 3 cards.",
+          "You may play only 1 Supporter card during your turn (before your attack)."
+        ],
+        "number": "19",
+        "printed_number": "19/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Ken Sugimori",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk7b-19/small",
+            "medium": "https://images.scrydex.com/pokemon/tk7b-19/medium",
+            "large": "https://images.scrydex.com/pokemon/tk7b-19/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk7b",
+          "name": "XY Trainer Kit Bisharp",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/11/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk7b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk7b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 19,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98167",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk7b-19/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk7b-20",
+        "name": "Trevor",
+        "supertype": "Trainer",
+        "subtypes": [
+          "Supporter"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [
+          "Search your deck for a Pokémon, reveal it, and put it into your hand. Shuffle your deck afterward.",
+          "You may play only 1 Supporter card during your turn (before your attack)."
+        ],
+        "number": "20",
+        "printed_number": "20/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Ken Sugimori",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk7b-20/small",
+            "medium": "https://images.scrydex.com/pokemon/tk7b-20/medium",
+            "large": "https://images.scrydex.com/pokemon/tk7b-20/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk7b",
+          "name": "XY Trainer Kit Bisharp",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/11/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk7b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk7b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 20,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98168",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk7b-20/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk7b-21",
+        "name": "Pawniard",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Metal"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Metal"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Pierce",
+            "text": null,
+            "damage": "10"
+          },
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Cut",
+            "text": null,
+            "damage": "20"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fire",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Psychic",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "21",
+        "printed_number": "21/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Kouki Saitou",
+        "national_pokedex_numbers": [
+          624
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk7b-21/small",
+            "medium": "https://images.scrydex.com/pokemon/tk7b-21/medium",
+            "large": "https://images.scrydex.com/pokemon/tk7b-21/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk7b",
+          "name": "XY Trainer Kit Bisharp",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/11/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk7b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk7b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 21,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98169",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk7b-21/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk7b-22",
+        "name": "Metal Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "22",
+        "printed_number": "22/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk7b-22/small",
+            "medium": "https://images.scrydex.com/pokemon/tk7b-22/medium",
+            "large": "https://images.scrydex.com/pokemon/tk7b-22/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk7b",
+          "name": "XY Trainer Kit Bisharp",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/11/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk7b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk7b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 22,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98157",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk7b-22/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk7b-23",
+        "name": "Doublade",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Metal"
+        ],
+        "hp": "80",
+        "evolves_from": [
+          "Honedge"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Metal",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Dual Blades",
+            "text": "Flip 2 coins. This attack does 30 damage times the number of heads.",
+            "damage": "30×"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fire",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Psychic",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "23",
+        "printed_number": "23/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "5ban Graphics",
+        "national_pokedex_numbers": [
+          680
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk7b-23/small",
+            "medium": "https://images.scrydex.com/pokemon/tk7b-23/medium",
+            "large": "https://images.scrydex.com/pokemon/tk7b-23/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk7b",
+          "name": "XY Trainer Kit Bisharp",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/11/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk7b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk7b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 23,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98170",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk7b-23/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk7b-24",
+        "name": "Metal Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "24",
+        "printed_number": "24/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk7b-24/small",
+            "medium": "https://images.scrydex.com/pokemon/tk7b-24/medium",
+            "large": "https://images.scrydex.com/pokemon/tk7b-24/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk7b",
+          "name": "XY Trainer Kit Bisharp",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/11/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk7b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk7b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 24,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98158",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk7b-24/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk7b-25",
+        "name": "Potion",
+        "supertype": "Trainer",
+        "subtypes": [
+          "Item"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [
+          "Heal 30 damage from 1 of your Pokémon.",
+          "You may play as many Item cards as you like during your turn (before your attack)."
+        ],
+        "number": "25",
+        "printed_number": "25/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "5ban Graphics",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk7b-25/small",
+            "medium": "https://images.scrydex.com/pokemon/tk7b-25/medium",
+            "large": "https://images.scrydex.com/pokemon/tk7b-25/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk7b",
+          "name": "XY Trainer Kit Bisharp",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/11/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk7b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk7b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 25,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98171",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk7b-25/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk7b-26",
+        "name": "Slakoth",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Colorless"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Big Yawn",
+            "text": "Both Active Pokémon are now Asleep.",
+            "damage": null
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 3,
+        "rules": [],
+        "number": "26",
+        "printed_number": "26/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Midori Harada",
+        "national_pokedex_numbers": [
+          287
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk7b-26/small",
+            "medium": "https://images.scrydex.com/pokemon/tk7b-26/medium",
+            "large": "https://images.scrydex.com/pokemon/tk7b-26/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk7b",
+          "name": "XY Trainer Kit Bisharp",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/11/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk7b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk7b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 26,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98173",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk7b-26/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk7b-27",
+        "name": "Honedge",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Metal"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Metal"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Pierce",
+            "text": null,
+            "damage": "10"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fire",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Psychic",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "27",
+        "printed_number": "27/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "5ban Graphics",
+        "national_pokedex_numbers": [
+          679
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk7b-27/small",
+            "medium": "https://images.scrydex.com/pokemon/tk7b-27/medium",
+            "large": "https://images.scrydex.com/pokemon/tk7b-27/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk7b",
+          "name": "XY Trainer Kit Bisharp",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/11/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk7b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk7b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 27,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98174",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk7b-27/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk7b-28",
+        "name": "Vigoroth",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Colorless"
+        ],
+        "hp": "90",
+        "evolves_from": [
+          "Slakoth"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Scratch",
+            "text": null,
+            "damage": "20"
+          },
+          {
+            "cost": [
+              "Colorless",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Reckless Charge",
+            "text": "Flip a coin. If tails, this Pokémon does 20 damage to itself.",
+            "damage": "70"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "28",
+        "printed_number": "28/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Suwama Chiaki",
+        "national_pokedex_numbers": [
+          288
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk7b-28/small",
+            "medium": "https://images.scrydex.com/pokemon/tk7b-28/medium",
+            "large": "https://images.scrydex.com/pokemon/tk7b-28/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk7b",
+          "name": "XY Trainer Kit Bisharp",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/11/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk7b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk7b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 28,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98175",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk7b-28/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk7b-29",
+        "name": "Potion",
+        "supertype": "Trainer",
+        "subtypes": [
+          "Item"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [
+          "Heal 30 damage from 1 of your Pokémon.",
+          "You may play as many Item cards as you like during your turn (before your attack)."
+        ],
+        "number": "29",
+        "printed_number": "29/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "5ban Graphics",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk7b-29/small",
+            "medium": "https://images.scrydex.com/pokemon/tk7b-29/medium",
+            "large": "https://images.scrydex.com/pokemon/tk7b-29/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk7b",
+          "name": "XY Trainer Kit Bisharp",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/11/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk7b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk7b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 29,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98172",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk7b-29/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk7b-30",
+        "name": "Bisharp",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Metal"
+        ],
+        "hp": "90",
+        "evolves_from": [
+          "Pawniard"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Metal"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Wicked Jab",
+            "text": "Flip a coin. If heads, your opponent's Active Pokémon is now Paralyzed.",
+            "damage": "20"
+          },
+          {
+            "cost": [
+              "Metal",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Metal Claw",
+            "text": null,
+            "damage": "70"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fire",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Psychic",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "30",
+        "printed_number": "30/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Kagemaru Himeno",
+        "national_pokedex_numbers": [
+          625
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk7b-30/small",
+            "medium": "https://images.scrydex.com/pokemon/tk7b-30/medium",
+            "large": "https://images.scrydex.com/pokemon/tk7b-30/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk7b",
+          "name": "XY Trainer Kit Bisharp",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/11/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk7b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk7b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 30,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98176",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk7b-30/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      }
+    ],
+    "page": 1,
+    "page_size": 100,
+    "count": 30,
+    "total_count": 30
+  }
+}

@@ -1,0 +1,3412 @@
+{
+  "endpoint": "/pokemon/v1/en/expansions/swsh10tg/cards",
+  "params": {
+    "page": 1,
+    "page_size": 100,
+    "language": "en"
+  },
+  "captured": "2026-11-12",
+  "status": 200,
+  "cache_key": "pokemon/expansions%2Fswsh10tg%2Fcards?language=en&page=1&page_size=100",
+  "payload": {
+    "data": [
+      {
+        "id": "swsh10tg-TG01",
+        "name": "Abomasnow",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1",
+          "Single Strike"
+        ],
+        "types": [
+          "Grass"
+        ],
+        "hp": "140",
+        "evolves_from": [
+          "Snover"
+        ],
+        "abilities": [
+          {
+            "type": "Ability",
+            "name": "Toughness Boost",
+            "text": "Your Single Strike Pokémon in play, except any Abomasnow, get +50 HP. You can't apply more than 1 Toughness Boost Ability at a time."
+          }
+        ],
+        "attacks": [
+          {
+            "cost": [
+              "Grass",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Mega Punch",
+            "text": "",
+            "damage": "90"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fire",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 3,
+        "rules": [],
+        "number": "TG01",
+        "printed_number": "TG01/TG30",
+        "additional_numbers": [],
+        "rarity": "Trainer Gallery Rare Holo",
+        "rarity_code": "Trainer Gallery Rare Holo",
+        "artist": "Mitsuhiro Arita",
+        "national_pokedex_numbers": [
+          460
+        ],
+        "regulation_mark": "E",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "The Pokémon is known to bring blizzards. A shake of its massive body is enough to cause whiteout conditions.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/swsh10tg-TG01/small",
+            "medium": "https://images.scrydex.com/pokemon/swsh10tg-TG01/medium",
+            "large": "https://images.scrydex.com/pokemon/swsh10tg-TG01/large"
+          }
+        ],
+        "expansion": {
+          "id": "swsh10tg",
+          "name": "Astral Radiance Trainer Gallery",
+          "series": "Sword & Shield",
+          "code": "ASR",
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2022/05/27",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/swsh10tg-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/swsh10tg-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 1,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "272472",
+                "purchase_url": "https://scrydex.com/pokemon/cards/swsh10tg-TG01/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "swsh10tg-TG02",
+        "name": "Flapple",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Grass"
+        ],
+        "hp": "80",
+        "evolves_from": [
+          "Applin"
+        ],
+        "abilities": [
+          {
+            "type": "Ability",
+            "name": "Apple Drop",
+            "text": "Once during your turn, you may put 2 damage counters on 1 of your opponent's Pokémon. If you placed any damage counters in this way, shuffle this Pokémon and all attached cards into your deck."
+          }
+        ],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Acid Spray",
+            "text": "Flip a coin. If heads, discard an Energy from your opponent's Active Pokémon.",
+            "damage": "60"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fire",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "TG02",
+        "printed_number": "TG02/TG30",
+        "additional_numbers": [],
+        "rarity": "Trainer Gallery Rare Holo",
+        "rarity_code": "Trainer Gallery Rare Holo",
+        "artist": "Misaki Hashimoto",
+        "national_pokedex_numbers": [
+          841
+        ],
+        "regulation_mark": "D",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "It ate a sour apple, and that induced its evolution. In its cheeks, it stores an acid capable of causing chemical burns.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/swsh10tg-TG02/small",
+            "medium": "https://images.scrydex.com/pokemon/swsh10tg-TG02/medium",
+            "large": "https://images.scrydex.com/pokemon/swsh10tg-TG02/large"
+          }
+        ],
+        "expansion": {
+          "id": "swsh10tg",
+          "name": "Astral Radiance Trainer Gallery",
+          "series": "Sword & Shield",
+          "code": "ASR",
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2022/05/27",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/swsh10tg-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/swsh10tg-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 2,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "272473",
+                "purchase_url": "https://scrydex.com/pokemon/cards/swsh10tg-TG02/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "swsh10tg-TG03",
+        "name": "Kingdra",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 2"
+        ],
+        "types": [
+          "Water"
+        ],
+        "hp": "150",
+        "evolves_from": [
+          "Seadra"
+        ],
+        "abilities": [
+          {
+            "type": "Ability",
+            "name": "Deep Sea King",
+            "text": "When your Active Pokémon is Knocked Out by damage from an attack from your opponent's Pokémon, you may move any amount of Water Energy from that Pokémon to this Pokémon."
+          }
+        ],
+        "attacks": [
+          {
+            "cost": [
+              "Water"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Aqua Burst",
+            "text": "This attack does 40 damage for each Water Energy attached to this Pokémon.",
+            "damage": "40×"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Lightning",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "TG03",
+        "printed_number": "TG03/TG30",
+        "additional_numbers": [],
+        "rarity": "Trainer Gallery Rare Holo",
+        "rarity_code": "Trainer Gallery Rare Holo",
+        "artist": "Taira Akitsu",
+        "national_pokedex_numbers": [
+          230
+        ],
+        "regulation_mark": "E",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "It stores energy by sleeping at underwater depths at which no other life forms can survive.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/swsh10tg-TG03/small",
+            "medium": "https://images.scrydex.com/pokemon/swsh10tg-TG03/medium",
+            "large": "https://images.scrydex.com/pokemon/swsh10tg-TG03/large"
+          }
+        ],
+        "expansion": {
+          "id": "swsh10tg",
+          "name": "Astral Radiance Trainer Gallery",
+          "series": "Sword & Shield",
+          "code": "ASR",
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2022/05/27",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/swsh10tg-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/swsh10tg-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 3,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "272474",
+                "purchase_url": "https://scrydex.com/pokemon/cards/swsh10tg-TG03/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "swsh10tg-TG04",
+        "name": "Frosmoth",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Water"
+        ],
+        "hp": "90",
+        "evolves_from": [
+          "Snom"
+        ],
+        "abilities": [
+          {
+            "type": "Ability",
+            "name": "Ice Dance",
+            "text": "As often as you like during your turn, you may attach a Water Energy card from your hand to 1 of your Benched Water Pokémon."
+          }
+        ],
+        "attacks": [
+          {
+            "cost": [
+              "Water",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Aurora Beam",
+            "text": "",
+            "damage": "30"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Metal",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "TG04",
+        "printed_number": "TG04/TG30",
+        "additional_numbers": [],
+        "rarity": "Trainer Gallery Rare Holo",
+        "rarity_code": "Trainer Gallery Rare Holo",
+        "artist": "aoki",
+        "national_pokedex_numbers": [
+          873
+        ],
+        "regulation_mark": "D",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "It shows no mercy to any who desecrate fields and mountains. It will fly around on its icy wings, causing a blizzard to chase offenders away.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/swsh10tg-TG04/small",
+            "medium": "https://images.scrydex.com/pokemon/swsh10tg-TG04/medium",
+            "large": "https://images.scrydex.com/pokemon/swsh10tg-TG04/large"
+          }
+        ],
+        "expansion": {
+          "id": "swsh10tg",
+          "name": "Astral Radiance Trainer Gallery",
+          "series": "Sword & Shield",
+          "code": "ASR",
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2022/05/27",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/swsh10tg-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/swsh10tg-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 4,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "272475",
+                "purchase_url": "https://scrydex.com/pokemon/cards/swsh10tg-TG04/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "swsh10tg-TG05",
+        "name": "Gardevoir",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 2"
+        ],
+        "types": [
+          "Psychic"
+        ],
+        "hp": "140",
+        "evolves_from": [
+          "Kirlia"
+        ],
+        "abilities": [
+          {
+            "type": "Ability",
+            "name": "Shining Arcana",
+            "text": "Once during your turn, you may look at the top 2 cards of your deck and attach any number of basic Energy cards you find there to your Pokémon in any way you like. Put the other cards into your hand."
+          }
+        ],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Brainwave",
+            "text": "This attack does 30 more damage for each Psychic Energy attached to this Pokémon.",
+            "damage": "60+"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Metal",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "TG05",
+        "printed_number": "TG05/TG30",
+        "additional_numbers": [],
+        "rarity": "Trainer Gallery Rare Holo",
+        "rarity_code": "Trainer Gallery Rare Holo",
+        "artist": "Sanosuke Sakuma",
+        "national_pokedex_numbers": [
+          282
+        ],
+        "regulation_mark": "E",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "To protect its Trainer, it will expend all its psychic power to create a small black hole.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/swsh10tg-TG05/small",
+            "medium": "https://images.scrydex.com/pokemon/swsh10tg-TG05/medium",
+            "large": "https://images.scrydex.com/pokemon/swsh10tg-TG05/large"
+          }
+        ],
+        "expansion": {
+          "id": "swsh10tg",
+          "name": "Astral Radiance Trainer Gallery",
+          "series": "Sword & Shield",
+          "code": "ASR",
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2022/05/27",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/swsh10tg-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/swsh10tg-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 5,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "272476",
+                "purchase_url": "https://scrydex.com/pokemon/cards/swsh10tg-TG05/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "swsh10tg-TG06",
+        "name": "Wyrdeer",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Psychic"
+        ],
+        "hp": "140",
+        "evolves_from": [
+          "Stantler"
+        ],
+        "abilities": [
+          {
+            "type": "Ability",
+            "name": "Hurried Gait",
+            "text": "Once during your turn, you may draw a card."
+          }
+        ],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Extrasensory",
+            "text": "If you have the same number of cards in your hand as your opponent, this attack does 80 more damage.",
+            "damage": "40+"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Darkness",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Fighting",
+            "value": "-30"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "TG06",
+        "printed_number": "TG06/TG30",
+        "additional_numbers": [],
+        "rarity": "Trainer Gallery Rare Holo",
+        "rarity_code": "Trainer Gallery Rare Holo",
+        "artist": "kirisAki",
+        "national_pokedex_numbers": [
+          899
+        ],
+        "regulation_mark": "F",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "The black orbs shine with an uncanny light when the Pokémon is erecting invisible barriers. The fur shed from its beard retains heat well and is a highly useful material for winter clothing.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/swsh10tg-TG06/small",
+            "medium": "https://images.scrydex.com/pokemon/swsh10tg-TG06/medium",
+            "large": "https://images.scrydex.com/pokemon/swsh10tg-TG06/large"
+          }
+        ],
+        "expansion": {
+          "id": "swsh10tg",
+          "name": "Astral Radiance Trainer Gallery",
+          "series": "Sword & Shield",
+          "code": "ASR",
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2022/05/27",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/swsh10tg-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/swsh10tg-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 6,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "272477",
+                "purchase_url": "https://scrydex.com/pokemon/cards/swsh10tg-TG06/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "swsh10tg-TG07",
+        "name": "Falinks",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic",
+          "Rapid Strike"
+        ],
+        "types": [
+          "Fighting"
+        ],
+        "hp": "110",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Fighting",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Rapid Strike Squad",
+            "text": "This attack does 20 damage for each of your Rapid Strike Pokémon in play.",
+            "damage": "20×"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Psychic",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "TG07",
+        "printed_number": "TG07/TG30",
+        "additional_numbers": [],
+        "rarity": "Trainer Gallery Rare Holo",
+        "rarity_code": "Trainer Gallery Rare Holo",
+        "artist": "Kinu Nishimura",
+        "national_pokedex_numbers": [
+          870
+        ],
+        "regulation_mark": "E",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "The six of them work together as one Pokémon. Teamwork is also their battle strategy, and they constantly change their formation as they fight.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/swsh10tg-TG07/small",
+            "medium": "https://images.scrydex.com/pokemon/swsh10tg-TG07/medium",
+            "large": "https://images.scrydex.com/pokemon/swsh10tg-TG07/large"
+          }
+        ],
+        "expansion": {
+          "id": "swsh10tg",
+          "name": "Astral Radiance Trainer Gallery",
+          "series": "Sword & Shield",
+          "code": "ASR",
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2022/05/27",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/swsh10tg-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/swsh10tg-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 7,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "272478",
+                "purchase_url": "https://scrydex.com/pokemon/cards/swsh10tg-TG07/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "swsh10tg-TG08",
+        "name": "Kleavor",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Fighting"
+        ],
+        "hp": "140",
+        "evolves_from": [
+          "Scyther"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Timber Cleave",
+            "text": "Flip 2 coins. If both of them are heads, your opponent's Active Pokémon is Knocked Out.",
+            "damage": null
+          },
+          {
+            "cost": [
+              "Fighting",
+              "Fighting"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Berserker Tackle",
+            "text": "This Pokémon also does 30 damage to itself.",
+            "damage": "120"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Grass",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "TG08",
+        "printed_number": "TG08/TG30",
+        "additional_numbers": [],
+        "rarity": "Trainer Gallery Rare Holo",
+        "rarity_code": "Trainer Gallery Rare Holo",
+        "artist": "Souichirou Gunjima",
+        "national_pokedex_numbers": [
+          900
+        ],
+        "regulation_mark": "F",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "A violent creature that fells towering trees with its crude axes and shields itself with hard stone. If one should chance upon this Pokémon in the wilds, one's only recourse is to flee.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/swsh10tg-TG08/small",
+            "medium": "https://images.scrydex.com/pokemon/swsh10tg-TG08/medium",
+            "large": "https://images.scrydex.com/pokemon/swsh10tg-TG08/large"
+          }
+        ],
+        "expansion": {
+          "id": "swsh10tg",
+          "name": "Astral Radiance Trainer Gallery",
+          "series": "Sword & Shield",
+          "code": "ASR",
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2022/05/27",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/swsh10tg-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/swsh10tg-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 8,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "272479",
+                "purchase_url": "https://scrydex.com/pokemon/cards/swsh10tg-TG08/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "swsh10tg-TG09",
+        "name": "Mightyena",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Darkness"
+        ],
+        "hp": "110",
+        "evolves_from": [
+          "Poochyena"
+        ],
+        "abilities": [
+          {
+            "type": "Ability",
+            "name": "Hustle Bark",
+            "text": "If your opponent has any Pokémon VMAX in play, this Pokémon's attacks cost ColorlessColorlessColorless less."
+          }
+        ],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Wild Tackle",
+            "text": "This Pokémon also does 50 damage to itself.",
+            "damage": "160"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Grass",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "TG09",
+        "printed_number": "TG09/TG30",
+        "additional_numbers": [],
+        "rarity": "Trainer Gallery Rare Holo",
+        "rarity_code": "Trainer Gallery Rare Holo",
+        "artist": "GOSSAN",
+        "national_pokedex_numbers": [
+          262
+        ],
+        "regulation_mark": "F",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "It chases down prey in a pack of around ten. They defeat foes with perfectly coordinated teamwork.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/swsh10tg-TG09/small",
+            "medium": "https://images.scrydex.com/pokemon/swsh10tg-TG09/medium",
+            "large": "https://images.scrydex.com/pokemon/swsh10tg-TG09/large"
+          }
+        ],
+        "expansion": {
+          "id": "swsh10tg",
+          "name": "Astral Radiance Trainer Gallery",
+          "series": "Sword & Shield",
+          "code": "ASR",
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2022/05/27",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/swsh10tg-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/swsh10tg-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 9,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "272480",
+                "purchase_url": "https://scrydex.com/pokemon/cards/swsh10tg-TG09/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "swsh10tg-TG10",
+        "name": "Galarian Obstagoon",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 2"
+        ],
+        "types": [
+          "Darkness"
+        ],
+        "hp": "160",
+        "evolves_from": [
+          "Galarian Linoone"
+        ],
+        "abilities": [
+          {
+            "type": "Ability",
+            "name": "Untamed Shout",
+            "text": "When you play this Pokémon from your hand to evolve 1 of your Pokémon during your turn, you may put 3 damage counters on 1 of your opponent's Pokémon."
+          }
+        ],
+        "attacks": [
+          {
+            "cost": [
+              "Darkness",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Obstruct",
+            "text": "During your opponent's next turn, prevent all damage done to this Pokémon by attacks from Basic Pokémon.",
+            "damage": "90"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Grass",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "TG10",
+        "printed_number": "TG10/TG30",
+        "additional_numbers": [],
+        "rarity": "Trainer Gallery Rare Holo",
+        "rarity_code": "Trainer Gallery Rare Holo",
+        "artist": "GOSSAN",
+        "national_pokedex_numbers": [
+          862
+        ],
+        "regulation_mark": "D",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "It evolved after experiencing numerous fights. While crossing its arms, it lets out a shout that would make any opponent flinch.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/swsh10tg-TG10/small",
+            "medium": "https://images.scrydex.com/pokemon/swsh10tg-TG10/medium",
+            "large": "https://images.scrydex.com/pokemon/swsh10tg-TG10/large"
+          }
+        ],
+        "expansion": {
+          "id": "swsh10tg",
+          "name": "Astral Radiance Trainer Gallery",
+          "series": "Sword & Shield",
+          "code": "ASR",
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2022/05/27",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/swsh10tg-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/swsh10tg-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 10,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "272481",
+                "purchase_url": "https://scrydex.com/pokemon/cards/swsh10tg-TG10/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "swsh10tg-TG11",
+        "name": "Bronzong",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Metal"
+        ],
+        "hp": "110",
+        "evolves_from": [
+          "Bronzor"
+        ],
+        "abilities": [
+          {
+            "type": "Ability",
+            "name": "Metal Transfer",
+            "text": "As often as you like during your turn, you may move a Metal Energy from 1 of your Pokémon to another of your Pokémon."
+          }
+        ],
+        "attacks": [
+          {
+            "cost": [
+              "Metal",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Zen Headbutt",
+            "text": "",
+            "damage": "70"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fire",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Grass",
+            "value": "-30"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 3,
+        "rules": [],
+        "number": "TG11",
+        "printed_number": "TG11/TG30",
+        "additional_numbers": [],
+        "rarity": "Trainer Gallery Rare Holo",
+        "rarity_code": "Trainer Gallery Rare Holo",
+        "artist": "Hataya",
+        "national_pokedex_numbers": [
+          437
+        ],
+        "regulation_mark": "E",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "Many scientists suspect that this Pokémon originated outside the Galar region, based on the patterns on its body.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/swsh10tg-TG11/small",
+            "medium": "https://images.scrydex.com/pokemon/swsh10tg-TG11/medium",
+            "large": "https://images.scrydex.com/pokemon/swsh10tg-TG11/large"
+          }
+        ],
+        "expansion": {
+          "id": "swsh10tg",
+          "name": "Astral Radiance Trainer Gallery",
+          "series": "Sword & Shield",
+          "code": "ASR",
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2022/05/27",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/swsh10tg-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/swsh10tg-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 11,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "272482",
+                "purchase_url": "https://scrydex.com/pokemon/cards/swsh10tg-TG11/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "swsh10tg-TG12",
+        "name": "Hoothoot",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Colorless"
+        ],
+        "hp": "50",
+        "evolves_from": [],
+        "abilities": [
+          {
+            "type": "Ability",
+            "name": "Stand Sentry",
+            "text": "Basic Energy attached to your Benched Pokémon can't be discarded by an effect of your opponent's Item or Supporter cards."
+          }
+        ],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Flap",
+            "text": "",
+            "damage": "20"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Lightning",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Fighting",
+            "value": "-30"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "TG12",
+        "printed_number": "TG12/TG30",
+        "additional_numbers": [],
+        "rarity": "Trainer Gallery Rare Holo",
+        "rarity_code": "Trainer Gallery Rare Holo",
+        "artist": "HYOGONOSUKE",
+        "national_pokedex_numbers": [
+          163
+        ],
+        "regulation_mark": "F",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "It always stands on one foot. It changes feet so fast, the movement can rarely be seen.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/swsh10tg-TG12/small",
+            "medium": "https://images.scrydex.com/pokemon/swsh10tg-TG12/medium",
+            "large": "https://images.scrydex.com/pokemon/swsh10tg-TG12/large"
+          }
+        ],
+        "expansion": {
+          "id": "swsh10tg",
+          "name": "Astral Radiance Trainer Gallery",
+          "series": "Sword & Shield",
+          "code": "ASR",
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2022/05/27",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/swsh10tg-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/swsh10tg-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 12,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "272483",
+                "purchase_url": "https://scrydex.com/pokemon/cards/swsh10tg-TG12/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "swsh10tg-TG13",
+        "name": "Starmie V",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic",
+          "V"
+        ],
+        "types": [
+          "Water"
+        ],
+        "hp": "190",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Swift",
+            "text": "This attack's damage isn't affected by Weakness or Resistance, or by any effects on your opponent's Active Pokémon.",
+            "damage": "50"
+          },
+          {
+            "cost": [
+              "Water",
+              "Water"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Energy Spiral",
+            "text": "This attack does 50 damage for each Energy attached to all of your opponent's Pokémon.",
+            "damage": "50×"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Lightning",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [
+          "V rule: When your Pokémon V is Knocked Out, your opponent takes 2 Prize cards."
+        ],
+        "number": "TG13",
+        "printed_number": "TG13/TG30",
+        "additional_numbers": [],
+        "rarity": "Rare Holo V",
+        "rarity_code": "Rare Holo V",
+        "artist": "Akira Komayama",
+        "national_pokedex_numbers": [
+          121
+        ],
+        "regulation_mark": "F",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/swsh10tg-TG13/small",
+            "medium": "https://images.scrydex.com/pokemon/swsh10tg-TG13/medium",
+            "large": "https://images.scrydex.com/pokemon/swsh10tg-TG13/large"
+          }
+        ],
+        "expansion": {
+          "id": "swsh10tg",
+          "name": "Astral Radiance Trainer Gallery",
+          "series": "Sword & Shield",
+          "code": "ASR",
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2022/05/27",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/swsh10tg-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/swsh10tg-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 13,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "272484",
+                "purchase_url": "https://scrydex.com/pokemon/cards/swsh10tg-TG13/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "swsh10tg-TG14",
+        "name": "Ice Rider Calyrex V",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic",
+          "V"
+        ],
+        "types": [
+          "Water"
+        ],
+        "hp": "210",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Water"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Pierce",
+            "text": "",
+            "damage": "40"
+          },
+          {
+            "cost": [
+              "Water",
+              "Water",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Glacial Lance",
+            "text": "Discard 2 Energy from this Pokémon.",
+            "damage": "200"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Metal",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [
+          "V rule: When your Pokémon V is Knocked Out, your opponent takes 2 Prize cards."
+        ],
+        "number": "TG14",
+        "printed_number": "TG14/TG30",
+        "additional_numbers": [],
+        "rarity": "Rare Holo V",
+        "rarity_code": "Rare Holo V",
+        "artist": "Mitsuhiro Arita",
+        "national_pokedex_numbers": [
+          898
+        ],
+        "regulation_mark": "E",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/swsh10tg-TG14/small",
+            "medium": "https://images.scrydex.com/pokemon/swsh10tg-TG14/medium",
+            "large": "https://images.scrydex.com/pokemon/swsh10tg-TG14/large"
+          }
+        ],
+        "expansion": {
+          "id": "swsh10tg",
+          "name": "Astral Radiance Trainer Gallery",
+          "series": "Sword & Shield",
+          "code": "ASR",
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2022/05/27",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/swsh10tg-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/swsh10tg-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 14,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "272485",
+                "purchase_url": "https://scrydex.com/pokemon/cards/swsh10tg-TG14/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "swsh10tg-TG15",
+        "name": "Ice Rider Calyrex VMAX",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "VMAX"
+        ],
+        "types": [
+          "Water"
+        ],
+        "hp": "320",
+        "evolves_from": [
+          "Ice Rider Calyrex V"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Ride of the High King",
+            "text": "This attack does 30 more damage for each of your opponent's Benched Pokémon.",
+            "damage": "10+"
+          },
+          {
+            "cost": [
+              "Water",
+              "Water"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Max Lance",
+            "text": "You may discard up to 2 Energy from this Pokémon. If you do, this attack does 120 more damage for each card you discarded in this way.",
+            "damage": "10+"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Metal",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [
+          "VMAX rule: When your Pokémon VMAX is Knocked Out, your opponent takes 3 Prize cards."
+        ],
+        "number": "TG15",
+        "printed_number": "TG15/TG30",
+        "additional_numbers": [],
+        "rarity": "Rare Holo VMAX",
+        "rarity_code": "Rare Holo VMAX",
+        "artist": "Hitoshi Ariga",
+        "national_pokedex_numbers": [
+          898
+        ],
+        "regulation_mark": "E",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/swsh10tg-TG15/small",
+            "medium": "https://images.scrydex.com/pokemon/swsh10tg-TG15/medium",
+            "large": "https://images.scrydex.com/pokemon/swsh10tg-TG15/large"
+          }
+        ],
+        "expansion": {
+          "id": "swsh10tg",
+          "name": "Astral Radiance Trainer Gallery",
+          "series": "Sword & Shield",
+          "code": "ASR",
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2022/05/27",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/swsh10tg-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/swsh10tg-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 15,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "272486",
+                "purchase_url": "https://scrydex.com/pokemon/cards/swsh10tg-TG15/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "swsh10tg-TG16",
+        "name": "Galarian Articuno V",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic",
+          "V"
+        ],
+        "types": [
+          "Psychic"
+        ],
+        "hp": "210",
+        "evolves_from": [],
+        "abilities": [
+          {
+            "type": "Ability",
+            "name": "Reconstitute",
+            "text": "You must discard 2 cards from your hand in order to use this Ability. Once during your turn, you may draw a card."
+          }
+        ],
+        "attacks": [
+          {
+            "cost": [
+              "Psychic",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Psyray",
+            "text": "Your opponent's Active Pokémon is now Confused.",
+            "damage": "110"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Darkness",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Fighting",
+            "value": "-30"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [
+          "V rule: When your Pokémon V is Knocked Out, your opponent takes 2 Prize cards."
+        ],
+        "number": "TG16",
+        "printed_number": "TG16/TG30",
+        "additional_numbers": [],
+        "rarity": "Rare Holo V",
+        "rarity_code": "Rare Holo V",
+        "artist": "Kouki Saitou",
+        "national_pokedex_numbers": [
+          144
+        ],
+        "regulation_mark": "E",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/swsh10tg-TG16/small",
+            "medium": "https://images.scrydex.com/pokemon/swsh10tg-TG16/medium",
+            "large": "https://images.scrydex.com/pokemon/swsh10tg-TG16/large"
+          }
+        ],
+        "expansion": {
+          "id": "swsh10tg",
+          "name": "Astral Radiance Trainer Gallery",
+          "series": "Sword & Shield",
+          "code": "ASR",
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2022/05/27",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/swsh10tg-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/swsh10tg-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 16,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "272487",
+                "purchase_url": "https://scrydex.com/pokemon/cards/swsh10tg-TG16/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "swsh10tg-TG17",
+        "name": "Shadow Rider Calyrex V",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic",
+          "V"
+        ],
+        "types": [
+          "Psychic"
+        ],
+        "hp": "210",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Psychic"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Shadow Mist",
+            "text": "During your opponent's next turn, they can't play any Special Energy or Stadium cards from their hand.",
+            "damage": "10"
+          },
+          {
+            "cost": [
+              "Colorless",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Astral Barrage",
+            "text": "Choose 2 of your opponent's Pokémon and put 5 damage counters on each of them.",
+            "damage": null
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Darkness",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Fighting",
+            "value": "-30"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [
+          "V rule: When your Pokémon V is Knocked Out, your opponent takes 2 Prize cards."
+        ],
+        "number": "TG17",
+        "printed_number": "TG17/TG30",
+        "additional_numbers": [],
+        "rarity": "Rare Holo V",
+        "rarity_code": "Rare Holo V",
+        "artist": "Oswaldo KATO",
+        "national_pokedex_numbers": [
+          898
+        ],
+        "regulation_mark": "E",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/swsh10tg-TG17/small",
+            "medium": "https://images.scrydex.com/pokemon/swsh10tg-TG17/medium",
+            "large": "https://images.scrydex.com/pokemon/swsh10tg-TG17/large"
+          }
+        ],
+        "expansion": {
+          "id": "swsh10tg",
+          "name": "Astral Radiance Trainer Gallery",
+          "series": "Sword & Shield",
+          "code": "ASR",
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2022/05/27",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/swsh10tg-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/swsh10tg-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 17,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "272488",
+                "purchase_url": "https://scrydex.com/pokemon/cards/swsh10tg-TG17/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "swsh10tg-TG18",
+        "name": "Shadow Rider Calyrex VMAX",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "VMAX"
+        ],
+        "types": [
+          "Psychic"
+        ],
+        "hp": "320",
+        "evolves_from": [
+          "Shadow Rider Calyrex V"
+        ],
+        "abilities": [
+          {
+            "type": "Ability",
+            "name": "Underworld Door",
+            "text": "Once during your turn, you may attach a Psychic Energy card from your hand to 1 of your Benched Psychic Pokémon. If you attached Energy to a Pokémon in this way, draw 2 cards."
+          }
+        ],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Max Geist",
+            "text": "This attack does 30 more damage for each Psychic Energy attached to all of your Pokémon.",
+            "damage": "10+"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Darkness",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Fighting",
+            "value": "-30"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [
+          "VMAX rule: When your Pokémon VMAX is Knocked Out, your opponent takes 3 Prize cards."
+        ],
+        "number": "TG18",
+        "printed_number": "TG18/TG30",
+        "additional_numbers": [],
+        "rarity": "Rare Holo VMAX",
+        "rarity_code": "Rare Holo VMAX",
+        "artist": "chibi",
+        "national_pokedex_numbers": [
+          898
+        ],
+        "regulation_mark": "E",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/swsh10tg-TG18/small",
+            "medium": "https://images.scrydex.com/pokemon/swsh10tg-TG18/medium",
+            "large": "https://images.scrydex.com/pokemon/swsh10tg-TG18/large"
+          }
+        ],
+        "expansion": {
+          "id": "swsh10tg",
+          "name": "Astral Radiance Trainer Gallery",
+          "series": "Sword & Shield",
+          "code": "ASR",
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2022/05/27",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/swsh10tg-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/swsh10tg-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 18,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "272489",
+                "purchase_url": "https://scrydex.com/pokemon/cards/swsh10tg-TG18/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "swsh10tg-TG19",
+        "name": "Galarian Zapdos V",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic",
+          "V"
+        ],
+        "types": [
+          "Fighting"
+        ],
+        "hp": "200",
+        "evolves_from": [],
+        "abilities": [
+          {
+            "type": "Ability",
+            "name": "Fighting Instinct",
+            "text": "This Pokémon's attacks cost Colorless less for each of your opponent's Pokémon V in play."
+          }
+        ],
+        "attacks": [
+          {
+            "cost": [
+              "Fighting",
+              "Colorless",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 4,
+            "name": "Thunderous Kick",
+            "text": "Before doing damage, discard a Special Energy from your opponent's Active Pokémon.",
+            "damage": "170"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Psychic",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [
+          "V rule: When your Pokémon V is Knocked Out, your opponent takes 2 Prize cards."
+        ],
+        "number": "TG19",
+        "printed_number": "TG19/TG30",
+        "additional_numbers": [],
+        "rarity": "Rare Holo V",
+        "rarity_code": "Rare Holo V",
+        "artist": "kirisAki",
+        "national_pokedex_numbers": [
+          145
+        ],
+        "regulation_mark": "E",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/swsh10tg-TG19/small",
+            "medium": "https://images.scrydex.com/pokemon/swsh10tg-TG19/medium",
+            "large": "https://images.scrydex.com/pokemon/swsh10tg-TG19/large"
+          }
+        ],
+        "expansion": {
+          "id": "swsh10tg",
+          "name": "Astral Radiance Trainer Gallery",
+          "series": "Sword & Shield",
+          "code": "ASR",
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2022/05/27",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/swsh10tg-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/swsh10tg-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 19,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "272491",
+                "purchase_url": "https://scrydex.com/pokemon/cards/swsh10tg-TG19/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "swsh10tg-TG20",
+        "name": "Galarian Moltres V",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic",
+          "V"
+        ],
+        "types": [
+          "Darkness"
+        ],
+        "hp": "220",
+        "evolves_from": [],
+        "abilities": [
+          {
+            "type": "Ability",
+            "name": "Direflame Wings",
+            "text": "Once during your turn, you may attach a Darkness Energy card from your discard pile to this Pokémon. You can't use more than 1 Direflame Wings Ability each turn."
+          }
+        ],
+        "attacks": [
+          {
+            "cost": [
+              "Darkness",
+              "Darkness",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Aura Burn",
+            "text": "This Pokémon also does 30 damage to itself.",
+            "damage": "190"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Grass",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [
+          "V rule: When your Pokémon V is Knocked Out, your opponent takes 2 Prize cards."
+        ],
+        "number": "TG20",
+        "printed_number": "TG20/TG30",
+        "additional_numbers": [],
+        "rarity": "Rare Holo V",
+        "rarity_code": "Rare Holo V",
+        "artist": "Jiro Sasumo",
+        "national_pokedex_numbers": [
+          146
+        ],
+        "regulation_mark": "E",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/swsh10tg-TG20/small",
+            "medium": "https://images.scrydex.com/pokemon/swsh10tg-TG20/medium",
+            "large": "https://images.scrydex.com/pokemon/swsh10tg-TG20/large"
+          }
+        ],
+        "expansion": {
+          "id": "swsh10tg",
+          "name": "Astral Radiance Trainer Gallery",
+          "series": "Sword & Shield",
+          "code": "ASR",
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2022/05/27",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/swsh10tg-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/swsh10tg-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 20,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "272492",
+                "purchase_url": "https://scrydex.com/pokemon/cards/swsh10tg-TG20/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "swsh10tg-TG21",
+        "name": "Zacian V",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic",
+          "V"
+        ],
+        "types": [
+          "Metal"
+        ],
+        "hp": "220",
+        "evolves_from": [],
+        "abilities": [
+          {
+            "type": "Ability",
+            "name": "Intrepid Sword",
+            "text": "Once during your turn, you may look at the top 3 cards of your deck and attach any number of Metal Energy cards you find there to this Pokémon. Put the other cards into your hand. If you use this Ability, your turn ends."
+          }
+        ],
+        "attacks": [
+          {
+            "cost": [
+              "Metal",
+              "Metal",
+              "Metal"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Brave Blade",
+            "text": "During your next turn, this Pokémon can't attack.",
+            "damage": "230"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fire",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Grass",
+            "value": "-30"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [
+          "V rule: When your Pokémon V is Knocked Out, your opponent takes 2 Prize cards."
+        ],
+        "number": "TG21",
+        "printed_number": "TG21/TG30",
+        "additional_numbers": [],
+        "rarity": "Rare Holo V",
+        "rarity_code": "Rare Holo V",
+        "artist": "aoki",
+        "national_pokedex_numbers": [
+          888
+        ],
+        "regulation_mark": "D",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/swsh10tg-TG21/small",
+            "medium": "https://images.scrydex.com/pokemon/swsh10tg-TG21/medium",
+            "large": "https://images.scrydex.com/pokemon/swsh10tg-TG21/large"
+          }
+        ],
+        "expansion": {
+          "id": "swsh10tg",
+          "name": "Astral Radiance Trainer Gallery",
+          "series": "Sword & Shield",
+          "code": "ASR",
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2022/05/27",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/swsh10tg-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/swsh10tg-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 21,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "272493",
+                "purchase_url": "https://scrydex.com/pokemon/cards/swsh10tg-TG21/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "swsh10tg-TG22",
+        "name": "Zamazenta V",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic",
+          "V"
+        ],
+        "types": [
+          "Metal"
+        ],
+        "hp": "230",
+        "evolves_from": [],
+        "abilities": [
+          {
+            "type": "Ability",
+            "name": "Dauntless Shield",
+            "text": "Prevent all damage done to this Pokémon by attacks from your opponent's Pokémon VMAX."
+          }
+        ],
+        "attacks": [
+          {
+            "cost": [
+              "Metal",
+              "Metal",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Assault Tackle",
+            "text": "Discard a Special Energy from your opponent's Active Pokémon.",
+            "damage": "130"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fire",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Grass",
+            "value": "-30"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [
+          "V rule: When your Pokémon V is Knocked Out, your opponent takes 2 Prize cards."
+        ],
+        "number": "TG22",
+        "printed_number": "TG22/TG30",
+        "additional_numbers": [],
+        "rarity": "Rare Holo V",
+        "rarity_code": "Rare Holo V",
+        "artist": "Ryuta Fuse",
+        "national_pokedex_numbers": [
+          889
+        ],
+        "regulation_mark": "D",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/swsh10tg-TG22/small",
+            "medium": "https://images.scrydex.com/pokemon/swsh10tg-TG22/medium",
+            "large": "https://images.scrydex.com/pokemon/swsh10tg-TG22/large"
+          }
+        ],
+        "expansion": {
+          "id": "swsh10tg",
+          "name": "Astral Radiance Trainer Gallery",
+          "series": "Sword & Shield",
+          "code": "ASR",
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2022/05/27",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/swsh10tg-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/swsh10tg-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 22,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "272494",
+                "purchase_url": "https://scrydex.com/pokemon/cards/swsh10tg-TG22/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "swsh10tg-TG23",
+        "name": "Garchomp V",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic",
+          "V"
+        ],
+        "types": [
+          "Dragon"
+        ],
+        "hp": "200",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Water",
+              "Fighting",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Dragon Claw",
+            "text": "",
+            "damage": "120"
+          },
+          {
+            "cost": [
+              "Water",
+              "Fighting",
+              "Fighting",
+              "Colorless"
+            ],
+            "converted_energy_cost": 4,
+            "name": "Sonic Strike",
+            "text": "Discard 3 Energy from this Pokémon. This attack does 220 damage to 1 of your opponent's Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+            "damage": null
+          }
+        ],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [
+          "V rule: When your Pokémon V is Knocked Out, your opponent takes 2 Prize cards."
+        ],
+        "number": "TG23",
+        "printed_number": "TG23/TG30",
+        "additional_numbers": [],
+        "rarity": "Rare Holo V",
+        "rarity_code": "Rare Holo V",
+        "artist": "Taira Akitsu",
+        "national_pokedex_numbers": [
+          445
+        ],
+        "regulation_mark": "F",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/swsh10tg-TG23/small",
+            "medium": "https://images.scrydex.com/pokemon/swsh10tg-TG23/medium",
+            "large": "https://images.scrydex.com/pokemon/swsh10tg-TG23/large"
+          }
+        ],
+        "expansion": {
+          "id": "swsh10tg",
+          "name": "Astral Radiance Trainer Gallery",
+          "series": "Sword & Shield",
+          "code": "ASR",
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2022/05/27",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/swsh10tg-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/swsh10tg-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 23,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "272495",
+                "purchase_url": "https://scrydex.com/pokemon/cards/swsh10tg-TG23/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "swsh10tg-TG24",
+        "name": "Allister",
+        "supertype": "Trainer",
+        "subtypes": [
+          "Supporter"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [
+          "Draw 3 cards. If you drew any cards in this way, discard up to 3 cards from your hand. (You must discard at least 1 card.)",
+          "You may play only 1 Supporter card during your turn."
+        ],
+        "number": "TG24",
+        "printed_number": "TG24/TG30",
+        "additional_numbers": [],
+        "rarity": "Rare Ultra",
+        "rarity_code": "Rare Ultra",
+        "artist": "Jiro Sasumo",
+        "national_pokedex_numbers": [],
+        "regulation_mark": "D",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/swsh10tg-TG24/small",
+            "medium": "https://images.scrydex.com/pokemon/swsh10tg-TG24/medium",
+            "large": "https://images.scrydex.com/pokemon/swsh10tg-TG24/large"
+          }
+        ],
+        "expansion": {
+          "id": "swsh10tg",
+          "name": "Astral Radiance Trainer Gallery",
+          "series": "Sword & Shield",
+          "code": "ASR",
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2022/05/27",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/swsh10tg-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/swsh10tg-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 24,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "272496",
+                "purchase_url": "https://scrydex.com/pokemon/cards/swsh10tg-TG24/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "swsh10tg-TG25",
+        "name": "Bea",
+        "supertype": "Trainer",
+        "subtypes": [
+          "Supporter"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [
+          "Discard the top 5 cards of your deck, and attach any Energy cards you discarded in this way to your Benched Fighting Pokémon in any way you like.",
+          "You may play only 1 Supporter card during your turn."
+        ],
+        "number": "TG25",
+        "printed_number": "TG25/TG30",
+        "additional_numbers": [],
+        "rarity": "Rare Ultra",
+        "rarity_code": "Rare Ultra",
+        "artist": "Souichirou Gunjima",
+        "national_pokedex_numbers": [],
+        "regulation_mark": "D",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/swsh10tg-TG25/small",
+            "medium": "https://images.scrydex.com/pokemon/swsh10tg-TG25/medium",
+            "large": "https://images.scrydex.com/pokemon/swsh10tg-TG25/large"
+          }
+        ],
+        "expansion": {
+          "id": "swsh10tg",
+          "name": "Astral Radiance Trainer Gallery",
+          "series": "Sword & Shield",
+          "code": "ASR",
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2022/05/27",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/swsh10tg-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/swsh10tg-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 25,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "272497",
+                "purchase_url": "https://scrydex.com/pokemon/cards/swsh10tg-TG25/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "swsh10tg-TG26",
+        "name": "Melony",
+        "supertype": "Trainer",
+        "subtypes": [
+          "Supporter"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [
+          "Attach a Water Energy card from your discard pile to 1 of your Pokémon V. If you do, draw 3 cards.",
+          "You may play only 1 Supporter card during your turn."
+        ],
+        "number": "TG26",
+        "printed_number": "TG26/TG30",
+        "additional_numbers": [],
+        "rarity": "Rare Ultra",
+        "rarity_code": "Rare Ultra",
+        "artist": "nagimiso",
+        "national_pokedex_numbers": [],
+        "regulation_mark": "E",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/swsh10tg-TG26/small",
+            "medium": "https://images.scrydex.com/pokemon/swsh10tg-TG26/medium",
+            "large": "https://images.scrydex.com/pokemon/swsh10tg-TG26/large"
+          }
+        ],
+        "expansion": {
+          "id": "swsh10tg",
+          "name": "Astral Radiance Trainer Gallery",
+          "series": "Sword & Shield",
+          "code": "ASR",
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2022/05/27",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/swsh10tg-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/swsh10tg-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 26,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "272498",
+                "purchase_url": "https://scrydex.com/pokemon/cards/swsh10tg-TG26/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "swsh10tg-TG27",
+        "name": "Milo",
+        "supertype": "Trainer",
+        "subtypes": [
+          "Supporter"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [
+          "Discard up to 2 cards from your hand, and draw 2 cards for each card you discarded in this way.",
+          "You may play only 1 Supporter card during your turn."
+        ],
+        "number": "TG27",
+        "printed_number": "TG27/TG30",
+        "additional_numbers": [],
+        "rarity": "Rare Ultra",
+        "rarity_code": "Rare Ultra",
+        "artist": "Sanosuke Sakuma",
+        "national_pokedex_numbers": [],
+        "regulation_mark": "D",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/swsh10tg-TG27/small",
+            "medium": "https://images.scrydex.com/pokemon/swsh10tg-TG27/medium",
+            "large": "https://images.scrydex.com/pokemon/swsh10tg-TG27/large"
+          }
+        ],
+        "expansion": {
+          "id": "swsh10tg",
+          "name": "Astral Radiance Trainer Gallery",
+          "series": "Sword & Shield",
+          "code": "ASR",
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2022/05/27",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/swsh10tg-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/swsh10tg-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 27,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "272499",
+                "purchase_url": "https://scrydex.com/pokemon/cards/swsh10tg-TG27/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "swsh10tg-TG28",
+        "name": "Piers",
+        "supertype": "Trainer",
+        "subtypes": [
+          "Supporter"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [
+          "Search your deck for an Energy card and a Darkness Pokémon, reveal them, and put them into your hand. Then, shuffle your deck.",
+          "You may play only 1 Supporter card during your turn."
+        ],
+        "number": "TG28",
+        "printed_number": "TG28/TG30",
+        "additional_numbers": [],
+        "rarity": "Rare Ultra",
+        "rarity_code": "Rare Ultra",
+        "artist": "GOSSAN",
+        "national_pokedex_numbers": [],
+        "regulation_mark": "D",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/swsh10tg-TG28/small",
+            "medium": "https://images.scrydex.com/pokemon/swsh10tg-TG28/medium",
+            "large": "https://images.scrydex.com/pokemon/swsh10tg-TG28/large"
+          }
+        ],
+        "expansion": {
+          "id": "swsh10tg",
+          "name": "Astral Radiance Trainer Gallery",
+          "series": "Sword & Shield",
+          "code": "ASR",
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2022/05/27",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/swsh10tg-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/swsh10tg-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 28,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "272500",
+                "purchase_url": "https://scrydex.com/pokemon/cards/swsh10tg-TG28/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "swsh10tg-TG29",
+        "name": "Ice Rider Calyrex VMAX",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "VMAX"
+        ],
+        "types": [
+          "Water"
+        ],
+        "hp": "320",
+        "evolves_from": [
+          "Ice Rider Calyrex V"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Ride of the High King",
+            "text": "This attack does 30 more damage for each of your opponent's Benched Pokémon.",
+            "damage": "10+"
+          },
+          {
+            "cost": [
+              "Water",
+              "Water"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Max Lance",
+            "text": "You may discard up to 2 Energy from this Pokémon. If you do, this attack does 120 more damage for each card you discarded in this way.",
+            "damage": "10+"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Metal",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [
+          "VMAX rule: When your Pokémon VMAX is Knocked Out, your opponent takes 3 Prize cards."
+        ],
+        "number": "TG29",
+        "printed_number": "TG29/TG30",
+        "additional_numbers": [],
+        "rarity": "Rare Secret",
+        "rarity_code": "SR",
+        "artist": "5ban Graphics",
+        "national_pokedex_numbers": [
+          898
+        ],
+        "regulation_mark": "E",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/swsh10tg-TG29/small",
+            "medium": "https://images.scrydex.com/pokemon/swsh10tg-TG29/medium",
+            "large": "https://images.scrydex.com/pokemon/swsh10tg-TG29/large"
+          }
+        ],
+        "expansion": {
+          "id": "swsh10tg",
+          "name": "Astral Radiance Trainer Gallery",
+          "series": "Sword & Shield",
+          "code": "ASR",
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2022/05/27",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/swsh10tg-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/swsh10tg-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 29,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "272501",
+                "purchase_url": "https://scrydex.com/pokemon/cards/swsh10tg-TG29/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "swsh10tg-TG30",
+        "name": "Shadow Rider Calyrex VMAX",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "VMAX"
+        ],
+        "types": [
+          "Psychic"
+        ],
+        "hp": "320",
+        "evolves_from": [
+          "Shadow Rider Calyrex V"
+        ],
+        "abilities": [
+          {
+            "type": "Ability",
+            "name": "Underworld Door",
+            "text": "Once during your turn, you may attach a Psychic Energy card from your hand to 1 of your Benched Psychic Pokémon. If you attached Energy to a Pokémon in this way, draw 2 cards."
+          }
+        ],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Max Geist",
+            "text": "This attack does 30 more damage for each Psychic Energy attached to all of your Pokémon.",
+            "damage": "10+"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Darkness",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Fighting",
+            "value": "-30"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [
+          "VMAX rule: When your Pokémon VMAX is Knocked Out, your opponent takes 3 Prize cards."
+        ],
+        "number": "TG30",
+        "printed_number": "TG30/TG30",
+        "additional_numbers": [],
+        "rarity": "Rare Secret",
+        "rarity_code": "SR",
+        "artist": "5ban Graphics",
+        "national_pokedex_numbers": [
+          898
+        ],
+        "regulation_mark": "E",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/swsh10tg-TG30/small",
+            "medium": "https://images.scrydex.com/pokemon/swsh10tg-TG30/medium",
+            "large": "https://images.scrydex.com/pokemon/swsh10tg-TG30/large"
+          }
+        ],
+        "expansion": {
+          "id": "swsh10tg",
+          "name": "Astral Radiance Trainer Gallery",
+          "series": "Sword & Shield",
+          "code": "ASR",
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2022/05/27",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/swsh10tg-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/swsh10tg-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 30,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "272502",
+                "purchase_url": "https://scrydex.com/pokemon/cards/swsh10tg-TG30/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      }
+    ],
+    "page": 1,
+    "page_size": 100,
+    "count": 30,
+    "total_count": 30
+  }
+}

@@ -1,0 +1,44 @@
+# Better Recovery
+
+Better Recovery lets a new agent safely continue a run that has stopped. It saves a small checkpoint before interruption-prone work and makes the successor compare it with live evidence. Use it when progress or a consequential action could survive the previous run.
+
+## Why build it
+
+A staging import can succeed after the initiating agent loses its connection. A successor that assumes it failed can create duplicates. A successor can also open the wrong checkout and miss partial edits. These are cases to test, not claims about incident frequency. Workspace `agent-orchestration` can supply useful worker artifact references. This skill handles the stopped run’s overall state. A single checkpoint file, a local read/write helper, and one reference are enough to start. Maintain interrupted-write fixtures and resume tests. Native session history and project artifacts alone suffice when a short local task can be reconstructed safely without preparation.
+
+## Scope and invocation
+
+Own durable run checkpoints, reconciliation after a stop, and the safe next action or blocker. Use for “resume the stopped run” or “prepare this run so someone can continue it if it stops.” Skip normal progress tracking, live coordination, and completed-work verification on its own. The core assumes the old run has stopped and there is one successor. If another run may still be acting, pause the affected work and resolve that uncertainty through the task owner or execution system. Competing-agent coordination, leases, and takeover protocols are out of scope.
+
+The checkpoint points at authoritative requirements, plans, Git state, and verdicts. Follow the [saved-state rules](../MAP.md#saved-state). Keep operation intent and resume guidance here. Keep milestone status in the plan and determine an operation’s outcome from live evidence. Use the [relationship map](../MAP.md#relationships) and [shared formats](../MAP.md#shared-formats). Standalone, consult the owner and available task sources, inspect live state with the project’s tools, and compare against the request. A memory, when present, can point to a query or artifact but cannot establish progress.
+
+## Stopped-run workflow
+
+1. **First agent** checkpoints before a consequential action that would be unsafe to repeat if its response were lost. Save the locator, reachable requirements and evidence, and references locating partial work. Record the operation as unknown with any correlation or lookup reference and confirm the checkpoint can be read. Update on observation. At a planned handoff, refresh the checkpoint with current work, unresolved actions, blockers, and the next permitted action. Read it back and confirm essential references are reachable before sharing the locator. Disclose any critical gap in preservation.
+2. **Successor** confirms the old run stopped through an authoritative completion signal or reliable owner confirmation. Time elapsed does not establish this. Confirm project and task, inspect live files and service state first, and preserve partial work. If the checkpoint is unavailable or invalid, reconstruct only supported facts and block affected action where identity, authority, or evidence is missing.
+3. **Successor** checks unresolved actions. Confirmed applied work need not repeat. Confirmed unapplied work may proceed when authorized and the prior attempt cannot still complete. Unknown outcomes stay blocked unless an authorized retry has a proven idempotency guarantee for the exact action and key. Before either retry, save a new `unknown` attempt referencing the earlier operation. Reconcile each attempt using evidence that establishes its outcome. If a receipt settles the logical operation but leaves an earlier attempt unknown, retain that state and cite an explicit owner disposition in `disposition_ref` before closing. Resolve disputed scope through the authoritative source or owner.
+4. **Successor** requests a verdict only where needed, using the shared request and result. Translate useful evidence from earlier result rows into `prior_evidence` items with original target, source, observation, and current criterion ID. Use the live target for the request. If a check prerequisite is unavailable, record a blocked row and use the ordinary aggregation rules. Record which pending steps the result permits or blocks under the authoritative plan. The acting agent applies the plan’s progression gates. Save the reconciled checkpoint and continue, or return a specific blocker.
+
+## Components and local state
+
+The future `SKILL.md` carries the workflow and ties recovery to live observations. Load `references/uncertain-actions.md` only when the old run could have issued a consequential action with an unknown outcome or sources disagree. It gives applied, unapplied, and unknown examples and criteria for an authoritative lookup or idempotency guarantee. The core relies on no host-specific hooks. A scheduled handoff and an unexpected stop use the same checkpoint.
+
+Use `scripts/checkpoint.py read PATH` and `scripts/checkpoint.py save PATH INPUT` with Python 3.11+ standard library. Record the authorized absolute path, `project_id`, and `task_id` where the successor can reach them. The UTF-8 JSON checkpoint has `schema_version` (`1`), `project_id`, `task_id`, `requirement_refs`, `operations`, and `resume_note`. Optional `run_ref`, `plan_ref`, `verification_refs`, and `artifact_refs` locate the old run, plan, results, or partial work. Prefer the plan’s gate references. Plural references are arrays of nonempty strings. `resume_note` describes what to inspect or is null at closure. Operations have unique `id`, `description`, `target`, and `status` (`unknown`, `applied`, `unapplied`). Optional `query_ref`, `idempotency_ref`, and `prior_attempt_id` link lookup, retry guarantee, and prior attempt. Applied or unapplied requires `evidence_ref`. Unknown requires `disposition_ref` to close. Other declared fields are nonempty strings. Keep credentials and raw logs out.
+
+Validate on read and save, including rejecting null `resume_note` while any unknown operation lacks a disposition. Reject identity changes. Recover from corruption at a new path and update the locator. Flush a temporary file and replace atomically on a supported local filesystem. Read an ambiguous save outcome before retrying. Return JSON `status`, `checkpoint`, and `error` under the [suite CLI convention](../MAP.md#shared-formats). Use `0/ok` for success, `1/invalid` when a read finds an absent checkpoint on accessible storage or when the JSON is invalid, `2/unavailable` for inaccessible storage or input, and `3/conflict` when a save would change the existing checkpoint's identity. The agent checks reference reachability before saving. If the helper is unavailable, disclose the limitation in an authorized handoff. Close and delete under the [saved-state rules](../MAP.md#saved-state).
+
+## End-to-end example
+
+Before submitting a staging CSV import, the first agent saves the locator, workspace and plan references, and correlation reference in reachable task artifacts. The connection drops before the receipt is saved. The successor confirms the old run stopped, reads `uncertain-actions.md`, and finds the completed job through the correlation reference. It links the receipt and checks `CSV-1`, omission of the retired column, on the live staging batch. The acting agent applies the matching gate result. The successor closes the checkpoint without resubmitting the import.
+
+## Success criteria
+
+- A new agent given the known locator can identify the correct task, current observations, and the next safe step without session history.
+- Killing the process during a save preserves the old or new valid checkpoint. Exercise the exit and status pairs for absent checkpoints, invalid JSON, inaccessible storage, and identity-changing saves. A valid unknown intent requires no invented receipt.
+- Test a recovered receipt, a retry interrupted after its new intent, and an idempotent retry whose receipt leaves the original attempt unknown until the owner records a disposition. Test a planned handoff with work added after the last save and a critical artifact that the successor cannot open. Compare duplicate actions and time to resume with the ordinary handoff.
+- A result tied to an obsolete target triggers a recheck or an explicit gap. Claude and Codex can use the same workflow and shared verification fields with ordinary file and project access.
+
+## Owner decisions
+
+- **Where should the locator live?** Prefer an existing durable task surface the intended successor can access. Keep local checkpoint files private unless a shared location is explicitly authorized.
+- **What should be checkpointed?** Start with meaningful handoffs and consequential actions whose outcomes can become unknown. Keep routine short edits on the native task surface.

@@ -1,0 +1,1266 @@
+{
+  "endpoint": "/pokemon/v1/en/expansions/tk3a/cards",
+  "params": {
+    "page": 1,
+    "page_size": 100,
+    "language": "en"
+  },
+  "captured": "2026-11-12",
+  "status": 200,
+  "cache_key": "pokemon/expansions%2Ftk3a%2Fcards?language=en&page=1&page_size=100",
+  "payload": {
+    "data": [
+      {
+        "id": "tk3a-1",
+        "name": "Buizel",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Water"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Water"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Splash About",
+            "text": "If Buizel has less Energy attached to it than the Defending Pokémon, this attack does 10 damage plus 10 more damage.",
+            "damage": "10+"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Lightning",
+            "value": "+10"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "1",
+        "printed_number": "1/12",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "●",
+        "artist": "Ken Sugimori",
+        "national_pokedex_numbers": [
+          418
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk3a-1/small",
+            "medium": "https://images.scrydex.com/pokemon/tk3a-1/medium",
+            "large": "https://images.scrydex.com/pokemon/tk3a-1/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk3a",
+          "name": "DP Trainer Kit Manaphy",
+          "series": "Diamond & Pearl",
+          "code": null,
+          "total": 12,
+          "printed_total": 12,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2007/09/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk3a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk3a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 1,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "84017",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk3a-1/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk3a-2",
+        "name": "Floatzel",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Water"
+        ],
+        "hp": "90",
+        "evolves_from": [
+          "Buizel"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Water",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Screw Tail",
+            "text": "Flip a coin. If heads, discard an Energy attached to the Defending Pokémon.",
+            "damage": "30"
+          },
+          {
+            "cost": [
+              "Water",
+              "Water"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Water Gun",
+            "text": "Does 40 damage plus 20 more damage for each Water Energy attached to Floatzel but not used to pay for this attack's Energy cost. You can't add more than 40 damage in this way.",
+            "damage": "40+"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Lightning",
+            "value": "+20"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "2",
+        "printed_number": "2/12",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "●",
+        "artist": "Masahiko Ishii",
+        "national_pokedex_numbers": [
+          419
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk3a-2/small",
+            "medium": "https://images.scrydex.com/pokemon/tk3a-2/medium",
+            "large": "https://images.scrydex.com/pokemon/tk3a-2/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk3a",
+          "name": "DP Trainer Kit Manaphy",
+          "series": "Diamond & Pearl",
+          "code": null,
+          "total": 12,
+          "printed_total": 12,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2007/09/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk3a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk3a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 2,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "85512",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk3a-2/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk3a-3",
+        "name": "Goldeen",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Water"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Horn Attack",
+            "text": null,
+            "damage": "10"
+          },
+          {
+            "cost": [
+              "Water",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Take Down",
+            "text": "Goldeen does 10 damage to itself.",
+            "damage": "30"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Lightning",
+            "value": "+10"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "3",
+        "printed_number": "3/12",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "●",
+        "artist": "Atsuko Nishida",
+        "national_pokedex_numbers": [
+          118
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk3a-3/small",
+            "medium": "https://images.scrydex.com/pokemon/tk3a-3/medium",
+            "large": "https://images.scrydex.com/pokemon/tk3a-3/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk3a",
+          "name": "DP Trainer Kit Manaphy",
+          "series": "Diamond & Pearl",
+          "code": null,
+          "total": 12,
+          "printed_total": 12,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2007/09/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk3a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk3a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 3,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "85808",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk3a-3/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk3a-4",
+        "name": "Manaphy",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Water"
+        ],
+        "hp": "70",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Call for Family",
+            "text": "Search your deck for a Basic Pokémon and put it onto your Bench. Shuffle your deck afterward.",
+            "damage": null
+          },
+          {
+            "cost": [
+              "Water",
+              "Water"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Aqua Ring",
+            "text": "Switch Manaphy with 1 of your Benched Pokémon.",
+            "damage": "30"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Lightning",
+            "value": "+20"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "4",
+        "printed_number": "4/12",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "●",
+        "artist": "Daisuke Ito",
+        "national_pokedex_numbers": [
+          490
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk3a-4/small",
+            "medium": "https://images.scrydex.com/pokemon/tk3a-4/medium",
+            "large": "https://images.scrydex.com/pokemon/tk3a-4/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk3a",
+          "name": "DP Trainer Kit Manaphy",
+          "series": "Diamond & Pearl",
+          "code": null,
+          "total": 12,
+          "printed_total": 12,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2007/09/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk3a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk3a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 4,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "87145",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk3a-4/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk3a-5",
+        "name": "Piplup",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Water"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [],
+            "converted_energy_cost": 0,
+            "name": "Peck",
+            "text": null,
+            "damage": "10"
+          },
+          {
+            "cost": [
+              "Water",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Water Splash",
+            "text": "Flip a coin. If heads, this attack does 20 damage plus 10 more damage.",
+            "damage": "20+"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Lightning",
+            "value": "+10"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "5",
+        "printed_number": "5/12",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "●",
+        "artist": "Ken Sugimori",
+        "national_pokedex_numbers": [
+          393
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk3a-5/small",
+            "medium": "https://images.scrydex.com/pokemon/tk3a-5/medium",
+            "large": "https://images.scrydex.com/pokemon/tk3a-5/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk3a",
+          "name": "DP Trainer Kit Manaphy",
+          "series": "Diamond & Pearl",
+          "code": null,
+          "total": 12,
+          "printed_total": 12,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2007/09/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk3a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk3a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 5,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "88144",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk3a-5/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk3a-6",
+        "name": "Prinplup",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Water"
+        ],
+        "hp": "80",
+        "evolves_from": [
+          "Piplup"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Water"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Aqua Shower",
+            "text": "Does 10 damage to each of your opponent's Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+            "damage": null
+          },
+          {
+            "cost": [
+              "Water",
+              "Water"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Brine",
+            "text": "Choose 1 of your opponent's Pokémon that has any damage counters on it. This attack does 40 damage to that Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+            "damage": null
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Lightning",
+            "value": "+20"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "6",
+        "printed_number": "6/12",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "●",
+        "artist": "Ken Sugimori",
+        "national_pokedex_numbers": [
+          394
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk3a-6/small",
+            "medium": "https://images.scrydex.com/pokemon/tk3a-6/medium",
+            "large": "https://images.scrydex.com/pokemon/tk3a-6/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk3a",
+          "name": "DP Trainer Kit Manaphy",
+          "series": "Diamond & Pearl",
+          "code": null,
+          "total": 12,
+          "printed_total": 12,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2007/09/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk3a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk3a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 6,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "88369",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk3a-6/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk3a-7",
+        "name": "Seaking",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Water"
+        ],
+        "hp": "80",
+        "evolves_from": [
+          "Goldeen"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Flail",
+            "text": "Does 10 damage times the number of damage counters on Seaking.",
+            "damage": "10×"
+          },
+          {
+            "cost": [
+              "Water",
+              "Water"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Horn Drill",
+            "text": null,
+            "damage": "50"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Lightning",
+            "value": "+20"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "7",
+        "printed_number": "7/12",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "●",
+        "artist": "Atsuko Nishida",
+        "national_pokedex_numbers": [
+          119
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk3a-7/small",
+            "medium": "https://images.scrydex.com/pokemon/tk3a-7/medium",
+            "large": "https://images.scrydex.com/pokemon/tk3a-7/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk3a",
+          "name": "DP Trainer Kit Manaphy",
+          "series": "Diamond & Pearl",
+          "code": null,
+          "total": 12,
+          "printed_total": 12,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2007/09/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk3a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk3a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 7,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "89027",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk3a-7/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk3a-8",
+        "name": "Totodile",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Water"
+        ],
+        "hp": "50",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [],
+            "converted_energy_cost": 0,
+            "name": "Bite",
+            "text": null,
+            "damage": "10"
+          },
+          {
+            "cost": [
+              "Water"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Shining Fang",
+            "text": "If the Defending Pokémon already has any damage counters on it, this attack does 10 damage plus 10 more damage.",
+            "damage": "10+"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Lightning",
+            "value": "+10"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "8",
+        "printed_number": "8/12",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "●",
+        "artist": "Kouki Saitou",
+        "national_pokedex_numbers": [
+          158
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk3a-8/small",
+            "medium": "https://images.scrydex.com/pokemon/tk3a-8/medium",
+            "large": "https://images.scrydex.com/pokemon/tk3a-8/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk3a",
+          "name": "DP Trainer Kit Manaphy",
+          "series": "Diamond & Pearl",
+          "code": null,
+          "total": 12,
+          "printed_total": 12,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2007/09/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk3a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk3a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 8,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "89999",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk3a-8/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk3a-9",
+        "name": "Dusk Ball",
+        "supertype": "Trainer",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [
+          "Look at the 7 cards from the bottom of your deck. Choose 1 Pokémon you find there, show it to your opponent, and put it into your hand. Put the remaining cards back on top of your deck. Shuffle your deck afterward."
+        ],
+        "number": "9",
+        "printed_number": "9/12",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "●",
+        "artist": "Ryo Ueda",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk3a-9/small",
+            "medium": "https://images.scrydex.com/pokemon/tk3a-9/medium",
+            "large": "https://images.scrydex.com/pokemon/tk3a-9/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk3a",
+          "name": "DP Trainer Kit Manaphy",
+          "series": "Diamond & Pearl",
+          "code": null,
+          "total": 12,
+          "printed_total": 12,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2007/09/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk3a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk3a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 9,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "85034",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk3a-9/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk3a-10",
+        "name": "Energy Search",
+        "supertype": "Trainer",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [
+          "Search your deck for a basic Energy card, show it to your opponent, and put it into your hand. Shuffle your deck afterward."
+        ],
+        "number": "10",
+        "printed_number": "10/12",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "●",
+        "artist": "Kai Ishikawa",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk3a-10/small",
+            "medium": "https://images.scrydex.com/pokemon/tk3a-10/medium",
+            "large": "https://images.scrydex.com/pokemon/tk3a-10/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk3a",
+          "name": "DP Trainer Kit Manaphy",
+          "series": "Diamond & Pearl",
+          "code": null,
+          "total": 12,
+          "printed_total": 12,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2007/09/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk3a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk3a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 10,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "85246",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk3a-10/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk3a-11",
+        "name": "Potion",
+        "supertype": "Trainer",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [
+          "Remove 2 damage counters from 1 of your Pokémon (remove 1 damage counter if that Pokémon has only 1)."
+        ],
+        "number": "11",
+        "printed_number": "11/12",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "●",
+        "artist": "Shin-ichi Yoshikawa",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk3a-11/small",
+            "medium": "https://images.scrydex.com/pokemon/tk3a-11/medium",
+            "large": "https://images.scrydex.com/pokemon/tk3a-11/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk3a",
+          "name": "DP Trainer Kit Manaphy",
+          "series": "Diamond & Pearl",
+          "code": null,
+          "total": 12,
+          "printed_total": 12,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2007/09/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk3a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk3a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 11,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "88344",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk3a-11/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk3a-12",
+        "name": "Water Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "12",
+        "printed_number": "12/12",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "●",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk3a-12/small",
+            "medium": "https://images.scrydex.com/pokemon/tk3a-12/medium",
+            "large": "https://images.scrydex.com/pokemon/tk3a-12/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk3a",
+          "name": "DP Trainer Kit Manaphy",
+          "series": "Diamond & Pearl",
+          "code": null,
+          "total": 12,
+          "printed_total": 12,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2007/09/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk3a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk3a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 12,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "90511",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk3a-12/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      }
+    ],
+    "page": 1,
+    "page_size": 100,
+    "count": 12,
+    "total_count": 12
+  }
+}

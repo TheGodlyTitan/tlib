@@ -1,0 +1,243 @@
+{
+  "servers": [
+    {
+      "id": "srv_001",
+      "owner_account_id": "acc_001",
+      "name": "Survival World",
+      "version": "1.21",
+      "status": "online",
+      "game_mode": "survival",
+      "max_players": 100,
+      "online_players": 2,
+      "is_public": true
+    },
+    {
+      "id": "srv_002",
+      "owner_account_id": "acc_002",
+      "name": "Creative Workshop",
+      "version": "1.21",
+      "status": "online",
+      "game_mode": "creative",
+      "max_players": 50,
+      "online_players": 1,
+      "is_public": true
+    },
+    {
+      "id": "srv_003",
+      "owner_account_id": "acc_001",
+      "name": "Private Test World",
+      "version": "1.21",
+      "status": "offline",
+      "game_mode": "survival",
+      "max_players": 10,
+      "online_players": 0,
+      "is_public": false
+    }
+  ],
+  "accounts": [
+    {
+      "id": "acc_001",
+      "username": "OakBuilder",
+      "display_name": "Oak Builder",
+      "created_at": "2026-01-15T12:00:00Z"
+    },
+    {
+      "id": "acc_002",
+      "username": "CaveExplorer",
+      "display_name": "Cave Explorer",
+      "created_at": "2026-02-01T12:00:00Z"
+    },
+    {
+      "id": "acc_003",
+      "username": "SkyFarmer",
+      "display_name": "Sky Farmer",
+      "created_at": "2026-03-20T12:00:00Z"
+    }
+  ],
+  "players": [
+    {
+      "id": "plr_001",
+      "account_id": "acc_001",
+      "server_id": "srv_001",
+      "world_id": "wld_001",
+      "username": "OakBuilder",
+      "online": true
+    },
+    {
+      "id": "plr_002",
+      "account_id": "acc_002",
+      "server_id": "srv_001",
+      "world_id": "wld_001",
+      "username": "CaveExplorer",
+      "online": true
+    },
+    {
+      "id": "plr_003",
+      "account_id": "acc_003",
+      "server_id": "srv_002",
+      "world_id": "wld_003",
+      "username": "SkyFarmer",
+      "online": true
+    }
+  ],
+  "worlds": [
+    {
+      "id": "wld_001",
+      "server_id": "srv_001",
+      "name": "Overworld",
+      "dimension": "overworld",
+      "seed": 12345
+    },
+    {
+      "id": "wld_002",
+      "server_id": "srv_001",
+      "name": "Nether",
+      "dimension": "nether",
+      "seed": 12345
+    },
+    {
+      "id": "wld_003",
+      "server_id": "srv_002",
+      "name": "Workshop",
+      "dimension": "overworld",
+      "seed": 24680
+    }
+  ],
+  "inventories": [
+    {
+      "player_id": "plr_001",
+      "capacity": 36,
+      "items": [
+        {
+          "slot": 0,
+          "item_id": "minecraft:diamond_sword",
+          "quantity": 1,
+          "durability": 1200
+        },
+        {
+          "slot": 1,
+          "item_id": "minecraft:apple",
+          "quantity": 16
+        }
+      ]
+    },
+    {
+      "player_id": "plr_002",
+      "capacity": 36,
+      "items": [
+        {
+          "slot": 0,
+          "item_id": "minecraft:torch",
+          "quantity": 32
+        }
+      ]
+    },
+    {
+      "player_id": "plr_003",
+      "capacity": 36,
+      "items": []
+    }
+  ],
+  "catalog": {
+    "items": [
+      {
+        "id": "minecraft:diamond_sword",
+        "name": "Diamond Sword",
+        "max_stack_size": 1,
+        "max_durability": 1561
+      },
+      {
+        "id": "minecraft:apple",
+        "name": "Apple",
+        "max_stack_size": 64,
+        "max_durability": null
+      },
+      {
+        "id": "minecraft:oak_log",
+        "name": "Oak Log",
+        "max_stack_size": 64,
+        "max_durability": null
+      },
+      {
+        "id": "minecraft:torch",
+        "name": "Torch",
+        "max_stack_size": 64,
+        "max_durability": null
+      }
+    ],
+    "blocks": [
+      {
+        "id": "minecraft:oak_log",
+        "name": "Oak Log",
+        "hardness": 2.0
+      },
+      {
+        "id": "minecraft:stone",
+        "name": "Stone",
+        "hardness": 1.5
+      }
+    ],
+    "entities": [
+      {
+        "id": "minecraft:pig",
+        "name": "Pig",
+        "category": "passive",
+        "max_health": 10
+      },
+      {
+        "id": "minecraft:zombie",
+        "name": "Zombie",
+        "category": "hostile",
+        "max_health": 20
+      }
+    ]
+  },
+  "settings": [
+    {
+      "server_id": "srv_001",
+      "difficulty": "normal",
+      "pvp": true,
+      "view_distance": 10,
+      "allow_flight": false
+    }
+  ],
+  "profiles": [
+    {
+      "account_id": "acc_001",
+      "display_name": "Oak Builder",
+      "bio": "Enjoys building villages.",
+      "locale": "en-US"
+    }
+  ],
+  "achievements": [
+    {
+      "id": "ach_001",
+      "account_id": "acc_001",
+      "name": "First Shelter",
+      "unlocked_at": "2026-04-01T10:00:00Z"
+    }
+  ],
+  "friendships": [
+    {
+      "account_id": "acc_001",
+      "friend_account_id": "acc_002",
+      "since": "2026-04-05T09:00:00Z"
+    }
+  ],
+  "attributes": [
+    {
+      "player_id": "plr_001",
+      "health": 20,
+      "hunger": 18,
+      "experience_level": 12
+    }
+  ],
+  "player_statistics": [
+    {
+      "player_id": "plr_001",
+      "play_time_seconds": 7200,
+      "blocks_mined": 340,
+      "deaths": 1
+    }
+  ]
+}

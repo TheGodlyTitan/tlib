@@ -1,0 +1,1769 @@
+{
+  "endpoint": "/pokemon/v1/en/expansions/mcd23/cards",
+  "params": {
+    "page": 1,
+    "page_size": 100,
+    "language": "en"
+  },
+  "captured": "2026-11-12",
+  "status": 200,
+  "cache_key": "pokemon/expansions%2Fmcd23%2Fcards?language=en&page=1&page_size=100",
+  "payload": {
+    "data": [
+      {
+        "id": "mcd23-1",
+        "name": "Sprigatito",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Grass"
+        ],
+        "hp": "70",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": null,
+            "name": "Scratch",
+            "text": null,
+            "damage": "10"
+          },
+          {
+            "cost": [
+              "Grass",
+              "Colorless"
+            ],
+            "converted_energy_cost": null,
+            "name": "Leafage",
+            "text": null,
+            "damage": "20"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fire",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "1",
+        "printed_number": "001/015",
+        "additional_numbers": [],
+        "rarity": "Promo",
+        "rarity_code": "PROMO",
+        "artist": "Saya Tsuruta",
+        "national_pokedex_numbers": [
+          906
+        ],
+        "regulation_mark": "G",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "It's fluffy fur is similar in composition to plants. This Pokémon frequently washes its face to keep it from drying out.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mcd23-1/small",
+            "medium": "https://images.scrydex.com/pokemon/mcd23-1/medium",
+            "large": "https://images.scrydex.com/pokemon/mcd23-1/large"
+          }
+        ],
+        "expansion": {
+          "id": "mcd23",
+          "name": "McDonald's Collection 2023",
+          "series": "Other",
+          "code": null,
+          "total": 15,
+          "printed_total": 15,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/09/11",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mcd23-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mcd23-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 1,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "516512",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd23-1/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mcd23-2",
+        "name": "Fuecoco",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Fire"
+        ],
+        "hp": "80",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": null,
+            "name": "Gnaw",
+            "text": null,
+            "damage": "10"
+          },
+          {
+            "cost": [
+              "Fire",
+              "Fire",
+              "Colorless"
+            ],
+            "converted_energy_cost": null,
+            "name": "Combustion",
+            "text": null,
+            "damage": "50"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Water",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "2",
+        "printed_number": "002/015",
+        "additional_numbers": [],
+        "rarity": "Promo",
+        "rarity_code": "PROMO",
+        "artist": "Akira Komayama",
+        "national_pokedex_numbers": [
+          909
+        ],
+        "regulation_mark": "G",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "Its flame sac is small, so energy is always leaking out. This energy is released from the dent atop Fuecoco's head and flickers to and fro.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mcd23-2/small",
+            "medium": "https://images.scrydex.com/pokemon/mcd23-2/medium",
+            "large": "https://images.scrydex.com/pokemon/mcd23-2/large"
+          }
+        ],
+        "expansion": {
+          "id": "mcd23",
+          "name": "McDonald's Collection 2023",
+          "series": "Other",
+          "code": null,
+          "total": 15,
+          "printed_total": 15,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/09/11",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mcd23-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mcd23-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 2,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "516513",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd23-2/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mcd23-3",
+        "name": "Quaxly",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Water"
+        ],
+        "hp": "70",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": null,
+            "name": "Pound ",
+            "text": null,
+            "damage": "10"
+          },
+          {
+            "cost": [
+              "Water",
+              "Colorless"
+            ],
+            "converted_energy_cost": null,
+            "name": "Kick",
+            "text": null,
+            "damage": "20"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Lightning",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "3",
+        "printed_number": "003/015",
+        "additional_numbers": [],
+        "rarity": "Promo",
+        "rarity_code": "PROMO",
+        "artist": "Mizue",
+        "national_pokedex_numbers": [
+          912
+        ],
+        "regulation_mark": "G",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "This Pokémon migrated to Paldea from distance lands long ago. The gel secreted by its feathers repeals water and grime.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mcd23-3/small",
+            "medium": "https://images.scrydex.com/pokemon/mcd23-3/medium",
+            "large": "https://images.scrydex.com/pokemon/mcd23-3/large"
+          }
+        ],
+        "expansion": {
+          "id": "mcd23",
+          "name": "McDonald's Collection 2023",
+          "series": "Other",
+          "code": null,
+          "total": 15,
+          "printed_total": 15,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/09/11",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mcd23-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mcd23-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 3,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "516514",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd23-3/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mcd23-4",
+        "name": "Cetoddle",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Water"
+        ],
+        "hp": "100",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Water"
+            ],
+            "converted_energy_cost": null,
+            "name": "Icicle",
+            "text": null,
+            "damage": "10"
+          },
+          {
+            "cost": [
+              "Water",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": null,
+            "name": "Sharp Fin",
+            "text": null,
+            "damage": "60"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Metal",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 3,
+        "rules": [],
+        "number": "4",
+        "printed_number": "004/015",
+        "additional_numbers": [],
+        "rarity": "Promo",
+        "rarity_code": "PROMO",
+        "artist": "Kouki Saitou",
+        "national_pokedex_numbers": [
+          974
+        ],
+        "regulation_mark": "G",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "It lives in frigid regions in pods of five or so individuals. It loves the minerals found in snow and ice.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mcd23-4/small",
+            "medium": "https://images.scrydex.com/pokemon/mcd23-4/medium",
+            "large": "https://images.scrydex.com/pokemon/mcd23-4/large"
+          }
+        ],
+        "expansion": {
+          "id": "mcd23",
+          "name": "McDonald's Collection 2023",
+          "series": "Other",
+          "code": null,
+          "total": 15,
+          "printed_total": 15,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/09/11",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mcd23-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mcd23-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 4,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "516515",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd23-4/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mcd23-5",
+        "name": "Cetitan",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Water"
+        ],
+        "hp": "180",
+        "evolves_from": [
+          "Cetoddle"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": null,
+            "name": "Hammer In",
+            "text": null,
+            "damage": "50"
+          },
+          {
+            "cost": [
+              "Water",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": null,
+            "name": "Sweeping Tackle",
+            "text": "This attack does 20 less damage for each damage counter on this Pokémon.",
+            "damage": "200-"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Metal",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 3,
+        "rules": [],
+        "number": "5",
+        "printed_number": "005/015",
+        "additional_numbers": [],
+        "rarity": "Promo",
+        "rarity_code": "PROMO",
+        "artist": "Anesaki Dynamic",
+        "national_pokedex_numbers": [
+          975
+        ],
+        "regulation_mark": "G",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "Ice energy builds up in the horn on its upper jaw, causing the horn to reach cryogenic temperatures that freeze its surroundings.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mcd23-5/small",
+            "medium": "https://images.scrydex.com/pokemon/mcd23-5/medium",
+            "large": "https://images.scrydex.com/pokemon/mcd23-5/large"
+          }
+        ],
+        "expansion": {
+          "id": "mcd23",
+          "name": "McDonald's Collection 2023",
+          "series": "Other",
+          "code": null,
+          "total": 15,
+          "printed_total": 15,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/09/11",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mcd23-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mcd23-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 5,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "516516",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd23-5/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mcd23-6",
+        "name": "Pikachu",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Lightning"
+        ],
+        "hp": "70",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": null,
+            "name": "Growl",
+            "text": "During your opponent's next turn, the Defending Pokémon's attacks do 20 less damage (before applying Weakness and Resistance)",
+            "damage": null
+          },
+          {
+            "cost": [
+              "Lightning",
+              "Colorless"
+            ],
+            "converted_energy_cost": null,
+            "name": "Pika Bolt",
+            "text": null,
+            "damage": "30"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "6",
+        "printed_number": "006/015",
+        "additional_numbers": [],
+        "rarity": "Promo",
+        "rarity_code": "PROMO",
+        "artist": "OKACHEKE",
+        "national_pokedex_numbers": [
+          25
+        ],
+        "regulation_mark": "G",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "When it is angered, it immediately discharges the energy stored in the pouches in its cheeks.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mcd23-6/small",
+            "medium": "https://images.scrydex.com/pokemon/mcd23-6/medium",
+            "large": "https://images.scrydex.com/pokemon/mcd23-6/large"
+          }
+        ],
+        "expansion": {
+          "id": "mcd23",
+          "name": "McDonald's Collection 2023",
+          "series": "Other",
+          "code": null,
+          "total": 15,
+          "printed_total": 15,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/09/11",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mcd23-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mcd23-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 6,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "516517",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd23-6/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mcd23-7",
+        "name": "Pawmi",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Lightning"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": null,
+            "name": "Light Punch",
+            "text": null,
+            "damage": "10"
+          },
+          {
+            "cost": [
+              "Lightning",
+              "Colorless"
+            ],
+            "converted_energy_cost": null,
+            "name": "Zap Kick",
+            "text": null,
+            "damage": "20"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "7",
+        "printed_number": "007/015",
+        "additional_numbers": [],
+        "rarity": "Promo",
+        "rarity_code": "PROMO",
+        "artist": "kantaro",
+        "national_pokedex_numbers": [
+          921
+        ],
+        "regulation_mark": "G",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "The pads of its paws are electricity-discharging organs. Pawmi fires electricity from its forepaws while standing unsteadily on its hind legs.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mcd23-7/small",
+            "medium": "https://images.scrydex.com/pokemon/mcd23-7/medium",
+            "large": "https://images.scrydex.com/pokemon/mcd23-7/large"
+          }
+        ],
+        "expansion": {
+          "id": "mcd23",
+          "name": "McDonald's Collection 2023",
+          "series": "Other",
+          "code": null,
+          "total": 15,
+          "printed_total": 15,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/09/11",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mcd23-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mcd23-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 7,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "516518",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd23-7/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mcd23-8",
+        "name": "Kilowattrel",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Lightning"
+        ],
+        "hp": "120",
+        "evolves_from": [
+          "Wattrel"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": null,
+            "name": "Skill Dive",
+            "text": "This attack does 50 damage to 1 of your opponent's Pokémon. (Don't apply Weakness and reistance for Benched Pokémon.)",
+            "damage": null
+          },
+          {
+            "cost": [
+              "Lightning",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": null,
+            "name": "Thunder Blast",
+            "text": "Discard a Lightning energy from this Pokémon.",
+            "damage": "140"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Lightning",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Fighting",
+            "value": "-30"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "8",
+        "printed_number": "008/015",
+        "additional_numbers": [],
+        "rarity": "Promo",
+        "rarity_code": "PROMO",
+        "artist": "Kouki Saitou",
+        "national_pokedex_numbers": [
+          941
+        ],
+        "regulation_mark": "G",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "Kilowattrel inflates its throat sac to amplify its electricity. By riding the wind, this Pokémon can fly over 430 miles in a day.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mcd23-8/small",
+            "medium": "https://images.scrydex.com/pokemon/mcd23-8/medium",
+            "large": "https://images.scrydex.com/pokemon/mcd23-8/large"
+          }
+        ],
+        "expansion": {
+          "id": "mcd23",
+          "name": "McDonald's Collection 2023",
+          "series": "Other",
+          "code": null,
+          "total": 15,
+          "printed_total": 15,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/09/11",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mcd23-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mcd23-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 8,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "516519",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd23-8/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mcd23-9",
+        "name": "Flittle",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Psychic"
+        ],
+        "hp": "30",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Psychic"
+            ],
+            "converted_energy_cost": null,
+            "name": "Ram",
+            "text": null,
+            "damage": "10"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Darkness",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Fighting",
+            "value": "-30"
+          }
+        ],
+        "retreat_cost": [],
+        "converted_retreat_cost": 0,
+        "rules": [],
+        "number": "9",
+        "printed_number": "009/015",
+        "additional_numbers": [],
+        "rarity": "Promo",
+        "rarity_code": "PROMO",
+        "artist": "Hitoshi Ariga",
+        "national_pokedex_numbers": [
+          955
+        ],
+        "regulation_mark": "G",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "Flittle's toes levitate about half an inch above the ground because of the psychic power emitted from the frills on the Pokémon's belly.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mcd23-9/small",
+            "medium": "https://images.scrydex.com/pokemon/mcd23-9/medium",
+            "large": "https://images.scrydex.com/pokemon/mcd23-9/large"
+          }
+        ],
+        "expansion": {
+          "id": "mcd23",
+          "name": "McDonald's Collection 2023",
+          "series": "Other",
+          "code": null,
+          "total": 15,
+          "printed_total": 15,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/09/11",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mcd23-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mcd23-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 9,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "516520",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd23-9/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mcd23-10",
+        "name": "Sandaconda",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Fighting"
+        ],
+        "hp": "140",
+        "evolves_from": [
+          "Silicobra"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Fighting",
+              "Fighting",
+              "Colorless"
+            ],
+            "converted_energy_cost": null,
+            "name": "Skull Bash",
+            "text": null,
+            "damage": "120"
+          },
+          {
+            "cost": [
+              "Fighting",
+              "Fighting",
+              "Fighting",
+              "Colorless"
+            ],
+            "converted_energy_cost": null,
+            "name": "Sandstorm Spray",
+            "text": "Discard 2 Energy from this Pokémon. If you discarded any Energy in this way, your opponent shuffles their Active Pokémon and all attached cards into their deck.",
+            "damage": null
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Grass",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 3,
+        "rules": [],
+        "number": "10",
+        "printed_number": "010/015",
+        "additional_numbers": [],
+        "rarity": "Promo",
+        "rarity_code": "PROMO",
+        "artist": "Yuya Oka",
+        "national_pokedex_numbers": [
+          844
+        ],
+        "regulation_mark": "G",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "It will expand its body as much as it can and then contract itself, blasting out sand with enough force to wash away a dump truck.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mcd23-10/small",
+            "medium": "https://images.scrydex.com/pokemon/mcd23-10/medium",
+            "large": "https://images.scrydex.com/pokemon/mcd23-10/large"
+          }
+        ],
+        "expansion": {
+          "id": "mcd23",
+          "name": "McDonald's Collection 2023",
+          "series": "Other",
+          "code": null,
+          "total": 15,
+          "printed_total": 15,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/09/11",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mcd23-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mcd23-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 10,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "516521",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd23-10/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mcd23-11",
+        "name": "Klawf",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Fighting"
+        ],
+        "hp": "130",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Fighting",
+              "Fighting"
+            ],
+            "converted_energy_cost": null,
+            "name": "Vise Grip",
+            "text": null,
+            "damage": "50"
+          },
+          {
+            "cost": [
+              "Fighting",
+              "Fighting",
+              "Fighting"
+            ],
+            "converted_energy_cost": null,
+            "name": "Adrenaline Hammer",
+            "text": "This Pokemon is now confused.",
+            "damage": "130"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Grass",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 3,
+        "rules": [],
+        "number": "11",
+        "printed_number": "011/015",
+        "additional_numbers": [],
+        "rarity": "Promo",
+        "rarity_code": "PROMO",
+        "artist": "nagimiso",
+        "national_pokedex_numbers": [
+          950
+        ],
+        "regulation_mark": "G",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "Klawf hangs upside-down from the cliffs, waiting for prey. But Klawf can't remain in this position for long because its blood rushes to its head.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mcd23-11/small",
+            "medium": "https://images.scrydex.com/pokemon/mcd23-11/medium",
+            "large": "https://images.scrydex.com/pokemon/mcd23-11/large"
+          }
+        ],
+        "expansion": {
+          "id": "mcd23",
+          "name": "McDonald's Collection 2023",
+          "series": "Other",
+          "code": null,
+          "total": 15,
+          "printed_total": 15,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/09/11",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mcd23-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mcd23-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 11,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "516522",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd23-11/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mcd23-12",
+        "name": "Blissey",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Colorless"
+        ],
+        "hp": "150",
+        "evolves_from": [
+          "Chansey"
+        ],
+        "abilities": [
+          {
+            "type": "Ability",
+            "name": "Busybody Nurse",
+            "text": "Once during your turn, you may use this Ability. Your Active Pokémon recovers from all Special Conditions."
+          }
+        ],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": null,
+            "name": "Happy Cyclone",
+            "text": "Move all Energy from this Pokémon to 1 of your Benched Pokémon.",
+            "damage": "150"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "12",
+        "printed_number": "012/015",
+        "additional_numbers": [],
+        "rarity": "Promo",
+        "rarity_code": "PROMO",
+        "artist": "chibi",
+        "national_pokedex_numbers": [
+          242
+        ],
+        "regulation_mark": "G",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "The eggs it lays are filled with happiness. Eating even one bite will bring a smile to anyone.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mcd23-12/small",
+            "medium": "https://images.scrydex.com/pokemon/mcd23-12/medium",
+            "large": "https://images.scrydex.com/pokemon/mcd23-12/large"
+          }
+        ],
+        "expansion": {
+          "id": "mcd23",
+          "name": "McDonald's Collection 2023",
+          "series": "Other",
+          "code": null,
+          "total": 15,
+          "printed_total": 15,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/09/11",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mcd23-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mcd23-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 12,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "516523",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd23-12/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mcd23-13",
+        "name": "Tandemaus",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Colorless"
+        ],
+        "hp": "40",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": null,
+            "name": "Double Hit",
+            "text": "Flip 2 coins. This attack does 30 damage for each heads.",
+            "damage": "30x"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "13",
+        "printed_number": "013/015",
+        "additional_numbers": [],
+        "rarity": "Promo",
+        "rarity_code": "PROMO",
+        "artist": "yuu",
+        "national_pokedex_numbers": [
+          924
+        ],
+        "regulation_mark": "G",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "The pair sticks together no matter what. They split any food they find exactly in half and then eat it together.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mcd23-13/small",
+            "medium": "https://images.scrydex.com/pokemon/mcd23-13/medium",
+            "large": "https://images.scrydex.com/pokemon/mcd23-13/large"
+          }
+        ],
+        "expansion": {
+          "id": "mcd23",
+          "name": "McDonald's Collection 2023",
+          "series": "Other",
+          "code": null,
+          "total": 15,
+          "printed_total": 15,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/09/11",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mcd23-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mcd23-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 13,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "516524",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd23-13/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mcd23-14",
+        "name": "Cyclizar",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Colorless"
+        ],
+        "hp": "110",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": null,
+            "name": "Touring",
+            "text": "Draw 2 cards.",
+            "damage": null
+          },
+          {
+            "cost": [
+              "Colorless",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": null,
+            "name": "Speed Attack",
+            "text": null,
+            "damage": "100"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": 0,
+        "rules": [],
+        "number": "14",
+        "printed_number": "014/015",
+        "additional_numbers": [],
+        "rarity": "Promo",
+        "rarity_code": "PROMO",
+        "artist": "Ryota Murayama",
+        "national_pokedex_numbers": [
+          967
+        ],
+        "regulation_mark": "G",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "It can sprint at over 70 mph while carrying a human. The rider's body heat warms Cyclizar's back and lifts the Pokémon's spirit.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mcd23-14/small",
+            "medium": "https://images.scrydex.com/pokemon/mcd23-14/medium",
+            "large": "https://images.scrydex.com/pokemon/mcd23-14/large"
+          }
+        ],
+        "expansion": {
+          "id": "mcd23",
+          "name": "McDonald's Collection 2023",
+          "series": "Other",
+          "code": null,
+          "total": 15,
+          "printed_total": 15,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/09/11",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mcd23-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mcd23-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 14,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "516525",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd23-14/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mcd23-15",
+        "name": "Kirlia",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Psychic"
+        ],
+        "hp": "90",
+        "evolves_from": [
+          "Ralts"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Psychic",
+              "Colorless"
+            ],
+            "converted_energy_cost": null,
+            "name": "Magical Shot",
+            "text": null,
+            "damage": "30"
+          },
+          {
+            "cost": [
+              "Psychic",
+              "Psychic",
+              "Colorless"
+            ],
+            "converted_energy_cost": null,
+            "name": "Psychic",
+            "text": "This attack does 20 more damage for each Energy attached to your opponent's Active Pokémon.",
+            "damage": "60+"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Darkness",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Psychic",
+            "value": "-30"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "15",
+        "printed_number": "015/015",
+        "additional_numbers": [],
+        "rarity": "Promo",
+        "rarity_code": "PROMO",
+        "artist": "kawayoo",
+        "national_pokedex_numbers": [
+          281
+        ],
+        "regulation_mark": "G",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "It has a psychic power that enables it to distort the space around it and see into the future.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mcd23-15/small",
+            "medium": "https://images.scrydex.com/pokemon/mcd23-15/medium",
+            "large": "https://images.scrydex.com/pokemon/mcd23-15/large"
+          }
+        ],
+        "expansion": {
+          "id": "mcd23",
+          "name": "McDonald's Collection 2023",
+          "series": "Other",
+          "code": null,
+          "total": 15,
+          "printed_total": 15,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/09/11",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mcd23-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mcd23-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 15,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "516526",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd23-15/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      }
+    ],
+    "page": 1,
+    "page_size": 100,
+    "count": 15,
+    "total_count": 15
+  }
+}

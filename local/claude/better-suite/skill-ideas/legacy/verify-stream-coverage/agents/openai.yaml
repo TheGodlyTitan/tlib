@@ -1,0 +1,3 @@
+interface:
+  display_name: "Verify stream coverage"
+  short_description: "Check lazy pagination, early exits and collection coverage"

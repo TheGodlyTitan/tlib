@@ -1,0 +1,121 @@
+{
+  "synthetic": true,
+  "derived_from": "responses/pokemon/cards/me2-125.json",
+  "breaks": "supertype",
+  "why": "supertype is the one required enum on PokemonCard, so its absence is the shape a removed field would take.",
+  "note": "Synthetic. Derived from responses/pokemon/cards/me2-125.json by changing one field, so everything else is what the API sent. The corpus is never hand-edited; this directory is the exception docs/reference/testing.md names, for failure tests a real response cannot be relied upon to provide.",
+  "payload": {
+    "data": {
+      "id": "me2-125",
+      "name": "Mega Charizard X ex",
+      "subtypes": [
+        "Stage 2",
+        "MEGA",
+        "ex"
+      ],
+      "types": [
+        "Fire"
+      ],
+      "hp": "360",
+      "evolves_from": [
+        "Charmeleon"
+      ],
+      "abilities": [],
+      "attacks": [
+        {
+          "cost": [
+            "Fire",
+            "Fire"
+          ],
+          "converted_energy_cost": 2,
+          "name": "Inferno X",
+          "text": "Discard any amount of Fire Energy from among your Pokémon, and this attack does 90 damage for each card you discarded in this way.",
+          "damage": "90×"
+        }
+      ],
+      "weaknesses": [
+        {
+          "type": "Water",
+          "value": "×2"
+        }
+      ],
+      "resistances": [],
+      "retreat_cost": [
+        "Colorless",
+        "Colorless"
+      ],
+      "converted_retreat_cost": 2,
+      "rules": [
+        "Mega Evolution ex Rule: When your Mega Evolution Pokémon ex is Knocked Out, your opponent takes 3 Prize cards."
+      ],
+      "number": "125",
+      "printed_number": "125/094",
+      "additional_numbers": [],
+      "rarity": "Special Illustration Rare",
+      "rarity_code": "SIR",
+      "artist": "danciao",
+      "national_pokedex_numbers": [
+        6
+      ],
+      "regulation_mark": "I",
+      "legalities": [
+        {
+          "format": "Standard",
+          "status": "Legal"
+        },
+        {
+          "format": "Unlimited",
+          "status": "Legal"
+        },
+        {
+          "format": "Expanded",
+          "status": "Legal"
+        },
+        {
+          "format": "Gym Leader Challenge",
+          "status": "Not Legal"
+        }
+      ],
+      "flavor_text": null,
+      "images": [
+        {
+          "type": "front",
+          "small": "https://images.scrydex.com/pokemon/me2-125/small",
+          "medium": "https://images.scrydex.com/pokemon/me2-125/medium",
+          "large": "https://images.scrydex.com/pokemon/me2-125/large"
+        }
+      ],
+      "expansion": {
+        "id": "me2",
+        "name": "Phantasmal Flames",
+        "series": "Mega Evolution",
+        "code": "PFL",
+        "total": 130,
+        "printed_total": 94,
+        "language": "English",
+        "language_code": "EN",
+        "release_date": "2025/11/14",
+        "is_online_only": false,
+        "logo": "https://images.scrydex.com/pokemon/me2-logo/logo",
+        "symbol": "https://images.scrydex.com/pokemon/me2-symbol/symbol"
+      },
+      "language": "English",
+      "language_code": "EN",
+      "expansion_sort_order": 125,
+      "variants": [
+        {
+          "name": "holofoil",
+          "images": [],
+          "marketplaces": [
+            {
+              "name": "tcgplayer",
+              "product_id": "662184",
+              "purchase_url": "https://scrydex.com/pokemon/cards/me2-125/purchase?type=tcgplayer&variant=holofoil"
+            }
+          ],
+          "prices": []
+        }
+      ]
+    }
+  }
+}

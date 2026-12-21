@@ -1,0 +1,2878 @@
+{
+  "endpoint": "/pokemon/v1/en/expansions/tk4a/cards",
+  "params": {
+    "page": 1,
+    "page_size": 100,
+    "language": "en"
+  },
+  "captured": "2026-11-12",
+  "status": 200,
+  "cache_key": "pokemon/expansions%2Ftk4a%2Fcards?language=en&page=1&page_size=100",
+  "payload": {
+    "data": [
+      {
+        "id": "tk4a-1",
+        "name": "Moomoo Milk",
+        "supertype": "Trainer",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [
+          "Choose 1 of your Pokémon. Flip 2 coins. For each heads, remove 3 damage counters from that Pokémon."
+        ],
+        "number": "1",
+        "printed_number": "1/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Noriko Hotta",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk4a-1/small",
+            "medium": "https://images.scrydex.com/pokemon/tk4a-1/medium",
+            "large": "https://images.scrydex.com/pokemon/tk4a-1/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk4a",
+          "name": "HGSS Trainer Kit Raichu",
+          "series": "HeartGold & SoulSilver",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2010/05/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk4a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk4a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 1,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "87577",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk4a-1/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk4a-2",
+        "name": "Pikachu",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Lightning"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Tail Slap",
+            "text": null,
+            "damage": "10"
+          },
+          {
+            "cost": [
+              "Lightning",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Quick Attack",
+            "text": "Flip a coin. If heads, this attack does 20 damage plus 10 more  damage.",
+            "damage": "20+"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Metal",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "2",
+        "printed_number": "2/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "match",
+        "national_pokedex_numbers": [
+          25
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk4a-2/small",
+            "medium": "https://images.scrydex.com/pokemon/tk4a-2/medium",
+            "large": "https://images.scrydex.com/pokemon/tk4a-2/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk4a",
+          "name": "HGSS Trainer Kit Raichu",
+          "series": "HeartGold & SoulSilver",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2010/05/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk4a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk4a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 2,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "88099",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk4a-2/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk4a-3",
+        "name": "Flaaffy",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Lightning"
+        ],
+        "hp": "80",
+        "evolves_from": [
+          "Mareep"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Lightning"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Thunder Spear",
+            "text": "Choose 1 of your opponent's Pokémon. This attack does 20 damage to that Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+            "damage": null
+          },
+          {
+            "cost": [
+              "Lightning",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Thundershock",
+            "text": "Flip a coin. If heads, the Defending Pokémon is now Paralyzed.",
+            "damage": "40"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Metal",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "3",
+        "printed_number": "3/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Masakazu Fukuda",
+        "national_pokedex_numbers": [
+          180
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk4a-3/small",
+            "medium": "https://images.scrydex.com/pokemon/tk4a-3/medium",
+            "large": "https://images.scrydex.com/pokemon/tk4a-3/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk4a",
+          "name": "HGSS Trainer Kit Raichu",
+          "series": "HeartGold & SoulSilver",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2010/05/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk4a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk4a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 3,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "85483",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk4a-3/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk4a-4",
+        "name": "Meowth",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Colorless"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Pay Day",
+            "text": "Draw a card.",
+            "damage": "10"
+          },
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Dig Claws",
+            "text": null,
+            "damage": "20"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "4",
+        "printed_number": "4/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Kagemaru Himeno",
+        "national_pokedex_numbers": [
+          52
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk4a-4/small",
+            "medium": "https://images.scrydex.com/pokemon/tk4a-4/medium",
+            "large": "https://images.scrydex.com/pokemon/tk4a-4/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk4a",
+          "name": "HGSS Trainer Kit Raichu",
+          "series": "HeartGold & SoulSilver",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2010/05/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk4a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk4a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 4,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "87323",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk4a-4/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk4a-5",
+        "name": "Lightning Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "5",
+        "printed_number": "5/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk4a-5/small",
+            "medium": "https://images.scrydex.com/pokemon/tk4a-5/medium",
+            "large": "https://images.scrydex.com/pokemon/tk4a-5/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk4a",
+          "name": "HGSS Trainer Kit Raichu",
+          "series": "HeartGold & SoulSilver",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2010/05/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk4a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk4a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 5,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "86769",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk4a-5/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk4a-6",
+        "name": "Lightning Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "6",
+        "printed_number": "6/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk4a-6/small",
+            "medium": "https://images.scrydex.com/pokemon/tk4a-6/medium",
+            "large": "https://images.scrydex.com/pokemon/tk4a-6/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk4a",
+          "name": "HGSS Trainer Kit Raichu",
+          "series": "HeartGold & SoulSilver",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2010/05/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk4a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk4a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 6,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "86770",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk4a-6/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk4a-7",
+        "name": "Lightning Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "7",
+        "printed_number": "7/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk4a-7/small",
+            "medium": "https://images.scrydex.com/pokemon/tk4a-7/medium",
+            "large": "https://images.scrydex.com/pokemon/tk4a-7/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk4a",
+          "name": "HGSS Trainer Kit Raichu",
+          "series": "HeartGold & SoulSilver",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2010/05/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk4a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk4a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 7,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "86771",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk4a-7/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk4a-8",
+        "name": "Lightning Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "8",
+        "printed_number": "8/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk4a-8/small",
+            "medium": "https://images.scrydex.com/pokemon/tk4a-8/medium",
+            "large": "https://images.scrydex.com/pokemon/tk4a-8/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk4a",
+          "name": "HGSS Trainer Kit Raichu",
+          "series": "HeartGold & SoulSilver",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2010/05/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk4a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk4a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 8,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "86772",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk4a-8/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk4a-9",
+        "name": "Lightning Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "9",
+        "printed_number": "9/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk4a-9/small",
+            "medium": "https://images.scrydex.com/pokemon/tk4a-9/medium",
+            "large": "https://images.scrydex.com/pokemon/tk4a-9/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk4a",
+          "name": "HGSS Trainer Kit Raichu",
+          "series": "HeartGold & SoulSilver",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2010/05/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk4a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk4a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 9,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "86773",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk4a-9/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk4a-10",
+        "name": "Lightning Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "10",
+        "printed_number": "10/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk4a-10/small",
+            "medium": "https://images.scrydex.com/pokemon/tk4a-10/medium",
+            "large": "https://images.scrydex.com/pokemon/tk4a-10/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk4a",
+          "name": "HGSS Trainer Kit Raichu",
+          "series": "HeartGold & SoulSilver",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2010/05/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk4a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk4a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 10,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "86774",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk4a-10/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk4a-11",
+        "name": "Lightning Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "11",
+        "printed_number": "11/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk4a-11/small",
+            "medium": "https://images.scrydex.com/pokemon/tk4a-11/medium",
+            "large": "https://images.scrydex.com/pokemon/tk4a-11/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk4a",
+          "name": "HGSS Trainer Kit Raichu",
+          "series": "HeartGold & SoulSilver",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2010/05/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk4a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk4a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 11,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "86775",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk4a-11/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk4a-12",
+        "name": "Meowth",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Colorless"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Pay Day",
+            "text": "Draw a card.",
+            "damage": "10"
+          },
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Dig Claws",
+            "text": null,
+            "damage": "20"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "12",
+        "printed_number": "12/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Kagemaru Himeno",
+        "national_pokedex_numbers": [
+          52
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk4a-12/small",
+            "medium": "https://images.scrydex.com/pokemon/tk4a-12/medium",
+            "large": "https://images.scrydex.com/pokemon/tk4a-12/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk4a",
+          "name": "HGSS Trainer Kit Raichu",
+          "series": "HeartGold & SoulSilver",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2010/05/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk4a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk4a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 12,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "87324",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk4a-12/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk4a-13",
+        "name": "Mareep",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Lightning"
+        ],
+        "hp": "40",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Static Electricity",
+            "text": "Search your deck for a number of Lightning Energy cards up to the number of Mareep in play (both yours and your opponent's) and attach them to Mareep. Shuffle your deck afterward.",
+            "damage": null
+          },
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Ram",
+            "text": null,
+            "damage": "20"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Metal",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "13",
+        "printed_number": "13/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Masakazu Fukuda",
+        "national_pokedex_numbers": [
+          179
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk4a-13/small",
+            "medium": "https://images.scrydex.com/pokemon/tk4a-13/medium",
+            "large": "https://images.scrydex.com/pokemon/tk4a-13/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk4a",
+          "name": "HGSS Trainer Kit Raichu",
+          "series": "HeartGold & SoulSilver",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2010/05/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk4a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk4a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 13,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "87205",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk4a-13/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk4a-14",
+        "name": "Lightning Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "14",
+        "printed_number": "14/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk4a-14/small",
+            "medium": "https://images.scrydex.com/pokemon/tk4a-14/medium",
+            "large": "https://images.scrydex.com/pokemon/tk4a-14/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk4a",
+          "name": "HGSS Trainer Kit Raichu",
+          "series": "HeartGold & SoulSilver",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2010/05/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk4a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk4a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 14,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "86776",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk4a-14/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk4a-15",
+        "name": "Lightning Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "15",
+        "printed_number": "15/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk4a-15/small",
+            "medium": "https://images.scrydex.com/pokemon/tk4a-15/medium",
+            "large": "https://images.scrydex.com/pokemon/tk4a-15/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk4a",
+          "name": "HGSS Trainer Kit Raichu",
+          "series": "HeartGold & SoulSilver",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2010/05/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk4a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk4a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 15,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "86777",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk4a-15/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk4a-16",
+        "name": "Pikachu",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Lightning"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Tail Slap",
+            "text": null,
+            "damage": "10"
+          },
+          {
+            "cost": [
+              "Lightning",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Quick Attack",
+            "text": "Flip a coin. If heads, this attack does 20 damage plus 10 more damage.",
+            "damage": "20+"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Metal",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "16",
+        "printed_number": "16/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "match",
+        "national_pokedex_numbers": [
+          25
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk4a-16/small",
+            "medium": "https://images.scrydex.com/pokemon/tk4a-16/medium",
+            "large": "https://images.scrydex.com/pokemon/tk4a-16/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk4a",
+          "name": "HGSS Trainer Kit Raichu",
+          "series": "HeartGold & SoulSilver",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2010/05/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk4a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk4a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 16,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "88100",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk4a-16/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk4a-17",
+        "name": "Flaaffy",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Lightning"
+        ],
+        "hp": "80",
+        "evolves_from": [
+          "Mareep"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Lightning"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Thunder Spear",
+            "text": "Choose 1 of your opponent's Pokémon. This attack does 20 damage to that Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+            "damage": null
+          },
+          {
+            "cost": [
+              "Lightning",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Thundershock",
+            "text": "Flip a coin. If heads, the Defending Pokémon is now Paralyzed.",
+            "damage": "40"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Metal",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "17",
+        "printed_number": "17/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Masakazu Fukuda",
+        "national_pokedex_numbers": [
+          180
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk4a-17/small",
+            "medium": "https://images.scrydex.com/pokemon/tk4a-17/medium",
+            "large": "https://images.scrydex.com/pokemon/tk4a-17/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk4a",
+          "name": "HGSS Trainer Kit Raichu",
+          "series": "HeartGold & SoulSilver",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2010/05/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk4a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk4a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 17,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "85484",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk4a-17/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk4a-18",
+        "name": "Lightning Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "18",
+        "printed_number": "18/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk4a-18/small",
+            "medium": "https://images.scrydex.com/pokemon/tk4a-18/medium",
+            "large": "https://images.scrydex.com/pokemon/tk4a-18/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk4a",
+          "name": "HGSS Trainer Kit Raichu",
+          "series": "HeartGold & SoulSilver",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2010/05/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk4a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk4a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 18,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "86778",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk4a-18/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk4a-19",
+        "name": "Raichu",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Lightning"
+        ],
+        "hp": "90",
+        "evolves_from": [
+          "Pikachu"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Iron Tail",
+            "text": "Flip a coin until you get tails. This attack does 30 damage times the number of heads.",
+            "damage": "30×"
+          },
+          {
+            "cost": [
+              "Lightning",
+              "Lightning"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Thunderbolt",
+            "text": "Discard all Energy attached to Raichu.",
+            "damage": "100"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Metal",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "19",
+        "printed_number": "19/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "match",
+        "national_pokedex_numbers": [
+          26
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk4a-19/small",
+            "medium": "https://images.scrydex.com/pokemon/tk4a-19/medium",
+            "large": "https://images.scrydex.com/pokemon/tk4a-19/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk4a",
+          "name": "HGSS Trainer Kit Raichu",
+          "series": "HeartGold & SoulSilver",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2010/05/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk4a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk4a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 19,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "88520",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk4a-19/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk4a-20",
+        "name": "Mareep",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Lightning"
+        ],
+        "hp": "40",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Static Electricity",
+            "text": "Search your deck for a number of Lightning Energy cards up to the number of Mareep in play (both yours and your opponent's) and attach them to Mareep. Shuffle your deck afterward.",
+            "damage": null
+          },
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Ram",
+            "text": null,
+            "damage": "20"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Metal",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "20",
+        "printed_number": "20/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Masakazu Fukuda",
+        "national_pokedex_numbers": [
+          179
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk4a-20/small",
+            "medium": "https://images.scrydex.com/pokemon/tk4a-20/medium",
+            "large": "https://images.scrydex.com/pokemon/tk4a-20/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk4a",
+          "name": "HGSS Trainer Kit Raichu",
+          "series": "HeartGold & SoulSilver",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2010/05/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk4a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk4a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 20,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "87206",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk4a-20/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk4a-21",
+        "name": "Copycat",
+        "supertype": "Trainer",
+        "subtypes": [
+          "Supporter"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [
+          "Shuffle your hand into your deck. Then, draw a number of cards equal to the number of cards in your opponent's hand.",
+          "You can play only one Supporter card each turn. When you play this card, put it next to your Active Pokémon. When your turn ends, discard this card."
+        ],
+        "number": "21",
+        "printed_number": "21/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Kanako Eo",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk4a-21/small",
+            "medium": "https://images.scrydex.com/pokemon/tk4a-21/medium",
+            "large": "https://images.scrydex.com/pokemon/tk4a-21/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk4a",
+          "name": "HGSS Trainer Kit Raichu",
+          "series": "HeartGold & SoulSilver",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2010/05/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk4a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk4a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 21,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "84427",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk4a-21/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk4a-22",
+        "name": "Pokémon Collector",
+        "supertype": "Trainer",
+        "subtypes": [
+          "Supporter"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [
+          "Search your deck for up to 3 Basic Pokémon, show them to your opponent, and put them into your hand. Shuffle your hand afterward.",
+          "You can play only one Supporter card each turn. When you play this card, put it next to your Active Pokémon. When your turn ends, discard this card."
+        ],
+        "number": "22",
+        "printed_number": "22/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Masakazu Fukuda",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk4a-22/small",
+            "medium": "https://images.scrydex.com/pokemon/tk4a-22/medium",
+            "large": "https://images.scrydex.com/pokemon/tk4a-22/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk4a",
+          "name": "HGSS Trainer Kit Raichu",
+          "series": "HeartGold & SoulSilver",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2010/05/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk4a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk4a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 22,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "88221",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk4a-22/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk4a-23",
+        "name": "Lightning Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "23",
+        "printed_number": "23/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk4a-23/small",
+            "medium": "https://images.scrydex.com/pokemon/tk4a-23/medium",
+            "large": "https://images.scrydex.com/pokemon/tk4a-23/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk4a",
+          "name": "HGSS Trainer Kit Raichu",
+          "series": "HeartGold & SoulSilver",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2010/05/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk4a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk4a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 23,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "86779",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk4a-23/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk4a-24",
+        "name": "Switch",
+        "supertype": "Trainer",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [
+          "Switch 1 of your active Pokémon with one of your Benched Pokémon."
+        ],
+        "number": "24",
+        "printed_number": "24/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Hideaki Hakozaki",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk4a-24/small",
+            "medium": "https://images.scrydex.com/pokemon/tk4a-24/medium",
+            "large": "https://images.scrydex.com/pokemon/tk4a-24/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk4a",
+          "name": "HGSS Trainer Kit Raichu",
+          "series": "HeartGold & SoulSilver",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2010/05/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk4a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk4a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 24,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "89720",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk4a-24/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk4a-25",
+        "name": "Poké Ball",
+        "supertype": "Trainer",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [
+          "Flip a coin. If heads, search your deck for a Pokémon, show it to your opponent, and put it into your hand. Shuffle your deck afterward."
+        ],
+        "number": "25",
+        "printed_number": "25/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Hideaki Hakozaki",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk4a-25/small",
+            "medium": "https://images.scrydex.com/pokemon/tk4a-25/medium",
+            "large": "https://images.scrydex.com/pokemon/tk4a-25/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk4a",
+          "name": "HGSS Trainer Kit Raichu",
+          "series": "HeartGold & SoulSilver",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2010/05/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk4a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk4a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 25,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "88393",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk4a-25/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk4a-26",
+        "name": "Moomoo Milk",
+        "supertype": "Trainer",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [
+          "Choose 1 of your Pokémon. Flip 2 coins. For each heads, remove 3 damage counters from that Pokémon."
+        ],
+        "number": "26",
+        "printed_number": "26/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Noriko Hotta",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk4a-26/small",
+            "medium": "https://images.scrydex.com/pokemon/tk4a-26/medium",
+            "large": "https://images.scrydex.com/pokemon/tk4a-26/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk4a",
+          "name": "HGSS Trainer Kit Raichu",
+          "series": "HeartGold & SoulSilver",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2010/05/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk4a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk4a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 26,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "87578",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk4a-26/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk4a-27",
+        "name": "Pokémon Collector",
+        "supertype": "Trainer",
+        "subtypes": [
+          "Supporter"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [
+          "Search your deck for up to 3 Basic Pokémon, show them to your opponent, and put them into your hand. Shuffle your deck afterward.",
+          "You can play only one Supporter card each turn. When you play this card, put it next to your Active Pokémon. When your turn ends, discard this card."
+        ],
+        "number": "27",
+        "printed_number": "27/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Masakazu Fukuda",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk4a-27/small",
+            "medium": "https://images.scrydex.com/pokemon/tk4a-27/medium",
+            "large": "https://images.scrydex.com/pokemon/tk4a-27/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk4a",
+          "name": "HGSS Trainer Kit Raichu",
+          "series": "HeartGold & SoulSilver",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2010/05/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk4a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk4a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 27,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "88222",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk4a-27/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk4a-28",
+        "name": "Lightning Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "28",
+        "printed_number": "28/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk4a-28/small",
+            "medium": "https://images.scrydex.com/pokemon/tk4a-28/medium",
+            "large": "https://images.scrydex.com/pokemon/tk4a-28/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk4a",
+          "name": "HGSS Trainer Kit Raichu",
+          "series": "HeartGold & SoulSilver",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2010/05/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk4a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk4a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 28,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "86780",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk4a-28/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk4a-29",
+        "name": "Energy Switch",
+        "supertype": "Trainer",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [
+          "Move a basic Energy card attached to 1 of your Pokémon to another of your Pokémon."
+        ],
+        "number": "29",
+        "printed_number": "29/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Wataru Kawahara",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk4a-29/small",
+            "medium": "https://images.scrydex.com/pokemon/tk4a-29/medium",
+            "large": "https://images.scrydex.com/pokemon/tk4a-29/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk4a",
+          "name": "HGSS Trainer Kit Raichu",
+          "series": "HeartGold & SoulSilver",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2010/05/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk4a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk4a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 29,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "85261",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk4a-29/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk4a-30",
+        "name": "Raichu",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Lightning"
+        ],
+        "hp": "90",
+        "evolves_from": [
+          "Pikachu"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [],
+            "converted_energy_cost": 0,
+            "name": "Iron Tail",
+            "text": "Flip a coin until you get tails. This attack does 30 damage times the number of heads.",
+            "damage": "30×"
+          },
+          {
+            "cost": [
+              "Lightning",
+              "Lightning"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Thunderbolt",
+            "text": "Discard all Energy attached to Raichu.",
+            "damage": "100"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Metal",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "30",
+        "printed_number": "30/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "match",
+        "national_pokedex_numbers": [
+          26
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk4a-30/small",
+            "medium": "https://images.scrydex.com/pokemon/tk4a-30/medium",
+            "large": "https://images.scrydex.com/pokemon/tk4a-30/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk4a",
+          "name": "HGSS Trainer Kit Raichu",
+          "series": "HeartGold & SoulSilver",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2010/05/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk4a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk4a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 30,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "88521",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk4a-30/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      }
+    ],
+    "page": 1,
+    "page_size": 100,
+    "count": 30,
+    "total_count": 30
+  }
+}

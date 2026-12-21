@@ -1,0 +1,2906 @@
+{
+  "endpoint": "/pokemon/v1/en/expansions/tk10b/cards",
+  "params": {
+    "page": 1,
+    "page_size": 100,
+    "language": "en"
+  },
+  "captured": "2026-11-12",
+  "status": 200,
+  "cache_key": "pokemon/expansions%2Ftk10b%2Fcards?language=en&page=1&page_size=100",
+  "payload": {
+    "data": [
+      {
+        "id": "tk10b-1",
+        "name": "Lightning Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "1",
+        "printed_number": "1/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk10b-1/small",
+            "medium": "https://images.scrydex.com/pokemon/tk10b-1/medium",
+            "large": "https://images.scrydex.com/pokemon/tk10b-1/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk10b",
+          "name": "SM Trainer Kit Alolan Raichu",
+          "series": "Sun & Moon",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2017/04/21",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk10b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk10b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 1,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "152850",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk10b-1/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk10b-2",
+        "name": "Lightning Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "2",
+        "printed_number": "2/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk10b-2/small",
+            "medium": "https://images.scrydex.com/pokemon/tk10b-2/medium",
+            "large": "https://images.scrydex.com/pokemon/tk10b-2/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk10b",
+          "name": "SM Trainer Kit Alolan Raichu",
+          "series": "Sun & Moon",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2017/04/21",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk10b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk10b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 2,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "152852",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk10b-2/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk10b-3",
+        "name": "Lightning Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "3",
+        "printed_number": "3/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk10b-3/small",
+            "medium": "https://images.scrydex.com/pokemon/tk10b-3/medium",
+            "large": "https://images.scrydex.com/pokemon/tk10b-3/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk10b",
+          "name": "SM Trainer Kit Alolan Raichu",
+          "series": "Sun & Moon",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2017/04/21",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk10b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk10b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 3,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk10b-4",
+        "name": "Stufful",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Colorless"
+        ],
+        "hp": "70",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Tackle",
+            "text": null,
+            "damage": "30"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "4",
+        "printed_number": "4/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Sanosuke Sakuma",
+        "national_pokedex_numbers": [
+          759
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk10b-4/small",
+            "medium": "https://images.scrydex.com/pokemon/tk10b-4/medium",
+            "large": "https://images.scrydex.com/pokemon/tk10b-4/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk10b",
+          "name": "SM Trainer Kit Alolan Raichu",
+          "series": "Sun & Moon",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2017/04/21",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk10b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk10b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 4,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "152862",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk10b-4/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk10b-5",
+        "name": "Lightning Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "5",
+        "printed_number": "5/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk10b-5/small",
+            "medium": "https://images.scrydex.com/pokemon/tk10b-5/medium",
+            "large": "https://images.scrydex.com/pokemon/tk10b-5/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk10b",
+          "name": "SM Trainer Kit Alolan Raichu",
+          "series": "Sun & Moon",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2017/04/21",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk10b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk10b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 5,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "152853",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk10b-5/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk10b-6",
+        "name": "Golbat",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Psychic"
+        ],
+        "hp": "80",
+        "evolves_from": [
+          "Zubat"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Psychic"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Super Poison Breath",
+            "text": "Your opponent's Active Pokémon is now Poisoned.",
+            "damage": null
+          },
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Acrobatics",
+            "text": "Flip 2 coins. This attack does 20 more damage for each heads.",
+            "damage": "10+"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Lightning",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Fighting",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "6",
+        "printed_number": "6/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Masakazu Fukuda",
+        "national_pokedex_numbers": [
+          42
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk10b-6/small",
+            "medium": "https://images.scrydex.com/pokemon/tk10b-6/medium",
+            "large": "https://images.scrydex.com/pokemon/tk10b-6/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk10b",
+          "name": "SM Trainer Kit Alolan Raichu",
+          "series": "Sun & Moon",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2017/04/21",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk10b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk10b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 6,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "152863",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk10b-6/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk10b-7",
+        "name": "Lightning Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "7",
+        "printed_number": "7/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk10b-7/small",
+            "medium": "https://images.scrydex.com/pokemon/tk10b-7/medium",
+            "large": "https://images.scrydex.com/pokemon/tk10b-7/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk10b",
+          "name": "SM Trainer Kit Alolan Raichu",
+          "series": "Sun & Moon",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2017/04/21",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk10b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk10b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 7,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "152854",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk10b-7/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk10b-8",
+        "name": "Lightning Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "8",
+        "printed_number": "8/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk10b-8/small",
+            "medium": "https://images.scrydex.com/pokemon/tk10b-8/medium",
+            "large": "https://images.scrydex.com/pokemon/tk10b-8/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk10b",
+          "name": "SM Trainer Kit Alolan Raichu",
+          "series": "Sun & Moon",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2017/04/21",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk10b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk10b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 8,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "152855",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk10b-8/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk10b-9",
+        "name": "Lightning Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "9",
+        "printed_number": "9/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk10b-9/small",
+            "medium": "https://images.scrydex.com/pokemon/tk10b-9/medium",
+            "large": "https://images.scrydex.com/pokemon/tk10b-9/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk10b",
+          "name": "SM Trainer Kit Alolan Raichu",
+          "series": "Sun & Moon",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2017/04/21",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk10b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk10b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 9,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "152856",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk10b-9/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk10b-10",
+        "name": "Lightning Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "10",
+        "printed_number": "10/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk10b-10/small",
+            "medium": "https://images.scrydex.com/pokemon/tk10b-10/medium",
+            "large": "https://images.scrydex.com/pokemon/tk10b-10/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk10b",
+          "name": "SM Trainer Kit Alolan Raichu",
+          "series": "Sun & Moon",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2017/04/21",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk10b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk10b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 10,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "152857",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk10b-10/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk10b-11",
+        "name": "Zubat",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Psychic"
+        ],
+        "hp": "50",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [],
+            "converted_energy_cost": 0,
+            "name": "Astonish",
+            "text": "Choose a random card from your opponent's hand. Your opponent reveals that card and shuffles it into their deck.",
+            "damage": null
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Lightning",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Fighting",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "11",
+        "printed_number": "11/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Satoshi Shirai",
+        "national_pokedex_numbers": [
+          41
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk10b-11/small",
+            "medium": "https://images.scrydex.com/pokemon/tk10b-11/medium",
+            "large": "https://images.scrydex.com/pokemon/tk10b-11/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk10b",
+          "name": "SM Trainer Kit Alolan Raichu",
+          "series": "Sun & Moon",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2017/04/21",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk10b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk10b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 11,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "152864",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk10b-11/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk10b-12",
+        "name": "Lightning Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "12",
+        "printed_number": "12/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk10b-12/small",
+            "medium": "https://images.scrydex.com/pokemon/tk10b-12/medium",
+            "large": "https://images.scrydex.com/pokemon/tk10b-12/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk10b",
+          "name": "SM Trainer Kit Alolan Raichu",
+          "series": "Sun & Moon",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2017/04/21",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk10b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk10b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 12,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "192937",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk10b-12/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk10b-13",
+        "name": "Spearow",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Colorless"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Peck Bugs",
+            "text": "If your opponent's Active Pokémon is a Grass Pokémon, this attack does 30 more damage.",
+            "damage": "10+"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Lightning",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Fighting",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "13",
+        "printed_number": "13/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Yukiko Baba",
+        "national_pokedex_numbers": [
+          21
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk10b-13/small",
+            "medium": "https://images.scrydex.com/pokemon/tk10b-13/medium",
+            "large": "https://images.scrydex.com/pokemon/tk10b-13/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk10b",
+          "name": "SM Trainer Kit Alolan Raichu",
+          "series": "Sun & Moon",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2017/04/21",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk10b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk10b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 13,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "152865",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk10b-13/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk10b-14",
+        "name": "Pikachu",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Lightning"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Tail Whap",
+            "text": null,
+            "damage": "10"
+          },
+          {
+            "cost": [
+              "Lightning",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Spark",
+            "text": "This attack does 10 damage to 1 of your opponent's Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+            "damage": "20"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Metal",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "14",
+        "printed_number": "14/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "kodama",
+        "national_pokedex_numbers": [
+          25
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk10b-14/small",
+            "medium": "https://images.scrydex.com/pokemon/tk10b-14/medium",
+            "large": "https://images.scrydex.com/pokemon/tk10b-14/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk10b",
+          "name": "SM Trainer Kit Alolan Raichu",
+          "series": "Sun & Moon",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2017/04/21",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk10b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk10b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 14,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "152868",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk10b-14/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk10b-15",
+        "name": "Potion",
+        "supertype": "Trainer",
+        "subtypes": [
+          "Item"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [
+          "Heal 30 damage from 1 of your Pokémon.",
+          "You may play as many Item cards as you like during your turn (before your attack)."
+        ],
+        "number": "15",
+        "printed_number": "15/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Toyste Beach",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk10b-15/small",
+            "medium": "https://images.scrydex.com/pokemon/tk10b-15/medium",
+            "large": "https://images.scrydex.com/pokemon/tk10b-15/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk10b",
+          "name": "SM Trainer Kit Alolan Raichu",
+          "series": "Sun & Moon",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2017/04/21",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk10b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk10b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 15,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "152870",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk10b-15/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk10b-16",
+        "name": "Grubbin",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Grass"
+        ],
+        "hp": "70",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Vice Grip",
+            "text": null,
+            "damage": "20"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fire",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "16",
+        "printed_number": "16/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Akira Komayama",
+        "national_pokedex_numbers": [
+          736
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk10b-16/small",
+            "medium": "https://images.scrydex.com/pokemon/tk10b-16/medium",
+            "large": "https://images.scrydex.com/pokemon/tk10b-16/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk10b",
+          "name": "SM Trainer Kit Alolan Raichu",
+          "series": "Sun & Moon",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2017/04/21",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk10b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk10b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 16,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "152871",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk10b-16/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk10b-17",
+        "name": "Alolan Raichu",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Lightning"
+        ],
+        "hp": "110",
+        "evolves_from": [
+          "Pikachu"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Lightning"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Quick Attack",
+            "text": "Flip a coin. If heads, this attack does 30 more damage.",
+            "damage": "10+"
+          },
+          {
+            "cost": [
+              "Lightning",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Electric Surfer",
+            "text": null,
+            "damage": "70"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Metal",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "17",
+        "printed_number": "17/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "5ban Graphics",
+        "national_pokedex_numbers": [
+          26
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk10b-17/small",
+            "medium": "https://images.scrydex.com/pokemon/tk10b-17/medium",
+            "large": "https://images.scrydex.com/pokemon/tk10b-17/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk10b",
+          "name": "SM Trainer Kit Alolan Raichu",
+          "series": "Sun & Moon",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2017/04/21",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk10b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk10b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 17,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "152872",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk10b-17/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk10b-18",
+        "name": "Bewear",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Colorless"
+        ],
+        "hp": "130",
+        "evolves_from": [
+          "Stufful"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Bear Hug",
+            "text": "The Defending Pokémon can't retreat during your opponent's next turn.",
+            "damage": "40"
+          },
+          {
+            "cost": [
+              "Colorless",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Superpower",
+            "text": "You may do 40 more damage. If you do, this Pokémon does 20 damage to itself.",
+            "damage": "80+"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 3,
+        "rules": [],
+        "number": "18",
+        "printed_number": "18/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "kirisAki",
+        "national_pokedex_numbers": [
+          760
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk10b-18/small",
+            "medium": "https://images.scrydex.com/pokemon/tk10b-18/medium",
+            "large": "https://images.scrydex.com/pokemon/tk10b-18/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk10b",
+          "name": "SM Trainer Kit Alolan Raichu",
+          "series": "Sun & Moon",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2017/04/21",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk10b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk10b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 18,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "152874",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk10b-18/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk10b-19",
+        "name": "Hau",
+        "supertype": "Trainer",
+        "subtypes": [
+          "Supporter"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [
+          "Draw 3 cards.",
+          "You may play only 1 Supporter card during your turn (before your attack)."
+        ],
+        "number": "19",
+        "printed_number": "19/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Ken Sugimori",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk10b-19/small",
+            "medium": "https://images.scrydex.com/pokemon/tk10b-19/medium",
+            "large": "https://images.scrydex.com/pokemon/tk10b-19/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk10b",
+          "name": "SM Trainer Kit Alolan Raichu",
+          "series": "Sun & Moon",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2017/04/21",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk10b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk10b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 19,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "152842",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk10b-19/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk10b-20",
+        "name": "Psychic Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "20",
+        "printed_number": "20/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk10b-20/small",
+            "medium": "https://images.scrydex.com/pokemon/tk10b-20/medium",
+            "large": "https://images.scrydex.com/pokemon/tk10b-20/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk10b",
+          "name": "SM Trainer Kit Alolan Raichu",
+          "series": "Sun & Moon",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2017/04/21",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk10b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk10b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 20,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "152858",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk10b-20/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk10b-21",
+        "name": "Great Ball",
+        "supertype": "Trainer",
+        "subtypes": [
+          "Item"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [
+          "Look at the top 7 cards of your deck. You may reveal a Pokémon you find there and put it into your hand. Shuffle the other cards back into your deck.",
+          "You may play as many Item cards as you like during your turn (before your attack)."
+        ],
+        "number": "21",
+        "printed_number": "21/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Ryo Ueda",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk10b-21/small",
+            "medium": "https://images.scrydex.com/pokemon/tk10b-21/medium",
+            "large": "https://images.scrydex.com/pokemon/tk10b-21/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk10b",
+          "name": "SM Trainer Kit Alolan Raichu",
+          "series": "Sun & Moon",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2017/04/21",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk10b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk10b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 21,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "152846",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk10b-21/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk10b-22",
+        "name": "Drowzee",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Psychic"
+        ],
+        "hp": "70",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Psychic"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Psychic Boom",
+            "text": "This attack does 10 damage times the amount of Energy attached to your opponent's Active Pokémon.",
+            "damage": "10×"
+          },
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Headbutt",
+            "text": null,
+            "damage": "20"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Psychic",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "22",
+        "printed_number": "22/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Suwama Chiaki",
+        "national_pokedex_numbers": [
+          96
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk10b-22/small",
+            "medium": "https://images.scrydex.com/pokemon/tk10b-22/medium",
+            "large": "https://images.scrydex.com/pokemon/tk10b-22/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk10b",
+          "name": "SM Trainer Kit Alolan Raichu",
+          "series": "Sun & Moon",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2017/04/21",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk10b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk10b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 22,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "152875",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk10b-22/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk10b-23",
+        "name": "Hau",
+        "supertype": "Trainer",
+        "subtypes": [
+          "Supporter"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [
+          "Draw 3 cards.",
+          "You may play only 1 Supporter card during your turn (before your attack)."
+        ],
+        "number": "23",
+        "printed_number": "23/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Ken Sugimori",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk10b-23/small",
+            "medium": "https://images.scrydex.com/pokemon/tk10b-23/medium",
+            "large": "https://images.scrydex.com/pokemon/tk10b-23/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk10b",
+          "name": "SM Trainer Kit Alolan Raichu",
+          "series": "Sun & Moon",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2017/04/21",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk10b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk10b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 23,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "152843",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk10b-23/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk10b-24",
+        "name": "Psychic Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "24",
+        "printed_number": "24/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk10b-24/small",
+            "medium": "https://images.scrydex.com/pokemon/tk10b-24/medium",
+            "large": "https://images.scrydex.com/pokemon/tk10b-24/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk10b",
+          "name": "SM Trainer Kit Alolan Raichu",
+          "series": "Sun & Moon",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2017/04/21",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk10b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk10b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 24,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "152859",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk10b-24/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk10b-25",
+        "name": "Great Ball",
+        "supertype": "Trainer",
+        "subtypes": [
+          "Item"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [
+          "Look at the top 7 cards of your deck. You may reveal a Pokémon you find there and put it into your hand. Shuffle the other cards back into your deck.",
+          "You may play as many Item cards as you like during your turn (before your attack)."
+        ],
+        "number": "25",
+        "printed_number": "25/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Ryo Ueda",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk10b-25/small",
+            "medium": "https://images.scrydex.com/pokemon/tk10b-25/medium",
+            "large": "https://images.scrydex.com/pokemon/tk10b-25/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk10b",
+          "name": "SM Trainer Kit Alolan Raichu",
+          "series": "Sun & Moon",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2017/04/21",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk10b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk10b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 25,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "152847",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk10b-25/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk10b-26",
+        "name": "Togedemaru",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Lightning"
+        ],
+        "hp": "70",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Defense Curl",
+            "text": "Flip a coin. If heads, prevent all damage done to this Pokémon by attacks during your opponent's next turn.",
+            "damage": null
+          },
+          {
+            "cost": [],
+            "converted_energy_cost": 0,
+            "name": "Discharge",
+            "text": "Discard all Lightning Energy from this Pokémon. This attack does 30 damage for each card you discarded in this way.",
+            "damage": "30×"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Metal",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "26",
+        "printed_number": "26/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Megumi Mizutani",
+        "national_pokedex_numbers": [
+          777
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk10b-26/small",
+            "medium": "https://images.scrydex.com/pokemon/tk10b-26/medium",
+            "large": "https://images.scrydex.com/pokemon/tk10b-26/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk10b",
+          "name": "SM Trainer Kit Alolan Raichu",
+          "series": "Sun & Moon",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2017/04/21",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk10b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk10b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 26,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "152877",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk10b-26/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk10b-27",
+        "name": "Psychic Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "27",
+        "printed_number": "27/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk10b-27/small",
+            "medium": "https://images.scrydex.com/pokemon/tk10b-27/medium",
+            "large": "https://images.scrydex.com/pokemon/tk10b-27/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk10b",
+          "name": "SM Trainer Kit Alolan Raichu",
+          "series": "Sun & Moon",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2017/04/21",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk10b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk10b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 27,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "152860",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk10b-27/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk10b-28",
+        "name": "Psychic Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "28",
+        "printed_number": "28/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk10b-28/small",
+            "medium": "https://images.scrydex.com/pokemon/tk10b-28/medium",
+            "large": "https://images.scrydex.com/pokemon/tk10b-28/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk10b",
+          "name": "SM Trainer Kit Alolan Raichu",
+          "series": "Sun & Moon",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2017/04/21",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk10b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk10b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 28,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "152861",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk10b-28/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk10b-29",
+        "name": "Pikachu",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Lightning"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Tail Whap",
+            "text": null,
+            "damage": "10"
+          },
+          {
+            "cost": [
+              "Lightning",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Spark",
+            "text": "This attack does 10 damage to 1 of your opponent's Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+            "damage": "10"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Metal",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "29",
+        "printed_number": "29/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "kodama",
+        "national_pokedex_numbers": [
+          25
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk10b-29/small",
+            "medium": "https://images.scrydex.com/pokemon/tk10b-29/medium",
+            "large": "https://images.scrydex.com/pokemon/tk10b-29/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk10b",
+          "name": "SM Trainer Kit Alolan Raichu",
+          "series": "Sun & Moon",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2017/04/21",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk10b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk10b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 29,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "152869",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk10b-29/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk10b-30",
+        "name": "Alolan Raichu",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Lightning"
+        ],
+        "hp": "110",
+        "evolves_from": [
+          "Pikachu"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Lightning"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Quick Attack",
+            "text": "Flip a coin. If heads, this attack does 30 more damage.",
+            "damage": "10+"
+          },
+          {
+            "cost": [
+              "Lightning",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Electric Surfer",
+            "text": null,
+            "damage": "70"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Metal",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "30",
+        "printed_number": "30/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "5ban Graphics",
+        "national_pokedex_numbers": [
+          26
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk10b-30/small",
+            "medium": "https://images.scrydex.com/pokemon/tk10b-30/medium",
+            "large": "https://images.scrydex.com/pokemon/tk10b-30/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk10b",
+          "name": "SM Trainer Kit Alolan Raichu",
+          "series": "Sun & Moon",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2017/04/21",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk10b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk10b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 30,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "152873",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk10b-30/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      }
+    ],
+    "page": 1,
+    "page_size": 100,
+    "count": 30,
+    "total_count": 30
+  }
+}

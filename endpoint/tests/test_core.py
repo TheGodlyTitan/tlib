@@ -1,0 +1,516 @@
+"""Covers the framework's own units, independent of any API.
+
+Paths, parameter encoding, signature binding, the error map, the mount
+rule and the cache. Each exercises a rule the reference clients depend on
+but do not isolate.
+"""
+from __future__ import annotations
+from typing import Annotated
+
+import pytest
+
+from endpoint import (
+    RequestValidationError,
+    AsyncNamespace,
+    ConfigurationError,
+    async_operation,
+    DefinitionError,
+    InternalServerError,
+    HTTPStatusError,
+    NotFoundError,
+    MemoryCache,
+    BearerAuth,
+    ApiKeyAuth,
+    BasicAuth,
+    QueryStyle,
+    Namespace,
+    Header,
+    OpMethod,
+    Resource,
+    operation,
+    namespace,
+    resource,
+    Response,
+    Request,
+    Client,
+    Query,
+    Path,
+    Body,
+)
+from endpoint.errors import status_error, STATUS_ERRORS
+from endpoint.paths import PathTemplate, encode_segment
+from endpoint.params import encode_query
+from endpoint.binding import plan_binding
+from endpoint.cache import request_key
+from endpoint.auth import same_origin
+from endpoint.testing import MockTransport
+
+
+# ── Path Templates ───────────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("declared, expected", [
+    ("/servers",       "/servers"),
+    ("servers",        "/servers"),
+    ("/servers/",      "/servers"),
+    ("/",              "/"),
+    ("",               "/"),
+])
+def test_paths_are_normalised(declared, expected):
+    assert PathTemplate.parse(declared).template == expected
+
+
+def test_placeholders_are_collected():
+    template = PathTemplate.parse("/a/{one}/b/{two}")
+    assert template.params == frozenset({"one", "two"})
+
+
+def test_a_malformed_placeholder_is_rejected():
+    with pytest.raises(DefinitionError, match="malformed placeholder"):
+        PathTemplate.parse("/a/{not-an-identifier}")
+
+
+def test_a_repeated_placeholder_is_rejected():
+    with pytest.raises(DefinitionError, match="repeats the placeholder"):
+        PathTemplate.parse("/a/{id}/b/{id}")
+
+
+def test_joining_preserves_both_parameter_sets():
+    parent = PathTemplate.parse("/servers/{server_id}")
+    child  = PathTemplate.parse("/worlds/{world_id}")
+    joined = parent.join(child)
+
+    assert joined.template == "/servers/{server_id}/worlds/{world_id}"
+    assert joined.params   == frozenset({"server_id", "world_id"})
+
+
+def test_joining_rejects_a_colliding_placeholder():
+    with pytest.raises(DefinitionError, match="both declare"):
+        PathTemplate.parse("/a/{id}").join(PathTemplate.parse("/b/{id}"))
+
+
+def test_joining_the_root_is_a_no_op():
+    parent = PathTemplate.parse("/servers")
+    assert parent.join(PathTemplate.parse("/")).template == "/servers"
+
+
+def test_render_rejects_a_missing_value():
+    with pytest.raises(RequestValidationError, match="missing a value"):
+        PathTemplate.parse("/a/{id}").render({})
+
+
+def test_render_rejects_a_none_value():
+    with pytest.raises(RequestValidationError, match="missing a value"):
+        PathTemplate.parse("/a/{id}").render({"id": None})
+
+
+def test_render_ignores_extra_values():
+    rendered = PathTemplate.parse("/a/{id}").render({"id": 1, "spare": 2})
+    assert rendered == "/a/1"
+
+
+# ── Segment Encoding ─────────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("value, expected", [
+    ("plain",            "plain"),
+    ("minecraft:apple",  "minecraft:apple"),
+    ("a/b",              "a%2Fb"),
+    ("a b",              "a%20b"),
+    ("a?b",              "a%3Fb"),
+    ("a#b",              "a%23b"),
+    ("100%",             "100%25"),
+    (42,                 "42"),
+    (True,               "true"),
+    (False,              "false"),
+])
+def test_segment_encoding(value, expected):
+    assert encode_segment(value) == expected
+
+
+# ── Query Encoding ───────────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("style, expected", [
+    (QueryStyle.REPEAT,  [("id", "1"), ("id", "2")]),
+    (QueryStyle.COMMA,   [("id", "1,2")]),
+    (QueryStyle.SPACE,   [("id", "1 2")]),
+    (QueryStyle.BRACKET, [("id[]", "1"), ("id[]", "2")]),
+    (QueryStyle.INDEXED, [("id[0]", "1"), ("id[1]", "2")]),
+])
+def test_collection_query_styles(style, expected):
+    assert encode_query("id", [1, 2], style) == expected
+
+
+def test_an_empty_collection_emits_nothing():
+    assert encode_query("id", [], QueryStyle.REPEAT) == []
+
+
+def test_a_scalar_ignores_the_style():
+    assert encode_query("id", 7, QueryStyle.COMMA) == [("id", "7")]
+
+
+def test_booleans_render_lowercase_in_a_query():
+    assert encode_query("flag", True, QueryStyle.REPEAT) == [("flag", "true")]
+
+
+# ── Signature Binding ────────────────────────────────────────────────────────
+
+def plan_for(fn, path="/"):
+    return plan_binding(fn, PathTemplate.parse(path))
+
+
+def test_a_name_matching_a_placeholder_becomes_a_path_parameter():
+    def op(self, server_id: str) -> None: ...
+
+    plan = plan_for(op, "/servers/{server_id}")
+    assert [spec.name for spec in plan.path] == ["server_id"]
+    assert plan.query == ()
+
+
+def test_an_unmatched_name_becomes_a_query_parameter():
+    def op(self, limit: int = 20) -> None: ...
+
+    plan = plan_for(op)
+    assert [spec.name for spec in plan.query] == ["limit"]
+
+
+def test_a_parameter_named_body_becomes_the_body():
+    def op(self, body: dict) -> None: ...
+
+    plan = plan_for(op)
+    assert plan.body is not None
+    assert plan.body.name == "body"
+
+
+def test_an_explicit_marker_overrides_inference():
+    def op(self, limit: Annotated[int, Path()] = 1) -> None: ...
+
+    plan = plan_for(op, "/x/{limit}")
+    assert [spec.name for spec in plan.path] == ["limit"]
+
+
+def test_a_path_marker_naming_no_placeholder_is_rejected():
+    def op(self, nope: Annotated[str, Path()]) -> None: ...
+
+    with pytest.raises(DefinitionError, match="declares no"):
+        plan_for(op, "/x")
+
+
+def test_an_alias_renames_the_wire_parameter():
+    def op(self, page_size: Annotated[int, Query(alias="per_page")] = 10) -> None: ...
+
+    plan = plan_for(op)
+    assert plan.query[0].wire == "per_page"
+
+
+def test_a_header_parameter_reads_underscores_as_hyphens():
+    def op(self, if_match: Annotated[str, Header()] = "") -> None: ...
+
+    plan = plan_for(op)
+    assert plan.headers[0].wire == "if-match"
+
+
+def test_var_positional_is_rejected():
+    def op(self, *args: str) -> None: ...
+
+    with pytest.raises(DefinitionError, match="must each be named"):
+        plan_for(op)
+
+
+def test_two_bodies_are_rejected():
+    def op(
+        self,
+        body:  Annotated[dict, Body()],
+        other: Annotated[dict, Body()],
+    ) -> None: ...
+
+    with pytest.raises(DefinitionError, match="more than one body"):
+        plan_for(op)
+
+
+def test_arguments_merge_positional_and_keyword():
+    def op(self, a: int, b: int = 2, c: int = 3) -> None: ...
+
+    plan   = plan_for(op)
+    values = plan.arguments((1,), {"c": 9})
+    assert values == {"a": 1, "b": 2, "c": 9}
+
+
+def test_too_many_positional_arguments_are_rejected():
+    def op(self, a: int) -> None: ...
+
+    with pytest.raises(RequestValidationError, match="argument"):
+        plan_for(op).arguments((1, 2), {})
+
+
+def test_a_duplicated_argument_is_rejected():
+    def op(self, a: int) -> None: ...
+
+    with pytest.raises(RequestValidationError, match="both by position"):
+        plan_for(op).arguments((1,), {"a": 2})
+
+
+# ── Error Mapping ────────────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("status, expected", sorted(STATUS_ERRORS.items()))
+def test_each_mapped_status_resolves(status, expected):
+    assert status_error(status) is expected
+
+
+def test_an_unmapped_5xx_falls_back_to_internal_server_error():
+    assert status_error(503) is InternalServerError
+
+
+def test_an_unmapped_status_falls_back_to_the_base():
+    assert status_error(418) is HTTPStatusError
+
+
+def test_an_override_wins_over_the_default():
+    class Custom(NotFoundError): ...
+
+    assert status_error(404, {404: Custom}) is Custom
+
+
+def test_retry_after_reads_the_header():
+    from endpoint import RateLimitError
+
+    response = Response(status_code=429, headers={"retry-after": "12"})
+    error    = RateLimitError("rate limited", response)
+    assert error.retry_after == 12.0
+
+
+def test_retry_after_is_none_for_a_date_form():
+    from endpoint import RateLimitError
+
+    response = Response(
+        status_code = 429,
+        headers     = {"retry-after": "Wed, 21 Oct 2026 07:28:00 GMT"},
+    )
+    assert RateLimitError("rate limited", response).retry_after is None
+
+
+# ── The Mount Rule ───────────────────────────────────────────────────────────
+
+def test_a_resource_cannot_mount_on_a_client():
+    class Thing(Resource[dict]): ...
+
+    with pytest.raises(DefinitionError, match="use @namespace"):
+        class Bad(Client):
+            HOST = "https://x.test"
+
+            @resource()
+            def thing(self) -> Thing: ...
+
+
+def test_a_namespace_cannot_mount_on_a_component():
+    class Child(Namespace[dict]): ...
+
+    with pytest.raises(DefinitionError, match="is not a Client"):
+        class Bad(Namespace[dict]):
+            @namespace()
+            def child(self) -> Child: ...
+
+
+def test_a_mount_without_a_return_annotation_is_rejected():
+    class Parent(Client):
+        HOST = "https://x.test"
+
+        @namespace()
+        def thing(self): ...
+
+    with pytest.raises(DefinitionError, match="no return annotation"):
+        Parent(transport=MockTransport()).thing
+
+
+def test_a_mount_returning_a_non_component_is_rejected():
+    class Parent(Client):
+        HOST = "https://x.test"
+
+        @namespace()
+        def thing(self) -> dict: ...
+
+    with pytest.raises(DefinitionError, match="not a Namespace or Resource"):
+        Parent(transport=MockTransport()).thing
+
+
+# ── Mode Mismatch ────────────────────────────────────────────────────────────
+
+def test_a_blocking_operation_on_an_async_component_is_rejected():
+    with pytest.raises(DefinitionError, match="use @async_operation"):
+        class Bad(AsyncNamespace[dict]):
+            @operation(OpMethod.GET, "/")
+            def go(self) -> dict: ...
+
+
+def test_an_async_operation_on_a_blocking_component_is_rejected():
+    with pytest.raises(DefinitionError, match="use @operation"):
+        class Bad(Namespace[dict]):
+            @async_operation(OpMethod.GET, "/")
+            def go(self) -> dict: ...
+
+
+# ── Components Outside A Client ──────────────────────────────────────────────
+
+def test_an_unmounted_component_refuses_to_send():
+    class Thing(Namespace[dict]):
+        @operation(OpMethod.GET, "/")
+        def go(self) -> dict: ...
+
+    with pytest.raises(ConfigurationError, match="not mounted"):
+        Thing().go()
+
+
+def test_a_client_without_a_host_is_rejected():
+    class Hostless(Client): ...
+
+    with pytest.raises(ConfigurationError, match="no host"):
+        Hostless(transport=MockTransport())
+
+
+# ── Authentication ───────────────────────────────────────────────────────────
+
+def test_bearer_auth_sets_the_header():
+    request = Request(method="GET", url="https://x.test/")
+    applied = BearerAuth("tok").apply(request)
+    assert applied.headers["Authorization"] == "Bearer tok"
+
+
+def test_api_key_auth_can_go_in_the_query():
+    request = Request(method="GET", url="https://x.test/")
+    applied = ApiKeyAuth("k", name="api_key", location="query").apply(request)
+    assert ("api_key", "k") in applied.params
+
+
+def test_basic_auth_encodes_the_pair():
+    request = Request(method="GET", url="https://x.test/")
+    applied = BasicAuth("user", "pass").apply(request)
+    assert applied.headers["Authorization"] == "Basic dXNlcjpwYXNz"
+
+
+def test_credentials_are_never_in_a_repr():
+    assert "secret" not in repr(BearerAuth("secret"))
+    assert "secret" not in repr(ApiKeyAuth("secret"))
+    assert "secret" not in repr(BasicAuth("user", "secret"))
+
+
+def test_an_empty_token_is_rejected():
+    with pytest.raises(ConfigurationError, match="empty token"):
+        BearerAuth("")
+
+
+@pytest.mark.parametrize("first, second, expected", [
+    ("https://a.test/x",      "https://a.test/y",      True),
+    ("https://a.test",        "https://a.test:443/y",  True),
+    ("http://a.test",         "http://a.test:80/y",    True),
+    ("https://a.test",        "http://a.test",         False),
+    ("https://a.test",        "https://b.test",        False),
+    ("https://a.test",        "https://a.test:8443",   False),
+])
+def test_origin_comparison(first, second, expected):
+    assert same_origin(first, second) is expected
+
+
+# ── Cache ────────────────────────────────────────────────────────────────────
+
+def test_cache_round_trip():
+    cache = MemoryCache()
+    cache.set("k", b"v")
+    assert cache.get("k") == b"v"
+
+
+def test_a_missing_key_is_none():
+    assert MemoryCache().get("absent") is None
+
+
+def test_an_expired_entry_is_dropped():
+    cache = MemoryCache(default_ttl=0)
+    cache.set("k", b"v", ttl=-1)
+    assert cache.get("k") is None
+    assert len(cache) == 0
+
+
+def test_clear_empties_the_store():
+    cache = MemoryCache()
+    cache.set("a", b"1")
+    cache.set("b", b"2")
+    cache.clear()
+    assert len(cache) == 0
+
+
+def test_request_key_ignores_parameter_order():
+    url    = "https://x.test/"
+    first  = Request(method="GET", url=url, params=(("a", "1"), ("b", "2")))
+    second = Request(method="GET", url=url, params=(("b", "2"), ("a", "1")))
+    assert request_key(first) == request_key(second)
+
+
+def test_request_key_excludes_headers():
+    plain  = Request(method="GET", url="https://x.test/")
+    authed = plain.with_headers({"Authorization": "Bearer secret"})
+    assert request_key(plain) == request_key(authed)
+
+
+# ── Request And Response ─────────────────────────────────────────────────────
+
+def test_with_params_appends_rather_than_replacing():
+    request = Request(method="GET", url="https://x.test/", params=(("a", "1"),))
+    merged  = request.with_params([("a", "2")])
+    assert merged.params == (("a", "1"), ("a", "2"))
+
+
+def test_idempotency_excludes_post_and_patch():
+    assert Request(method="GET", url="u").is_idempotent is True
+    assert Request(method="POST", url="u").is_idempotent is False
+    assert Request(method="PATCH", url="u").is_idempotent is False
+
+
+def test_an_empty_status_decodes_to_none():
+    assert Response(status_code=204).json() is None
+
+
+def test_a_bad_body_raises_rather_than_returning_none():
+    from endpoint import ResponseDecodingError
+
+    response = Response(status_code=200, content=b"{not json")
+    with pytest.raises(ResponseDecodingError):
+        response.json()
+    assert response.json_or_none() is None
+
+
+def test_media_type_drops_its_parameters():
+    response = Response(
+        status_code = 200,
+        headers     = {"content-type": "application/json; charset=utf-8"},
+    )
+    assert response.media_type == "application/json"
+
+
+def test_an_unresolvable_marker_raises_rather_than_degrading():
+    """A marker lost to an unresolved annotation must not become a query.
+
+    Compiled in a scope with no `Query` in it, which is what an SDK
+    importing its markers only under ``TYPE_CHECKING`` produces.
+    """
+    source = (
+        "from __future__ import annotations\n"
+        "from typing import Annotated\n"
+        "def op(self, limit: Annotated[int, Query()] = 1) -> None: ...\n"
+    )
+    scope: dict[str, object] = {}
+    exec(compile(source, "<declared>", "exec"), scope)
+
+    with pytest.raises(DefinitionError, match="cannot be resolved"):
+        plan_for(scope["op"])
+
+
+def test_one_unresolvable_annotation_does_not_lose_the_others():
+    """Resolution is per-parameter, so a bad model name costs only itself."""
+    source = (
+        "from __future__ import annotations\n"
+        "from typing import Annotated\n"
+        "def op(self, server_id: str, nope: NeverDefined = None) -> None: ...\n"
+    )
+    scope: dict[str, object] = {}
+    exec(compile(source, "<declared>", "exec"), scope)
+
+    plan = plan_for(scope["op"], "/servers/{server_id}")
+    assert [spec.name for spec in plan.path]  == ["server_id"]
+    assert [spec.name for spec in plan.query] == ["nope"]

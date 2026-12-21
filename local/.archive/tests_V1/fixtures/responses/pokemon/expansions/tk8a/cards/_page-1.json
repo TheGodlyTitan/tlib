@@ -1,0 +1,2999 @@
+{
+  "endpoint": "/pokemon/v1/en/expansions/tk8a/cards",
+  "params": {
+    "page": 1,
+    "page_size": 100,
+    "language": "en"
+  },
+  "captured": "2026-11-12",
+  "status": 200,
+  "cache_key": "pokemon/expansions%2Ftk8a%2Fcards?language=en&page=1&page_size=100",
+  "payload": {
+    "data": [
+      {
+        "id": "tk8a-1",
+        "name": "Skitty",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Colorless"
+        ],
+        "hp": "50",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Charm",
+            "text": "During your opponent's next turn, any damage done by attacks from the Defending Pokémon is reduced by 20 (before applying Weakness and Resistance).",
+            "damage": null
+          },
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Tail Smack",
+            "text": null,
+            "damage": "20"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "1",
+        "printed_number": "1/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Yuka Morii",
+        "national_pokedex_numbers": [
+          300
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk8a-1/small",
+            "medium": "https://images.scrydex.com/pokemon/tk8a-1/medium",
+            "large": "https://images.scrydex.com/pokemon/tk8a-1/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk8a",
+          "name": "XY Trainer Kit Latios",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2015/04/29",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk8a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk8a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 1,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98347",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk8a-1/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk8a-2",
+        "name": "Fighting Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "2",
+        "printed_number": "2/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk8a-2/small",
+            "medium": "https://images.scrydex.com/pokemon/tk8a-2/medium",
+            "large": "https://images.scrydex.com/pokemon/tk8a-2/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk8a",
+          "name": "XY Trainer Kit Latios",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2015/04/29",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk8a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk8a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 2,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98351",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk8a-2/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk8a-3",
+        "name": "Fighting Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "3",
+        "printed_number": "3/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk8a-3/small",
+            "medium": "https://images.scrydex.com/pokemon/tk8a-3/medium",
+            "large": "https://images.scrydex.com/pokemon/tk8a-3/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk8a",
+          "name": "XY Trainer Kit Latios",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2015/04/29",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk8a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk8a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 3,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98352",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk8a-3/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk8a-4",
+        "name": "Rhydon",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Fighting"
+        ],
+        "hp": "100",
+        "evolves_from": [
+          "Rhyhorn"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Fighting",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Take Down",
+            "text": "This Pokémon does 10 damage to itself.",
+            "damage": "50"
+          },
+          {
+            "cost": [
+              "Fighting",
+              "Fighting",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 4,
+            "name": "Horn Drill",
+            "text": null,
+            "damage": "70"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Grass",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless",
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 4,
+        "rules": [],
+        "number": "4",
+        "printed_number": "4/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Shin Nagasawa",
+        "national_pokedex_numbers": [
+          112
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk8a-4/small",
+            "medium": "https://images.scrydex.com/pokemon/tk8a-4/medium",
+            "large": "https://images.scrydex.com/pokemon/tk8a-4/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk8a",
+          "name": "XY Trainer Kit Latios",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2015/04/29",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk8a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk8a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 4,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98349",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk8a-4/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk8a-5",
+        "name": "Fighting Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "5",
+        "printed_number": "5/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk8a-5/small",
+            "medium": "https://images.scrydex.com/pokemon/tk8a-5/medium",
+            "large": "https://images.scrydex.com/pokemon/tk8a-5/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk8a",
+          "name": "XY Trainer Kit Latios",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2015/04/29",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk8a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk8a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 5,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98353",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk8a-5/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk8a-6",
+        "name": "Fighting Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "6",
+        "printed_number": "6/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk8a-6/small",
+            "medium": "https://images.scrydex.com/pokemon/tk8a-6/medium",
+            "large": "https://images.scrydex.com/pokemon/tk8a-6/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk8a",
+          "name": "XY Trainer Kit Latios",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2015/04/29",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk8a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk8a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 6,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98354",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk8a-6/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk8a-7",
+        "name": "Fighting Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "7",
+        "printed_number": "7/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk8a-7/small",
+            "medium": "https://images.scrydex.com/pokemon/tk8a-7/medium",
+            "large": "https://images.scrydex.com/pokemon/tk8a-7/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk8a",
+          "name": "XY Trainer Kit Latios",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2015/04/29",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk8a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk8a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 7,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98355",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk8a-7/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk8a-8",
+        "name": "Fighting Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "8",
+        "printed_number": "8/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk8a-8/small",
+            "medium": "https://images.scrydex.com/pokemon/tk8a-8/medium",
+            "large": "https://images.scrydex.com/pokemon/tk8a-8/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk8a",
+          "name": "XY Trainer Kit Latios",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2015/04/29",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk8a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk8a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 8,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98356",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk8a-8/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk8a-9",
+        "name": "Fighting Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "9",
+        "printed_number": "9/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk8a-9/small",
+            "medium": "https://images.scrydex.com/pokemon/tk8a-9/medium",
+            "large": "https://images.scrydex.com/pokemon/tk8a-9/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk8a",
+          "name": "XY Trainer Kit Latios",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2015/04/29",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk8a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk8a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 9,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98357",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk8a-9/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk8a-10",
+        "name": "Fighting Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "10",
+        "printed_number": "10/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk8a-10/small",
+            "medium": "https://images.scrydex.com/pokemon/tk8a-10/medium",
+            "large": "https://images.scrydex.com/pokemon/tk8a-10/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk8a",
+          "name": "XY Trainer Kit Latios",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2015/04/29",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk8a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk8a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 10,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98358",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk8a-10/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk8a-11",
+        "name": "Machop",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Fighting"
+        ],
+        "hp": "70",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Fighting"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Knuckle Punch",
+            "text": null,
+            "damage": "10"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Psychic",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "11",
+        "printed_number": "11/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Kouki Saitou",
+        "national_pokedex_numbers": [
+          66
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk8a-11/small",
+            "medium": "https://images.scrydex.com/pokemon/tk8a-11/medium",
+            "large": "https://images.scrydex.com/pokemon/tk8a-11/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk8a",
+          "name": "XY Trainer Kit Latios",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2015/04/29",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk8a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk8a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 11,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98363",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk8a-11/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk8a-12",
+        "name": "Solrock",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Fighting"
+        ],
+        "hp": "80",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Solar Generator",
+            "text": "Search your deck for up to 2 Special Energy cards, reveal them, and put them into your hand. Shuffle your deck afterward.",
+            "damage": null
+          },
+          {
+            "cost": [
+              "Fighting",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Knock Away",
+            "text": "Flip a coin. If heads, this attack does 20 more damage.",
+            "damage": "20+"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Grass",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "12",
+        "printed_number": "12/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Midori Harada",
+        "national_pokedex_numbers": [
+          338
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk8a-12/small",
+            "medium": "https://images.scrydex.com/pokemon/tk8a-12/medium",
+            "large": "https://images.scrydex.com/pokemon/tk8a-12/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk8a",
+          "name": "XY Trainer Kit Latios",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2015/04/29",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk8a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk8a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 12,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98365",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk8a-12/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk8a-13",
+        "name": "Latios",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Psychic"
+        ],
+        "hp": "110",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Supersonic Flight",
+            "text": "Flip a coin. If tails, this attack does nothing.",
+            "damage": "40"
+          },
+          {
+            "cost": [
+              "Psychic",
+              "Psychic",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Psyburn",
+            "text": null,
+            "damage": "70"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Psychic",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "13",
+        "printed_number": "13/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Masakazu Fukuda",
+        "national_pokedex_numbers": [
+          381
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk8a-13/small",
+            "medium": "https://images.scrydex.com/pokemon/tk8a-13/medium",
+            "large": "https://images.scrydex.com/pokemon/tk8a-13/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk8a",
+          "name": "XY Trainer Kit Latios",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2015/04/29",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk8a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk8a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 13,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98367",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk8a-13/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk8a-14",
+        "name": "Machoke",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Fighting"
+        ],
+        "hp": "90",
+        "evolves_from": [
+          "Machop"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Fighting",
+              "Fighting"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Beatdown",
+            "text": null,
+            "damage": "40"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Psychic",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "14",
+        "printed_number": "14/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Mitsuhiro Arita",
+        "national_pokedex_numbers": [
+          67
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk8a-14/small",
+            "medium": "https://images.scrydex.com/pokemon/tk8a-14/medium",
+            "large": "https://images.scrydex.com/pokemon/tk8a-14/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk8a",
+          "name": "XY Trainer Kit Latios",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2015/04/29",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk8a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk8a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 14,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98369",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk8a-14/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk8a-15",
+        "name": "Rhyhorn",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Fighting"
+        ],
+        "hp": "80",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Fighting",
+              "Fighting"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Take Down",
+            "text": "This Pokémon does 10 damage to itself.",
+            "damage": "40"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Grass",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 3,
+        "rules": [],
+        "number": "15",
+        "printed_number": "15/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Midori Harada",
+        "national_pokedex_numbers": [
+          111
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk8a-15/small",
+            "medium": "https://images.scrydex.com/pokemon/tk8a-15/medium",
+            "large": "https://images.scrydex.com/pokemon/tk8a-15/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk8a",
+          "name": "XY Trainer Kit Latios",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2015/04/29",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk8a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk8a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 15,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98371",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk8a-15/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk8a-16",
+        "name": "Psychic Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "16",
+        "printed_number": "16/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk8a-16/small",
+            "medium": "https://images.scrydex.com/pokemon/tk8a-16/medium",
+            "large": "https://images.scrydex.com/pokemon/tk8a-16/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk8a",
+          "name": "XY Trainer Kit Latios",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2015/04/29",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk8a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk8a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 16,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98360",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk8a-16/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk8a-17",
+        "name": "Fighting Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "17",
+        "printed_number": "17/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk8a-17/small",
+            "medium": "https://images.scrydex.com/pokemon/tk8a-17/medium",
+            "large": "https://images.scrydex.com/pokemon/tk8a-17/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk8a",
+          "name": "XY Trainer Kit Latios",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2015/04/29",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk8a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk8a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 17,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98359",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk8a-17/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk8a-18",
+        "name": "Psychic Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "18",
+        "printed_number": "18/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk8a-18/small",
+            "medium": "https://images.scrydex.com/pokemon/tk8a-18/medium",
+            "large": "https://images.scrydex.com/pokemon/tk8a-18/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk8a",
+          "name": "XY Trainer Kit Latios",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2015/04/29",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk8a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk8a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 18,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98361",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk8a-18/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk8a-19",
+        "name": "Delcatty",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Colorless"
+        ],
+        "hp": "80",
+        "evolves_from": [
+          "Skitty"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Replace",
+            "text": "Move as many Energy attached to your Pokémon to your other Pokémon in any way you like.",
+            "damage": null
+          },
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Play Rough",
+            "text": "Flip a coin. If heads, this attack does 30 more damage.",
+            "damage": "30+"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "19",
+        "printed_number": "19/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Atsuko Nishida",
+        "national_pokedex_numbers": [
+          301
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk8a-19/small",
+            "medium": "https://images.scrydex.com/pokemon/tk8a-19/medium",
+            "large": "https://images.scrydex.com/pokemon/tk8a-19/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk8a",
+          "name": "XY Trainer Kit Latios",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2015/04/29",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk8a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk8a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 19,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98373",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk8a-19/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk8a-20",
+        "name": "Acro Bike",
+        "supertype": "Trainer",
+        "subtypes": [
+          "Item"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [
+          "Look at the top 2 cards of your deck and put 1 of them into your hand. Discard the other card.",
+          "You may play as many Item cards as you like during your turn (before your attack)."
+        ],
+        "number": "20",
+        "printed_number": "20/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Toyste Beach",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk8a-20/small",
+            "medium": "https://images.scrydex.com/pokemon/tk8a-20/medium",
+            "large": "https://images.scrydex.com/pokemon/tk8a-20/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk8a",
+          "name": "XY Trainer Kit Latios",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2015/04/29",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk8a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk8a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 20,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98375",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk8a-20/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk8a-21",
+        "name": "Potion",
+        "supertype": "Trainer",
+        "subtypes": [
+          "Item"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [
+          "Heal 30 damage from 1 of your Pokémon.",
+          "You may play as many Item cards as you like during your turn (before your attack)."
+        ],
+        "number": "21",
+        "printed_number": "21/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "5ban Graphics",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk8a-21/small",
+            "medium": "https://images.scrydex.com/pokemon/tk8a-21/medium",
+            "large": "https://images.scrydex.com/pokemon/tk8a-21/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk8a",
+          "name": "XY Trainer Kit Latios",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2015/04/29",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk8a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk8a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 21,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98376",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk8a-21/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk8a-22",
+        "name": "Machoke",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Fighting"
+        ],
+        "hp": "90",
+        "evolves_from": [
+          "Machop"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Fighting",
+              "Fighting"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Beatdown",
+            "text": null,
+            "damage": "40"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Psychic",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "22",
+        "printed_number": "22/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Mitsuhiro Arita",
+        "national_pokedex_numbers": [
+          67
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk8a-22/small",
+            "medium": "https://images.scrydex.com/pokemon/tk8a-22/medium",
+            "large": "https://images.scrydex.com/pokemon/tk8a-22/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk8a",
+          "name": "XY Trainer Kit Latios",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2015/04/29",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk8a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk8a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 22,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98370",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk8a-22/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk8a-23",
+        "name": "Rhyhorn",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Fighting"
+        ],
+        "hp": "80",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Fighting",
+              "Fighting"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Take Down",
+            "text": "This Pokémon does 10 damage to itself.",
+            "damage": "40"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Grass",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 3,
+        "rules": [],
+        "number": "23",
+        "printed_number": "23/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Midori Harada",
+        "national_pokedex_numbers": [
+          111
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk8a-23/small",
+            "medium": "https://images.scrydex.com/pokemon/tk8a-23/medium",
+            "large": "https://images.scrydex.com/pokemon/tk8a-23/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk8a",
+          "name": "XY Trainer Kit Latios",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2015/04/29",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk8a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk8a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 23,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98372",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk8a-23/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk8a-24",
+        "name": "Delcatty",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Colorless"
+        ],
+        "hp": "80",
+        "evolves_from": [
+          "Skitty"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Replace",
+            "text": "Move as many Energy attached to your Pokémon to your other Pokémon in any way you like.",
+            "damage": null
+          },
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Play Rough",
+            "text": "Flip a coin. If heads, this attack does 30 more damage.",
+            "damage": "30+"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "24",
+        "printed_number": "24/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Atsuko Nishida",
+        "national_pokedex_numbers": [
+          301
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk8a-24/small",
+            "medium": "https://images.scrydex.com/pokemon/tk8a-24/medium",
+            "large": "https://images.scrydex.com/pokemon/tk8a-24/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk8a",
+          "name": "XY Trainer Kit Latios",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2015/04/29",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk8a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk8a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 24,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98374",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk8a-24/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk8a-25",
+        "name": "Rhydon",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Fighting"
+        ],
+        "hp": "100",
+        "evolves_from": [
+          "Rhyhorn"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Fighting",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Take Down",
+            "text": "This Pokémon does 10 damage to itself.",
+            "damage": "50"
+          },
+          {
+            "cost": [
+              "Fighting",
+              "Fighting",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 4,
+            "name": "Horn Drill",
+            "text": null,
+            "damage": "70"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Grass",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless",
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 4,
+        "rules": [],
+        "number": "25",
+        "printed_number": "25/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Shin Nagasawa",
+        "national_pokedex_numbers": [
+          112
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk8a-25/small",
+            "medium": "https://images.scrydex.com/pokemon/tk8a-25/medium",
+            "large": "https://images.scrydex.com/pokemon/tk8a-25/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk8a",
+          "name": "XY Trainer Kit Latios",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2015/04/29",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk8a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk8a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 25,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98350",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk8a-25/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk8a-26",
+        "name": "Solrock",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Fighting"
+        ],
+        "hp": "80",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Solar Generator",
+            "text": "Search your deck for up to 2 Special Energy cards, reveal them, and put them into your hand. Shuffle your deck afterward.",
+            "damage": null
+          },
+          {
+            "cost": [
+              "Fighting",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Knock Away",
+            "text": "Flip a coin. If heads, this attack does 20 more damage.",
+            "damage": "20+"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Grass",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "26",
+        "printed_number": "26/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Midori Harada",
+        "national_pokedex_numbers": [
+          338
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk8a-26/small",
+            "medium": "https://images.scrydex.com/pokemon/tk8a-26/medium",
+            "large": "https://images.scrydex.com/pokemon/tk8a-26/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk8a",
+          "name": "XY Trainer Kit Latios",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2015/04/29",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk8a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk8a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 26,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98366",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk8a-26/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk8a-27",
+        "name": "Skitty",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Colorless"
+        ],
+        "hp": "50",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Charm",
+            "text": "During your opponent's next turn, any damage done by attacks from the Defending Pokémon is reduced by 20 (before applying Weakness and Resistance).",
+            "damage": null
+          },
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Tail Smack",
+            "text": null,
+            "damage": "20"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "27",
+        "printed_number": "27/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Yuka Morii",
+        "national_pokedex_numbers": [
+          300
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk8a-27/small",
+            "medium": "https://images.scrydex.com/pokemon/tk8a-27/medium",
+            "large": "https://images.scrydex.com/pokemon/tk8a-27/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk8a",
+          "name": "XY Trainer Kit Latios",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2015/04/29",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk8a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk8a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 27,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98348",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk8a-27/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk8a-28",
+        "name": "Machop",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Fighting"
+        ],
+        "hp": "70",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Fighting"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Knuckle Punch",
+            "text": null,
+            "damage": "10"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Psychic",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "28",
+        "printed_number": "28/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Kouki Saitou",
+        "national_pokedex_numbers": [
+          66
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk8a-28/small",
+            "medium": "https://images.scrydex.com/pokemon/tk8a-28/medium",
+            "large": "https://images.scrydex.com/pokemon/tk8a-28/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk8a",
+          "name": "XY Trainer Kit Latios",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2015/04/29",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk8a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk8a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 28,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98364",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk8a-28/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk8a-29",
+        "name": "Psychic Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "29",
+        "printed_number": "29/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk8a-29/small",
+            "medium": "https://images.scrydex.com/pokemon/tk8a-29/medium",
+            "large": "https://images.scrydex.com/pokemon/tk8a-29/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk8a",
+          "name": "XY Trainer Kit Latios",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2015/04/29",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk8a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk8a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 29,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98362",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk8a-29/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk8a-30",
+        "name": "Latios",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Psychic"
+        ],
+        "hp": "110",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Supersonic Flight",
+            "text": "Flip a coin. If tails, this attack does nothing.",
+            "damage": "40"
+          },
+          {
+            "cost": [
+              "Psychic",
+              "Psychic",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Psyburn",
+            "text": null,
+            "damage": "70"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Psychic",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "30",
+        "printed_number": "30/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Masakazu Fukuda",
+        "national_pokedex_numbers": [
+          381
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk8a-30/small",
+            "medium": "https://images.scrydex.com/pokemon/tk8a-30/medium",
+            "large": "https://images.scrydex.com/pokemon/tk8a-30/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk8a",
+          "name": "XY Trainer Kit Latios",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2015/04/29",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk8a-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk8a-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 30,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98368",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk8a-30/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      }
+    ],
+    "page": 1,
+    "page_size": 100,
+    "count": 30,
+    "total_count": 30
+  }
+}

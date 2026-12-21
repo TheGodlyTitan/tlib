@@ -1,0 +1,13 @@
+{
+  "data": [
+    {
+      "account_id": "acc_002",
+      "username": "CaveExplorer",
+      "since": "2026-04-05T09:00:00Z"
+    }
+  ],
+  "pagination": {
+    "has_more": false,
+    "next_cursor": null
+  }
+}

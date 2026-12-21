@@ -1,0 +1,14 @@
+{
+  "data": [
+    {
+      "id": "ach_001",
+      "account_id": "acc_001",
+      "name": "First Shelter",
+      "unlocked_at": "2026-04-01T10:00:00Z"
+    }
+  ],
+  "pagination": {
+    "has_more": false,
+    "next_cursor": null
+  }
+}

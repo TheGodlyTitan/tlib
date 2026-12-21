@@ -1,0 +1,195 @@
+# Operations
+
+An operation is one API call, declared as an ordinary Python signature.
+The decorated function's body never runs: its signature says what a
+caller passes, its return annotation says what comes back.
+
+```python
+class Servers(Namespace[Server]):
+    PATH = "/servers"
+
+    @operation(OpMethod.GET, "/{server_id}")
+    def retrieve(self, server_id: str) -> Server: ...
+```
+
+## Declaring one
+
+| Argument | Meaning |
+|---|---|
+| `method` | The HTTP method, as `OpMethod` or a plain string |
+| `path` | Path relative to the component's. Defaults to `/` |
+| `response` | Response model, where it differs from the return annotation |
+| `status` | The single status treated as success. `None` accepts any 2xx |
+| `errors` | Status-to-exception overrides for this operation alone |
+| `auth` | Whether to send credentials. `None` inherits the component's `AUTH` |
+| `media_type` | Expected response media type, for a non-JSON body |
+| `retry` | Whether a retry policy may repeat the call. Not yet consumed |
+
+A custom method is a plain string; nothing in the framework assumes a
+method implies CRUD behaviour.
+
+## Where each argument goes
+
+Two rules, and the explicit one always wins.
+
+**1. A marker decides.** `Annotated[T, Query()]`, and likewise `Path`,
+`Header` and `Body`.
+
+**2. Otherwise it is inferred:**
+
+| The parameter | Becomes |
+|---|---|
+| Matches a `{placeholder}` in the resolved path | A path parameter |
+| Is named `body` | The request body |
+| Anything else | A query parameter |
+
+Inference is the convenience; a marker is the contract. Every example in
+this document writes markers, so the inference rules never carry weight an
+SDK cannot see on the page.
+
+The resolved path is the component's mount path joined with the
+operation's, so a parameter filling a parent's placeholder is recognised:
+
+```python
+class Worlds(Resource[World]):
+    PATH = "/{server_id}/worlds"
+
+    @operation(OpMethod.GET, "/{world_id}")
+    def retrieve(self, server_id: str, world_id: str) -> World: ...
+    #            ^ from PATH          ^ from the operation path
+```
+
+This is why the binding plan is built on first use rather than at
+decoration time: a mount path is not known while the class is still being
+defined.
+
+## Markers
+
+```python
+from typing import Annotated
+from endpoint import Query, Path, Header, Body, QueryStyle
+```
+
+| Marker | Argument | Notes |
+|---|---|---|
+| `Path(alias=...)` | A path placeholder | Must name a placeholder the path declares, or `DefinitionError` |
+| `Query(alias=..., style=..., send_none=...)` | A query parameter | `None` is omitted unless `send_none` |
+| `Header(alias=...)` | A request header | Underscores become hyphens: `if_match` sends `if-match` |
+| `Body(media_type=...)` | The request body | `multipart/form-data` sends files instead of JSON |
+
+### Query styles
+
+APIs disagree about collections, and the difference is not cosmetic: an
+API expecting `?id=1,2` reads `?id=1&id=2` as a single value of `1`.
+
+| `QueryStyle` | `[1, 2]` becomes |
+|---|---|
+| `REPEAT` (default) | `?id=1&id=2` |
+| `COMMA` | `?id=1,2` |
+| `SPACE` | `?id=1%202` |
+| `BRACKET` | `?id[]=1&id[]=2` |
+| `INDEXED` | `?id[0]=1&id[1]=2` |
+
+An empty collection emits nothing, since no API reads an empty repeat as a
+value. Booleans render `true` and `false`, not Python's `True`/`False`.
+
+## Response models
+
+Resolved most specific first:
+
+1. An explicit `response=` on the operation.
+2. The declaration's return annotation.
+3. The component's `MODEL`.
+
+Four annotations are handled by the framework rather than the adapter:
+
+| Return annotation | Result |
+|---|---|
+| `None` | `None`, for a 204 and anything else with no body |
+| `bytes` | The raw body |
+| `str` | The decoded text |
+| `Response` | The response object itself, headers included |
+
+Anything else goes to the client's adapter. An empty body returns `None`
+whatever the declared model.
+
+### Envelopes stay the SDK's business
+
+An API returning `{"bills": [...], "pagination": {...}}` is declared by
+annotating the envelope, not the item:
+
+```python
+@operation(OpMethod.GET, "/")
+def list(self, limit: int = 20) -> BillPage: ...   # not list[Bill]
+```
+
+Endpoint imposes no envelope shape and extracts no field. A generic
+`Page[T]` declared by the SDK covers every listing it has.
+
+## Errors
+
+Resolution runs most specific first: the operation's own `errors`, then
+the component's `ERRORS` walked down the MRO, then the framework defaults.
+
+```python
+class Servers(Namespace[Server]):
+    ERRORS = {404: ServerNotFoundError}          # this and everything below
+
+    @operation(
+        OpMethod.POST,
+        "/{server_id}/start",
+        status = 202,
+        errors = {409: ServerConflictError},     # this operation only
+    )
+    def start(self, server_id: str) -> ServerJob: ...
+```
+
+An SDK exception extends the framework's, so a caller who has never heard
+of the API can still catch it:
+
+```python
+class ServerNotFoundError(NotFoundError): ...
+```
+
+`errors.md` holds the hierarchy.
+
+## Failing before the network
+
+Anything checkable without a request is checked without one, because a
+rejected request still costs quota at some APIs and a silently
+mis-encoded one costs more.
+
+| Raised | When |
+|---|---|
+| `DefinitionError` | At class definition: a malformed path, a mode mismatch, a `Path` marker naming no placeholder, two bodies, `*args` |
+| `RequestValidationError` | At call time, before sending: a missing required argument, an unknown keyword, one argument supplied twice, an unfilled placeholder |
+
+```python
+await client.servers.worlds.retrieve("srv_001")
+# RequestValidationError: missing required argument(s): world_id
+# -- and transport.calls is still empty
+```
+
+## Imperative escape hatch
+
+A declaration covers the ordinary case. Where an operation needs real
+logic -- reading one resource to decide whether to act on another -- write
+an ordinary method and call the declared operations from it:
+
+```python
+class Servers(AsyncNamespace[Server]):
+    @async_operation(OpMethod.GET, "/{server_id}")
+    def retrieve(self, server_id: str) -> Server: ...
+
+    @async_operation(OpMethod.POST, "/{server_id}/restart", status=202)
+    def restart(self, server_id: str) -> ServerJob: ...
+
+    async def restart_if_online(self, server_id: str) -> ServerJob | None:
+        server = await self.retrieve(server_id)
+        if server.status is not ServerStatus.ONLINE:
+            return None
+        return await self.restart(server_id)
+```
+
+The method is plain Python with no framework involvement, which is the
+point of keeping declarations inert.

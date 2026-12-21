@@ -1,0 +1,3 @@
+interface:
+  display_name: "Add a cache include"
+  short_description: "Carry optional response data through storage and reads"

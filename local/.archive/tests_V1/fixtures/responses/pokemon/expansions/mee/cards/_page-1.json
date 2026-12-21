@@ -1,0 +1,1819 @@
+{
+  "endpoint": "/pokemon/v1/en/expansions/mee/cards",
+  "params": {
+    "page": 1,
+    "page_size": 100,
+    "language": "en"
+  },
+  "captured": "2026-11-12",
+  "status": 200,
+  "cache_key": "pokemon/expansions%2Fmee%2Fcards?language=en&page=1&page_size=100",
+  "payload": {
+    "data": [
+      {
+        "id": "mee-1",
+        "name": "Basic Grass Energy",
+        "supertype": "Energy",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "1",
+        "printed_number": "001",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mee-1/small",
+            "medium": "https://images.scrydex.com/pokemon/mee-1/medium",
+            "large": "https://images.scrydex.com/pokemon/mee-1/large"
+          }
+        ],
+        "expansion": {
+          "id": "mee",
+          "name": "Mega Evolution Energies",
+          "series": "Mega Evolution",
+          "code": "MEE",
+          "total": 16,
+          "printed_total": null,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2025/09/26",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mee-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mee-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 1,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [
+              {
+                "type": "front",
+                "small": "https://images.scrydex.com/pokemon/mee-1/small",
+                "medium": "https://images.scrydex.com/pokemon/mee-1/medium",
+                "large": "https://images.scrydex.com/pokemon/mee-1/large"
+              }
+            ],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "656263",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mee-1/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "reverseHolofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "656263",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mee-1/purchase?type=tcgplayer&variant=reverseHolofoil"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "playPokemonStamp",
+            "images": [
+              {
+                "type": "front",
+                "small": "https://images.scrydex.com/pokemon/mee-1pp/small",
+                "medium": "https://images.scrydex.com/pokemon/mee-1pp/medium",
+                "large": "https://images.scrydex.com/pokemon/mee-1pp/large"
+              }
+            ],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "677422",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mee-1/purchase?type=tcgplayer&variant=playPokemonStamp"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "playPokemonStampCosmosHolofoil",
+            "images": [
+              {
+                "type": "front",
+                "small": "https://images.scrydex.com/pokemon/mee-1ch/small",
+                "medium": "https://images.scrydex.com/pokemon/mee-1ch/medium",
+                "large": "https://images.scrydex.com/pokemon/mee-1ch/large"
+              }
+            ],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "703864",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mee-1/purchase?type=tcgplayer&variant=playPokemonStampCosmosHolofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mee-2",
+        "name": "Basic Fire Energy",
+        "supertype": "Energy",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "2",
+        "printed_number": "002",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mee-2/small",
+            "medium": "https://images.scrydex.com/pokemon/mee-2/medium",
+            "large": "https://images.scrydex.com/pokemon/mee-2/large"
+          }
+        ],
+        "expansion": {
+          "id": "mee",
+          "name": "Mega Evolution Energies",
+          "series": "Mega Evolution",
+          "code": "MEE",
+          "total": 16,
+          "printed_total": null,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2025/09/26",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mee-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mee-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 2,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [
+              {
+                "type": "front",
+                "small": "https://images.scrydex.com/pokemon/mee-2/small",
+                "medium": "https://images.scrydex.com/pokemon/mee-2/medium",
+                "large": "https://images.scrydex.com/pokemon/mee-2/large"
+              }
+            ],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "656264",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mee-2/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "reverseHolofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "656264",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mee-2/purchase?type=tcgplayer&variant=reverseHolofoil"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "playPokemonStamp",
+            "images": [
+              {
+                "type": "front",
+                "small": "https://images.scrydex.com/pokemon/mee-2pp/small",
+                "medium": "https://images.scrydex.com/pokemon/mee-2pp/medium",
+                "large": "https://images.scrydex.com/pokemon/mee-2pp/large"
+              }
+            ],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "677423",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mee-2/purchase?type=tcgplayer&variant=playPokemonStamp"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "playPokemonStampCosmosHolofoil",
+            "images": [
+              {
+                "type": "front",
+                "small": "https://images.scrydex.com/pokemon/mee-2ch/small",
+                "medium": "https://images.scrydex.com/pokemon/mee-2ch/medium",
+                "large": "https://images.scrydex.com/pokemon/mee-2ch/large"
+              }
+            ],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "703865",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mee-2/purchase?type=tcgplayer&variant=playPokemonStampCosmosHolofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mee-3",
+        "name": "Basic Water Energy",
+        "supertype": "Energy",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "3",
+        "printed_number": "003",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mee-3/small",
+            "medium": "https://images.scrydex.com/pokemon/mee-3/medium",
+            "large": "https://images.scrydex.com/pokemon/mee-3/large"
+          }
+        ],
+        "expansion": {
+          "id": "mee",
+          "name": "Mega Evolution Energies",
+          "series": "Mega Evolution",
+          "code": "MEE",
+          "total": 16,
+          "printed_total": null,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2025/09/26",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mee-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mee-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 3,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [
+              {
+                "type": "front",
+                "small": "https://images.scrydex.com/pokemon/mee-3/small",
+                "medium": "https://images.scrydex.com/pokemon/mee-3/medium",
+                "large": "https://images.scrydex.com/pokemon/mee-3/large"
+              }
+            ],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "656265",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mee-3/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "reverseHolofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "656265",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mee-3/purchase?type=tcgplayer&variant=reverseHolofoil"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "playPokemonStamp",
+            "images": [
+              {
+                "type": "front",
+                "small": "https://images.scrydex.com/pokemon/mee-3pp/small",
+                "medium": "https://images.scrydex.com/pokemon/mee-3pp/medium",
+                "large": "https://images.scrydex.com/pokemon/mee-3pp/large"
+              }
+            ],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "677424",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mee-3/purchase?type=tcgplayer&variant=playPokemonStamp"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "playPokemonStampCosmosHolofoil",
+            "images": [
+              {
+                "type": "front",
+                "small": "https://images.scrydex.com/pokemon/mee-3ch/small",
+                "medium": "https://images.scrydex.com/pokemon/mee-3ch/medium",
+                "large": "https://images.scrydex.com/pokemon/mee-3ch/large"
+              }
+            ],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "703866",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mee-3/purchase?type=tcgplayer&variant=playPokemonStampCosmosHolofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mee-4",
+        "name": "Basic Lightning Energy",
+        "supertype": "Energy",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "4",
+        "printed_number": "004",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mee-4/small",
+            "medium": "https://images.scrydex.com/pokemon/mee-4/medium",
+            "large": "https://images.scrydex.com/pokemon/mee-4/large"
+          }
+        ],
+        "expansion": {
+          "id": "mee",
+          "name": "Mega Evolution Energies",
+          "series": "Mega Evolution",
+          "code": "MEE",
+          "total": 16,
+          "printed_total": null,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2025/09/26",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mee-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mee-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 4,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [
+              {
+                "type": "front",
+                "small": "https://images.scrydex.com/pokemon/mee-4/small",
+                "medium": "https://images.scrydex.com/pokemon/mee-4/medium",
+                "large": "https://images.scrydex.com/pokemon/mee-4/large"
+              }
+            ],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "656266",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mee-4/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "reverseHolofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "656266",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mee-4/purchase?type=tcgplayer&variant=reverseHolofoil"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "playPokemonStamp",
+            "images": [
+              {
+                "type": "front",
+                "small": "https://images.scrydex.com/pokemon/mee-4pp/small",
+                "medium": "https://images.scrydex.com/pokemon/mee-4pp/medium",
+                "large": "https://images.scrydex.com/pokemon/mee-4pp/large"
+              }
+            ],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "677425",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mee-4/purchase?type=tcgplayer&variant=playPokemonStamp"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "playPokemonStampCosmosHolofoil",
+            "images": [
+              {
+                "type": "front",
+                "small": "https://images.scrydex.com/pokemon/mee-4ch/small",
+                "medium": "https://images.scrydex.com/pokemon/mee-4ch/medium",
+                "large": "https://images.scrydex.com/pokemon/mee-4ch/large"
+              }
+            ],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "703867",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mee-4/purchase?type=tcgplayer&variant=playPokemonStampCosmosHolofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mee-5",
+        "name": "Basic Psychic Energy",
+        "supertype": "Energy",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "5",
+        "printed_number": "005",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mee-5/small",
+            "medium": "https://images.scrydex.com/pokemon/mee-5/medium",
+            "large": "https://images.scrydex.com/pokemon/mee-5/large"
+          }
+        ],
+        "expansion": {
+          "id": "mee",
+          "name": "Mega Evolution Energies",
+          "series": "Mega Evolution",
+          "code": "MEE",
+          "total": 16,
+          "printed_total": null,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2025/09/26",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mee-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mee-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 5,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [
+              {
+                "type": "front",
+                "small": "https://images.scrydex.com/pokemon/mee-5/small",
+                "medium": "https://images.scrydex.com/pokemon/mee-5/medium",
+                "large": "https://images.scrydex.com/pokemon/mee-5/large"
+              }
+            ],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "656267",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mee-5/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "reverseHolofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "656267",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mee-5/purchase?type=tcgplayer&variant=reverseHolofoil"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "playPokemonStamp",
+            "images": [
+              {
+                "type": "front",
+                "small": "https://images.scrydex.com/pokemon/mee-5pp/small",
+                "medium": "https://images.scrydex.com/pokemon/mee-5pp/medium",
+                "large": "https://images.scrydex.com/pokemon/mee-5pp/large"
+              }
+            ],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "677426",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mee-5/purchase?type=tcgplayer&variant=playPokemonStamp"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "playPokemonStampCosmosHolofoil",
+            "images": [
+              {
+                "type": "front",
+                "small": "https://images.scrydex.com/pokemon/mee-5ch/small",
+                "medium": "https://images.scrydex.com/pokemon/mee-5ch/medium",
+                "large": "https://images.scrydex.com/pokemon/mee-5ch/large"
+              }
+            ],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "703868",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mee-5/purchase?type=tcgplayer&variant=playPokemonStampCosmosHolofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mee-6",
+        "name": "Basic Fighting Energy",
+        "supertype": "Energy",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "6",
+        "printed_number": "006",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mee-6/small",
+            "medium": "https://images.scrydex.com/pokemon/mee-6/medium",
+            "large": "https://images.scrydex.com/pokemon/mee-6/large"
+          }
+        ],
+        "expansion": {
+          "id": "mee",
+          "name": "Mega Evolution Energies",
+          "series": "Mega Evolution",
+          "code": "MEE",
+          "total": 16,
+          "printed_total": null,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2025/09/26",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mee-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mee-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 6,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [
+              {
+                "type": "front",
+                "small": "https://images.scrydex.com/pokemon/mee-6/small",
+                "medium": "https://images.scrydex.com/pokemon/mee-6/medium",
+                "large": "https://images.scrydex.com/pokemon/mee-6/large"
+              }
+            ],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "656268",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mee-6/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "reverseHolofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "656268",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mee-6/purchase?type=tcgplayer&variant=reverseHolofoil"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "playPokemonStamp",
+            "images": [
+              {
+                "type": "front",
+                "small": "https://images.scrydex.com/pokemon/mee-6pp/small",
+                "medium": "https://images.scrydex.com/pokemon/mee-6pp/medium",
+                "large": "https://images.scrydex.com/pokemon/mee-6pp/large"
+              }
+            ],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "677427",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mee-6/purchase?type=tcgplayer&variant=playPokemonStamp"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "playPokemonStampCosmosHolofoil",
+            "images": [
+              {
+                "type": "front",
+                "small": "https://images.scrydex.com/pokemon/mee-6ch/small",
+                "medium": "https://images.scrydex.com/pokemon/mee-6ch/medium",
+                "large": "https://images.scrydex.com/pokemon/mee-6ch/large"
+              }
+            ],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "703869",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mee-6/purchase?type=tcgplayer&variant=playPokemonStampCosmosHolofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mee-7",
+        "name": "Basic Darkness Energy",
+        "supertype": "Energy",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "7",
+        "printed_number": "007",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mee-7/small",
+            "medium": "https://images.scrydex.com/pokemon/mee-7/medium",
+            "large": "https://images.scrydex.com/pokemon/mee-7/large"
+          }
+        ],
+        "expansion": {
+          "id": "mee",
+          "name": "Mega Evolution Energies",
+          "series": "Mega Evolution",
+          "code": "MEE",
+          "total": 16,
+          "printed_total": null,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2025/09/26",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mee-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mee-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 7,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [
+              {
+                "type": "front",
+                "small": "https://images.scrydex.com/pokemon/mee-7/small",
+                "medium": "https://images.scrydex.com/pokemon/mee-7/medium",
+                "large": "https://images.scrydex.com/pokemon/mee-7/large"
+              }
+            ],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "656269",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mee-7/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "reverseHolofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "656269",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mee-7/purchase?type=tcgplayer&variant=reverseHolofoil"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "playPokemonStamp",
+            "images": [
+              {
+                "type": "front",
+                "small": "https://images.scrydex.com/pokemon/mee-7pp/small",
+                "medium": "https://images.scrydex.com/pokemon/mee-7pp/medium",
+                "large": "https://images.scrydex.com/pokemon/mee-7pp/large"
+              }
+            ],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "677428",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mee-7/purchase?type=tcgplayer&variant=playPokemonStamp"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "playPokemonStampCosmosHolofoil",
+            "images": [
+              {
+                "type": "front",
+                "small": "https://images.scrydex.com/pokemon/mee-7ch/small",
+                "medium": "https://images.scrydex.com/pokemon/mee-7ch/medium",
+                "large": "https://images.scrydex.com/pokemon/mee-7ch/large"
+              }
+            ],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "703870",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mee-7/purchase?type=tcgplayer&variant=playPokemonStampCosmosHolofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mee-8",
+        "name": "Basic Metal Energy",
+        "supertype": "Energy",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "8",
+        "printed_number": "008",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mee-8/small",
+            "medium": "https://images.scrydex.com/pokemon/mee-8/medium",
+            "large": "https://images.scrydex.com/pokemon/mee-8/large"
+          }
+        ],
+        "expansion": {
+          "id": "mee",
+          "name": "Mega Evolution Energies",
+          "series": "Mega Evolution",
+          "code": "MEE",
+          "total": 16,
+          "printed_total": null,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2025/09/26",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mee-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mee-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 8,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [
+              {
+                "type": "front",
+                "small": "https://images.scrydex.com/pokemon/mee-8/small",
+                "medium": "https://images.scrydex.com/pokemon/mee-8/medium",
+                "large": "https://images.scrydex.com/pokemon/mee-8/large"
+              }
+            ],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "656270",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mee-8/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "reverseHolofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "656270",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mee-8/purchase?type=tcgplayer&variant=reverseHolofoil"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "playPokemonStamp",
+            "images": [
+              {
+                "type": "front",
+                "small": "https://images.scrydex.com/pokemon/mee-8pp/small",
+                "medium": "https://images.scrydex.com/pokemon/mee-8pp/medium",
+                "large": "https://images.scrydex.com/pokemon/mee-8pp/large"
+              }
+            ],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "677429",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mee-8/purchase?type=tcgplayer&variant=playPokemonStamp"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "playPokemonStampCosmosHolofoil",
+            "images": [
+              {
+                "type": "front",
+                "small": "https://images.scrydex.com/pokemon/mee-8ch/small",
+                "medium": "https://images.scrydex.com/pokemon/mee-8ch/medium",
+                "large": "https://images.scrydex.com/pokemon/mee-8ch/large"
+              }
+            ],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "703871",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mee-8/purchase?type=tcgplayer&variant=playPokemonStampCosmosHolofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mee-9",
+        "name": "Basic Grass Energy",
+        "supertype": "Energy",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "9",
+        "printed_number": "009",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "YOSHIROTTEN",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mee-9/small",
+            "medium": "https://images.scrydex.com/pokemon/mee-9/medium",
+            "large": "https://images.scrydex.com/pokemon/mee-9/large"
+          }
+        ],
+        "expansion": {
+          "id": "mee",
+          "name": "Mega Evolution Energies",
+          "series": "Mega Evolution",
+          "code": "MEE",
+          "total": 16,
+          "printed_total": null,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2025/09/26",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mee-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mee-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 9,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "713248",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mee-9/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mee-10",
+        "name": "Basic Fire Energy",
+        "supertype": "Energy",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "10",
+        "printed_number": "010",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "YOSHIROTTEN",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mee-10/small",
+            "medium": "https://images.scrydex.com/pokemon/mee-10/medium",
+            "large": "https://images.scrydex.com/pokemon/mee-10/large"
+          }
+        ],
+        "expansion": {
+          "id": "mee",
+          "name": "Mega Evolution Energies",
+          "series": "Mega Evolution",
+          "code": "MEE",
+          "total": 16,
+          "printed_total": null,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2025/09/26",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mee-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mee-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 10,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "713249",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mee-10/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mee-11",
+        "name": "Basic Water Energy",
+        "supertype": "Energy",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "11",
+        "printed_number": "011",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "YOSHIROTTEN",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mee-11/small",
+            "medium": "https://images.scrydex.com/pokemon/mee-11/medium",
+            "large": "https://images.scrydex.com/pokemon/mee-11/large"
+          }
+        ],
+        "expansion": {
+          "id": "mee",
+          "name": "Mega Evolution Energies",
+          "series": "Mega Evolution",
+          "code": "MEE",
+          "total": 16,
+          "printed_total": null,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2025/09/26",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mee-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mee-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 11,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "713250",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mee-11/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mee-12",
+        "name": "Basic Lightning Energy",
+        "supertype": "Energy",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "12",
+        "printed_number": "012",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "YOSHIROTTEN",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mee-12/small",
+            "medium": "https://images.scrydex.com/pokemon/mee-12/medium",
+            "large": "https://images.scrydex.com/pokemon/mee-12/large"
+          }
+        ],
+        "expansion": {
+          "id": "mee",
+          "name": "Mega Evolution Energies",
+          "series": "Mega Evolution",
+          "code": "MEE",
+          "total": 16,
+          "printed_total": null,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2025/09/26",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mee-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mee-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 12,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "713251",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mee-12/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mee-13",
+        "name": "Basic Psychic Energy",
+        "supertype": "Energy",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "13",
+        "printed_number": "013",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "YOSHIROTTEN",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mee-13/small",
+            "medium": "https://images.scrydex.com/pokemon/mee-13/medium",
+            "large": "https://images.scrydex.com/pokemon/mee-13/large"
+          }
+        ],
+        "expansion": {
+          "id": "mee",
+          "name": "Mega Evolution Energies",
+          "series": "Mega Evolution",
+          "code": "MEE",
+          "total": 16,
+          "printed_total": null,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2025/09/26",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mee-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mee-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 13,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "713252",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mee-13/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mee-14",
+        "name": "Basic Fighting Energy",
+        "supertype": "Energy",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "14",
+        "printed_number": "014",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "YOSHIROTTEN",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mee-14/small",
+            "medium": "https://images.scrydex.com/pokemon/mee-14/medium",
+            "large": "https://images.scrydex.com/pokemon/mee-14/large"
+          }
+        ],
+        "expansion": {
+          "id": "mee",
+          "name": "Mega Evolution Energies",
+          "series": "Mega Evolution",
+          "code": "MEE",
+          "total": 16,
+          "printed_total": null,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2025/09/26",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mee-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mee-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 14,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "713253",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mee-14/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mee-15",
+        "name": "Basic Darkness Energy",
+        "supertype": "Energy",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "15",
+        "printed_number": "015",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "YOSHIROTTEN",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mee-15/small",
+            "medium": "https://images.scrydex.com/pokemon/mee-15/medium",
+            "large": "https://images.scrydex.com/pokemon/mee-15/large"
+          }
+        ],
+        "expansion": {
+          "id": "mee",
+          "name": "Mega Evolution Energies",
+          "series": "Mega Evolution",
+          "code": "MEE",
+          "total": 16,
+          "printed_total": null,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2025/09/26",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mee-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mee-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 15,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "713254",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mee-15/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mee-16",
+        "name": "Basic Metal Energy",
+        "supertype": "Energy",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "16",
+        "printed_number": "016",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "YOSHIROTTEN",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mee-16/small",
+            "medium": "https://images.scrydex.com/pokemon/mee-16/medium",
+            "large": "https://images.scrydex.com/pokemon/mee-16/large"
+          }
+        ],
+        "expansion": {
+          "id": "mee",
+          "name": "Mega Evolution Energies",
+          "series": "Mega Evolution",
+          "code": "MEE",
+          "total": 16,
+          "printed_total": null,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2025/09/26",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mee-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mee-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 16,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "713255",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mee-16/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      }
+    ],
+    "page": 1,
+    "page_size": 100,
+    "count": 16,
+    "total_count": 16
+  }
+}

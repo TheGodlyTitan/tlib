@@ -1,0 +1,3 @@
+interface:
+  display_name: "Wire an SDK resource"
+  short_description: "Expose an endpoint through typed client namespaces"

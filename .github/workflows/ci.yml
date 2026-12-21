@@ -1,0 +1,152 @@
+# Lint, type-check and test every package in the workspace.
+#
+# The policy is scrydex/docs/testing.md "CI", and it is one sentence: CI
+# runs pytest with no credentials and no network.
+#
+# So there is no `secrets` reference anywhere in this file, and that is
+# deliberate rather than an omission:
+#
+#   - A contributor must never be able to spend the maintainer's credits,
+#     and a pull-request check runs contributor code.
+#   - A fork has no credentials of its own anyway, so a workflow that
+#     needed them would be a workflow that only ever passed upstream.
+#   - The test step names scrydex/tests/unit, so the live tests under
+#     scrydex/tests/integration are not collected by this file at all. The
+#     one expensive mode has a flag of its own, and the transport block
+#     makes the unit suite unable to send at all. Nothing here can reach
+#     the API even by mistake.
+#
+# A run that spends credits is made by hand, by the maintainer, and is
+# forbidden in a check rather than deferred.
+#
+# The workspace holds several packages, each with its own pyproject.toml and
+# its own tool configuration. There is no root pyproject.toml, so every step
+# names the directory it runs in: a bare `mypy` or `pytest` at the root has
+# nothing to read.
+
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    # The floor is measured, not chosen: it is the oldest interpreter this
+    # job passes on. Two entries rather than four — the floor and the newest
+    # supported release, which is where a syntax or stdlib regression shows.
+    # The middle versions add CI time and little signal.
+    strategy:
+      matrix:
+        python-version: ["3.12", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "${{ matrix.python-version }}"
+
+      # Editable and in dependency order: integrity imports scrydex, and
+      # scrydex is not on PyPI under this version, so a non-editable install
+      # of integrity would go looking for it there.
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e "./endpoint[dev]"
+          python -m pip install -e "./scrydex[dev]"
+          python -m pip install -e "./integrity[dev]" --no-deps
+
+      # One ruff invocation for the whole workspace: each package pins the
+      # same line-length and rule selection, so there is nothing a per-
+      # package run would catch that this one does not.
+      - name: Lint
+        run: |
+          ruff check \
+            scrydex/src scrydex/tests scrydex/examples \
+            endpoint/src endpoint/tests endpoint/examples \
+            integrity/src integrity/tests
+
+      # Per-package, because `files` and `strict` differ between them:
+      # endpoint is strict and scrydex is not.
+      #
+      # integrity is deliberately absent. It was gitignored until the
+      # workspace move, so nothing had ever type-checked it, and the first
+      # run found 6 errors that are real defects rather than configuration:
+      # `Scrydex.onepiece` is not an attribute (checks/cards.py:23,
+      # checks/expansions.py:20), `Finding` takes neither `domain` nor
+      # `entity_type` (checks/cards.py:38), and a `list[Finding]` function
+      # returns None (checks/pokemon/expansions.py:29). The package is
+      # pre-alpha and its own README still asks what it should check, so
+      # these are fixed when it is finished, not guessed at now. Add
+      # `(cd integrity && mypy)` back on the commit that clears them.
+      - name: Type-check
+        run: |
+          (cd scrydex  && mypy)
+          (cd endpoint && mypy)
+
+      # `tests/unit` is named rather than left to the default: a bare
+      # `pytest` is the whole suite, and spending nothing is said out
+      # loud. The path is the guarantee, so the live tests under
+      # tests/integration are not collected here at all -- which is
+      # stronger than collecting and deselecting them, and stronger than
+      # relying on the credentials skip that would also catch this.
+      #
+      # No credentials in the environment, and the payloads are in the
+      # repository, so this is the whole free suite. Nothing in it can
+      # send: the transport block in tests/unit/conftest.py raises on
+      # any request, naming the test that tried, so a mis-filed live
+      # test fails loudly here rather than billing.
+      #
+      # The floor is measured and not chosen: 97.77% on 2026-11-23, rounded
+      # down to the whole point below it. It is a ratchet rather than a
+      # target -- it says coverage cannot silently fall, and it is raised
+      # when a suite lands, never lowered to make a push go green.
+      - name: Test scrydex
+        working-directory: scrydex
+        run: pytest tests/unit -q --cov --cov-report=term-missing --cov-fail-under=97
+
+      - name: Test endpoint
+        working-directory: endpoint
+        run: pytest -q
+
+      # Collects the agent-infrastructure self-checks under
+      # python-standards/scripts. A package's testpaths excludes .claude/,
+      # so the path is named explicitly here.
+      - name: Infra tests
+        run: pytest .claude/skills/python-standards/scripts -q --import-mode=importlib
+
+      # Wires the python-standards checkers into CI (standards-enforcement-
+      # automation). check_style.py, check_naming.py and lint_docs.py block --
+      # all three exit 0 today, including over examples/, which ruff already
+      # lints and which both checkers find 0 errors on (7 wide-line warnings
+      # and 1 review item respectively; neither fails a run). check_imports.py
+      # is reporting-only in the sense that its 14 *expected* findings do not
+      # fail the build: it has no suppression syntax, and its 14 findings
+      # (7x IMP001 + 7x IMP003, same 7 migration-step statements) are
+      # deliberate exceptions traced to a real import cycle and retained
+      # rather than fixed or suppressed
+      # (local/claude/branches/__completed__/code-standardization/evidence.md:72,
+      # local/claude/branches/__completed__/code-standardization/progress.md:415).
+      # riftbound is included in --isolated so IMP005 covers it. The count is
+      # pinned rather than discarded: a drift away from 14 fails this step,
+      # so the exception stays auditable instead of quietly absorbing new
+      # findings. No checker runs with --strict: the 105 wide-line warnings
+      # under check_style.py are advisory by design.
+      - name: Standards
+        run: |
+          S=.claude/skills/python-standards/scripts
+          python $S/check_style.py scrydex/src scrydex/tests scrydex/examples
+          python $S/check_naming.py scrydex/src/scrydex
+          # --root is the package, not the workspace: a docstring's path
+          # reference is written relative to scrydex/, so `--root .` would
+          # report all 42 of them as missing files.
+          python -I $S/lint_docs.py scrydex/src scrydex/examples --root scrydex
+          IMP_COUNT=$(python $S/check_imports.py scrydex/src \
+              --root scrydex \
+              --isolated pokemon lorcana mtg gundam one_piece riftbound --json \
+              | python -c "import json,sys; print(len(json.load(sys.stdin)))" || true)
+          [ "$IMP_COUNT" = "14" ] || { echo "check_imports.py: expected 14 pinned findings, got $IMP_COUNT" >&2; exit 1; }

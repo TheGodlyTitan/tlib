@@ -1,0 +1,22 @@
+{
+  "data": [
+    {
+      "id": "wld_001",
+      "server_id": "srv_001",
+      "name": "Overworld",
+      "dimension": "overworld",
+      "seed": 12345
+    },
+    {
+      "id": "wld_002",
+      "server_id": "srv_001",
+      "name": "Nether",
+      "dimension": "nether",
+      "seed": 12345
+    }
+  ],
+  "pagination": {
+    "has_more": false,
+    "next_cursor": null
+  }
+}

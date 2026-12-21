@@ -1,0 +1,19 @@
+{
+  "data": [
+    {
+      "slot": 0,
+      "item_id": "minecraft:diamond_sword",
+      "quantity": 1,
+      "durability": 1200
+    },
+    {
+      "slot": 1,
+      "item_id": "minecraft:apple",
+      "quantity": 16
+    }
+  ],
+  "pagination": {
+    "has_more": false,
+    "next_cursor": null
+  }
+}

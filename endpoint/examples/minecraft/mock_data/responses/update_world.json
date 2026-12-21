@@ -1,0 +1,7 @@
+{
+  "id": "wld_001",
+  "server_id": "srv_001",
+  "name": "Main World",
+  "dimension": "overworld",
+  "seed": 12345
+}

@@ -1,0 +1,19 @@
+{
+  "id": "m6a_ja",
+  "name": "30th \u30bb\u30ec\u30d6\u30ec\u30fc\u30b7\u30e7\u30f3",
+  "series": "Mega Evolution",
+  "code": "M6a",
+  "total": 176,
+  "printed_total": 103,
+  "language": "Japanese",
+  "language_code": "JA",
+  "release_date": "2026/09/16",
+  "is_online_only": false,
+  "logo": "https://images.scrydex.com/pokemon/m6a_ja-logo/logo",
+  "symbol": "https://images.scrydex.com/pokemon/m6a_ja-symbol/symbol",
+  "translation": {
+    "en": {
+      "name": "30th Celebration"
+    }
+  }
+}

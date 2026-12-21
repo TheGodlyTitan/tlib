@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "FORBIDDEN",
+    "message": "The account lacks permission.",
+    "request_id": "req_403"
+  }
+}

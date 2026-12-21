@@ -1,0 +1,2879 @@
+{
+  "endpoint": "/pokemon/v1/en/expansions/tk6b/cards",
+  "params": {
+    "page": 1,
+    "page_size": 100,
+    "language": "en"
+  },
+  "captured": "2026-11-12",
+  "status": 200,
+  "cache_key": "pokemon/expansions%2Ftk6b%2Fcards?language=en&page=1&page_size=100",
+  "payload": {
+    "data": [
+      {
+        "id": "tk6b-1",
+        "name": "Spoink",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Psychic"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Psychic"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Splash",
+            "text": null,
+            "damage": "10"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Psychic",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "1",
+        "printed_number": "1/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Atsuko Nishida",
+        "national_pokedex_numbers": [
+          325
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk6b-1/small",
+            "medium": "https://images.scrydex.com/pokemon/tk6b-1/medium",
+            "large": "https://images.scrydex.com/pokemon/tk6b-1/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk6b",
+          "name": "XY Trainer Kit Noivern",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/03/12",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk6b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk6b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 1,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "97996",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk6b-1/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk6b-2",
+        "name": "Gourgeist",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Psychic"
+        ],
+        "hp": "100",
+        "evolves_from": [
+          "Pumpkaboo"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Psychic"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Eerie Voice",
+            "text": "Put 2 damage counters on each of your opponent's Pokémon.",
+            "damage": null
+          },
+          {
+            "cost": [
+              "Psychic",
+              "Psychic"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Spirit Scream",
+            "text": "Put damage counters on both Active Pokémon until the remaining HP of each Pokémon is 10.",
+            "damage": null
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Darkness",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Fighting",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "2",
+        "printed_number": "2/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "5ban Graphics",
+        "national_pokedex_numbers": [
+          711
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk6b-2/small",
+            "medium": "https://images.scrydex.com/pokemon/tk6b-2/medium",
+            "large": "https://images.scrydex.com/pokemon/tk6b-2/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk6b",
+          "name": "XY Trainer Kit Noivern",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/03/12",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk6b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk6b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 2,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "97997",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk6b-2/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk6b-3",
+        "name": "Arbok",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Psychic"
+        ],
+        "hp": "90",
+        "evolves_from": [
+          "Ekans"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Gastro Acid",
+            "text": "The Defending Pokémon has no Abilities until the end of your next turn.",
+            "damage": "20"
+          },
+          {
+            "cost": [
+              "Psychic",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Poison Jab",
+            "text": "Your opponent's Active Pokémon is now Poisoned.",
+            "damage": "50"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Psychic",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "3",
+        "printed_number": "3/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Naoki Saito",
+        "national_pokedex_numbers": [
+          24
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk6b-3/small",
+            "medium": "https://images.scrydex.com/pokemon/tk6b-3/medium",
+            "large": "https://images.scrydex.com/pokemon/tk6b-3/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk6b",
+          "name": "XY Trainer Kit Noivern",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/03/12",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk6b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk6b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 3,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "97998",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk6b-3/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk6b-4",
+        "name": "Bunnelby",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Colorless"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Tackle",
+            "text": null,
+            "damage": "20"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "4",
+        "printed_number": "4/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "5ban Graphics",
+        "national_pokedex_numbers": [
+          659
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk6b-4/small",
+            "medium": "https://images.scrydex.com/pokemon/tk6b-4/medium",
+            "large": "https://images.scrydex.com/pokemon/tk6b-4/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk6b",
+          "name": "XY Trainer Kit Noivern",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/03/12",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk6b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk6b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 4,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "97999",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk6b-4/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk6b-5",
+        "name": "Psychic Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "5",
+        "printed_number": "5/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk6b-5/small",
+            "medium": "https://images.scrydex.com/pokemon/tk6b-5/medium",
+            "large": "https://images.scrydex.com/pokemon/tk6b-5/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk6b",
+          "name": "XY Trainer Kit Noivern",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/03/12",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk6b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk6b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 5,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98000",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk6b-5/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk6b-6",
+        "name": "Psychic Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "6",
+        "printed_number": "6/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk6b-6/small",
+            "medium": "https://images.scrydex.com/pokemon/tk6b-6/medium",
+            "large": "https://images.scrydex.com/pokemon/tk6b-6/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk6b",
+          "name": "XY Trainer Kit Noivern",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/03/12",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk6b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk6b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 6,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98001",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk6b-6/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk6b-7",
+        "name": "Psychic Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "7",
+        "printed_number": "7/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk6b-7/small",
+            "medium": "https://images.scrydex.com/pokemon/tk6b-7/medium",
+            "large": "https://images.scrydex.com/pokemon/tk6b-7/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk6b",
+          "name": "XY Trainer Kit Noivern",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/03/12",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk6b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk6b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 7,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98002",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk6b-7/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk6b-8",
+        "name": "Psychic Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "8",
+        "printed_number": "8/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk6b-8/small",
+            "medium": "https://images.scrydex.com/pokemon/tk6b-8/medium",
+            "large": "https://images.scrydex.com/pokemon/tk6b-8/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk6b",
+          "name": "XY Trainer Kit Noivern",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/03/12",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk6b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk6b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 8,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98003",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk6b-8/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk6b-9",
+        "name": "Psychic Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "9",
+        "printed_number": "9/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk6b-9/small",
+            "medium": "https://images.scrydex.com/pokemon/tk6b-9/medium",
+            "large": "https://images.scrydex.com/pokemon/tk6b-9/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk6b",
+          "name": "XY Trainer Kit Noivern",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/03/12",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk6b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk6b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 9,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98004",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk6b-9/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk6b-10",
+        "name": "Psychic Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "10",
+        "printed_number": "10/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk6b-10/small",
+            "medium": "https://images.scrydex.com/pokemon/tk6b-10/medium",
+            "large": "https://images.scrydex.com/pokemon/tk6b-10/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk6b",
+          "name": "XY Trainer Kit Noivern",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/03/12",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk6b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk6b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 10,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98005",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk6b-10/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk6b-11",
+        "name": "Pumpkaboo",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Psychic"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Psychic"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Confuse Ray",
+            "text": "Your opponent's Active Pokémon is now Confused.",
+            "damage": null
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Darkness",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Fighting",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "11",
+        "printed_number": "11/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "5ban Graphics",
+        "national_pokedex_numbers": [
+          710
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk6b-11/small",
+            "medium": "https://images.scrydex.com/pokemon/tk6b-11/medium",
+            "large": "https://images.scrydex.com/pokemon/tk6b-11/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk6b",
+          "name": "XY Trainer Kit Noivern",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/03/12",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk6b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk6b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 11,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98006",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk6b-11/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk6b-12",
+        "name": "Noibat",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Colorless"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Supersonic",
+            "text": "Flip a coin. If heads, your opponent's Active Pokémon is now Confused.",
+            "damage": null
+          },
+          {
+            "cost": [
+              "Colorless",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Wing Attack",
+            "text": null,
+            "damage": "30"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Lightning",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Fighting",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "12",
+        "printed_number": "12/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "5ban Graphics",
+        "national_pokedex_numbers": [
+          714
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk6b-12/small",
+            "medium": "https://images.scrydex.com/pokemon/tk6b-12/medium",
+            "large": "https://images.scrydex.com/pokemon/tk6b-12/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk6b",
+          "name": "XY Trainer Kit Noivern",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/03/12",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk6b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk6b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 12,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98020",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk6b-12/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk6b-13",
+        "name": "Noivern",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Dragon"
+        ],
+        "hp": "110",
+        "evolves_from": [
+          "Noibat"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Second Bite",
+            "text": "Does 10 more damage for each damage counter on your opponent's Active Pokémon.",
+            "damage": "20+"
+          },
+          {
+            "cost": [
+              "Darkness",
+              "Psychic",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Sonic Bazooka",
+            "text": "Flip a coin. If heads, this attack does 30 more damage and your opponent's Active Pokémon is now Confused.",
+            "damage": "60+"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fairy",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "13",
+        "printed_number": "13/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "5ban Graphics",
+        "national_pokedex_numbers": [
+          715
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk6b-13/small",
+            "medium": "https://images.scrydex.com/pokemon/tk6b-13/medium",
+            "large": "https://images.scrydex.com/pokemon/tk6b-13/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk6b",
+          "name": "XY Trainer Kit Noivern",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/03/12",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk6b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk6b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 13,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98008",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk6b-13/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk6b-14",
+        "name": "Pokémon Catcher",
+        "supertype": "Trainer",
+        "subtypes": [
+          "Item"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [
+          "Flip a coin. If heads, switch 1 of your opponent's Benched Pokémon with his or her Active Pokémon.",
+          "You may play as many Item cards as you like during your turn (before your attack)."
+        ],
+        "number": "14",
+        "printed_number": "14/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "5ban Graphics",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk6b-14/small",
+            "medium": "https://images.scrydex.com/pokemon/tk6b-14/medium",
+            "large": "https://images.scrydex.com/pokemon/tk6b-14/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk6b",
+          "name": "XY Trainer Kit Noivern",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/03/12",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk6b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk6b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 14,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk6b-15",
+        "name": "Potion",
+        "supertype": "Trainer",
+        "subtypes": [
+          "Item"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [
+          "Heal 30 damage from 1 of your Pokémon.",
+          "You may play as many Item cards as you like during your turn (before your attack)."
+        ],
+        "number": "15",
+        "printed_number": "15/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "5ban Graphics",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk6b-15/small",
+            "medium": "https://images.scrydex.com/pokemon/tk6b-15/medium",
+            "large": "https://images.scrydex.com/pokemon/tk6b-15/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk6b",
+          "name": "XY Trainer Kit Noivern",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/03/12",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk6b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk6b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 15,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98010",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk6b-15/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk6b-16",
+        "name": "Ekans",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Psychic"
+        ],
+        "hp": "70",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Bite",
+            "text": null,
+            "damage": "20"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Psychic",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "16",
+        "printed_number": "16/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Shigenori Negishi",
+        "national_pokedex_numbers": [
+          23
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk6b-16/small",
+            "medium": "https://images.scrydex.com/pokemon/tk6b-16/medium",
+            "large": "https://images.scrydex.com/pokemon/tk6b-16/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk6b",
+          "name": "XY Trainer Kit Noivern",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/03/12",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk6b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk6b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 16,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98011",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk6b-16/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk6b-17",
+        "name": "Psychic Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "17",
+        "printed_number": "17/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk6b-17/small",
+            "medium": "https://images.scrydex.com/pokemon/tk6b-17/medium",
+            "large": "https://images.scrydex.com/pokemon/tk6b-17/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk6b",
+          "name": "XY Trainer Kit Noivern",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/03/12",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk6b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk6b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 17,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98012",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk6b-17/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk6b-18",
+        "name": "Pumpkaboo",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Psychic"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Psychic"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Confuse Ray",
+            "text": "Your opponent's Active Pokémon is now Confused.",
+            "damage": null
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Darkness",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Fighting",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "18",
+        "printed_number": "18/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "5ban Graphics",
+        "national_pokedex_numbers": [
+          710
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk6b-18/small",
+            "medium": "https://images.scrydex.com/pokemon/tk6b-18/medium",
+            "large": "https://images.scrydex.com/pokemon/tk6b-18/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk6b",
+          "name": "XY Trainer Kit Noivern",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/03/12",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk6b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk6b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 18,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98013",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk6b-18/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk6b-19",
+        "name": "Darkness Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "19",
+        "printed_number": "19/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk6b-19/small",
+            "medium": "https://images.scrydex.com/pokemon/tk6b-19/medium",
+            "large": "https://images.scrydex.com/pokemon/tk6b-19/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk6b",
+          "name": "XY Trainer Kit Noivern",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/03/12",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk6b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk6b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 19,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98014",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk6b-19/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk6b-20",
+        "name": "Furfrou",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Colorless"
+        ],
+        "hp": "90",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Tight Jaw",
+            "text": "Flip a coin. If heads, your opponent's Active Pokémon is now Paralyzed.",
+            "damage": "20"
+          },
+          {
+            "cost": [
+              "Colorless",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Sharp Fang",
+            "text": null,
+            "damage": "50"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "20",
+        "printed_number": "20/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "5ban Graphics",
+        "national_pokedex_numbers": [
+          676
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk6b-20/small",
+            "medium": "https://images.scrydex.com/pokemon/tk6b-20/medium",
+            "large": "https://images.scrydex.com/pokemon/tk6b-20/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk6b",
+          "name": "XY Trainer Kit Noivern",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/03/12",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk6b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk6b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 20,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98018",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk6b-20/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk6b-21",
+        "name": "Poké Ball",
+        "supertype": "Trainer",
+        "subtypes": [
+          "Item"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [
+          "Flip a coin. If heads, search your deck for a Pokémon, reveal it, and put it into your hand. Shuffle your deck afterward.",
+          "You may play as many Item cards as you like during your turn (before your attack)."
+        ],
+        "number": "21",
+        "printed_number": "21/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "5ban Graphics",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk6b-21/small",
+            "medium": "https://images.scrydex.com/pokemon/tk6b-21/medium",
+            "large": "https://images.scrydex.com/pokemon/tk6b-21/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk6b",
+          "name": "XY Trainer Kit Noivern",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/03/12",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk6b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk6b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 21,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk6b-22",
+        "name": "Darkness Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "22",
+        "printed_number": "22/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk6b-22/small",
+            "medium": "https://images.scrydex.com/pokemon/tk6b-22/medium",
+            "large": "https://images.scrydex.com/pokemon/tk6b-22/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk6b",
+          "name": "XY Trainer Kit Noivern",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/03/12",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk6b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk6b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 22,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98015",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk6b-22/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk6b-23",
+        "name": "Noibat",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Colorless"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Supersonic",
+            "text": "Flip a coin. If heads, your opponent's Active Pokémon is now Confused.",
+            "damage": null
+          },
+          {
+            "cost": [
+              "Colorless",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Wing Attack",
+            "text": null,
+            "damage": "30"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Lightning",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Fighting",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "23",
+        "printed_number": "23/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "5ban Graphics",
+        "national_pokedex_numbers": [
+          714
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk6b-23/small",
+            "medium": "https://images.scrydex.com/pokemon/tk6b-23/medium",
+            "large": "https://images.scrydex.com/pokemon/tk6b-23/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk6b",
+          "name": "XY Trainer Kit Noivern",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/03/12",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk6b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk6b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 23,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk6b-24",
+        "name": "Professor's Letter",
+        "supertype": "Trainer",
+        "subtypes": [
+          "Item"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [
+          "Search your deck for up to 2 basic Energy cards, reveal them, and put them into your hand. Shuffle your deck afterward.",
+          "You may play as many Item cards as you like during your turn (before your attack)."
+        ],
+        "number": "24",
+        "printed_number": "24/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "5ban Graphics",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk6b-24/small",
+            "medium": "https://images.scrydex.com/pokemon/tk6b-24/medium",
+            "large": "https://images.scrydex.com/pokemon/tk6b-24/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk6b",
+          "name": "XY Trainer Kit Noivern",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/03/12",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk6b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk6b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 24,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98021",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk6b-24/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk6b-25",
+        "name": "Psychic Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "25",
+        "printed_number": "25/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk6b-25/small",
+            "medium": "https://images.scrydex.com/pokemon/tk6b-25/medium",
+            "large": "https://images.scrydex.com/pokemon/tk6b-25/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk6b",
+          "name": "XY Trainer Kit Noivern",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/03/12",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk6b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk6b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 25,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98022",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk6b-25/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk6b-26",
+        "name": "Darkness Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "26",
+        "printed_number": "26/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk6b-26/small",
+            "medium": "https://images.scrydex.com/pokemon/tk6b-26/medium",
+            "large": "https://images.scrydex.com/pokemon/tk6b-26/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk6b",
+          "name": "XY Trainer Kit Noivern",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/03/12",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk6b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk6b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 26,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98016",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk6b-26/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk6b-27",
+        "name": "Potion",
+        "supertype": "Trainer",
+        "subtypes": [
+          "Item"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [
+          "Heal 30 damage from 1 of your Pokémon.",
+          "You may play as many Item cards as you like during your turn (before your attack)."
+        ],
+        "number": "27",
+        "printed_number": "27/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "5ban Graphics",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk6b-27/small",
+            "medium": "https://images.scrydex.com/pokemon/tk6b-27/medium",
+            "large": "https://images.scrydex.com/pokemon/tk6b-27/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk6b",
+          "name": "XY Trainer Kit Noivern",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/03/12",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk6b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk6b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 27,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98023",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk6b-27/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk6b-28",
+        "name": "Darkness Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "28",
+        "printed_number": "28/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": null,
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk6b-28/small",
+            "medium": "https://images.scrydex.com/pokemon/tk6b-28/medium",
+            "large": "https://images.scrydex.com/pokemon/tk6b-28/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk6b",
+          "name": "XY Trainer Kit Noivern",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/03/12",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk6b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk6b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 28,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98017",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk6b-28/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk6b-29",
+        "name": "Switch",
+        "supertype": "Trainer",
+        "subtypes": [
+          "Item"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [
+          "Switch your Active Pokémon with 1 of your Benched Pokémon.",
+          "You may play as many Item cards as you like during your turn (before your attack)."
+        ],
+        "number": "29",
+        "printed_number": "29/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "5ban Graphics",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk6b-29/small",
+            "medium": "https://images.scrydex.com/pokemon/tk6b-29/medium",
+            "large": "https://images.scrydex.com/pokemon/tk6b-29/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk6b",
+          "name": "XY Trainer Kit Noivern",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/03/12",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk6b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk6b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 29,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk6b-30",
+        "name": "Noivern",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Dragon"
+        ],
+        "hp": "110",
+        "evolves_from": [
+          "Noibat"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Second Bite",
+            "text": "Does 10 more damage for each damage counter on your opponent's Active Pokémon.",
+            "damage": "20+"
+          },
+          {
+            "cost": [
+              "Darkness",
+              "Psychic",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Sonic Bazooka",
+            "text": "Flip a coin. If heads, this attack does 30 more damage and your opponent's Active Pokémon is now Confused.",
+            "damage": "60+"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fairy",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "30",
+        "printed_number": "30/30",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "5ban Graphics",
+        "national_pokedex_numbers": [
+          715
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk6b-30/small",
+            "medium": "https://images.scrydex.com/pokemon/tk6b-30/medium",
+            "large": "https://images.scrydex.com/pokemon/tk6b-30/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk6b",
+          "name": "XY Trainer Kit Noivern",
+          "series": "XY",
+          "code": null,
+          "total": 30,
+          "printed_total": 30,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2014/03/12",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk6b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk6b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 30,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "98025",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk6b-30/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      }
+    ],
+    "page": 1,
+    "page_size": 100,
+    "count": 30,
+    "total_count": 30
+  }
+}

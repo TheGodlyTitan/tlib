@@ -1,0 +1,3076 @@
+{
+  "endpoint": "/pokemon/v1/en/expansions/mcd21/cards",
+  "params": {
+    "page": 1,
+    "page_size": 100,
+    "language": "en"
+  },
+  "captured": "2026-11-12",
+  "status": 200,
+  "cache_key": "pokemon/expansions%2Fmcd21%2Fcards?language=en&page=1&page_size=100",
+  "payload": {
+    "data": [
+      {
+        "id": "mcd21-1",
+        "name": "Bulbasaur",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Grass"
+        ],
+        "hp": "70",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Grass",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Razor Leaf",
+            "text": "",
+            "damage": "30"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fire",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "1",
+        "printed_number": "1/25",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Mizue",
+        "national_pokedex_numbers": [
+          1
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "A strange seed was planted on its back at birth. The plant sprouts and grows with this Pokémon.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mcd21-1/small",
+            "medium": "https://images.scrydex.com/pokemon/mcd21-1/medium",
+            "large": "https://images.scrydex.com/pokemon/mcd21-1/large"
+          }
+        ],
+        "expansion": {
+          "id": "mcd21",
+          "name": "McDonald's Collection 2021",
+          "series": "Other",
+          "code": null,
+          "total": 25,
+          "printed_total": 25,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2021/02/09",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mcd21-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mcd21-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 1,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232316",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-1/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232316",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-1/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mcd21-2",
+        "name": "Chikorita",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Grass"
+        ],
+        "hp": "70",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Grass"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Mini Drain",
+            "text": "Heal 10 damage from this Pokémon.",
+            "damage": "10"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fire",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "2",
+        "printed_number": "2/25",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "sowsow",
+        "national_pokedex_numbers": [
+          152
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "It uses the leaf on its head to determine the temperature and humidity. It loves to sunbathe.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mcd21-2/small",
+            "medium": "https://images.scrydex.com/pokemon/mcd21-2/medium",
+            "large": "https://images.scrydex.com/pokemon/mcd21-2/large"
+          }
+        ],
+        "expansion": {
+          "id": "mcd21",
+          "name": "McDonald's Collection 2021",
+          "series": "Other",
+          "code": null,
+          "total": 25,
+          "printed_total": 25,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2021/02/09",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mcd21-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mcd21-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 2,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232317",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-2/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232317",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-2/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mcd21-3",
+        "name": "Treecko",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Grass"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Grass"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Quick Attack",
+            "text": "Flip a coin. If heads, this attack does 10 more damage.",
+            "damage": "10+"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fire",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "3",
+        "printed_number": "3/25",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Akira Komayama",
+        "national_pokedex_numbers": [
+          252
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "Small hooks on the bottom of its feet catch on walls and ceilings. That is how it can hang from above.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mcd21-3/small",
+            "medium": "https://images.scrydex.com/pokemon/mcd21-3/medium",
+            "large": "https://images.scrydex.com/pokemon/mcd21-3/large"
+          }
+        ],
+        "expansion": {
+          "id": "mcd21",
+          "name": "McDonald's Collection 2021",
+          "series": "Other",
+          "code": null,
+          "total": 25,
+          "printed_total": 25,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2021/02/09",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mcd21-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mcd21-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 3,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232318",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-3/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232318",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-3/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mcd21-4",
+        "name": "Turtwig",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Grass"
+        ],
+        "hp": "80",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Tackle",
+            "text": "",
+            "damage": "20"
+          },
+          {
+            "cost": [
+              "Grass",
+              "Grass",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Razor Leaf",
+            "text": "",
+            "damage": "50"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fire",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "4",
+        "printed_number": "4/25",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "OOYAMA",
+        "national_pokedex_numbers": [
+          387
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "It undertakes photosynthesis with its body, making oxygen. The leaf on its head wilts if it is thirsty.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mcd21-4/small",
+            "medium": "https://images.scrydex.com/pokemon/mcd21-4/medium",
+            "large": "https://images.scrydex.com/pokemon/mcd21-4/large"
+          }
+        ],
+        "expansion": {
+          "id": "mcd21",
+          "name": "McDonald's Collection 2021",
+          "series": "Other",
+          "code": null,
+          "total": 25,
+          "printed_total": 25,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2021/02/09",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mcd21-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mcd21-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 4,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232319",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-4/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232319",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-4/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mcd21-5",
+        "name": "Snivy",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Grass"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Grass",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Slam",
+            "text": "Flip 2 coins. This attack does 20 damage times the number of heads.",
+            "damage": "20×"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fire",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Water",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "5",
+        "printed_number": "5/25",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Ken Sugimori",
+        "national_pokedex_numbers": [
+          495
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "It is very intelligent and calm. Being exposed to lots of sunlight makes its movements swifter.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mcd21-5/small",
+            "medium": "https://images.scrydex.com/pokemon/mcd21-5/medium",
+            "large": "https://images.scrydex.com/pokemon/mcd21-5/large"
+          }
+        ],
+        "expansion": {
+          "id": "mcd21",
+          "name": "McDonald's Collection 2021",
+          "series": "Other",
+          "code": null,
+          "total": 25,
+          "printed_total": 25,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2021/02/09",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mcd21-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mcd21-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 5,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232320",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-5/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232320",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-5/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mcd21-6",
+        "name": "Chespin",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Grass"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Grass"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Vine Whip",
+            "text": "",
+            "damage": "10"
+          },
+          {
+            "cost": [
+              "Grass",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Seed Bomb",
+            "text": "",
+            "damage": "20"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fire",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "6",
+        "printed_number": "6/25",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "5ban Graphics",
+        "national_pokedex_numbers": [
+          650
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "The quills on its head are usually soft. When it flexes them, the points become so hard and sharp that they can pierce rock.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mcd21-6/small",
+            "medium": "https://images.scrydex.com/pokemon/mcd21-6/medium",
+            "large": "https://images.scrydex.com/pokemon/mcd21-6/large"
+          }
+        ],
+        "expansion": {
+          "id": "mcd21",
+          "name": "McDonald's Collection 2021",
+          "series": "Other",
+          "code": null,
+          "total": 25,
+          "printed_total": 25,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2021/02/09",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mcd21-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mcd21-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 6,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232321",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-6/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232321",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-6/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mcd21-7",
+        "name": "Rowlet",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Grass"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Tackle",
+            "text": "",
+            "damage": "10"
+          },
+          {
+            "cost": [
+              "Grass",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Leafage",
+            "text": "",
+            "damage": "20"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fire",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "7",
+        "printed_number": "7/25",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Megumi Mizutani",
+        "national_pokedex_numbers": [
+          722
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "This wary Pokémon uses photosynthesis to store up energy during the day, while becoming active at night.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mcd21-7/small",
+            "medium": "https://images.scrydex.com/pokemon/mcd21-7/medium",
+            "large": "https://images.scrydex.com/pokemon/mcd21-7/large"
+          }
+        ],
+        "expansion": {
+          "id": "mcd21",
+          "name": "McDonald's Collection 2021",
+          "series": "Other",
+          "code": null,
+          "total": 25,
+          "printed_total": 25,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2021/02/09",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mcd21-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mcd21-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 7,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232322",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-7/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232322",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-7/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mcd21-8",
+        "name": "Grookey",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Grass"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Grass",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Branch Poke",
+            "text": "",
+            "damage": "30"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fire",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "8",
+        "printed_number": "8/25",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "kirisAki",
+        "national_pokedex_numbers": [
+          810
+        ],
+        "regulation_mark": "D",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "When it uses its special stick to strike up a beat, the sound waves produced carry revitalizing energy to the plants and flowers in the area.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mcd21-8/small",
+            "medium": "https://images.scrydex.com/pokemon/mcd21-8/medium",
+            "large": "https://images.scrydex.com/pokemon/mcd21-8/large"
+          }
+        ],
+        "expansion": {
+          "id": "mcd21",
+          "name": "McDonald's Collection 2021",
+          "series": "Other",
+          "code": null,
+          "total": 25,
+          "printed_total": 25,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2021/02/09",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mcd21-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mcd21-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 8,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232323",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-8/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232323",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-8/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mcd21-9",
+        "name": "Charmander",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Fire"
+        ],
+        "hp": "70",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Scratch",
+            "text": "",
+            "damage": "10"
+          },
+          {
+            "cost": [
+              "Fire",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Flame Tail",
+            "text": "",
+            "damage": "20"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Water",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "9",
+        "printed_number": "9/25",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Kagemaru Himeno",
+        "national_pokedex_numbers": [
+          4
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "The flame on its tail indicates Charmander's life force. If it is healthy, the flame burns brightly.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mcd21-9/small",
+            "medium": "https://images.scrydex.com/pokemon/mcd21-9/medium",
+            "large": "https://images.scrydex.com/pokemon/mcd21-9/large"
+          }
+        ],
+        "expansion": {
+          "id": "mcd21",
+          "name": "McDonald's Collection 2021",
+          "series": "Other",
+          "code": null,
+          "total": 25,
+          "printed_total": 25,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2021/02/09",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mcd21-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mcd21-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 9,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232324",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-9/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232324",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-9/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mcd21-10",
+        "name": "Cyndaquil",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Fire"
+        ],
+        "hp": "70",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Hammer In",
+            "text": "",
+            "damage": "30"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Water",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "10",
+        "printed_number": "10/25",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "kirisAki",
+        "national_pokedex_numbers": [
+          155
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "It has a timid nature. If it is startled, the flames on its back burn more vigorously.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mcd21-10/small",
+            "medium": "https://images.scrydex.com/pokemon/mcd21-10/medium",
+            "large": "https://images.scrydex.com/pokemon/mcd21-10/large"
+          }
+        ],
+        "expansion": {
+          "id": "mcd21",
+          "name": "McDonald's Collection 2021",
+          "series": "Other",
+          "code": null,
+          "total": 25,
+          "printed_total": 25,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2021/02/09",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mcd21-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mcd21-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 10,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232325",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-10/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232325",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-10/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mcd21-11",
+        "name": "Torchic",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Fire"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Fire"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Ember",
+            "text": "Flip a coin. If tails, discard a Fire Energy attached to this Pokémon.",
+            "damage": "20"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Water",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "11",
+        "printed_number": "11/25",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "sui",
+        "national_pokedex_numbers": [
+          255
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "A fire burns inside, so it feels very warm to hug. It launches fireballs of 1,800 degrees Fahrenheit.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mcd21-11/small",
+            "medium": "https://images.scrydex.com/pokemon/mcd21-11/medium",
+            "large": "https://images.scrydex.com/pokemon/mcd21-11/large"
+          }
+        ],
+        "expansion": {
+          "id": "mcd21",
+          "name": "McDonald's Collection 2021",
+          "series": "Other",
+          "code": null,
+          "total": 25,
+          "printed_total": 25,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2021/02/09",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mcd21-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mcd21-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 11,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232326",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-11/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232326",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-11/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mcd21-12",
+        "name": "Chimchar",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Fire"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Fury Swipes",
+            "text": "Flip 3 coins. This attack does 10 damage for each heads.",
+            "damage": "10×"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Water",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "12",
+        "printed_number": "12/25",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Kouki Saitou",
+        "national_pokedex_numbers": [
+          390
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "The gas made in its belly burns from its rear end. The fire burns weakly when it feels sick.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mcd21-12/small",
+            "medium": "https://images.scrydex.com/pokemon/mcd21-12/medium",
+            "large": "https://images.scrydex.com/pokemon/mcd21-12/large"
+          }
+        ],
+        "expansion": {
+          "id": "mcd21",
+          "name": "McDonald's Collection 2021",
+          "series": "Other",
+          "code": null,
+          "total": 25,
+          "printed_total": 25,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2021/02/09",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mcd21-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mcd21-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 12,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232327",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-12/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232327",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-12/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mcd21-13",
+        "name": "Tepig",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Fire"
+        ],
+        "hp": "70",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Fire",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Ember",
+            "text": "Discard an Energy attached to this Pokémon.",
+            "damage": "30"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Water",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "13",
+        "printed_number": "13/25",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Ken Sugimori",
+        "national_pokedex_numbers": [
+          498
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "It blows fire through its nose. When it catches a cold, the fire becomes pitch-black smoke instead.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mcd21-13/small",
+            "medium": "https://images.scrydex.com/pokemon/mcd21-13/medium",
+            "large": "https://images.scrydex.com/pokemon/mcd21-13/large"
+          }
+        ],
+        "expansion": {
+          "id": "mcd21",
+          "name": "McDonald's Collection 2021",
+          "series": "Other",
+          "code": null,
+          "total": 25,
+          "printed_total": 25,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2021/02/09",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mcd21-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mcd21-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 13,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232328",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-13/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232328",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-13/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mcd21-14",
+        "name": "Fennekin",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Fire"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Fire"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Scratch",
+            "text": "",
+            "damage": "10"
+          },
+          {
+            "cost": [
+              "Fire",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Live Coal",
+            "text": "",
+            "damage": "20"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Water",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "14",
+        "printed_number": "14/25",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "5ban Graphics",
+        "national_pokedex_numbers": [
+          653
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "Eating a twig fills it with energy, and its roomy ears give vent to air hotter than 390 degrees Fahrenheit.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mcd21-14/small",
+            "medium": "https://images.scrydex.com/pokemon/mcd21-14/medium",
+            "large": "https://images.scrydex.com/pokemon/mcd21-14/large"
+          }
+        ],
+        "expansion": {
+          "id": "mcd21",
+          "name": "McDonald's Collection 2021",
+          "series": "Other",
+          "code": null,
+          "total": 25,
+          "printed_total": 25,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2021/02/09",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mcd21-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mcd21-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 14,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232329",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-14/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232329",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-14/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mcd21-15",
+        "name": "Litten",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Fire"
+        ],
+        "hp": "70",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Fire"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Bite",
+            "text": "",
+            "damage": "10"
+          },
+          {
+            "cost": [
+              "Fire",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Flare",
+            "text": "",
+            "damage": "20"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Water",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "15",
+        "printed_number": "15/25",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Akira Komayama",
+        "national_pokedex_numbers": [
+          725
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "While grooming itself, it builds up fur inside its stomach. It sets the fur alight and spews fiery attacks, which change based on how it coughs.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mcd21-15/small",
+            "medium": "https://images.scrydex.com/pokemon/mcd21-15/medium",
+            "large": "https://images.scrydex.com/pokemon/mcd21-15/large"
+          }
+        ],
+        "expansion": {
+          "id": "mcd21",
+          "name": "McDonald's Collection 2021",
+          "series": "Other",
+          "code": null,
+          "total": 25,
+          "printed_total": 25,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2021/02/09",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mcd21-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mcd21-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 15,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232341",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-15/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232341",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-15/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mcd21-16",
+        "name": "Scorbunny",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Fire"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Fire"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Super Singe",
+            "text": "Flip a coin. If heads, your opponent's Active Pokémon is now Burned.",
+            "damage": "10"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Water",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "16",
+        "printed_number": "16/25",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Hitoshi Ariga",
+        "national_pokedex_numbers": [
+          813
+        ],
+        "regulation_mark": "D",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "A warm-up of running around gets fire energy coursing through this Pokémon's body. Once that happens, it's ready to fight at full power.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mcd21-16/small",
+            "medium": "https://images.scrydex.com/pokemon/mcd21-16/medium",
+            "large": "https://images.scrydex.com/pokemon/mcd21-16/large"
+          }
+        ],
+        "expansion": {
+          "id": "mcd21",
+          "name": "McDonald's Collection 2021",
+          "series": "Other",
+          "code": null,
+          "total": 25,
+          "printed_total": 25,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2021/02/09",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mcd21-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mcd21-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 16,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232330",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-16/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232330",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-16/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mcd21-17",
+        "name": "Squirtle",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Water"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Water"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Bubble",
+            "text": "Flip a coin. If heads, your opponent's Active Pokémon is now Paralyzed.",
+            "damage": "10"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Grass",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "17",
+        "printed_number": "17/25",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "tetsuya koizumi",
+        "national_pokedex_numbers": [
+          7
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "It shelters itself in its shell, then strikes back with spouts of water at every opportunity.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mcd21-17/small",
+            "medium": "https://images.scrydex.com/pokemon/mcd21-17/medium",
+            "large": "https://images.scrydex.com/pokemon/mcd21-17/large"
+          }
+        ],
+        "expansion": {
+          "id": "mcd21",
+          "name": "McDonald's Collection 2021",
+          "series": "Other",
+          "code": null,
+          "total": 25,
+          "printed_total": 25,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2021/02/09",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mcd21-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mcd21-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 17,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232331",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-17/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232331",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-17/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mcd21-18",
+        "name": "Totodile",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Water"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Water"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Fury Strikes",
+            "text": "Flip 3 coins. This attack does 10 damage times the number of heads.",
+            "damage": "10×"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Grass",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "18",
+        "printed_number": "18/25",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Kagemaru Himeno",
+        "national_pokedex_numbers": [
+          158
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "It is small but rough and tough. It won't hesitate to take a bite out of anything that moves.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mcd21-18/small",
+            "medium": "https://images.scrydex.com/pokemon/mcd21-18/medium",
+            "large": "https://images.scrydex.com/pokemon/mcd21-18/large"
+          }
+        ],
+        "expansion": {
+          "id": "mcd21",
+          "name": "McDonald's Collection 2021",
+          "series": "Other",
+          "code": null,
+          "total": 25,
+          "printed_total": 25,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2021/02/09",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mcd21-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mcd21-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 18,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232332",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-18/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232332",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-18/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mcd21-19",
+        "name": "Mudkip",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Water"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Water"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Tackle",
+            "text": "",
+            "damage": "10"
+          },
+          {
+            "cost": [
+              "Water",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Mud-Slap",
+            "text": "",
+            "damage": "20"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Grass",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "19",
+        "printed_number": "19/25",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Aya Kusube",
+        "national_pokedex_numbers": [
+          258
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "To alert it, the fin on its head senses the flow of water. It has the strength to heft boulders.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mcd21-19/small",
+            "medium": "https://images.scrydex.com/pokemon/mcd21-19/medium",
+            "large": "https://images.scrydex.com/pokemon/mcd21-19/large"
+          }
+        ],
+        "expansion": {
+          "id": "mcd21",
+          "name": "McDonald's Collection 2021",
+          "series": "Other",
+          "code": null,
+          "total": 25,
+          "printed_total": 25,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2021/02/09",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mcd21-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mcd21-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 19,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232333",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-19/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232333",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-19/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mcd21-20",
+        "name": "Piplup",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Water"
+        ],
+        "hp": "70",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Peck",
+            "text": "",
+            "damage": "10"
+          },
+          {
+            "cost": [
+              "Water",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Wave Splash",
+            "text": "",
+            "damage": "20"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Lightning",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "20",
+        "printed_number": "20/25",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Shibuzoh.",
+        "national_pokedex_numbers": [
+          393
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "Because it is very proud, it hates accepting food from people. Its thick down guards it from cold.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mcd21-20/small",
+            "medium": "https://images.scrydex.com/pokemon/mcd21-20/medium",
+            "large": "https://images.scrydex.com/pokemon/mcd21-20/large"
+          }
+        ],
+        "expansion": {
+          "id": "mcd21",
+          "name": "McDonald's Collection 2021",
+          "series": "Other",
+          "code": null,
+          "total": 25,
+          "printed_total": 25,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2021/02/09",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mcd21-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mcd21-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 20,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232334",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-20/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232334",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-20/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mcd21-21",
+        "name": "Oshawott",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Water"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Water",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Water Pulse",
+            "text": "Flip a coin. If heads, the Defending Pokémon is now Asleep.",
+            "damage": "20"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Lightning",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "21",
+        "printed_number": "21/25",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Ken Sugimori",
+        "national_pokedex_numbers": [
+          501
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "It fights using the scalchop on its stomach. In response to an attack, it retaliates immediately by slashing.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mcd21-21/small",
+            "medium": "https://images.scrydex.com/pokemon/mcd21-21/medium",
+            "large": "https://images.scrydex.com/pokemon/mcd21-21/large"
+          }
+        ],
+        "expansion": {
+          "id": "mcd21",
+          "name": "McDonald's Collection 2021",
+          "series": "Other",
+          "code": null,
+          "total": 25,
+          "printed_total": 25,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2021/02/09",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mcd21-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mcd21-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 21,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232335",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-21/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232335",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-21/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mcd21-22",
+        "name": "Froakie",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Water"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Water"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Pound",
+            "text": "",
+            "damage": "10"
+          },
+          {
+            "cost": [
+              "Water",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Water Drip",
+            "text": "",
+            "damage": "20"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Grass",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "22",
+        "printed_number": "22/25",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "5ban Graphics",
+        "national_pokedex_numbers": [
+          656
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "It secretes flexible bubbles from its chest and back. The bubbles reduce the damage it would otherwise take when attacked.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mcd21-22/small",
+            "medium": "https://images.scrydex.com/pokemon/mcd21-22/medium",
+            "large": "https://images.scrydex.com/pokemon/mcd21-22/large"
+          }
+        ],
+        "expansion": {
+          "id": "mcd21",
+          "name": "McDonald's Collection 2021",
+          "series": "Other",
+          "code": null,
+          "total": 25,
+          "printed_total": 25,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2021/02/09",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mcd21-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mcd21-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 22,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232336",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-22/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232336",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-22/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mcd21-23",
+        "name": "Popplio",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Water"
+        ],
+        "hp": "70",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Water"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Pound",
+            "text": "",
+            "damage": "10"
+          },
+          {
+            "cost": [
+              "Water",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Water Gun",
+            "text": "",
+            "damage": "20"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Grass",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "23",
+        "printed_number": "23/25",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Kouki Saitou",
+        "national_pokedex_numbers": [
+          728
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "This Pokémon snorts body fluids from its nose, blowing balloons to smash into its foes. It's famous for being a hard worker.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mcd21-23/small",
+            "medium": "https://images.scrydex.com/pokemon/mcd21-23/medium",
+            "large": "https://images.scrydex.com/pokemon/mcd21-23/large"
+          }
+        ],
+        "expansion": {
+          "id": "mcd21",
+          "name": "McDonald's Collection 2021",
+          "series": "Other",
+          "code": null,
+          "total": 25,
+          "printed_total": 25,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2021/02/09",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mcd21-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mcd21-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 23,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232337",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-23/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232337",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-23/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mcd21-24",
+        "name": "Sobble",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Water"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Water",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Bind",
+            "text": "Flip a coin. If heads, your opponent's Active Pokémon is now Paralyzed.",
+            "damage": "20"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Lightning",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "24",
+        "printed_number": "24/25",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Mizue",
+        "national_pokedex_numbers": [
+          816
+        ],
+        "regulation_mark": "D",
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "When scared, this Pokémon cries. Its tears pack the chemical punch of 100 onions, and attackers won't be able to resist weeping.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mcd21-24/small",
+            "medium": "https://images.scrydex.com/pokemon/mcd21-24/medium",
+            "large": "https://images.scrydex.com/pokemon/mcd21-24/large"
+          }
+        ],
+        "expansion": {
+          "id": "mcd21",
+          "name": "McDonald's Collection 2021",
+          "series": "Other",
+          "code": null,
+          "total": 25,
+          "printed_total": 25,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2021/02/09",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mcd21-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mcd21-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 24,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232338",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-24/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232338",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-24/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "mcd21-25",
+        "name": "Pikachu",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Lightning"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Lightning"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Meal Time",
+            "text": "Flip a coin until you get tails. For each heads, draw a card.",
+            "damage": null
+          },
+          {
+            "cost": [
+              "Lightning",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Gnaw",
+            "text": "",
+            "damage": "20"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Metal",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "25",
+        "printed_number": "25/25",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Sanosuke Sakuma",
+        "national_pokedex_numbers": [
+          25
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "Its nature is to store up electricity. Forests where nests of Pikachu live are dangerous, since the trees are so often struck by lightning.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/mcd21-25/small",
+            "medium": "https://images.scrydex.com/pokemon/mcd21-25/medium",
+            "large": "https://images.scrydex.com/pokemon/mcd21-25/large"
+          }
+        ],
+        "expansion": {
+          "id": "mcd21",
+          "name": "McDonald's Collection 2021",
+          "series": "Other",
+          "code": null,
+          "total": 25,
+          "printed_total": 25,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2021/02/09",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/mcd21-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/mcd21-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 25,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232339",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-25/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "232339",
+                "purchase_url": "https://scrydex.com/pokemon/cards/mcd21-25/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      }
+    ],
+    "page": 1,
+    "page_size": 100,
+    "count": 25,
+    "total_count": 25
+  }
+}

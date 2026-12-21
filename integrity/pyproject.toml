@@ -1,0 +1,64 @@
+[project]
+name = "integrity"
+version = "0.1.0"
+description = "Data-integrity checks for the Scrydex API, run through scrydex.py"
+readme = "README.md"
+authors = [
+  {name = "DevTommy"},
+]
+license = "MIT"
+requires-python = ">=3.12"
+# scrydex is the thing under inspection, so it is a requirement rather than
+# an extra. It is a sibling in this workspace, not on PyPI: install it with
+# `pip install -e ./scrydex -e ./integrity`.
+dependencies = [
+  "scrydex.py>=1.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "pytest-asyncio>=1.5",
+  "ruff>=0.14",
+  "mypy>=1.13",
+]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+# No __init__.py anywhere under src/integrity -- the tree is a namespace
+# package, which is what `namespaces` admits. Dropping it would make
+# `packages.find` report nothing to install.
+[tool.setuptools.packages.find]
+where = ["src"]
+namespaces = true
+
+[tool.ruff]
+# Matches scrydex/ and endpoint/ so one style governs the whole workspace.
+line-length = 88
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W505"]
+# E221/E251/E272 reject the deliberate column alignment python-standards
+# mandates for keyword-argument blocks and assignment runs.
+ignore = ["E221", "E251", "E272"]
+
+[tool.ruff.lint.pycodestyle]
+max-doc-length = 79
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "--strict-markers --strict-config --import-mode=importlib -ra"
+
+[tool.mypy]
+files = ["src/integrity"]
+python_version = "3.12"
+ignore_missing_imports = true
+mypy_path = "src"
+namespace_packages = true
+explicit_package_bases = true

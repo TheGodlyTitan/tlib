@@ -1,0 +1,19 @@
+{
+  "data": [
+    {
+      "id": "srv_002",
+      "owner_account_id": "acc_002",
+      "name": "Creative Workshop",
+      "version": "1.21",
+      "status": "online",
+      "game_mode": "creative",
+      "max_players": 50,
+      "online_players": 1,
+      "is_public": true
+    }
+  ],
+  "pagination": {
+    "has_more": false,
+    "next_cursor": null
+  }
+}

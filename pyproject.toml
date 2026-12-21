@@ -1,0 +1,25 @@
+# The workspace's shared column limits, and nothing else.
+#
+# Deliberately not a package: no [project] and no [build-system], so this
+# file cannot be installed and `pip install -e .` at the root is an error
+# rather than a surprise. Every package is installed by its own directory
+# (see AGENTS.md), and each pins these same two numbers in its own
+# pyproject.toml -- ruff and the checkers both read the nearest file going
+# up, so a package's copy wins for its own tree and this one is the default
+# for everything outside a package.
+#
+# It exists because the python-standards checkers resolve their limits by
+# walking up from the file under test. Without it, nothing under .claude/
+# has a limit source and the checkers' own self-tests fail.
+#
+# Also deliberately absent: [tool.pytest.ini_options]. A bare `pytest` at
+# the workspace root has no testpaths and should stay that way -- the live
+# Scrydex tests cost money, and they are reached by naming their directory.
+
+[tool.ruff]
+line-length = 88
+
+[tool.ruff.lint.pycodestyle]
+# The hard limit for standalone comments and docstrings. docstring-writing
+# is the skill that explains it; a section banner is exactly this wide.
+max-doc-length = 79

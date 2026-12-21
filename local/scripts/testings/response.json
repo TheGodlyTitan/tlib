@@ -1,0 +1,26 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "https://api.scrydex.com/en/cards"
+  },
+  "status_code": 404,
+  "response_headers": {
+    "date": "Sun, 29 Nov 2026 23:38:33 GMT",
+    "content-type": "text/html; charset=UTF-8",
+    "transfer-encoding": "chunked",
+    "connection": "keep-alive",
+    "x-request-id": "6b56f817-a259-41aa-9d6e-6a4b921b2788",
+    "x-runtime": "0.016360",
+    "set-cookie": "__cf_bm=B3eorc27awaivPxnnt8Nocphz5QNMExyOWPXKmaNlQM-1795995513.4448183-1.0.1.1-XIMKv_hskgx2QsuG8TEnjfGyX6vk7GOoFWojn9qZ7oSu8cue2gQcUc_eA6Rl5rtjSL4r3ryj0Zg9zjDwfxLiXJutuvyk3tLydH0vE.4X1gfo.sV71Lv2Zd4uDij.6K5S; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=api.scrydex.com; Expires=Mon, 30 Nov 2026 00:08:33 GMT",
+    "cf-cache-status": "DYNAMIC",
+    "x-do-app-origin": "db3c6251-4224-4b83-9abf-42294766761f",
+    "cache-control": "private",
+    "x-do-orig-status": "404",
+    "server": "cloudflare",
+    "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=YIApfIvXEbR7h0i8Yv76QZ0R707iFoTQQTCY%2Bvgks1cketSsttyICri%2BsPTXWpdaS9RR8wjkMrEK1ZM3tz8WUaENCUu68muLKbNTfuML6k0YX6hGPoYVkasDYl0g3uf0ug%3D%3D\"}]}",
+    "content-encoding": "gzip",
+    "cf-ray": "a6257256fdc172f5-DFW"
+  },
+  "body": ""
+}

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Trace cache replay"
+  short_description: "Diagnose entity hits, response replay and offline misses"

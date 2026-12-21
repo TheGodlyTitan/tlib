@@ -1,0 +1,2089 @@
+{
+  "endpoint": "/pokemon/v1/en/expansions/pop9/cards",
+  "params": {
+    "page": 1,
+    "page_size": 100,
+    "language": "en"
+  },
+  "captured": "2026-11-12",
+  "status": 200,
+  "cache_key": "pokemon/expansions%2Fpop9%2Fcards?language=en&page=1&page_size=100",
+  "payload": {
+    "data": [
+      {
+        "id": "pop9-1",
+        "name": "Garchomp",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 2"
+        ],
+        "types": [
+          "Colorless"
+        ],
+        "hp": "130",
+        "evolves_from": [
+          "Gabite"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Dragon Rage",
+            "text": "Flip 2 coins. If either of them is tails, this attack does nothing.",
+            "damage": "80"
+          },
+          {
+            "cost": [
+              "Colorless",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Jet Sword",
+            "text": "Discard 2 Energy attached to Garchomp and this attack does 10 damage to each of your opponent's Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+            "damage": "100"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Colorless",
+            "value": "+30"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "1",
+        "printed_number": "1/17",
+        "additional_numbers": [],
+        "rarity": "Rare",
+        "rarity_code": "R",
+        "artist": "Kagemaru Himeno",
+        "national_pokedex_numbers": [
+          445
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": "It flies at speeds equal to a jet fighter plane. It never allows its prey to escape.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/pop9-1/small",
+            "medium": "https://images.scrydex.com/pokemon/pop9-1/medium",
+            "large": "https://images.scrydex.com/pokemon/pop9-1/large"
+          }
+        ],
+        "expansion": {
+          "id": "pop9",
+          "name": "POP Series 9",
+          "series": "POP",
+          "code": null,
+          "total": 17,
+          "printed_total": 17,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2009/03/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/pop9-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/pop9-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 1,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "85622",
+                "purchase_url": "https://scrydex.com/pokemon/cards/pop9-1/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "pop9-2",
+        "name": "Manaphy",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Water"
+        ],
+        "hp": "70",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Water"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Dive",
+            "text": "Look at the top 7 cards of your deck, choose 1 of them, and put it into your hand. Put the other cards back on top of your deck. Shuffle your deck afterward.",
+            "damage": null
+          },
+          {
+            "cost": [
+              "Water"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Water Glow",
+            "text": "Choose 1 of your opponent's Pokémon. This attack does 20 damage to that Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.) Remove from Manaphy the number of damage counters equal to the damage you did to that Pokémon.",
+            "damage": null
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Lightning",
+            "value": "+20"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "2",
+        "printed_number": "2/17",
+        "additional_numbers": [],
+        "rarity": "Rare",
+        "rarity_code": "R",
+        "artist": "Masakazu Fukuda",
+        "national_pokedex_numbers": [
+          490
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": "It is born with a wondrous power that lets it bond with any kind of Pokémon.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/pop9-2/small",
+            "medium": "https://images.scrydex.com/pokemon/pop9-2/medium",
+            "large": "https://images.scrydex.com/pokemon/pop9-2/large"
+          }
+        ],
+        "expansion": {
+          "id": "pop9",
+          "name": "POP Series 9",
+          "series": "POP",
+          "code": null,
+          "total": 17,
+          "printed_total": 17,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2009/03/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/pop9-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/pop9-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 2,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "87147",
+                "purchase_url": "https://scrydex.com/pokemon/cards/pop9-2/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "87147",
+                "purchase_url": "https://scrydex.com/pokemon/cards/pop9-2/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "pop9-3",
+        "name": "Raichu",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Lightning"
+        ],
+        "hp": "90",
+        "evolves_from": [
+          "Pikachu"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Slam",
+            "text": "Flip 2 coins. This attack does 30 damage times the number of heads.",
+            "damage": "30×"
+          },
+          {
+            "cost": [
+              "Lightning",
+              "Lightning",
+              "Lightning"
+            ],
+            "converted_energy_cost": 3,
+            "name": "High Volt",
+            "text": "If Raichu evolved from Pikachu during this turn, this attack's base damage is 100 instead of 60.",
+            "damage": "60"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "+20"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Metal",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "3",
+        "printed_number": "3/17",
+        "additional_numbers": [],
+        "rarity": "Rare",
+        "rarity_code": "R",
+        "artist": "Midori Harada",
+        "national_pokedex_numbers": [
+          26
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": "It can loose 100,000-volt bursts of electricity, instantly downing foes several times its size.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/pop9-3/small",
+            "medium": "https://images.scrydex.com/pokemon/pop9-3/medium",
+            "large": "https://images.scrydex.com/pokemon/pop9-3/large"
+          }
+        ],
+        "expansion": {
+          "id": "pop9",
+          "name": "POP Series 9",
+          "series": "POP",
+          "code": null,
+          "total": 17,
+          "printed_total": 17,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2009/03/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/pop9-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/pop9-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 3,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "88514",
+                "purchase_url": "https://scrydex.com/pokemon/cards/pop9-3/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "reverseHolofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "88514",
+                "purchase_url": "https://scrydex.com/pokemon/cards/pop9-3/purchase?type=tcgplayer&variant=reverseHolofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "pop9-4",
+        "name": "Regigigas",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Colorless"
+        ],
+        "hp": "100",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Body Slam",
+            "text": "Flip a coin. If heads, the Defending Pokémon is now Paralyzed.",
+            "damage": "20"
+          },
+          {
+            "cost": [
+              "Colorless",
+              "Colorless",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 4,
+            "name": "Double Stomp",
+            "text": "Flip 2 coins. This attack does 50 damage plus 20 more damage for each heads.",
+            "damage": "50+"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless",
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 4,
+        "rules": [],
+        "number": "4",
+        "printed_number": "4/17",
+        "additional_numbers": [],
+        "rarity": "Rare",
+        "rarity_code": "R",
+        "artist": "Kent Kanetsuna",
+        "national_pokedex_numbers": [
+          486
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": "There is an enduring legend that states this Pokémon towed continents with ropes.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/pop9-4/small",
+            "medium": "https://images.scrydex.com/pokemon/pop9-4/medium",
+            "large": "https://images.scrydex.com/pokemon/pop9-4/large"
+          }
+        ],
+        "expansion": {
+          "id": "pop9",
+          "name": "POP Series 9",
+          "series": "POP",
+          "code": null,
+          "total": 17,
+          "printed_total": 17,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2009/03/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/pop9-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/pop9-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 4,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "88664",
+                "purchase_url": "https://scrydex.com/pokemon/cards/pop9-4/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "88664",
+                "purchase_url": "https://scrydex.com/pokemon/cards/pop9-4/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "pop9-5",
+        "name": "Rotom",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Lightning"
+        ],
+        "hp": "70",
+        "evolves_from": [],
+        "abilities": [
+          {
+            "type": "Poké-Power",
+            "name": "Type Shift",
+            "text": "Once during your turn (before your attack), you may use this power. Rotom's type is Psychic until the end of your turn."
+          }
+        ],
+        "attacks": [
+          {
+            "cost": [
+              "Psychic",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Poltergeist",
+            "text": "Look at your opponent's hand. This attack does 30 damage plus 10 more damage for each Trainer, Supporter, and Stadium card in your opponent's hand.",
+            "damage": "30+"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Darkness",
+            "value": "+20"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Colorless",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "5",
+        "printed_number": "5/17",
+        "additional_numbers": [],
+        "rarity": "Rare",
+        "rarity_code": "R",
+        "artist": "Masakazu Fukuda",
+        "national_pokedex_numbers": [
+          479
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": "Its electric-like body can enter some kinds of machines and take control in order to make mischief.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/pop9-5/small",
+            "medium": "https://images.scrydex.com/pokemon/pop9-5/medium",
+            "large": "https://images.scrydex.com/pokemon/pop9-5/large"
+          }
+        ],
+        "expansion": {
+          "id": "pop9",
+          "name": "POP Series 9",
+          "series": "POP",
+          "code": null,
+          "total": 17,
+          "printed_total": 17,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2009/03/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/pop9-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/pop9-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 5,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "88837",
+                "purchase_url": "https://scrydex.com/pokemon/cards/pop9-5/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "88837",
+                "purchase_url": "https://scrydex.com/pokemon/cards/pop9-5/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "crackedIceHolofoil",
+            "origin": "Rising Rivals Blisters (May 20, 2009)",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "88837",
+                "purchase_url": "https://scrydex.com/pokemon/cards/pop9-5/purchase?type=tcgplayer&variant=crackedIceHolofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "pop9-6",
+        "name": "Buizel",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Water"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Water"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Whirlpool",
+            "text": "Flip a coin. If heads, discard an Energy attached to the Defending Pokémon.",
+            "damage": null
+          },
+          {
+            "cost": [
+              "Water",
+              "Water"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Super Fast",
+            "text": "If you have Pachirisu in play, flip a coin. If heads, prevent all effects of an attack, including damage, done to Buizel during your opponent's next turn.",
+            "damage": "30"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Lightning",
+            "value": "+10"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "6",
+        "printed_number": "6/17",
+        "additional_numbers": [],
+        "rarity": "Uncommon",
+        "rarity_code": "U",
+        "artist": "Midori Harada",
+        "national_pokedex_numbers": [
+          418
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": "It swims by rotating its two tails like a screw. When it dives, its flotation sac collapses.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/pop9-6/small",
+            "medium": "https://images.scrydex.com/pokemon/pop9-6/medium",
+            "large": "https://images.scrydex.com/pokemon/pop9-6/large"
+          }
+        ],
+        "expansion": {
+          "id": "pop9",
+          "name": "POP Series 9",
+          "series": "POP",
+          "code": null,
+          "total": 17,
+          "printed_total": 17,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2009/03/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/pop9-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/pop9-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 6,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "84020",
+                "purchase_url": "https://scrydex.com/pokemon/cards/pop9-6/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "pop9-7",
+        "name": "Croagunk",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Psychic"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Knock Off",
+            "text": "Flip a coin. If heads, choose 1 card from your opponent's hand without looking and discard it.",
+            "damage": null
+          },
+          {
+            "cost": [
+              "Psychic",
+              "Psychic"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Nimble",
+            "text": "If you have Turtwig in play, remove from Croagunk the number of damage counters equal to the damage you did to the Defending Pokémon.",
+            "damage": "30"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Psychic",
+            "value": "+10"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "7",
+        "printed_number": "7/17",
+        "additional_numbers": [],
+        "rarity": "Uncommon",
+        "rarity_code": "U",
+        "artist": "Midori Harada",
+        "national_pokedex_numbers": [
+          453
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": "Inflating its poison sacs, it makes an eerie blubbering sound for intimidation.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/pop9-7/small",
+            "medium": "https://images.scrydex.com/pokemon/pop9-7/medium",
+            "large": "https://images.scrydex.com/pokemon/pop9-7/large"
+          }
+        ],
+        "expansion": {
+          "id": "pop9",
+          "name": "POP Series 9",
+          "series": "POP",
+          "code": null,
+          "total": 17,
+          "printed_total": 17,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2009/03/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/pop9-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/pop9-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 7,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "84476",
+                "purchase_url": "https://scrydex.com/pokemon/cards/pop9-7/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "pop9-8",
+        "name": "Gabite",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Colorless"
+        ],
+        "hp": "80",
+        "evolves_from": [
+          "Gible"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Burrow",
+            "text": "Flip a coin. If heads, prevent all damage done to Gabite by attacks during your opponent's next turn.",
+            "damage": null
+          },
+          {
+            "cost": [
+              "Colorless",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Distored Wave",
+            "text": "Before doing damage, remove 2 damage counters from the Defending Pokémon.",
+            "damage": "60"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Colorless",
+            "value": "+20"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "8",
+        "printed_number": "8/17",
+        "additional_numbers": [],
+        "rarity": "Uncommon",
+        "rarity_code": "U",
+        "artist": "Kagemaru Himeno",
+        "national_pokedex_numbers": [
+          444
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": "It habitually digs up and hoards gems in its nest. Its loot is constantly targeted by thieves.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/pop9-8/small",
+            "medium": "https://images.scrydex.com/pokemon/pop9-8/medium",
+            "large": "https://images.scrydex.com/pokemon/pop9-8/large"
+          }
+        ],
+        "expansion": {
+          "id": "pop9",
+          "name": "POP Series 9",
+          "series": "POP",
+          "code": null,
+          "total": 17,
+          "printed_total": 17,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2009/03/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/pop9-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/pop9-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 8,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "85598",
+                "purchase_url": "https://scrydex.com/pokemon/cards/pop9-8/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "pop9-9",
+        "name": "Lopunny",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Colorless"
+        ],
+        "hp": "80",
+        "evolves_from": [
+          "Buneary"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Jump Kick",
+            "text": "Does 20 damage to 1 of your opponent's Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+            "damage": "20"
+          },
+          {
+            "cost": [
+              "Colorless",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Jazzed",
+            "text": "If Lopunny evolved from Buneary during this turn, remove all damage counters from Lopunny.",
+            "damage": "50"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "+20"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "9",
+        "printed_number": "9/17",
+        "additional_numbers": [],
+        "rarity": "Uncommon",
+        "rarity_code": "U",
+        "artist": "Midori Harada",
+        "national_pokedex_numbers": [
+          428
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": "It is very conscious of its looks and never fails to groom its ears. It runs with sprightly jumps.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/pop9-9/small",
+            "medium": "https://images.scrydex.com/pokemon/pop9-9/medium",
+            "large": "https://images.scrydex.com/pokemon/pop9-9/large"
+          }
+        ],
+        "expansion": {
+          "id": "pop9",
+          "name": "POP Series 9",
+          "series": "POP",
+          "code": null,
+          "total": 17,
+          "printed_total": 17,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2009/03/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/pop9-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/pop9-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 9,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "86825",
+                "purchase_url": "https://scrydex.com/pokemon/cards/pop9-9/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "86825",
+                "purchase_url": "https://scrydex.com/pokemon/cards/pop9-9/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "pop9-10",
+        "name": "Pachirisu",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Lightning"
+        ],
+        "hp": "70",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Lightning"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Thunder Wave",
+            "text": "Flip a coin. If heads, the Defending Pokémon is now Paralyzed.",
+            "damage": "10"
+          },
+          {
+            "cost": [
+              "Lightning",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Poison Berry",
+            "text": "If you have Croagunk in play, this attack does 20 damage plus 20 more damage and the Defending Pokémon is now Poisoned.",
+            "damage": "20+"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "+20"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Metal",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "10",
+        "printed_number": "10/17",
+        "additional_numbers": [],
+        "rarity": "Uncommon",
+        "rarity_code": "U",
+        "artist": "Midori Harada",
+        "national_pokedex_numbers": [
+          417
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": "It makes electricity with pouches in its cheeks and shoots charges from its tail. It live atop trees.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/pop9-10/small",
+            "medium": "https://images.scrydex.com/pokemon/pop9-10/medium",
+            "large": "https://images.scrydex.com/pokemon/pop9-10/large"
+          }
+        ],
+        "expansion": {
+          "id": "pop9",
+          "name": "POP Series 9",
+          "series": "POP",
+          "code": null,
+          "total": 17,
+          "printed_total": 17,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2009/03/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/pop9-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/pop9-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 10,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "87902",
+                "purchase_url": "https://scrydex.com/pokemon/cards/pop9-10/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "pop9-11",
+        "name": "Pichu",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Lightning"
+        ],
+        "hp": "40",
+        "evolves_from": [],
+        "abilities": [
+          {
+            "type": "Poké-Power",
+            "name": "Baby Evolution",
+            "text": "Once during your turn (before your attack), you may put Pikachu from your hand onto Pichu (this counts as evolving Pichu) and remove all damage counters from Pichu."
+          }
+        ],
+        "attacks": [
+          {
+            "cost": [],
+            "converted_energy_cost": 0,
+            "name": "Find a Friend",
+            "text": "Flip a coin. If heads, search your deck for a Pokémon, show it to your opponent, and put it into your hand. Shuffle your deck afterward.",
+            "damage": null
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "+10"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Metal",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "11",
+        "printed_number": "11/17",
+        "additional_numbers": [],
+        "rarity": "Uncommon",
+        "rarity_code": "U",
+        "artist": "Midori Harada",
+        "national_pokedex_numbers": [
+          172
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": "It plays with others by touching tails and setting off sparks. This appears to be a test of courage.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/pop9-11/small",
+            "medium": "https://images.scrydex.com/pokemon/pop9-11/medium",
+            "large": "https://images.scrydex.com/pokemon/pop9-11/large"
+          }
+        ],
+        "expansion": {
+          "id": "pop9",
+          "name": "POP Series 9",
+          "series": "POP",
+          "code": null,
+          "total": 17,
+          "printed_total": 17,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2009/03/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/pop9-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/pop9-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 11,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "88020",
+                "purchase_url": "https://scrydex.com/pokemon/cards/pop9-11/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "pop9-12",
+        "name": "Buneary",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Colorless"
+        ],
+        "hp": "50",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Dizzy Punch",
+            "text": "Flip 2 coins. This attack does 10 damage times the number of heads.",
+            "damage": "10×"
+          },
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Defense Curl",
+            "text": "Flip a coin. If heads, prevent all damage done to Buneary by attacks during your opponent's next turn.",
+            "damage": null
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "+10"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "12",
+        "printed_number": "12/17",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Midori Harada",
+        "national_pokedex_numbers": [
+          427
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": "When it senses danger, it perks up its ears. On cold nights, it sleeps with its head tucked into its fur.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/pop9-12/small",
+            "medium": "https://images.scrydex.com/pokemon/pop9-12/medium",
+            "large": "https://images.scrydex.com/pokemon/pop9-12/large"
+          }
+        ],
+        "expansion": {
+          "id": "pop9",
+          "name": "POP Series 9",
+          "series": "POP",
+          "code": null,
+          "total": 17,
+          "printed_total": 17,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2009/03/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/pop9-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/pop9-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 12,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "84042",
+                "purchase_url": "https://scrydex.com/pokemon/cards/pop9-12/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "pop9-13",
+        "name": "Chimchar",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Fire"
+        ],
+        "hp": "40",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Fire"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Serial Swipes",
+            "text": "Flip 4 coins. This attack does 10 damage times the number of heads.",
+            "damage": "10×"
+          },
+          {
+            "cost": [
+              "Fire",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Sleepy",
+            "text": "If you have Piplup in play, this attack does 40 damage plus 20 more damage and the Defending Pokémon is now Asleep.",
+            "damage": "40+"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Water",
+            "value": "+10"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "13",
+        "printed_number": "13/17",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Midori Harada",
+        "national_pokedex_numbers": [
+          390
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": "Its fiery rear end is fueled by gas made in its belly. Even rain can't extinguish the fire.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/pop9-13/small",
+            "medium": "https://images.scrydex.com/pokemon/pop9-13/medium",
+            "large": "https://images.scrydex.com/pokemon/pop9-13/large"
+          }
+        ],
+        "expansion": {
+          "id": "pop9",
+          "name": "POP Series 9",
+          "series": "POP",
+          "code": null,
+          "total": 17,
+          "printed_total": 17,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2009/03/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/pop9-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/pop9-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 13,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "84289",
+                "purchase_url": "https://scrydex.com/pokemon/cards/pop9-13/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "pop9-14",
+        "name": "Gible",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Colorless"
+        ],
+        "hp": "50",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Push Down",
+            "text": "Your opponent switches the Defending Pokémon with 1 of his or her Benched Pokémon.",
+            "damage": "10"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Colorless",
+            "value": "+10"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "14",
+        "printed_number": "14/17",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Hiroki Fuchino",
+        "national_pokedex_numbers": [
+          443
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": "Its nests is small, horizontal holes in cave walls. It pounces to catch prey that stray too close.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/pop9-14/small",
+            "medium": "https://images.scrydex.com/pokemon/pop9-14/medium",
+            "large": "https://images.scrydex.com/pokemon/pop9-14/large"
+          }
+        ],
+        "expansion": {
+          "id": "pop9",
+          "name": "POP Series 9",
+          "series": "POP",
+          "code": null,
+          "total": 17,
+          "printed_total": 17,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2009/03/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/pop9-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/pop9-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 14,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "85700",
+                "purchase_url": "https://scrydex.com/pokemon/cards/pop9-14/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "pop9-15",
+        "name": "Pikachu",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Lightning"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Growl",
+            "text": "During your opponent's next turn, any damage done by attacks from the Defending Pokémon is reduced by 20 (before applying Weakness and Resistance).",
+            "damage": null
+          },
+          {
+            "cost": [
+              "Lightning",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Numb",
+            "text": "If Pikachu evolved from Pichu during this turn, the Defending Pokémon is now Paralyzed.",
+            "damage": "30"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "+10"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Metal",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "15",
+        "printed_number": "15/17",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Midori Harada",
+        "national_pokedex_numbers": [
+          25
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": "If it looses crackling power from the electric pouches on its cheeks, it is being wary.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/pop9-15/small",
+            "medium": "https://images.scrydex.com/pokemon/pop9-15/medium",
+            "large": "https://images.scrydex.com/pokemon/pop9-15/large"
+          }
+        ],
+        "expansion": {
+          "id": "pop9",
+          "name": "POP Series 9",
+          "series": "POP",
+          "code": null,
+          "total": 17,
+          "printed_total": 17,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2009/03/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/pop9-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/pop9-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 15,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "88092",
+                "purchase_url": "https://scrydex.com/pokemon/cards/pop9-15/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "pokemonDayStamp",
+            "origin": "Pokémon Day 2009",
+            "images": [],
+            "marketplaces": [],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "pop9-16",
+        "name": "Piplup",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Water"
+        ],
+        "hp": "50",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Water"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Water Sport",
+            "text": "If Piplup has less Energy attached to it than the Defending Pokémon, this attack does 10 damage plus more 10 more damage.",
+            "damage": "10+"
+          },
+          {
+            "cost": [
+              "Water",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Wavelet",
+            "text": "If you have Buizel in play, this attack does 10 damage to each of your opponent's Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+            "damage": "40"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Lightning",
+            "value": "+10"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "16",
+        "printed_number": "16/17",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Midori Harada",
+        "national_pokedex_numbers": [
+          393
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": "It lives along shores in northern countries. A skilled swimmer, it dives for over 10 minutes to hunt.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/pop9-16/small",
+            "medium": "https://images.scrydex.com/pokemon/pop9-16/medium",
+            "large": "https://images.scrydex.com/pokemon/pop9-16/large"
+          }
+        ],
+        "expansion": {
+          "id": "pop9",
+          "name": "POP Series 9",
+          "series": "POP",
+          "code": null,
+          "total": 17,
+          "printed_total": 17,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2009/03/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/pop9-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/pop9-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 16,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "88150",
+                "purchase_url": "https://scrydex.com/pokemon/cards/pop9-16/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "pop9-17",
+        "name": "Turtwig",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Grass"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Grass"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Absorb",
+            "text": "Remove 1 damage counter from Turtwig.",
+            "damage": "10"
+          },
+          {
+            "cost": [
+              "Grass",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Parboil",
+            "text": "If you have Chimchar in play, this attack does 40 damage plus 20 more damage and the Defending Pokémon is now Burned.",
+            "damage": "40+"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fire",
+            "value": "+10"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Water",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "17",
+        "printed_number": "17/17",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "C",
+        "artist": "Midori Harada",
+        "national_pokedex_numbers": [
+          387
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": "It undertakes photosynthesis with its body, making oxygen. The leaf on its head wilts if it is thirsty.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/pop9-17/small",
+            "medium": "https://images.scrydex.com/pokemon/pop9-17/medium",
+            "large": "https://images.scrydex.com/pokemon/pop9-17/large"
+          }
+        ],
+        "expansion": {
+          "id": "pop9",
+          "name": "POP Series 9",
+          "series": "POP",
+          "code": null,
+          "total": 17,
+          "printed_total": 17,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2009/03/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/pop9-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/pop9-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 17,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "90078",
+                "purchase_url": "https://scrydex.com/pokemon/cards/pop9-17/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      }
+    ],
+    "page": 1,
+    "page_size": 100,
+    "count": 17,
+    "total_count": 17
+  }
+}

@@ -1,0 +1,1823 @@
+{
+  "endpoint": "/pokemon/v1/en/expansions/ru1/cards",
+  "params": {
+    "page": 1,
+    "page_size": 100,
+    "language": "en"
+  },
+  "captured": "2026-11-12",
+  "status": 200,
+  "cache_key": "pokemon/expansions%2Fru1%2Fcards?language=en&page=1&page_size=100",
+  "payload": {
+    "data": [
+      {
+        "id": "ru1-1",
+        "name": "Venusaur",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 2"
+        ],
+        "types": [
+          "Grass"
+        ],
+        "hp": "140",
+        "evolves_from": [
+          "Ivysaur"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Grass",
+              "Grass",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 4,
+            "name": "Giga Drain",
+            "text": "Remove from Venusaur the number of damage counters equal to the damage you did to the Defending Pokémon.",
+            "damage": "50"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fire",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless",
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 4,
+        "rules": [],
+        "number": "1",
+        "printed_number": "1/16",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Pokemon Rumble",
+        "national_pokedex_numbers": [
+          3
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/ru1-1/small",
+            "medium": "https://images.scrydex.com/pokemon/ru1-1/medium",
+            "large": "https://images.scrydex.com/pokemon/ru1-1/large"
+          }
+        ],
+        "expansion": {
+          "id": "ru1",
+          "name": "Pokémon Rumble",
+          "series": "Other",
+          "code": null,
+          "total": 16,
+          "printed_total": 16,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2009/12/02",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/ru1-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/ru1-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 1,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "90320",
+                "purchase_url": "https://scrydex.com/pokemon/cards/ru1-1/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "ru1-2",
+        "name": "Cherrim",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Grass"
+        ],
+        "hp": "80",
+        "evolves_from": [
+          "Cherubi"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Grass",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Solarbeam",
+            "text": "",
+            "damage": "60"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fire",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Water",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "2",
+        "printed_number": "2/16",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Pokemon Rumble",
+        "national_pokedex_numbers": [
+          421
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/ru1-2/small",
+            "medium": "https://images.scrydex.com/pokemon/ru1-2/medium",
+            "large": "https://images.scrydex.com/pokemon/ru1-2/large"
+          }
+        ],
+        "expansion": {
+          "id": "ru1",
+          "name": "Pokémon Rumble",
+          "series": "Other",
+          "code": null,
+          "total": 16,
+          "printed_total": 16,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2009/12/02",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/ru1-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/ru1-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 2,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "84256",
+                "purchase_url": "https://scrydex.com/pokemon/cards/ru1-2/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "ru1-3",
+        "name": "Ninetales",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Fire"
+        ],
+        "hp": "90",
+        "evolves_from": [
+          "Vulpix"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Fire",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Flame Tail",
+            "text": "",
+            "damage": "60"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Water",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "3",
+        "printed_number": "3/16",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Pokemon Rumble",
+        "national_pokedex_numbers": [
+          38
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/ru1-3/small",
+            "medium": "https://images.scrydex.com/pokemon/ru1-3/medium",
+            "large": "https://images.scrydex.com/pokemon/ru1-3/large"
+          }
+        ],
+        "expansion": {
+          "id": "ru1",
+          "name": "Pokémon Rumble",
+          "series": "Other",
+          "code": null,
+          "total": 16,
+          "printed_total": 16,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2009/12/02",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/ru1-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/ru1-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 3,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "87775",
+                "purchase_url": "https://scrydex.com/pokemon/cards/ru1-3/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "ru1-4",
+        "name": "Heatran",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Fire"
+        ],
+        "hp": "110",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Fire",
+              "Colorless",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 4,
+            "name": "Heat Boiler",
+            "text": "If the Defending Pokémon is a Water Pokémon, this attack does 60 damage plus 40 more damage.",
+            "damage": "60+"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Water",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless",
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 4,
+        "rules": [],
+        "number": "4",
+        "printed_number": "4/16",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Pokemon Rumble",
+        "national_pokedex_numbers": [
+          485
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/ru1-4/small",
+            "medium": "https://images.scrydex.com/pokemon/ru1-4/medium",
+            "large": "https://images.scrydex.com/pokemon/ru1-4/large"
+          }
+        ],
+        "expansion": {
+          "id": "ru1",
+          "name": "Pokémon Rumble",
+          "series": "Other",
+          "code": null,
+          "total": 16,
+          "printed_total": 16,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2009/12/02",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/ru1-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/ru1-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 4,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "86051",
+                "purchase_url": "https://scrydex.com/pokemon/cards/ru1-4/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "ru1-5",
+        "name": "Starmie",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Water"
+        ],
+        "hp": "80",
+        "evolves_from": [
+          "Staryu"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Water",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Spiral Drain",
+            "text": "Remove 1 damage counter from Starmie.",
+            "damage": "50"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Lightning",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "5",
+        "printed_number": "5/16",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Pokemon Rumble",
+        "national_pokedex_numbers": [
+          121
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/ru1-5/small",
+            "medium": "https://images.scrydex.com/pokemon/ru1-5/medium",
+            "large": "https://images.scrydex.com/pokemon/ru1-5/large"
+          }
+        ],
+        "expansion": {
+          "id": "ru1",
+          "name": "Pokémon Rumble",
+          "series": "Other",
+          "code": null,
+          "total": 16,
+          "printed_total": 16,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2009/12/02",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/ru1-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/ru1-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 5,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "89537",
+                "purchase_url": "https://scrydex.com/pokemon/cards/ru1-5/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "ru1-6",
+        "name": "Gyarados",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Water"
+        ],
+        "hp": "130",
+        "evolves_from": [
+          "Magikarp"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Water",
+              "Colorless",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 4,
+            "name": "Thrash Tackle",
+            "text": "Gyarados does 20 damage to itself.",
+            "damage": "80"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Lightning",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Fighting",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 3,
+        "rules": [],
+        "number": "6",
+        "printed_number": "6/16",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Pokemon Rumble",
+        "national_pokedex_numbers": [
+          130
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/ru1-6/small",
+            "medium": "https://images.scrydex.com/pokemon/ru1-6/medium",
+            "large": "https://images.scrydex.com/pokemon/ru1-6/large"
+          }
+        ],
+        "expansion": {
+          "id": "ru1",
+          "name": "Pokémon Rumble",
+          "series": "Other",
+          "code": null,
+          "total": 16,
+          "printed_total": 16,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2009/12/02",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/ru1-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/ru1-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 6,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "85996",
+                "purchase_url": "https://scrydex.com/pokemon/cards/ru1-6/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "ru1-7",
+        "name": "Pikachu",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Lightning"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Lightning",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Volt Tackle",
+            "text": "Pikachu does 10 damage to itself.",
+            "damage": "60"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Metal",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "7",
+        "printed_number": "7/16",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Pokemon Rumble",
+        "national_pokedex_numbers": [
+          25
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/ru1-7/small",
+            "medium": "https://images.scrydex.com/pokemon/ru1-7/medium",
+            "large": "https://images.scrydex.com/pokemon/ru1-7/large"
+          }
+        ],
+        "expansion": {
+          "id": "ru1",
+          "name": "Pokémon Rumble",
+          "series": "Other",
+          "code": null,
+          "total": 16,
+          "printed_total": 16,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2009/12/02",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/ru1-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/ru1-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 7,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "88096",
+                "purchase_url": "https://scrydex.com/pokemon/cards/ru1-7/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "ru1-8",
+        "name": "Zapdos",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Lightning"
+        ],
+        "hp": "100",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Lightning",
+              "Colorless",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 4,
+            "name": "Drill Peck",
+            "text": "",
+            "damage": "70"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Lightning",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Fighting",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "8",
+        "printed_number": "8/16",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Pokemon Rumble",
+        "national_pokedex_numbers": [
+          145
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/ru1-8/small",
+            "medium": "https://images.scrydex.com/pokemon/ru1-8/medium",
+            "large": "https://images.scrydex.com/pokemon/ru1-8/large"
+          }
+        ],
+        "expansion": {
+          "id": "ru1",
+          "name": "Pokémon Rumble",
+          "series": "Other",
+          "code": null,
+          "total": 16,
+          "printed_total": 16,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2009/12/02",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/ru1-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/ru1-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 8,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "90720",
+                "purchase_url": "https://scrydex.com/pokemon/cards/ru1-8/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "ru1-9",
+        "name": "Mewtwo",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Psychic"
+        ],
+        "hp": "100",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Psychic",
+              "Psychic",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Super Psy Bolt",
+            "text": "",
+            "damage": "70"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Psychic",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "9",
+        "printed_number": "9/16",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Pokemon Rumble",
+        "national_pokedex_numbers": [
+          150
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/ru1-9/small",
+            "medium": "https://images.scrydex.com/pokemon/ru1-9/medium",
+            "large": "https://images.scrydex.com/pokemon/ru1-9/large"
+          }
+        ],
+        "expansion": {
+          "id": "ru1",
+          "name": "Pokémon Rumble",
+          "series": "Other",
+          "code": null,
+          "total": 16,
+          "printed_total": 16,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2009/12/02",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/ru1-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/ru1-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 9,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "87423",
+                "purchase_url": "https://scrydex.com/pokemon/cards/ru1-9/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "ru1-10",
+        "name": "Mew",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Psychic"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Cut",
+            "text": "",
+            "damage": "30"
+          },
+          {
+            "cost": [
+              "Psychic",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Will-o'-the-wisp",
+            "text": "",
+            "damage": "60"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Psychic",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "10",
+        "printed_number": "10/16",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Pokemon Rumble",
+        "national_pokedex_numbers": [
+          151
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/ru1-10/small",
+            "medium": "https://images.scrydex.com/pokemon/ru1-10/medium",
+            "large": "https://images.scrydex.com/pokemon/ru1-10/large"
+          }
+        ],
+        "expansion": {
+          "id": "ru1",
+          "name": "Pokémon Rumble",
+          "series": "Other",
+          "code": null,
+          "total": 16,
+          "printed_total": 16,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2009/12/02",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/ru1-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/ru1-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 10,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "87404",
+                "purchase_url": "https://scrydex.com/pokemon/cards/ru1-10/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "ru1-11",
+        "name": "Diglett",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Fighting"
+        ],
+        "hp": "30",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Dig",
+            "text": "",
+            "damage": "20"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Grass",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Lightning",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "11",
+        "printed_number": "11/16",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Pokemon Rumble",
+        "national_pokedex_numbers": [
+          50
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/ru1-11/small",
+            "medium": "https://images.scrydex.com/pokemon/ru1-11/medium",
+            "large": "https://images.scrydex.com/pokemon/ru1-11/large"
+          }
+        ],
+        "expansion": {
+          "id": "ru1",
+          "name": "Pokémon Rumble",
+          "series": "Other",
+          "code": null,
+          "total": 16,
+          "printed_total": 16,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2009/12/02",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/ru1-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/ru1-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 11,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "84825",
+                "purchase_url": "https://scrydex.com/pokemon/cards/ru1-11/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "ru1-12",
+        "name": "Lucario",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Fighting"
+        ],
+        "hp": "90",
+        "evolves_from": [
+          "Riolu"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Fighting",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Metal Claw",
+            "text": "",
+            "damage": "40"
+          },
+          {
+            "cost": [
+              "Fighting",
+              "Metal",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 4,
+            "name": "Pulse Blast",
+            "text": "",
+            "damage": "80"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Psychic",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "12",
+        "printed_number": "12/16",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Pokemon Rumble",
+        "national_pokedex_numbers": [
+          448
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/ru1-12/small",
+            "medium": "https://images.scrydex.com/pokemon/ru1-12/medium",
+            "large": "https://images.scrydex.com/pokemon/ru1-12/large"
+          }
+        ],
+        "expansion": {
+          "id": "ru1",
+          "name": "Pokémon Rumble",
+          "series": "Other",
+          "code": null,
+          "total": 16,
+          "printed_total": 16,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2009/12/02",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/ru1-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/ru1-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 12,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "86879",
+                "purchase_url": "https://scrydex.com/pokemon/cards/ru1-12/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "ru1-13",
+        "name": "Skuntank",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Darkness"
+        ],
+        "hp": "90",
+        "evolves_from": [
+          "Stunky"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Darkness",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Rage",
+            "text": "Does 20 damage plus 10 more damage for each damage counter on Skuntank.",
+            "damage": "20+"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Psychic",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "13",
+        "printed_number": "13/16",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Pokemon Rumble",
+        "national_pokedex_numbers": [
+          435
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/ru1-13/small",
+            "medium": "https://images.scrydex.com/pokemon/ru1-13/medium",
+            "large": "https://images.scrydex.com/pokemon/ru1-13/large"
+          }
+        ],
+        "expansion": {
+          "id": "ru1",
+          "name": "Pokémon Rumble",
+          "series": "Other",
+          "code": null,
+          "total": 16,
+          "printed_total": 16,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2009/12/02",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/ru1-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/ru1-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 13,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "89281",
+                "purchase_url": "https://scrydex.com/pokemon/cards/ru1-13/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "ru1-14",
+        "name": "Bastiodon",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 2"
+        ],
+        "types": [
+          "Metal"
+        ],
+        "hp": "120",
+        "evolves_from": [
+          "Shieldon"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Metal",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Strength",
+            "text": "",
+            "damage": "40"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fire",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Psychic",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless",
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 4,
+        "rules": [],
+        "number": "14",
+        "printed_number": "14/16",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Pokemon Rumble",
+        "national_pokedex_numbers": [
+          411
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/ru1-14/small",
+            "medium": "https://images.scrydex.com/pokemon/ru1-14/medium",
+            "large": "https://images.scrydex.com/pokemon/ru1-14/large"
+          }
+        ],
+        "expansion": {
+          "id": "ru1",
+          "name": "Pokémon Rumble",
+          "series": "Other",
+          "code": null,
+          "total": 16,
+          "printed_total": 16,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2009/12/02",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/ru1-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/ru1-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 14,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "83737",
+                "purchase_url": "https://scrydex.com/pokemon/cards/ru1-14/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "ru1-15",
+        "name": "Rattata",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Colorless"
+        ],
+        "hp": "30",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Bite",
+            "text": "",
+            "damage": "20"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "15",
+        "printed_number": "15/16",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Pokemon Rumble",
+        "national_pokedex_numbers": [
+          19
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/ru1-15/small",
+            "medium": "https://images.scrydex.com/pokemon/ru1-15/medium",
+            "large": "https://images.scrydex.com/pokemon/ru1-15/large"
+          }
+        ],
+        "expansion": {
+          "id": "ru1",
+          "name": "Pokémon Rumble",
+          "series": "Other",
+          "code": null,
+          "total": 16,
+          "printed_total": 16,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2009/12/02",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/ru1-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/ru1-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 15,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "88620",
+                "purchase_url": "https://scrydex.com/pokemon/cards/ru1-15/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "ru1-16",
+        "name": "Bibarel",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Colorless"
+        ],
+        "hp": "90",
+        "evolves_from": [
+          "Bidoof"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless",
+              "Colorless",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 4,
+            "name": "Rollout",
+            "text": "",
+            "damage": "50"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 3,
+        "rules": [],
+        "number": "16",
+        "printed_number": "16/16",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Pokemon Rumble",
+        "national_pokedex_numbers": [
+          400
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/ru1-16/small",
+            "medium": "https://images.scrydex.com/pokemon/ru1-16/medium",
+            "large": "https://images.scrydex.com/pokemon/ru1-16/large"
+          }
+        ],
+        "expansion": {
+          "id": "ru1",
+          "name": "Pokémon Rumble",
+          "series": "Other",
+          "code": null,
+          "total": 16,
+          "printed_total": 16,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2009/12/02",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/ru1-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/ru1-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 16,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "83820",
+                "purchase_url": "https://scrydex.com/pokemon/cards/ru1-16/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      }
+    ],
+    "page": 1,
+    "page_size": 100,
+    "count": 16,
+    "total_count": 16
+  }
+}

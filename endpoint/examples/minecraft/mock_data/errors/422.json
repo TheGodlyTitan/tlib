@@ -1,0 +1,13 @@
+{
+  "error": {
+    "code": "VALIDATION_FAILED",
+    "message": "One or more request fields are invalid.",
+    "request_id": "req_422",
+    "details": [
+      {
+        "field": "max_players",
+        "message": "Must be between 1 and 1000."
+      }
+    ]
+  }
+}

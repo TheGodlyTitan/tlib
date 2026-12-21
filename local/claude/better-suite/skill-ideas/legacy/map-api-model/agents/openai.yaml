@@ -1,0 +1,3 @@
+interface:
+  display_name: "Map an API model"
+  short_description: "Translate wire payloads into typed Pydantic models"

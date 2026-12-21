@@ -1,0 +1,862 @@
+{
+  "fictional": true,
+  "base_url": "https://api.minecraft.com/v1",
+  "operations": [
+    {
+      "operation_id": "list_servers",
+      "section": "Servers",
+      "method": "GET",
+      "path": "/servers",
+      "description": "List public servers (authenticated owners may include their own private servers).",
+      "auth": "none",
+      "example_path": "/servers",
+      "status": 200,
+      "example_query": {
+        "status": "online",
+        "limit": 1
+      },
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/list_servers.json"
+      }
+    },
+    {
+      "operation_id": "create_server",
+      "section": "Servers",
+      "method": "POST",
+      "path": "/servers",
+      "description": "Create a server.",
+      "auth": "bearer",
+      "example_path": "/servers",
+      "status": 201,
+      "request": {
+        "content_type": "application/json",
+        "fixture": "mock_data/requests/create_server.json"
+      },
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/create_server.json"
+      }
+    },
+    {
+      "operation_id": "get_server",
+      "section": "Servers",
+      "method": "GET",
+      "path": "/servers/{server_id}",
+      "description": "Retrieve a server (public servers can be viewed without authentication).",
+      "auth": "none",
+      "example_path": "/servers/srv_001",
+      "status": 200,
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/get_server.json"
+      }
+    },
+    {
+      "operation_id": "update_server",
+      "section": "Servers",
+      "method": "PATCH",
+      "path": "/servers/{server_id}",
+      "description": "Update a server.",
+      "auth": "bearer",
+      "example_path": "/servers/srv_001",
+      "status": 200,
+      "request": {
+        "content_type": "application/json",
+        "fixture": "mock_data/requests/update_server.json"
+      },
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/update_server.json"
+      }
+    },
+    {
+      "operation_id": "delete_server",
+      "section": "Servers",
+      "method": "DELETE",
+      "path": "/servers/{server_id}",
+      "description": "Delete a server.",
+      "auth": "bearer",
+      "example_path": "/servers/srv_001",
+      "status": 204,
+      "response": {
+        "content_type": null,
+        "fixture": null
+      }
+    },
+    {
+      "operation_id": "start_server",
+      "section": "Servers",
+      "method": "POST",
+      "path": "/servers/{server_id}/start",
+      "description": "Start a server.",
+      "auth": "bearer",
+      "example_path": "/servers/srv_003/start",
+      "status": 202,
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/start_server.json"
+      }
+    },
+    {
+      "operation_id": "stop_server",
+      "section": "Servers",
+      "method": "POST",
+      "path": "/servers/{server_id}/stop",
+      "description": "Stop a server.",
+      "auth": "bearer",
+      "example_path": "/servers/srv_001/stop",
+      "status": 202,
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/stop_server.json"
+      }
+    },
+    {
+      "operation_id": "restart_server",
+      "section": "Servers",
+      "method": "POST",
+      "path": "/servers/{server_id}/restart",
+      "description": "Restart a server.",
+      "auth": "bearer",
+      "example_path": "/servers/srv_001/restart",
+      "status": 202,
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/restart_server.json"
+      }
+    },
+    {
+      "operation_id": "list_server_players",
+      "section": "Server players",
+      "method": "GET",
+      "path": "/servers/{server_id}/players",
+      "description": "List server players.",
+      "auth": "bearer",
+      "example_path": "/servers/srv_001/players",
+      "status": 200,
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/list_server_players.json"
+      }
+    },
+    {
+      "operation_id": "get_server_player",
+      "section": "Server players",
+      "method": "GET",
+      "path": "/servers/{server_id}/players/{player_id}",
+      "description": "Retrieve a server player.",
+      "auth": "bearer",
+      "example_path": "/servers/srv_001/players/plr_001",
+      "status": 200,
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/get_server_player.json"
+      }
+    },
+    {
+      "operation_id": "remove_server_player",
+      "section": "Server players",
+      "method": "DELETE",
+      "path": "/servers/{server_id}/players/{player_id}",
+      "description": "Remove a player from a server.",
+      "auth": "bearer",
+      "example_path": "/servers/srv_001/players/plr_002",
+      "status": 204,
+      "response": {
+        "content_type": null,
+        "fixture": null
+      }
+    },
+    {
+      "operation_id": "ban_server_player",
+      "section": "Server players",
+      "method": "POST",
+      "path": "/servers/{server_id}/players/{player_id}/ban",
+      "description": "Ban a player.",
+      "auth": "bearer",
+      "example_path": "/servers/srv_001/players/plr_002/ban",
+      "status": 200,
+      "request": {
+        "content_type": "application/json",
+        "fixture": "mock_data/requests/ban_server_player.json"
+      },
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/ban_server_player.json"
+      }
+    },
+    {
+      "operation_id": "unban_server_player",
+      "section": "Server players",
+      "method": "POST",
+      "path": "/servers/{server_id}/players/{player_id}/unban",
+      "description": "Unban a player.",
+      "auth": "bearer",
+      "example_path": "/servers/srv_001/players/plr_002/unban",
+      "status": 200,
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/unban_server_player.json"
+      }
+    },
+    {
+      "operation_id": "list_worlds",
+      "section": "Server worlds",
+      "method": "GET",
+      "path": "/servers/{server_id}/worlds",
+      "description": "List server worlds.",
+      "auth": "bearer",
+      "example_path": "/servers/srv_001/worlds",
+      "status": 200,
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/list_worlds.json"
+      }
+    },
+    {
+      "operation_id": "create_world",
+      "section": "Server worlds",
+      "method": "POST",
+      "path": "/servers/{server_id}/worlds",
+      "description": "Create a world.",
+      "auth": "bearer",
+      "example_path": "/servers/srv_001/worlds",
+      "status": 201,
+      "request": {
+        "content_type": "application/json",
+        "fixture": "mock_data/requests/create_world.json"
+      },
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/create_world.json"
+      }
+    },
+    {
+      "operation_id": "get_world",
+      "section": "Server worlds",
+      "method": "GET",
+      "path": "/servers/{server_id}/worlds/{world_id}",
+      "description": "Retrieve a world.",
+      "auth": "bearer",
+      "example_path": "/servers/srv_001/worlds/wld_001",
+      "status": 200,
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/get_world.json"
+      }
+    },
+    {
+      "operation_id": "update_world",
+      "section": "Server worlds",
+      "method": "PATCH",
+      "path": "/servers/{server_id}/worlds/{world_id}",
+      "description": "Update a world.",
+      "auth": "bearer",
+      "example_path": "/servers/srv_001/worlds/wld_001",
+      "status": 200,
+      "request": {
+        "content_type": "application/json",
+        "fixture": "mock_data/requests/update_world.json"
+      },
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/update_world.json"
+      }
+    },
+    {
+      "operation_id": "delete_world",
+      "section": "Server worlds",
+      "method": "DELETE",
+      "path": "/servers/{server_id}/worlds/{world_id}",
+      "description": "Delete a world.",
+      "auth": "bearer",
+      "example_path": "/servers/srv_001/worlds/wld_002",
+      "status": 204,
+      "response": {
+        "content_type": null,
+        "fixture": null
+      }
+    },
+    {
+      "operation_id": "download_world",
+      "section": "Server worlds",
+      "method": "GET",
+      "path": "/servers/{server_id}/worlds/{world_id}/download",
+      "description": "Download world data.",
+      "auth": "bearer",
+      "example_path": "/servers/srv_001/worlds/wld_001/download",
+      "status": 200,
+      "response": {
+        "content_type": "application/zip",
+        "fixture": "mock_data/binary/world_download.zip"
+      }
+    },
+    {
+      "operation_id": "get_server_settings",
+      "section": "Server management",
+      "method": "GET",
+      "path": "/servers/{server_id}/settings",
+      "description": "Retrieve server settings.",
+      "auth": "bearer",
+      "example_path": "/servers/srv_001/settings",
+      "status": 200,
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/get_server_settings.json"
+      }
+    },
+    {
+      "operation_id": "update_server_settings",
+      "section": "Server management",
+      "method": "PATCH",
+      "path": "/servers/{server_id}/settings",
+      "description": "Update server settings.",
+      "auth": "bearer",
+      "example_path": "/servers/srv_001/settings",
+      "status": 200,
+      "request": {
+        "content_type": "application/json",
+        "fixture": "mock_data/requests/update_server_settings.json"
+      },
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/update_server_settings.json"
+      }
+    },
+    {
+      "operation_id": "get_server_statistics",
+      "section": "Server management",
+      "method": "GET",
+      "path": "/servers/{server_id}/statistics",
+      "description": "Retrieve server statistics.",
+      "auth": "bearer",
+      "example_path": "/servers/srv_001/statistics",
+      "status": 200,
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/get_server_statistics.json"
+      }
+    },
+    {
+      "operation_id": "get_server_logs",
+      "section": "Server management",
+      "method": "GET",
+      "path": "/servers/{server_id}/logs",
+      "description": "Retrieve server logs.",
+      "auth": "bearer",
+      "example_path": "/servers/srv_001/logs",
+      "status": 200,
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/get_server_logs.json"
+      }
+    },
+    {
+      "operation_id": "upload_server_icon",
+      "section": "Server management",
+      "method": "POST",
+      "path": "/servers/{server_id}/icon",
+      "description": "Upload a server icon.",
+      "auth": "bearer",
+      "example_path": "/servers/srv_001/icon",
+      "status": 201,
+      "request": {
+        "content_type": "multipart/form-data",
+        "multipart_fields": {
+          "file": "mock_data/binary/server_icon.png"
+        }
+      },
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/upload_server_icon.json"
+      }
+    },
+    {
+      "operation_id": "list_accounts",
+      "section": "Accounts",
+      "method": "GET",
+      "path": "/accounts",
+      "description": "Search accounts.",
+      "auth": "bearer",
+      "example_path": "/accounts",
+      "status": 200,
+      "example_query": {
+        "search": "oak"
+      },
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/list_accounts.json"
+      }
+    },
+    {
+      "operation_id": "get_current_account",
+      "section": "Accounts",
+      "method": "GET",
+      "path": "/accounts/me",
+      "description": "Retrieve authenticated account.",
+      "auth": "bearer",
+      "example_path": "/accounts/me",
+      "status": 200,
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/get_current_account.json"
+      }
+    },
+    {
+      "operation_id": "get_account",
+      "section": "Accounts",
+      "method": "GET",
+      "path": "/accounts/{account_id}",
+      "description": "Retrieve an account.",
+      "auth": "bearer",
+      "example_path": "/accounts/acc_001",
+      "status": 200,
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/get_account.json"
+      }
+    },
+    {
+      "operation_id": "update_account",
+      "section": "Accounts",
+      "method": "PATCH",
+      "path": "/accounts/{account_id}",
+      "description": "Update an account.",
+      "auth": "bearer",
+      "example_path": "/accounts/acc_001",
+      "status": 200,
+      "request": {
+        "content_type": "application/json",
+        "fixture": "mock_data/requests/update_account.json"
+      },
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/update_account.json"
+      }
+    },
+    {
+      "operation_id": "list_account_servers",
+      "section": "Accounts",
+      "method": "GET",
+      "path": "/accounts/{account_id}/servers",
+      "description": "List associated servers.",
+      "auth": "bearer",
+      "example_path": "/accounts/acc_001/servers",
+      "status": 200,
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/list_account_servers.json"
+      }
+    },
+    {
+      "operation_id": "get_account_profile",
+      "section": "Accounts",
+      "method": "GET",
+      "path": "/accounts/{account_id}/profile",
+      "description": "Retrieve account profile.",
+      "auth": "bearer",
+      "example_path": "/accounts/acc_001/profile",
+      "status": 200,
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/get_account_profile.json"
+      }
+    },
+    {
+      "operation_id": "list_achievements",
+      "section": "Accounts",
+      "method": "GET",
+      "path": "/accounts/{account_id}/achievements",
+      "description": "List account achievements.",
+      "auth": "bearer",
+      "example_path": "/accounts/acc_001/achievements",
+      "status": 200,
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/list_achievements.json"
+      }
+    },
+    {
+      "operation_id": "list_friends",
+      "section": "Friends",
+      "method": "GET",
+      "path": "/accounts/{account_id}/friends",
+      "description": "List account friends.",
+      "auth": "bearer",
+      "example_path": "/accounts/acc_001/friends",
+      "status": 200,
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/list_friends.json"
+      }
+    },
+    {
+      "operation_id": "add_friend",
+      "section": "Friends",
+      "method": "POST",
+      "path": "/accounts/{account_id}/friends",
+      "description": "Add a friend.",
+      "auth": "bearer",
+      "example_path": "/accounts/acc_001/friends",
+      "status": 201,
+      "request": {
+        "content_type": "application/json",
+        "fixture": "mock_data/requests/add_friend.json"
+      },
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/add_friend.json"
+      }
+    },
+    {
+      "operation_id": "remove_friend",
+      "section": "Friends",
+      "method": "DELETE",
+      "path": "/accounts/{account_id}/friends/{friend_id}",
+      "description": "Remove a friend.",
+      "auth": "bearer",
+      "example_path": "/accounts/acc_001/friends/acc_002",
+      "status": 204,
+      "response": {
+        "content_type": null,
+        "fixture": null
+      }
+    },
+    {
+      "operation_id": "list_players",
+      "section": "Players",
+      "method": "GET",
+      "path": "/players",
+      "description": "Search players.",
+      "auth": "bearer",
+      "example_path": "/players",
+      "status": 200,
+      "example_query": {
+        "server_id": "srv_001"
+      },
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/list_players.json"
+      }
+    },
+    {
+      "operation_id": "get_player",
+      "section": "Players",
+      "method": "GET",
+      "path": "/players/{player_id}",
+      "description": "Retrieve a player.",
+      "auth": "bearer",
+      "example_path": "/players/plr_001",
+      "status": 200,
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/get_player.json"
+      }
+    },
+    {
+      "operation_id": "get_player_statistics",
+      "section": "Players",
+      "method": "GET",
+      "path": "/players/{player_id}/statistics",
+      "description": "Retrieve player statistics.",
+      "auth": "bearer",
+      "example_path": "/players/plr_001/statistics",
+      "status": 200,
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/get_player_statistics.json"
+      }
+    },
+    {
+      "operation_id": "get_player_attributes",
+      "section": "Players",
+      "method": "GET",
+      "path": "/players/{player_id}/attributes",
+      "description": "Retrieve player attributes.",
+      "auth": "bearer",
+      "example_path": "/players/plr_001/attributes",
+      "status": 200,
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/get_player_attributes.json"
+      }
+    },
+    {
+      "operation_id": "update_player_attributes",
+      "section": "Players",
+      "method": "PATCH",
+      "path": "/players/{player_id}/attributes",
+      "description": "Update player attributes.",
+      "auth": "bearer",
+      "example_path": "/players/plr_001/attributes",
+      "status": 200,
+      "request": {
+        "content_type": "application/json",
+        "fixture": "mock_data/requests/update_player_attributes.json"
+      },
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/update_player_attributes.json"
+      }
+    },
+    {
+      "operation_id": "get_inventory",
+      "section": "Inventories",
+      "method": "GET",
+      "path": "/players/{player_id}/inventory",
+      "description": "Retrieve player inventory.",
+      "auth": "bearer",
+      "example_path": "/players/plr_001/inventory",
+      "status": 200,
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/get_inventory.json"
+      }
+    },
+    {
+      "operation_id": "clear_inventory",
+      "section": "Inventories",
+      "method": "DELETE",
+      "path": "/players/{player_id}/inventory",
+      "description": "Clear player inventory.",
+      "auth": "bearer",
+      "example_path": "/players/plr_001/inventory",
+      "status": 204,
+      "response": {
+        "content_type": null,
+        "fixture": null
+      }
+    },
+    {
+      "operation_id": "list_inventory_items",
+      "section": "Inventories",
+      "method": "GET",
+      "path": "/players/{player_id}/inventory/items",
+      "description": "List items.",
+      "auth": "bearer",
+      "example_path": "/players/plr_001/inventory/items",
+      "status": 200,
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/list_inventory_items.json"
+      }
+    },
+    {
+      "operation_id": "add_inventory_item",
+      "section": "Inventories",
+      "method": "POST",
+      "path": "/players/{player_id}/inventory/items",
+      "description": "Add an item to an empty slot.",
+      "auth": "bearer",
+      "example_path": "/players/plr_001/inventory/items",
+      "status": 201,
+      "request": {
+        "content_type": "application/json",
+        "fixture": "mock_data/requests/add_inventory_item.json"
+      },
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/add_inventory_item.json"
+      }
+    },
+    {
+      "operation_id": "get_inventory_slot",
+      "section": "Inventories",
+      "method": "GET",
+      "path": "/players/{player_id}/inventory/items/{slot}",
+      "description": "Retrieve a slot.",
+      "auth": "bearer",
+      "example_path": "/players/plr_001/inventory/items/0",
+      "status": 200,
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/get_inventory_slot.json"
+      }
+    },
+    {
+      "operation_id": "replace_inventory_slot",
+      "section": "Inventories",
+      "method": "PUT",
+      "path": "/players/{player_id}/inventory/items/{slot}",
+      "description": "Replace a slot.",
+      "auth": "bearer",
+      "example_path": "/players/plr_001/inventory/items/1",
+      "status": 200,
+      "request": {
+        "content_type": "application/json",
+        "fixture": "mock_data/requests/replace_inventory_slot.json"
+      },
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/replace_inventory_slot.json"
+      }
+    },
+    {
+      "operation_id": "clear_inventory_slot",
+      "section": "Inventories",
+      "method": "DELETE",
+      "path": "/players/{player_id}/inventory/items/{slot}",
+      "description": "Clear a slot.",
+      "auth": "bearer",
+      "example_path": "/players/plr_001/inventory/items/1",
+      "status": 204,
+      "response": {
+        "content_type": null,
+        "fixture": null
+      }
+    },
+    {
+      "operation_id": "list_catalog_items",
+      "section": "Catalog",
+      "method": "GET",
+      "path": "/catalog/items",
+      "description": "List items definitions.",
+      "auth": "none",
+      "example_path": "/catalog/items",
+      "status": 200,
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/list_catalog_items.json"
+      }
+    },
+    {
+      "operation_id": "get_catalog_item",
+      "section": "Catalog",
+      "method": "GET",
+      "path": "/catalog/items/{item_id}",
+      "description": "Retrieve a item definition.",
+      "auth": "none",
+      "example_path": "/catalog/items/minecraft:diamond_sword",
+      "status": 200,
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/get_catalog_item.json"
+      }
+    },
+    {
+      "operation_id": "list_catalog_blocks",
+      "section": "Catalog",
+      "method": "GET",
+      "path": "/catalog/blocks",
+      "description": "List blocks definitions.",
+      "auth": "none",
+      "example_path": "/catalog/blocks",
+      "status": 200,
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/list_catalog_blocks.json"
+      }
+    },
+    {
+      "operation_id": "get_catalog_block",
+      "section": "Catalog",
+      "method": "GET",
+      "path": "/catalog/blocks/{block_id}",
+      "description": "Retrieve a block definition.",
+      "auth": "none",
+      "example_path": "/catalog/blocks/minecraft:oak_log",
+      "status": 200,
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/get_catalog_block.json"
+      }
+    },
+    {
+      "operation_id": "list_catalog_entities",
+      "section": "Catalog",
+      "method": "GET",
+      "path": "/catalog/entities",
+      "description": "List entities definitions.",
+      "auth": "none",
+      "example_path": "/catalog/entities",
+      "status": 200,
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/list_catalog_entities.json"
+      }
+    },
+    {
+      "operation_id": "get_catalog_entity",
+      "section": "Catalog",
+      "method": "GET",
+      "path": "/catalog/entities/{entity_id}",
+      "description": "Retrieve a entity definition.",
+      "auth": "none",
+      "example_path": "/catalog/entities/minecraft:pig",
+      "status": 200,
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/get_catalog_entity.json"
+      }
+    }
+  ],
+  "additional_cases": [
+    {
+      "operation_id": "list_servers",
+      "example_query": {
+        "status": "online",
+        "limit": 1,
+        "cursor": "cur_servers_2"
+      },
+      "status": 200,
+      "response": {
+        "content_type": "application/json",
+        "fixture": "mock_data/responses/list_servers_page_2.json"
+      }
+    }
+  ],
+  "error_examples": [
+    {
+      "status": 400,
+      "headers": {},
+      "fixture": "mock_data/errors/400.json"
+    },
+    {
+      "status": 401,
+      "headers": {
+        "WWW-Authenticate": "Bearer"
+      },
+      "fixture": "mock_data/errors/401.json"
+    },
+    {
+      "status": 403,
+      "headers": {},
+      "fixture": "mock_data/errors/403.json"
+    },
+    {
+      "status": 404,
+      "headers": {},
+      "fixture": "mock_data/errors/404.json"
+    },
+    {
+      "status": 409,
+      "headers": {},
+      "fixture": "mock_data/errors/409.json"
+    },
+    {
+      "status": 422,
+      "headers": {},
+      "fixture": "mock_data/errors/422.json"
+    },
+    {
+      "status": 429,
+      "headers": {
+        "Retry-After": "5"
+      },
+      "fixture": "mock_data/errors/429.json"
+    },
+    {
+      "status": 500,
+      "headers": {},
+      "fixture": "mock_data/errors/500.json"
+    },
+    {
+      "status": 503,
+      "headers": {
+        "Retry-After": "10"
+      },
+      "fixture": "mock_data/errors/503.json"
+    }
+  ]
+}

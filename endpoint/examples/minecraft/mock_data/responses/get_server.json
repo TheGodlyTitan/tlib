@@ -1,0 +1,11 @@
+{
+  "id": "srv_001",
+  "owner_account_id": "acc_001",
+  "name": "Survival World",
+  "version": "1.21",
+  "status": "online",
+  "game_mode": "survival",
+  "max_players": 100,
+  "online_players": 2,
+  "is_public": true
+}

@@ -1,0 +1,254 @@
+[
+  {
+    "path": [
+      "scrydex.gundam.models.card.GundamCard",
+      "validation",
+      "$defs",
+      "LanguageCode",
+      "description"
+    ],
+    "before": "The API's two-letter code for a language, across every game.",
+    "after": "The API's code for a language across all games."
+  },
+  {
+    "path": [
+      "scrydex.gundam.models.expansion.GundamExpansion",
+      "validation",
+      "$defs",
+      "LanguageCode",
+      "description"
+    ],
+    "before": "The API's two-letter code for a language, across every game.",
+    "after": "The API's code for a language across all games."
+  },
+  {
+    "path": [
+      "scrydex.models.card_image.CardImage",
+      "serialization",
+      "description"
+    ],
+    "before": "One image of a card, at three sizes.\n\nShared by every game and scoped to one by subscription, so the\nimages on a Pokemon card are `CardImage[PokemonModel]` and are\n`PokemonModel` instances.\n\nAttributes\n----------\ntype : `ImageType` | `None`\n    Which face the image shows. `None` on a printing the API serves\n    an untyped image for.\nsmall, medium, large : `HttpUrl`\n    The image at each size.",
+    "after": "One image of a card, at three sizes.\n\nShared by every game and scoped to one by subscription, so the\nimages on a Pokemon card are `CardImage[PokemonModel]` and are\n`PokemonModel` instances.\n\nAttributes\n----------\ntype : `ImageType` | `None`\n    Which face the image shows. `None` on a printing the API serves\n    an untyped image for."
+  },
+  {
+    "path": [
+      "scrydex.models.card_image.CardImage",
+      "validation",
+      "description"
+    ],
+    "before": "One image of a card, at three sizes.\n\nShared by every game and scoped to one by subscription, so the\nimages on a Pokemon card are `CardImage[PokemonModel]` and are\n`PokemonModel` instances.\n\nAttributes\n----------\ntype : `ImageType` | `None`\n    Which face the image shows. `None` on a printing the API serves\n    an untyped image for.\nsmall, medium, large : `HttpUrl`\n    The image at each size.",
+    "after": "One image of a card, at three sizes.\n\nShared by every game and scoped to one by subscription, so the\nimages on a Pokemon card are `CardImage[PokemonModel]` and are\n`PokemonModel` instances.\n\nAttributes\n----------\ntype : `ImageType` | `None`\n    Which face the image shows. `None` on a printing the API serves\n    an untyped image for."
+  },
+  {
+    "path": [
+      "scrydex.models.card_marketplace.CardMarketplace",
+      "serialization",
+      "description"
+    ],
+    "before": "Where a card can be bought, as one marketplace lists it.\n\nAttributes\n----------\nname : `Marketplace`\n    The marketplace this listing is on.\nproduct_id : `str`\n    The marketplace's own identifier for the card.\npurchase_url : `HttpUrl`\n    The page the card is sold on.",
+    "after": "Where a card can be bought, as one marketplace lists it.\n\nAttributes\n----------\nproduct_id : `str`\n    The marketplace's own identifier for the card.\npurchase_url : `HttpUrl`\n    The page the card is sold on."
+  },
+  {
+    "path": [
+      "scrydex.models.card_marketplace.CardMarketplace",
+      "validation",
+      "description"
+    ],
+    "before": "Where a card can be bought, as one marketplace lists it.\n\nAttributes\n----------\nname : `Marketplace`\n    The marketplace this listing is on.\nproduct_id : `str`\n    The marketplace's own identifier for the card.\npurchase_url : `HttpUrl`\n    The page the card is sold on.",
+    "after": "Where a card can be bought, as one marketplace lists it.\n\nAttributes\n----------\nproduct_id : `str`\n    The marketplace's own identifier for the card.\npurchase_url : `HttpUrl`\n    The page the card is sold on."
+  },
+  {
+    "path": [
+      "scrydex.models.card_variant.CardVariant",
+      "serialization",
+      "properties",
+      "name",
+      "description"
+    ],
+    "before": "Base for every enum in the SDK.\n\nA value the enum does not know is logged at `WARNING` and admitted\nas a member of this enum rather than escaping it as a bare `str`, so\none unrecognised classification does not cost the caller the rest of\nthe response, and the field's annotation stays true.\n\nSuch a member is built on first sight and interned. It is absent\nfrom ``__members__`` and from iteration, and `isinstance` holds,\n`value` and `name` both answer the raw string, and ``==`` against\nthat string is `True`. `unknown` is what tells it from a catalogued\nmember.\n\nPast `_PSEUDO_LIMIT` distinct unknown values the enum stops growing\nand the value is kept as the raw `str` it arrived as.\n\nOnly the enum itself is tolerant. A missing field or a sub-model\nthat does not fit still fails.\n\nAttributes\n----------\n__aliases__ : `Mapping[str, str]`\n    Values the API also uses for a member, each mapped onto that\n    member's own value. This is how a localised printing of a closed\n    vocabulary resolves to the same member, so a caller never\n    branches on the card's language. The localised string is not\n    kept on the field. Empty by default.",
+    "after": "Base for every enum in the SDK.\n\nA value the enum does not know is logged at `WARNING` and admitted\nas a member of this enum rather than escaping it as a bare `str`, so\none unrecognised classification does not cost the caller the rest of\nthe response, and the field's annotation stays true.\n\nSuch a member is built on first sight and interned. It is absent\nfrom ``__members__`` and from iteration, and `isinstance` holds,\n`value` and `name` both answer the raw string, and ``==`` against\nthat string is `True`. `unknown` is what tells it from a catalogued\nmember.\n\nPast `PSEUDO_LIMIT` distinct unknown values the enum stops growing\nand the value is kept as the raw `str` it arrived as.\n\nOnly the enum itself is tolerant. A missing field or a sub-model\nthat does not fit still fails.\n\nAttributes\n----------\n__aliases__ : `Mapping[str, str]`\n    Values the API also uses for a member, each mapped onto that\n    member's own value. This is how a localised printing of a closed\n    vocabulary resolves to the same member, so a caller never\n    branches on the card's language. The localised string is not\n    kept on the field. Empty by default."
+  },
+  {
+    "path": [
+      "scrydex.models.card_variant.CardVariant",
+      "validation",
+      "properties",
+      "name",
+      "description"
+    ],
+    "before": "Base for every enum in the SDK.\n\nA value the enum does not know is logged at `WARNING` and admitted\nas a member of this enum rather than escaping it as a bare `str`, so\none unrecognised classification does not cost the caller the rest of\nthe response, and the field's annotation stays true.\n\nSuch a member is built on first sight and interned. It is absent\nfrom ``__members__`` and from iteration, and `isinstance` holds,\n`value` and `name` both answer the raw string, and ``==`` against\nthat string is `True`. `unknown` is what tells it from a catalogued\nmember.\n\nPast `_PSEUDO_LIMIT` distinct unknown values the enum stops growing\nand the value is kept as the raw `str` it arrived as.\n\nOnly the enum itself is tolerant. A missing field or a sub-model\nthat does not fit still fails.\n\nAttributes\n----------\n__aliases__ : `Mapping[str, str]`\n    Values the API also uses for a member, each mapped onto that\n    member's own value. This is how a localised printing of a closed\n    vocabulary resolves to the same member, so a caller never\n    branches on the card's language. The localised string is not\n    kept on the field. Empty by default.",
+    "after": "Base for every enum in the SDK.\n\nA value the enum does not know is logged at `WARNING` and admitted\nas a member of this enum rather than escaping it as a bare `str`, so\none unrecognised classification does not cost the caller the rest of\nthe response, and the field's annotation stays true.\n\nSuch a member is built on first sight and interned. It is absent\nfrom ``__members__`` and from iteration, and `isinstance` holds,\n`value` and `name` both answer the raw string, and ``==`` against\nthat string is `True`. `unknown` is what tells it from a catalogued\nmember.\n\nPast `PSEUDO_LIMIT` distinct unknown values the enum stops growing\nand the value is kept as the raw `str` it arrived as.\n\nOnly the enum itself is tolerant. A missing field or a sub-model\nthat does not fit still fails.\n\nAttributes\n----------\n__aliases__ : `Mapping[str, str]`\n    Values the API also uses for a member, each mapped onto that\n    member's own value. This is how a localised printing of a closed\n    vocabulary resolves to the same member, so a caller never\n    branches on the card's language. The localised string is not\n    kept on the field. Empty by default."
+  },
+  {
+    "path": [
+      "scrydex.models.pop_report.PopulationReport",
+      "serialization",
+      "description"
+    ],
+    "before": "How many copies of a card one grading company has graded.\n\nAttributes\n----------\ncompany : `GradingCompany`\n    Who graded them.\ntotal : `int`\n    How many copies the company has graded in all.\ngrade_total : `int`\n    How many hold a whole-number grade.\nqualified_grade_total : `int`\n    How many hold a qualified grade.\nhalf_grade_total : `int`\n    How many hold a half grade.\ngrades : `list[GradeCount]`\n    The count per grade, scoped to this report's own game.\nexternal_id : `str`\n    The company's own identifier for the card.",
+    "after": "How many copies of a card one grading company has graded.\n\nAttributes\n----------\ntotal : `int`\n    How many copies the company has graded in all.\ngrade_total : `int`\n    How many hold a whole-number grade.\nqualified_grade_total : `int`\n    How many hold a qualified grade.\nhalf_grade_total : `int`\n    How many hold a half grade.\ngrades : `list[GradeCount]`\n    The count per grade, scoped to this report's own game.\nexternal_id : `str`\n    The company's own identifier for the card."
+  },
+  {
+    "path": [
+      "scrydex.models.pop_report.PopulationReport",
+      "validation",
+      "description"
+    ],
+    "before": "How many copies of a card one grading company has graded.\n\nAttributes\n----------\ncompany : `GradingCompany`\n    Who graded them.\ntotal : `int`\n    How many copies the company has graded in all.\ngrade_total : `int`\n    How many hold a whole-number grade.\nqualified_grade_total : `int`\n    How many hold a qualified grade.\nhalf_grade_total : `int`\n    How many hold a half grade.\ngrades : `list[GradeCount]`\n    The count per grade, scoped to this report's own game.\nexternal_id : `str`\n    The company's own identifier for the card.",
+    "after": "How many copies of a card one grading company has graded.\n\nAttributes\n----------\ntotal : `int`\n    How many copies the company has graded in all.\ngrade_total : `int`\n    How many hold a whole-number grade.\nqualified_grade_total : `int`\n    How many hold a qualified grade.\nhalf_grade_total : `int`\n    How many hold a half grade.\ngrades : `list[GradeCount]`\n    The count per grade, scoped to this report's own game.\nexternal_id : `str`\n    The company's own identifier for the card."
+  },
+  {
+    "path": [
+      "scrydex.mtg.models.card.MTGCard",
+      "validation",
+      "$defs",
+      "LanguageCode",
+      "description"
+    ],
+    "before": "The API's two-letter code for a language, across every game.",
+    "after": "The API's code for a language across all games."
+  },
+  {
+    "path": [
+      "scrydex.one_piece.models.card.OnePieceCard",
+      "validation",
+      "$defs",
+      "LanguageCode",
+      "description"
+    ],
+    "before": "The API's two-letter code for a language, across every game.",
+    "after": "The API's code for a language across all games."
+  },
+  {
+    "path": [
+      "scrydex.one_piece.models.expansion.OnePieceExpansion",
+      "validation",
+      "$defs",
+      "LanguageCode",
+      "description"
+    ],
+    "before": "The API's two-letter code for a language, across every game.",
+    "after": "The API's code for a language across all games."
+  },
+  {
+    "path": [
+      "scrydex.one_piece.models.product.OnePieceProduct",
+      "validation",
+      "$defs",
+      "LanguageCode",
+      "description"
+    ],
+    "before": "The API's two-letter code for a language, across every game.",
+    "after": "The API's code for a language across all games."
+  },
+  {
+    "path": [
+      "scrydex.riftbound.models.card.RiftboundCard",
+      "validation",
+      "$defs",
+      "LanguageCode",
+      "description"
+    ],
+    "before": "The API's two-letter code for a language, across every game.",
+    "after": "The API's code for a language across all games."
+  },
+  {
+    "path": [
+      "scrydex.riftbound.models.expansion.RiftboundExpansion",
+      "validation",
+      "$defs",
+      "LanguageCode",
+      "description"
+    ],
+    "before": "The API's two-letter code for a language, across every game.",
+    "after": "The API's code for a language across all games."
+  },
+  {
+    "path": [
+      "scrydex.vision.VisionAnalysis",
+      "validation",
+      "$defs",
+      "LanguageCode",
+      "description"
+    ],
+    "before": "The API's two-letter code for a language, across every game.",
+    "after": "The API's code for a language across all games."
+  },
+  {
+    "path": [
+      "scrydex.vision.VisionCard",
+      "serialization",
+      "$defs",
+      "CardImage",
+      "description"
+    ],
+    "before": "One image of a card, at three sizes.\n\nShared by every game and scoped to one by subscription, so the\nimages on a Pokemon card are `CardImage[PokemonModel]` and are\n`PokemonModel` instances.\n\nAttributes\n----------\ntype : `ImageType` | `None`\n    Which face the image shows. `None` on a printing the API serves\n    an untyped image for.\nsmall, medium, large : `HttpUrl`\n    The image at each size.",
+    "after": "One image of a card, at three sizes.\n\nShared by every game and scoped to one by subscription, so the\nimages on a Pokemon card are `CardImage[PokemonModel]` and are\n`PokemonModel` instances.\n\nAttributes\n----------\ntype : `ImageType` | `None`\n    Which face the image shows. `None` on a printing the API serves\n    an untyped image for."
+  },
+  {
+    "path": [
+      "scrydex.vision.VisionCard",
+      "validation",
+      "$defs",
+      "CardImage",
+      "description"
+    ],
+    "before": "One image of a card, at three sizes.\n\nShared by every game and scoped to one by subscription, so the\nimages on a Pokemon card are `CardImage[PokemonModel]` and are\n`PokemonModel` instances.\n\nAttributes\n----------\ntype : `ImageType` | `None`\n    Which face the image shows. `None` on a printing the API serves\n    an untyped image for.\nsmall, medium, large : `HttpUrl`\n    The image at each size.",
+    "after": "One image of a card, at three sizes.\n\nShared by every game and scoped to one by subscription, so the\nimages on a Pokemon card are `CardImage[PokemonModel]` and are\n`PokemonModel` instances.\n\nAttributes\n----------\ntype : `ImageType` | `None`\n    Which face the image shows. `None` on a printing the API serves\n    an untyped image for."
+  },
+  {
+    "path": [
+      "scrydex.vision.VisionMatches",
+      "serialization",
+      "$defs",
+      "CardImage",
+      "description"
+    ],
+    "before": "One image of a card, at three sizes.\n\nShared by every game and scoped to one by subscription, so the\nimages on a Pokemon card are `CardImage[PokemonModel]` and are\n`PokemonModel` instances.\n\nAttributes\n----------\ntype : `ImageType` | `None`\n    Which face the image shows. `None` on a printing the API serves\n    an untyped image for.\nsmall, medium, large : `HttpUrl`\n    The image at each size.",
+    "after": "One image of a card, at three sizes.\n\nShared by every game and scoped to one by subscription, so the\nimages on a Pokemon card are `CardImage[PokemonModel]` and are\n`PokemonModel` instances.\n\nAttributes\n----------\ntype : `ImageType` | `None`\n    Which face the image shows. `None` on a printing the API serves\n    an untyped image for."
+  },
+  {
+    "path": [
+      "scrydex.vision.VisionMatches",
+      "validation",
+      "$defs",
+      "CardImage",
+      "description"
+    ],
+    "before": "One image of a card, at three sizes.\n\nShared by every game and scoped to one by subscription, so the\nimages on a Pokemon card are `CardImage[PokemonModel]` and are\n`PokemonModel` instances.\n\nAttributes\n----------\ntype : `ImageType` | `None`\n    Which face the image shows. `None` on a printing the API serves\n    an untyped image for.\nsmall, medium, large : `HttpUrl`\n    The image at each size.",
+    "after": "One image of a card, at three sizes.\n\nShared by every game and scoped to one by subscription, so the\nimages on a Pokemon card are `CardImage[PokemonModel]` and are\n`PokemonModel` instances.\n\nAttributes\n----------\ntype : `ImageType` | `None`\n    Which face the image shows. `None` on a printing the API serves\n    an untyped image for."
+  },
+  {
+    "path": [
+      "scrydex.vision.VisionResponse",
+      "serialization",
+      "$defs",
+      "CardImage",
+      "description"
+    ],
+    "before": "One image of a card, at three sizes.\n\nShared by every game and scoped to one by subscription, so the\nimages on a Pokemon card are `CardImage[PokemonModel]` and are\n`PokemonModel` instances.\n\nAttributes\n----------\ntype : `ImageType` | `None`\n    Which face the image shows. `None` on a printing the API serves\n    an untyped image for.\nsmall, medium, large : `HttpUrl`\n    The image at each size.",
+    "after": "One image of a card, at three sizes.\n\nShared by every game and scoped to one by subscription, so the\nimages on a Pokemon card are `CardImage[PokemonModel]` and are\n`PokemonModel` instances.\n\nAttributes\n----------\ntype : `ImageType` | `None`\n    Which face the image shows. `None` on a printing the API serves\n    an untyped image for."
+  },
+  {
+    "path": [
+      "scrydex.vision.VisionResponse",
+      "validation",
+      "$defs",
+      "CardImage",
+      "description"
+    ],
+    "before": "One image of a card, at three sizes.\n\nShared by every game and scoped to one by subscription, so the\nimages on a Pokemon card are `CardImage[PokemonModel]` and are\n`PokemonModel` instances.\n\nAttributes\n----------\ntype : `ImageType` | `None`\n    Which face the image shows. `None` on a printing the API serves\n    an untyped image for.\nsmall, medium, large : `HttpUrl`\n    The image at each size.",
+    "after": "One image of a card, at three sizes.\n\nShared by every game and scoped to one by subscription, so the\nimages on a Pokemon card are `CardImage[PokemonModel]` and are\n`PokemonModel` instances.\n\nAttributes\n----------\ntype : `ImageType` | `None`\n    Which face the image shows. `None` on a printing the API serves\n    an untyped image for."
+  },
+  {
+    "path": [
+      "scrydex.vision.VisionResponse",
+      "validation",
+      "$defs",
+      "LanguageCode",
+      "description"
+    ],
+    "before": "The API's two-letter code for a language, across every game.",
+    "after": "The API's code for a language across all games."
+  }
+]

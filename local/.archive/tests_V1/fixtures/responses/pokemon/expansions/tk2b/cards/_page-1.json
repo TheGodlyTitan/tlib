@@ -1,0 +1,1267 @@
+{
+  "endpoint": "/pokemon/v1/en/expansions/tk2b/cards",
+  "params": {
+    "page": 1,
+    "page_size": 100,
+    "language": "en"
+  },
+  "captured": "2026-11-12",
+  "status": 200,
+  "cache_key": "pokemon/expansions%2Ftk2b%2Fcards?language=en&page=1&page_size=100",
+  "payload": {
+    "data": [
+      {
+        "id": "tk2b-1",
+        "name": "Arcanine",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Fire"
+        ],
+        "hp": "90",
+        "evolves_from": [
+          "Growlithe"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Fire"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Flare",
+            "text": "",
+            "damage": "20"
+          },
+          {
+            "cost": [
+              "Fire",
+              "Colorless",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 4,
+            "name": "Heat Tackle",
+            "text": "Arcanine does 10 damage to itself.",
+            "damage": "70"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Water",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "1",
+        "printed_number": "1/12",
+        "additional_numbers": [],
+        "rarity": "Uncommon",
+        "rarity_code": "♦",
+        "artist": "Ken Sugimori",
+        "national_pokedex_numbers": [
+          59
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk2b-1/small",
+            "medium": "https://images.scrydex.com/pokemon/tk2b-1/medium",
+            "large": "https://images.scrydex.com/pokemon/tk2b-1/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk2b",
+          "name": "EX Trainer Kit 2 Minun",
+          "series": "EX",
+          "code": null,
+          "total": 12,
+          "printed_total": 12,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2006/03/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk2b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk2b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 1,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "83583",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk2b-1/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk2b-2",
+        "name": "Charmander",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Fire"
+        ],
+        "hp": "50",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Headbutt",
+            "text": "",
+            "damage": "10"
+          },
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Slash",
+            "text": "",
+            "damage": "20"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Water",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "2",
+        "printed_number": "2/12",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "●",
+        "artist": "Midori Harada",
+        "national_pokedex_numbers": [
+          4
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk2b-2/small",
+            "medium": "https://images.scrydex.com/pokemon/tk2b-2/medium",
+            "large": "https://images.scrydex.com/pokemon/tk2b-2/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk2b",
+          "name": "EX Trainer Kit 2 Minun",
+          "series": "EX",
+          "code": null,
+          "total": 12,
+          "printed_total": 12,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2006/03/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk2b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk2b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 2,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "84212",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk2b-2/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk2b-3",
+        "name": "Charmeleon",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Fire"
+        ],
+        "hp": "70",
+        "evolves_from": [
+          "Charmander"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Fire",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Flare",
+            "text": "",
+            "damage": "30"
+          },
+          {
+            "cost": [
+              "Fire",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Damage Burn",
+            "text": "If the Defending Pokémon already has any damage counters on it, this attack does 40 damage plus 20 more damage.",
+            "damage": "40+"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Water",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "3",
+        "printed_number": "3/12",
+        "additional_numbers": [],
+        "rarity": "Uncommon",
+        "rarity_code": "♦",
+        "artist": "Kouki Saitou",
+        "national_pokedex_numbers": [
+          5
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk2b-3/small",
+            "medium": "https://images.scrydex.com/pokemon/tk2b-3/medium",
+            "large": "https://images.scrydex.com/pokemon/tk2b-3/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk2b",
+          "name": "EX Trainer Kit 2 Minun",
+          "series": "EX",
+          "code": null,
+          "total": 12,
+          "printed_total": 12,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2006/03/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk2b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk2b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 3,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "84228",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk2b-3/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk2b-4",
+        "name": "Growlithe",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Fire"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Bite",
+            "text": "",
+            "damage": "10"
+          },
+          {
+            "cost": [
+              "Fire",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Flame Tail",
+            "text": "",
+            "damage": "40"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Water",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "4",
+        "printed_number": "4/12",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "●",
+        "artist": "Ken Sugimori",
+        "national_pokedex_numbers": [
+          58
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk2b-4/small",
+            "medium": "https://images.scrydex.com/pokemon/tk2b-4/medium",
+            "large": "https://images.scrydex.com/pokemon/tk2b-4/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk2b",
+          "name": "EX Trainer Kit 2 Minun",
+          "series": "EX",
+          "code": null,
+          "total": 12,
+          "printed_total": 12,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2006/03/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk2b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk2b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 4,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "85956",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk2b-4/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk2b-5",
+        "name": "Mareep",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Lightning"
+        ],
+        "hp": "50",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Minor Errand-Running",
+            "text": "Search your deck for a basic Energy card, show it to your opponent, and put it into your hand. Shuffle your deck afterward.",
+            "damage": null
+          },
+          {
+            "cost": [
+              "Lightning",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Quick Attack",
+            "text": "Flip a coin. If heads, this attack does 10 damage plus 10 more damage.",
+            "damage": "10+"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "5",
+        "printed_number": "5/12",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "●",
+        "artist": "Naoyo Kimura",
+        "national_pokedex_numbers": [
+          179
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk2b-5/small",
+            "medium": "https://images.scrydex.com/pokemon/tk2b-5/medium",
+            "large": "https://images.scrydex.com/pokemon/tk2b-5/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk2b",
+          "name": "EX Trainer Kit 2 Minun",
+          "series": "EX",
+          "code": null,
+          "total": 12,
+          "printed_total": 12,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2006/03/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk2b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk2b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 5,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "87200",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk2b-5/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk2b-6",
+        "name": "Minun",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Lightning"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Drawup Power",
+            "text": "Search your deck for an Energy card, show it to your opponent, and put it into your hand. Shuffle your deck afterward.",
+            "damage": null
+          },
+          {
+            "cost": [
+              "Lightning",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Front Spark",
+            "text": "Does 10 damage to 1 of your opponent's Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+            "damage": "20"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Metal",
+            "value": "-30"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "6",
+        "printed_number": "6/12",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "●",
+        "artist": "Katsura Tabata",
+        "national_pokedex_numbers": [
+          312
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk2b-6/small",
+            "medium": "https://images.scrydex.com/pokemon/tk2b-6/medium",
+            "large": "https://images.scrydex.com/pokemon/tk2b-6/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk2b",
+          "name": "EX Trainer Kit 2 Minun",
+          "series": "EX",
+          "code": null,
+          "total": 12,
+          "printed_total": 12,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2006/03/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk2b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk2b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 6,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "87486",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk2b-6/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk2b-7",
+        "name": "Vulpix",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Fire"
+        ],
+        "hp": "50",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Bite",
+            "text": "",
+            "damage": "10"
+          },
+          {
+            "cost": [
+              "Fire",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Firebreathing",
+            "text": "Flip a coin. If heads, this attack does 20 damage plus 10 more damage.",
+            "damage": "20+"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Water",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "7",
+        "printed_number": "7/12",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "●",
+        "artist": "Midori Harada",
+        "national_pokedex_numbers": [
+          37
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk2b-7/small",
+            "medium": "https://images.scrydex.com/pokemon/tk2b-7/medium",
+            "large": "https://images.scrydex.com/pokemon/tk2b-7/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk2b",
+          "name": "EX Trainer Kit 2 Minun",
+          "series": "EX",
+          "code": null,
+          "total": 12,
+          "printed_total": 12,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2006/03/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk2b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk2b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 7,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "90439",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk2b-7/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk2b-8",
+        "name": "Celio's Network",
+        "supertype": "Trainer",
+        "subtypes": [
+          "Supporter"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [
+          "You can play only one Supporter card each turn. When you play this card, put it next to your Active Pokémon. When your turn ends, discard this card.",
+          "Search your deck for a Basic Pokémon or Evolution card (excluding Pokémon-ex), show it to your opponent, and put it into your hand. Shuffle your deck afterward."
+        ],
+        "number": "8",
+        "printed_number": "8/12",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "●",
+        "artist": "Ken Sugimori",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk2b-8/small",
+            "medium": "https://images.scrydex.com/pokemon/tk2b-8/medium",
+            "large": "https://images.scrydex.com/pokemon/tk2b-8/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk2b",
+          "name": "EX Trainer Kit 2 Minun",
+          "series": "EX",
+          "code": null,
+          "total": 12,
+          "printed_total": 12,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2006/03/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk2b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk2b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 8,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "84155",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk2b-8/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk2b-9",
+        "name": "Energy Search",
+        "supertype": "Trainer",
+        "subtypes": [
+          "Item"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [
+          "Search your deck for a basic Energy card, show it to your opponent, and put it into your hand. Shuffle your deck afterward"
+        ],
+        "number": "9",
+        "printed_number": "9/12",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "●",
+        "artist": "Kai Ishikawa",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk2b-9/small",
+            "medium": "https://images.scrydex.com/pokemon/tk2b-9/medium",
+            "large": "https://images.scrydex.com/pokemon/tk2b-9/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk2b",
+          "name": "EX Trainer Kit 2 Minun",
+          "series": "EX",
+          "code": null,
+          "total": 12,
+          "printed_total": 12,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2006/03/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk2b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk2b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 9,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "85243",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk2b-9/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk2b-10",
+        "name": "Potion",
+        "supertype": "Trainer",
+        "subtypes": [
+          "Item"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [
+          "Remove 2 damage counters from 1 of your Pokémon (remove 1 damage counter if that Pokémon has only 1)."
+        ],
+        "number": "10",
+        "printed_number": "10/12",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "●",
+        "artist": "Keiji Kinebuchi",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk2b-10/small",
+            "medium": "https://images.scrydex.com/pokemon/tk2b-10/medium",
+            "large": "https://images.scrydex.com/pokemon/tk2b-10/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk2b",
+          "name": "EX Trainer Kit 2 Minun",
+          "series": "EX",
+          "code": null,
+          "total": 12,
+          "printed_total": 12,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2006/03/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk2b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk2b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 10,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "88340",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk2b-10/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk2b-11",
+        "name": "Fire Energy",
+        "supertype": "Energy",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "11",
+        "printed_number": "11/12",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "●",
+        "artist": "n/a",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk2b-11/small",
+            "medium": "https://images.scrydex.com/pokemon/tk2b-11/medium",
+            "large": "https://images.scrydex.com/pokemon/tk2b-11/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk2b",
+          "name": "EX Trainer Kit 2 Minun",
+          "series": "EX",
+          "code": null,
+          "total": 12,
+          "printed_total": 12,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2006/03/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk2b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk2b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 11,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "85460",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk2b-11/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "tk2b-12",
+        "name": "Lightning Energy",
+        "supertype": "Energy",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [],
+        "number": "12",
+        "printed_number": "12/12",
+        "additional_numbers": [],
+        "rarity": "Common",
+        "rarity_code": "●",
+        "artist": "n/a",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/tk2b-12/small",
+            "medium": "https://images.scrydex.com/pokemon/tk2b-12/medium",
+            "large": "https://images.scrydex.com/pokemon/tk2b-12/large"
+          }
+        ],
+        "expansion": {
+          "id": "tk2b",
+          "name": "EX Trainer Kit 2 Minun",
+          "series": "EX",
+          "code": null,
+          "total": 12,
+          "printed_total": 12,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2006/03/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/tk2b-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/tk2b-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 12,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "86764",
+                "purchase_url": "https://scrydex.com/pokemon/cards/tk2b-12/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      }
+    ],
+    "page": 1,
+    "page_size": 100,
+    "count": 12,
+    "total_count": 12
+  }
+}

@@ -1,0 +1,1203 @@
+{
+  "endpoint": "/pokemon/v1/en/expansions/bp/cards",
+  "params": {
+    "page": 1,
+    "page_size": 100,
+    "language": "en"
+  },
+  "captured": "2026-11-12",
+  "status": 200,
+  "cache_key": "pokemon/expansions%2Fbp%2Fcards?language=en&page=1&page_size=100",
+  "payload": {
+    "data": [
+      {
+        "id": "bp-1",
+        "name": "Electabuzz",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Lightning"
+        ],
+        "hp": "70",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Lightning"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Thundershock",
+            "text": "Flip a coin. If heads, the Defending Pokémon is now Paralyzed.",
+            "damage": "10"
+          },
+          {
+            "cost": [
+              "Lightning",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Thunderpunch",
+            "text": "Flip a coin. If heads, this attack does 30 damage plus 10 more damage; if tails, this attack does 30 damage plus Electabuzz does 10 damage to itself.",
+            "damage": "30+"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "1",
+        "printed_number": "1",
+        "additional_numbers": [],
+        "rarity": "Promo",
+        "rarity_code": null,
+        "artist": "Ken Sugimori",
+        "national_pokedex_numbers": [
+          125
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": "Normally found near power plants, it can wander away and cause major blackouts in cities.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/bp-1/small",
+            "medium": "https://images.scrydex.com/pokemon/bp-1/medium",
+            "large": "https://images.scrydex.com/pokemon/bp-1/large"
+          }
+        ],
+        "expansion": {
+          "id": "bp",
+          "name": "Best of Game",
+          "series": "Other",
+          "code": "BP",
+          "total": 9,
+          "printed_total": 9,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2002/12/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/bp-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/bp-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 1,
+        "variants": [
+          {
+            "name": "reverseHolofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "85106",
+                "purchase_url": "https://scrydex.com/pokemon/cards/bp-1/purchase?type=tcgplayer&variant=reverseHolofoil"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "jumbo",
+            "origin": "Jumbo Cards",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "211445",
+                "purchase_url": "https://scrydex.com/pokemon/cards/bp-1/purchase?type=tcgplayer&variant=jumbo"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "winnerStamp",
+            "origin": "BattleZone (December 2002)",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "167078",
+                "purchase_url": "https://scrydex.com/pokemon/cards/bp-1/purchase?type=tcgplayer&variant=winnerStamp"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "bp-2",
+        "name": "Hitmonchan",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Fighting"
+        ],
+        "hp": "70",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Fighting"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Jab",
+            "text": "",
+            "damage": "20"
+          },
+          {
+            "cost": [
+              "Fighting",
+              "Fighting",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Special Punch",
+            "text": "",
+            "damage": "40"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Psychic",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "2",
+        "printed_number": "2",
+        "additional_numbers": [],
+        "rarity": "Promo",
+        "rarity_code": null,
+        "artist": "Ken Sugimori",
+        "national_pokedex_numbers": [
+          107
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": "While seeming to do nothing, it fires punches in lightning-fast volleys that are impossible to see.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/bp-2/small",
+            "medium": "https://images.scrydex.com/pokemon/bp-2/medium",
+            "large": "https://images.scrydex.com/pokemon/bp-2/large"
+          }
+        ],
+        "expansion": {
+          "id": "bp",
+          "name": "Best of Game",
+          "series": "Other",
+          "code": "BP",
+          "total": 9,
+          "printed_total": 9,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2002/12/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/bp-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/bp-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 2,
+        "variants": [
+          {
+            "name": "reverseHolofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "86098",
+                "purchase_url": "https://scrydex.com/pokemon/cards/bp-2/purchase?type=tcgplayer&variant=reverseHolofoil"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "jumbo",
+            "origin": "Jumbo Cards",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "180263",
+                "purchase_url": "https://scrydex.com/pokemon/cards/bp-2/purchase?type=tcgplayer&variant=jumbo"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "winnerStamp",
+            "origin": "BattleZone (February 2003)",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "117599",
+                "purchase_url": "https://scrydex.com/pokemon/cards/bp-2/purchase?type=tcgplayer&variant=winnerStamp"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "bp-3",
+        "name": "Professor Elm",
+        "supertype": "Trainer",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": null,
+        "rules": [
+          "Shuffle your hand into your deck. Then, draw 7 cards. You can't play any more Trainer cards this turn."
+        ],
+        "number": "3",
+        "printed_number": "3",
+        "additional_numbers": [],
+        "rarity": "Promo",
+        "rarity_code": null,
+        "artist": "Ken Sugimori",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/bp-3/small",
+            "medium": "https://images.scrydex.com/pokemon/bp-3/medium",
+            "large": "https://images.scrydex.com/pokemon/bp-3/large"
+          }
+        ],
+        "expansion": {
+          "id": "bp",
+          "name": "Best of Game",
+          "series": "Other",
+          "code": "BP",
+          "total": 9,
+          "printed_total": 9,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2002/12/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/bp-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/bp-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 3,
+        "variants": [
+          {
+            "name": "reverseHolofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "88387",
+                "purchase_url": "https://scrydex.com/pokemon/cards/bp-3/purchase?type=tcgplayer&variant=reverseHolofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "bp-4",
+        "name": "Rocket's Scizor",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Metal"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Focus",
+            "text": "During your next turn, Rocket's Scizor's Agility attack's damage is doubled.",
+            "damage": null
+          },
+          {
+            "cost": [
+              "Metal",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Agility",
+            "text": "Flip a coin. If heads, during your opponent's next turn, prevent all effects of attacks, including damage, done to Rocket's Scizor.",
+            "damage": "20"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fire",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Grass",
+            "value": "-30"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "4",
+        "printed_number": "4",
+        "additional_numbers": [],
+        "rarity": "Promo",
+        "rarity_code": null,
+        "artist": "K Hoshiba",
+        "national_pokedex_numbers": [
+          212
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/bp-4/small",
+            "medium": "https://images.scrydex.com/pokemon/bp-4/medium",
+            "large": "https://images.scrydex.com/pokemon/bp-4/large"
+          }
+        ],
+        "expansion": {
+          "id": "bp",
+          "name": "Best of Game",
+          "series": "Other",
+          "code": "BP",
+          "total": 9,
+          "printed_total": 9,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2002/12/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/bp-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/bp-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 4,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "88786",
+                "purchase_url": "https://scrydex.com/pokemon/cards/bp-4/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "jumbo",
+            "origin": "Jumbo Cards",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "211508",
+                "purchase_url": "https://scrydex.com/pokemon/cards/bp-4/purchase?type=tcgplayer&variant=jumbo"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "winnerStamp",
+            "origin": "BattleZone (March 2003)",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "167081",
+                "purchase_url": "https://scrydex.com/pokemon/cards/bp-4/purchase?type=tcgplayer&variant=winnerStamp"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "bp-5",
+        "name": "Rocket's Sneasel",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Darkness"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Darkness"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Entrap",
+            "text": "The Defending Pokémon can't retreat during your opponent's next turn.",
+            "damage": null
+          },
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Continuous Scratch",
+            "text": "Flip 4 coins. This attack does 10 damage times the number of heads.",
+            "damage": "10×"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Psychic",
+            "value": "-30"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "5",
+        "printed_number": "5",
+        "additional_numbers": [],
+        "rarity": "Promo",
+        "rarity_code": null,
+        "artist": "Katsura Tabata",
+        "national_pokedex_numbers": [
+          215
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/bp-5/small",
+            "medium": "https://images.scrydex.com/pokemon/bp-5/medium",
+            "large": "https://images.scrydex.com/pokemon/bp-5/large"
+          }
+        ],
+        "expansion": {
+          "id": "bp",
+          "name": "Best of Game",
+          "series": "Other",
+          "code": "BP",
+          "total": 9,
+          "printed_total": 9,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2002/12/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/bp-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/bp-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 5,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "88793",
+                "purchase_url": "https://scrydex.com/pokemon/cards/bp-5/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "jumbo",
+            "origin": "Jumbo Cards",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "180264",
+                "purchase_url": "https://scrydex.com/pokemon/cards/bp-5/purchase?type=tcgplayer&variant=jumbo"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "winnerStamp",
+            "origin": "BattleZone (January 2003)",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "107877",
+                "purchase_url": "https://scrydex.com/pokemon/cards/bp-5/purchase?type=tcgplayer&variant=winnerStamp"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "bp-6",
+        "name": "Dark Ivysaur",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Grass"
+        ],
+        "hp": "50",
+        "evolves_from": [
+          "Bulbasaur"
+        ],
+        "abilities": [
+          {
+            "type": "Poké-Body",
+            "name": "Vine Pull",
+            "text": "Once during your turn when Dark Ivysaur retreats, choose 1 of your opponent's Benched Pokémon and switch it with his or her Active Pokémon."
+          }
+        ],
+        "attacks": [
+          {
+            "cost": [
+              "Grass",
+              "Grass"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Fury Strikes",
+            "text": "Your opponent puts 3 markers onto his or her Pokémon (divided as he or she chooses). (More than 1 marker can be put on the same Pokémon.) Then, this attack does 10 damage to each Pokémon for each marker on it. Don't apply Weakness and Resistance. Remove the markers at the end of the turn.",
+            "damage": null
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fire",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "6",
+        "printed_number": "6",
+        "additional_numbers": [],
+        "rarity": "Promo",
+        "rarity_code": null,
+        "artist": "Shin-ichi Yoshida",
+        "national_pokedex_numbers": [
+          2
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/bp-6/small",
+            "medium": "https://images.scrydex.com/pokemon/bp-6/medium",
+            "large": "https://images.scrydex.com/pokemon/bp-6/large"
+          }
+        ],
+        "expansion": {
+          "id": "bp",
+          "name": "Best of Game",
+          "series": "Other",
+          "code": "BP",
+          "total": 9,
+          "printed_total": 9,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2002/12/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/bp-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/bp-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 6,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "84616",
+                "purchase_url": "https://scrydex.com/pokemon/cards/bp-6/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "jumbo",
+            "origin": "Jumbo Cards",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "180262",
+                "purchase_url": "https://scrydex.com/pokemon/cards/bp-6/purchase?type=tcgplayer&variant=jumbo"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "winnerStamp",
+            "origin": "BattleZone (April 2003)",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "107876",
+                "purchase_url": "https://scrydex.com/pokemon/cards/bp-6/purchase?type=tcgplayer&variant=winnerStamp"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "bp-7",
+        "name": "Dark Venusaur",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 2"
+        ],
+        "types": [
+          "Grass"
+        ],
+        "hp": "70",
+        "evolves_from": [
+          "Dark Ivysaur"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Grass",
+              "Grass",
+              "Grass"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Horrid Pollen",
+            "text": "Flip 2 coins. If 1 is heads, the Defending Pokémon is now Asleep and Poisoned. If both are heads, the Defending Pokémon is now Confused and Poisoned. If both are tails, the Defending Pokémon is now Paralyzed and Poisoned.",
+            "damage": "30"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fire",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "7",
+        "printed_number": "7",
+        "additional_numbers": [],
+        "rarity": "Promo",
+        "rarity_code": null,
+        "artist": "Shin-ichi Yoshida",
+        "national_pokedex_numbers": [
+          3
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/bp-7/small",
+            "medium": "https://images.scrydex.com/pokemon/bp-7/medium",
+            "large": "https://images.scrydex.com/pokemon/bp-7/large"
+          }
+        ],
+        "expansion": {
+          "id": "bp",
+          "name": "Best of Game",
+          "series": "Other",
+          "code": "BP",
+          "total": 9,
+          "printed_total": 9,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2002/12/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/bp-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/bp-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 7,
+        "variants": [
+          {
+            "name": "normal",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "84666",
+                "purchase_url": "https://scrydex.com/pokemon/cards/bp-7/purchase?type=tcgplayer&variant=normal"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "jumbo",
+            "origin": "Jumbo Cards",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "211424",
+                "purchase_url": "https://scrydex.com/pokemon/cards/bp-7/purchase?type=tcgplayer&variant=jumbo"
+              }
+            ],
+            "prices": []
+          },
+          {
+            "name": "winnerStamp",
+            "origin": "BattleZone (May 2003)",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "167077",
+                "purchase_url": "https://scrydex.com/pokemon/cards/bp-7/purchase?type=tcgplayer&variant=winnerStamp"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "bp-8",
+        "name": "Rocket's Mewtwo",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Psychic"
+        ],
+        "hp": "70",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Psychic"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Juxtapose",
+            "text": "Flip a coin. If heads, switch the number of damage counters on Rocket's Mewtwo with the number of damage counters on the Defending Pokémon (even if it would Knock Out either Pokémon). (It's okay if 1 of the Pokémon has no damage counters on it.)",
+            "damage": null
+          },
+          {
+            "cost": [
+              "Psychic",
+              "Psychic"
+            ],
+            "converted_energy_cost": 2,
+            "name": "Hypnoblast",
+            "text": "Flip a coin. If heads, the Defending Pokémon is now Asleep.",
+            "damage": "20"
+          },
+          {
+            "cost": [
+              "Psychic",
+              "Psychic",
+              "Psychic",
+              "Colorless"
+            ],
+            "converted_energy_cost": 4,
+            "name": "Psyburn",
+            "text": "",
+            "damage": "60"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Psychic",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "8",
+        "printed_number": "8",
+        "additional_numbers": [],
+        "rarity": "Promo",
+        "rarity_code": null,
+        "artist": "Shin-ichi Yoshida",
+        "national_pokedex_numbers": [
+          150
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/bp-8/small",
+            "medium": "https://images.scrydex.com/pokemon/bp-8/medium",
+            "large": "https://images.scrydex.com/pokemon/bp-8/large"
+          }
+        ],
+        "expansion": {
+          "id": "bp",
+          "name": "Best of Game",
+          "series": "Other",
+          "code": "BP",
+          "total": 9,
+          "printed_total": 9,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2002/12/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/bp-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/bp-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 8,
+        "variants": [
+          {
+            "name": "reverseHolofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "167080",
+                "purchase_url": "https://scrydex.com/pokemon/cards/bp-8/purchase?type=tcgplayer&variant=reverseHolofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "bp-9",
+        "name": "Rocket's Hitmonchan",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Fighting"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Fighting"
+            ],
+            "converted_energy_cost": 1,
+            "name": "Crosscounter",
+            "text": "If an attack does damage to Rocket's Hitmonchan during your opponent's next turn (even if Rocket's Hitmonchan is Knocked Out), flip a coin. If heads, Rocket's Hitmonchan attacks your opponent's Active Pokémon for double that amount of damage. (If Rocket's Hitmonchan takes 20 damage, it does 40 damage to that Pokémon.)",
+            "damage": null
+          },
+          {
+            "cost": [
+              "Fighting",
+              "Fighting",
+              "Colorless"
+            ],
+            "converted_energy_cost": 3,
+            "name": "Magnum Punch",
+            "text": "",
+            "damage": "50"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Psychic",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "9",
+        "printed_number": "9",
+        "additional_numbers": [],
+        "rarity": "Promo",
+        "rarity_code": null,
+        "artist": "Ken Sugimori",
+        "national_pokedex_numbers": [
+          107
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/bp-9/small",
+            "medium": "https://images.scrydex.com/pokemon/bp-9/medium",
+            "large": "https://images.scrydex.com/pokemon/bp-9/large"
+          }
+        ],
+        "expansion": {
+          "id": "bp",
+          "name": "Best of Game",
+          "series": "Other",
+          "code": "BP",
+          "total": 9,
+          "printed_total": 9,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2002/12/01",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/bp-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/bp-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 9,
+        "variants": [
+          {
+            "name": "reverseHolofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "167079",
+                "purchase_url": "https://scrydex.com/pokemon/cards/bp-9/purchase?type=tcgplayer&variant=reverseHolofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      }
+    ],
+    "page": 1,
+    "page_size": 100,
+    "count": 9,
+    "total_count": 9
+  }
+}

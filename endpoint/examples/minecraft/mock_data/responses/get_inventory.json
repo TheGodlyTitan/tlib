@@ -1,0 +1,17 @@
+{
+  "player_id": "plr_001",
+  "capacity": 36,
+  "items": [
+    {
+      "slot": 0,
+      "item_id": "minecraft:diamond_sword",
+      "quantity": 1,
+      "durability": 1200
+    },
+    {
+      "slot": 1,
+      "item_id": "minecraft:apple",
+      "quantity": 16
+    }
+  ]
+}

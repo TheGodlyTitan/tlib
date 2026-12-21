@@ -1,0 +1,18 @@
+{
+  "data": [
+    {
+      "id": "minecraft:oak_log",
+      "name": "Oak Log",
+      "hardness": 2.0
+    },
+    {
+      "id": "minecraft:stone",
+      "name": "Stone",
+      "hardness": 1.5
+    }
+  ],
+  "pagination": {
+    "has_more": false,
+    "next_cursor": null
+  }
+}

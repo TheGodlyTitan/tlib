@@ -1,0 +1,6 @@
+{
+  "id": "minecraft:pig",
+  "name": "Pig",
+  "category": "passive",
+  "max_health": 10
+}

@@ -1,0 +1,5 @@
+﻿tests/integration/test_pokemon.py::test_the_recorded_card_still_arrives_and_still_validates
+tests/integration/test_pokemon.py::test_a_card_the_api_has_no_record_of_raises_not_found
+tests/integration/test_usage.py::test_the_account_reads_its_own_usage_for_nothing
+
+3 tests collected in 0.02s

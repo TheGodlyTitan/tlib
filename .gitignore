@@ -1,0 +1,31 @@
+# Secrets and the interpreter. Never committed.
+.env
+.venv
+
+# Python build and import artefacts, anywhere in the workspace.
+__pycache__/
+*.egg-info/
+build/
+dist/
+
+# Tool caches. Each package grows its own set, so these are unanchored.
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+
+# Local databases and logs written by a run, regenerable.
+*.db
+*.log
+
+# graft's local tooling: the graph cache and the ripgrep re-admit beside it.
+# Neither belongs in a clone -- run `graft build` instead.
+/graft/
+.ignore
+
+# Machine-specific overrides (interpreter path). .claude/settings.json stays
+# committed and portable; this does not.
+.claude/settings.local.json
+
+# local/ is deliberately absent: the workspace's agnostic documents are
+# tracked. A package's own development notes live there, not beside its src/.

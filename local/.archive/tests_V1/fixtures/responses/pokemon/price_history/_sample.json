@@ -1,0 +1,178 @@
+{
+  "endpoint": "/pokemon/v1/cards/{id}/price_history",
+  "params": {},
+  "captured": null,
+  "status": 200,
+  "promoted_from": "docs/json/price_history.json",
+  "note": "the sample as committed: the record without the data envelope, and no capture date. A capture run replaces it.",
+  "payload": {
+    "data": [
+      {
+        "date": "2026-03-24",
+        "prices": [
+          {
+            "variant": "normal",
+            "condition": "NM",
+            "is_perfect": false,
+            "is_signed": false,
+            "is_error": false,
+            "type": "raw",
+            "low": 0.01,
+            "market": 0.08,
+            "currency": "USD"
+          },
+          {
+            "variant": "normal",
+            "condition": "LP",
+            "is_perfect": false,
+            "is_signed": false,
+            "is_error": false,
+            "type": "raw",
+            "low": 0.01,
+            "market": 0.03,
+            "currency": "USD"
+          },
+          {
+            "variant": "normal",
+            "condition": "MP",
+            "is_perfect": false,
+            "is_signed": false,
+            "is_error": false,
+            "type": "raw",
+            "low": 0.05,
+            "market": 0.05,
+            "currency": "USD"
+          },
+          {
+            "variant": "normal",
+            "condition": "DM",
+            "is_perfect": false,
+            "is_signed": false,
+            "is_error": false,
+            "type": "raw",
+            "market": 0.01,
+            "currency": "USD"
+          },
+          {
+            "variant": "reverseHolofoil",
+            "condition": "NM",
+            "is_perfect": false,
+            "is_signed": false,
+            "is_error": false,
+            "type": "raw",
+            "low": 0.05,
+            "market": 0.18,
+            "currency": "USD"
+          },
+          {
+            "variant": "reverseHolofoil",
+            "condition": "LP",
+            "is_perfect": false,
+            "is_signed": false,
+            "is_error": false,
+            "type": "raw",
+            "low": 0.12,
+            "market": 0.16,
+            "currency": "USD"
+          },
+          {
+            "variant": "reverseHolofoil",
+            "condition": "MP",
+            "is_perfect": false,
+            "is_signed": false,
+            "is_error": false,
+            "type": "raw",
+            "low": 0.24,
+            "market": 0.06,
+            "currency": "USD"
+          }
+        ]
+      },
+      {
+        "date": "2026-03-23",
+        "prices": [
+          {
+            "variant": "normal",
+            "condition": "NM",
+            "is_perfect": false,
+            "is_signed": false,
+            "is_error": false,
+            "type": "raw",
+            "low": 0.01,
+            "market": 0.08,
+            "currency": "USD"
+          },
+          {
+            "variant": "normal",
+            "condition": "LP",
+            "is_perfect": false,
+            "is_signed": false,
+            "is_error": false,
+            "type": "raw",
+            "low": 0.01,
+            "market": 0.03,
+            "currency": "USD"
+          },
+          {
+            "variant": "normal",
+            "condition": "MP",
+            "is_perfect": false,
+            "is_signed": false,
+            "is_error": false,
+            "type": "raw",
+            "low": 0.05,
+            "market": 0.05,
+            "currency": "USD"
+          },
+          {
+            "variant": "normal",
+            "condition": "DM",
+            "is_perfect": false,
+            "is_signed": false,
+            "is_error": false,
+            "type": "raw",
+            "market": 0.01,
+            "currency": "USD"
+          },
+          {
+            "variant": "reverseHolofoil",
+            "condition": "NM",
+            "is_perfect": false,
+            "is_signed": false,
+            "is_error": false,
+            "type": "raw",
+            "low": 0.05,
+            "market": 0.19,
+            "currency": "USD"
+          },
+          {
+            "variant": "reverseHolofoil",
+            "condition": "LP",
+            "is_perfect": false,
+            "is_signed": false,
+            "is_error": false,
+            "type": "raw",
+            "low": 0.12,
+            "market": 0.16,
+            "currency": "USD"
+          },
+          {
+            "variant": "reverseHolofoil",
+            "condition": "MP",
+            "is_perfect": false,
+            "is_signed": false,
+            "is_error": false,
+            "type": "raw",
+            "low": 0.24,
+            "market": 0.06,
+            "currency": "USD"
+          }
+        ]
+      }
+    ],
+    "page": 1,
+    "page_size": 30,
+    "count": 2,
+    "total_count": 2
+  }
+}

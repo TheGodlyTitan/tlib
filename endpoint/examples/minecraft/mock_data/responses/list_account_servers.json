@@ -1,0 +1,30 @@
+{
+  "data": [
+    {
+      "id": "srv_001",
+      "owner_account_id": "acc_001",
+      "name": "Survival World",
+      "version": "1.21",
+      "status": "online",
+      "game_mode": "survival",
+      "max_players": 100,
+      "online_players": 2,
+      "is_public": true
+    },
+    {
+      "id": "srv_003",
+      "owner_account_id": "acc_001",
+      "name": "Private Test World",
+      "version": "1.21",
+      "status": "offline",
+      "game_mode": "survival",
+      "max_players": 10,
+      "online_players": 0,
+      "is_public": false
+    }
+  ],
+  "pagination": {
+    "has_more": false,
+    "next_cursor": null
+  }
+}

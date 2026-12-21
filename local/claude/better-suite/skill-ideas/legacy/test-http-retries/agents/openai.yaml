@@ -1,0 +1,3 @@
+interface:
+  display_name: "Test HTTP retries"
+  short_description: "Verify retry budgets, delays and typed HTTP failures"

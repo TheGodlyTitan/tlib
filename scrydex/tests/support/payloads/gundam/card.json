@@ -1,0 +1,160 @@
+{
+  "id": "EXBP-002",
+  "name": "EX Base",
+  "type": "EX BASE",
+  "number": "2",
+  "printed_number": "EXBP-002",
+  "rarity_code": "P",
+  "rarity": "Promo",
+  "block": "1",
+  "level": null,
+  "cost": null,
+  "converted_cost": null,
+  "colors": [],
+  "effects": [],
+  "rules": [
+    "(At the start of the game, place 1 active EX Base as your shield area's base.)"
+  ],
+  "zones": [],
+  "traits": [],
+  "link": null,
+  "attack_points": null,
+  "hit_points": "3",
+  "release_date": "2025/07/11",
+  "source_title": "Mobile Suit Gundam SEED",
+  "origin": "Official Card Case Set 01",
+  "images": [
+    {
+      "type": "front",
+      "small": "https://images.scrydex.com/gundam/EXBP-002/small",
+      "medium": "https://images.scrydex.com/gundam/EXBP-002/medium",
+      "large": "https://images.scrydex.com/gundam/EXBP-002/large"
+    }
+  ],
+  "expansion": {
+    "id": "EXBP",
+    "name": "EX Base Promos",
+    "code": "EXBP",
+    "type": "Promo",
+    "total": 2,
+    "release_date": "2025/07/11",
+    "logo": "https://images.scrydex.com/gundam/EXBP-logo/logo",
+    "symbol": "https://images.scrydex.com/gundam/EXBP-symbol/symbol",
+    "language": "English",
+    "language_code": "EN"
+  },
+  "language": "English",
+  "language_code": "EN",
+  "expansion_sort_order": 2,
+  "printings": [
+    "EXBP"
+  ],
+  "variants": [
+    {
+      "name": "holofoil",
+      "printings": [
+        "EXBP"
+      ],
+      "images": [
+        {
+          "type": "front",
+          "small": "https://images.scrydex.com/gundam/EXBP-002/small",
+          "medium": "https://images.scrydex.com/gundam/EXBP-002/medium",
+          "large": "https://images.scrydex.com/gundam/EXBP-002/large"
+        }
+      ],
+      "marketplaces": [
+        {
+          "name": "tcgplayer",
+          "product_id": "641569",
+          "purchase_url": "https://scrydex.com/gundam/cards/EXBP-002/purchase?type=tcgplayer&variant=holofoil"
+        }
+      ],
+      "pop_reports": [],
+      "prices": [
+        {
+          "condition": "NM",
+          "grade": null,
+          "company": null,
+          "is_perfect": false,
+          "is_signed": false,
+          "is_error": false,
+          "type": "raw",
+          "low": 14.88,
+          "mid": null,
+          "high": 20.99,
+          "market": 18.17,
+          "currency": "USD",
+          "source_currency": "USD",
+          "trends": {
+            "days_1": {
+              "price_change": -0.04,
+              "percent_change": -0.22
+            },
+            "days_7": {
+              "price_change": -0.08,
+              "percent_change": -0.44
+            },
+            "days_14": {
+              "price_change": -0.2,
+              "percent_change": -1.09
+            },
+            "days_30": {
+              "price_change": -2.27,
+              "percent_change": -11.11
+            },
+            "days_90": {
+              "price_change": 0.3,
+              "percent_change": 1.68
+            },
+            "days_180": {
+              "price_change": -7.64,
+              "percent_change": -29.6
+            }
+          }
+        },
+        {
+          "condition": "LP",
+          "grade": null,
+          "company": null,
+          "is_perfect": false,
+          "is_signed": false,
+          "is_error": false,
+          "type": "raw",
+          "low": 13.99,
+          "mid": null,
+          "high": 20.12,
+          "market": 15.99,
+          "currency": "USD",
+          "source_currency": "USD",
+          "trends": {
+            "days_1": {
+              "price_change": 0,
+              "percent_change": 0
+            },
+            "days_7": {
+              "price_change": 0,
+              "percent_change": 0
+            },
+            "days_14": {
+              "price_change": -0.09,
+              "percent_change": -0.56
+            },
+            "days_30": {
+              "price_change": -0.28,
+              "percent_change": -1.72
+            },
+            "days_90": {
+              "price_change": -4.5,
+              "percent_change": -21.96
+            },
+            "days_180": {
+              "price_change": -8.79,
+              "percent_change": -35.47
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "SLOT_OCCUPIED",
+    "message": "The requested inventory slot is occupied.",
+    "request_id": "req_409"
+  }
+}

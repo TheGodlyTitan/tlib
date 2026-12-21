@@ -1,0 +1,3421 @@
+{
+  "endpoint": "/pokemon/v1/en/expansions/clb/cards",
+  "params": {
+    "page": 1,
+    "page_size": 100,
+    "language": "en"
+  },
+  "captured": "2026-11-12",
+  "status": 200,
+  "cache_key": "pokemon/expansions%2Fclb%2Fcards?language=en&page=1&page_size=100",
+  "payload": {
+    "data": [
+      {
+        "id": "clb-1",
+        "name": "Squirtle",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Water"
+        ],
+        "hp": "40",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Water"
+            ],
+            "converted_energy_cost": null,
+            "name": "Bubble",
+            "text": "Flip a coin. If heads, your opponent's Active Pokémon is now Paralyzed.",
+            "damage": "10"
+          },
+          {
+            "cost": [
+              "Water",
+              "Colorless"
+            ],
+            "converted_energy_cost": null,
+            "name": "Withdraw",
+            "text": "Flip a coin. If heads, during your opponent's next turn, prevent all damage done to this Pokémon by attacks.",
+            "damage": null
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Lightning",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "1",
+        "printed_number": "001/034",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Mitsuhiro Arita",
+        "national_pokedex_numbers": [
+          7
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "After birth, its back swells and hardens into a shell. It powerfully sprays foam from its mouth.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/clb-1/small",
+            "medium": "https://images.scrydex.com/pokemon/clb-1/medium",
+            "large": "https://images.scrydex.com/pokemon/clb-1/large"
+          }
+        ],
+        "expansion": {
+          "id": "clb",
+          "name": "Pokémon TCG Classic - Blastoise",
+          "series": "Other",
+          "code": "CLB",
+          "total": 34,
+          "printed_total": 34,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/11/16",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/clb-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/clb-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 1,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "527985",
+                "purchase_url": "https://scrydex.com/pokemon/cards/clb-1/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "clb-2",
+        "name": "Wartortle",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Water"
+        ],
+        "hp": "70",
+        "evolves_from": [
+          "Squirtle"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Water",
+              "Colorless"
+            ],
+            "converted_energy_cost": null,
+            "name": "Withdraw",
+            "text": "Flip a coin. If heads, during your opponent's next turn, prevent all damage done to this Pokémon by attacks.",
+            "damage": null
+          },
+          {
+            "cost": [
+              "Water",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": null,
+            "name": "Bite",
+            "text": null,
+            "damage": "40"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Lightning",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "2",
+        "printed_number": "002/034",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Ken Sugimori",
+        "national_pokedex_numbers": [
+          8
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "Often hides in water to stalk unwary prey. When swimming quickly, it moves its ears to maintain balance.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/clb-2/small",
+            "medium": "https://images.scrydex.com/pokemon/clb-2/medium",
+            "large": "https://images.scrydex.com/pokemon/clb-2/large"
+          }
+        ],
+        "expansion": {
+          "id": "clb",
+          "name": "Pokémon TCG Classic - Blastoise",
+          "series": "Other",
+          "code": "CLB",
+          "total": 34,
+          "printed_total": 34,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/11/16",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/clb-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/clb-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 2,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "527987",
+                "purchase_url": "https://scrydex.com/pokemon/cards/clb-2/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "clb-3",
+        "name": "Blastoise",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 2"
+        ],
+        "types": [
+          "Water"
+        ],
+        "hp": "100",
+        "evolves_from": [
+          "Wartortle"
+        ],
+        "abilities": [
+          {
+            "type": "Pokémon Power",
+            "name": "Rain Dance",
+            "text": "As often as you like during your turn, you may attach a Basic Water Energy card from your hand to 1 of your Water Pokémon. This Pokémon Power can't be used if this Pokémon is Asleep, Confused, or Paralyzed."
+          }
+        ],
+        "attacks": [
+          {
+            "cost": [
+              "Water",
+              "Water",
+              "Water"
+            ],
+            "converted_energy_cost": null,
+            "name": "Hydro Pump",
+            "text": "This attack does 10 more damage for each extra Water Energy attached to this Pokémon (in addition to this attack's cost). You can't add more than 20 damage in this way.",
+            "damage": "40+"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Lightning",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 3,
+        "rules": [],
+        "number": "3",
+        "printed_number": "003/034",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Ken Sugimori",
+        "national_pokedex_numbers": [
+          9
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "A brutal Pokémon with pressurized water jets on its shell. They are used for high-speed tackles.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/clb-3/small",
+            "medium": "https://images.scrydex.com/pokemon/clb-3/medium",
+            "large": "https://images.scrydex.com/pokemon/clb-3/large"
+          }
+        ],
+        "expansion": {
+          "id": "clb",
+          "name": "Pokémon TCG Classic - Blastoise",
+          "series": "Other",
+          "code": "CLB",
+          "total": 34,
+          "printed_total": 34,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/11/16",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/clb-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/clb-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 3,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "527988",
+                "purchase_url": "https://scrydex.com/pokemon/cards/clb-3/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "clb-4",
+        "name": "Staryu",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Water"
+        ],
+        "hp": "60",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": null,
+            "name": "Recover",
+            "text": "Discard an Energy from this Pokémon and heal all damage from it.",
+            "damage": null
+          },
+          {
+            "cost": [
+              "Water"
+            ],
+            "converted_energy_cost": null,
+            "name": "Water Gun",
+            "text": null,
+            "damage": "10"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Lightning",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "4",
+        "printed_number": "004/034",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Naoyo Kimura",
+        "national_pokedex_numbers": [
+          120
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "If its body is torn, it can grow back if the red core remains. The core flashes at midnight.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/clb-4/small",
+            "medium": "https://images.scrydex.com/pokemon/clb-4/medium",
+            "large": "https://images.scrydex.com/pokemon/clb-4/large"
+          }
+        ],
+        "expansion": {
+          "id": "clb",
+          "name": "Pokémon TCG Classic - Blastoise",
+          "series": "Other",
+          "code": "CLB",
+          "total": 34,
+          "printed_total": 34,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/11/16",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/clb-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/clb-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 4,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "527989",
+                "purchase_url": "https://scrydex.com/pokemon/cards/clb-4/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "clb-5",
+        "name": "Starmie",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Water"
+        ],
+        "hp": "90",
+        "evolves_from": [
+          "Staryu"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": null,
+            "name": "Confuse Ray",
+            "text": "Your opponent's Active Pokémon is now Confused.",
+            "damage": null
+          },
+          {
+            "cost": [
+              "Water"
+            ],
+            "converted_energy_cost": null,
+            "name": "Swift",
+            "text": "This attack's damage isn't affected by Weakness or Resistance, or by any effects on your opponent's Active Pokémon.",
+            "damage": "50"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Lightning",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": 0,
+        "rules": [],
+        "number": "5",
+        "printed_number": "005/034",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Shin Nagasawa",
+        "national_pokedex_numbers": [
+          121
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "At the center of its body is a red core, which sends mysterious radio signals into the night sky.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/clb-5/small",
+            "medium": "https://images.scrydex.com/pokemon/clb-5/medium",
+            "large": "https://images.scrydex.com/pokemon/clb-5/large"
+          }
+        ],
+        "expansion": {
+          "id": "clb",
+          "name": "Pokémon TCG Classic - Blastoise",
+          "series": "Other",
+          "code": "CLB",
+          "total": 34,
+          "printed_total": 34,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/11/16",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/clb-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/clb-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 5,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "527990",
+                "purchase_url": "https://scrydex.com/pokemon/cards/clb-5/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "clb-6",
+        "name": "Magikarp",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Water"
+        ],
+        "hp": "30",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Water"
+            ],
+            "converted_energy_cost": null,
+            "name": "Splash",
+            "text": null,
+            "damage": "10"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Lightning",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "6",
+        "printed_number": "006/034",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Mitsuhiro Arita",
+        "national_pokedex_numbers": [
+          129
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "For no reason, it jumps and splashes about, making it easy for predators like PIDGEOTTO to catch it mid-jump.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/clb-6/small",
+            "medium": "https://images.scrydex.com/pokemon/clb-6/medium",
+            "large": "https://images.scrydex.com/pokemon/clb-6/large"
+          }
+        ],
+        "expansion": {
+          "id": "clb",
+          "name": "Pokémon TCG Classic - Blastoise",
+          "series": "Other",
+          "code": "CLB",
+          "total": 34,
+          "printed_total": 34,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/11/16",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/clb-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/clb-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 6,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "527991",
+                "purchase_url": "https://scrydex.com/pokemon/cards/clb-6/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "clb-7",
+        "name": "Gyarados",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Water"
+        ],
+        "hp": "130",
+        "evolves_from": [
+          "Magikarp"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Water",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": null,
+            "name": "Hydro Splash",
+            "text": null,
+            "damage": "50"
+          },
+          {
+            "cost": [
+              "Water",
+              "Water",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": null,
+            "name": "Hyper Beam",
+            "text": "Discard an Energy from your opponent's Active Pokémon.",
+            "damage": "80"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Lightning",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Fighting",
+            "value": "-20"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 3,
+        "rules": [],
+        "number": "7",
+        "printed_number": "007/034",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Mitsuhiro Arita",
+        "national_pokedex_numbers": [
+          130
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "Once it appears, it goes on a rampage. It remains enraged until it demolishes everything around it.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/clb-7/small",
+            "medium": "https://images.scrydex.com/pokemon/clb-7/medium",
+            "large": "https://images.scrydex.com/pokemon/clb-7/large"
+          }
+        ],
+        "expansion": {
+          "id": "clb",
+          "name": "Pokémon TCG Classic - Blastoise",
+          "series": "Other",
+          "code": "CLB",
+          "total": 34,
+          "printed_total": 34,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/11/16",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/clb-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/clb-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 7,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "527992",
+                "purchase_url": "https://scrydex.com/pokemon/cards/clb-7/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "clb-8",
+        "name": "Lapras",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Water"
+        ],
+        "hp": "90",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": null,
+            "name": "Ice Beam",
+            "text": "Flip a coin. If heads, your opponent's Active Pokémon is now Paralyzed.",
+            "damage": "20"
+          },
+          {
+            "cost": [
+              "Water",
+              "Water"
+            ],
+            "converted_energy_cost": null,
+            "name": "Ice Blade",
+            "text": "This attack does 30 damage to 1 of your opponent's Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+            "damage": null
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Metal",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "8",
+        "printed_number": "008/034",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Suwama Chiaki",
+        "national_pokedex_numbers": [
+          131
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "They have gentle hearts. Because they rarely fight, many have been caught. Their number has dwindled.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/clb-8/small",
+            "medium": "https://images.scrydex.com/pokemon/clb-8/medium",
+            "large": "https://images.scrydex.com/pokemon/clb-8/large"
+          }
+        ],
+        "expansion": {
+          "id": "clb",
+          "name": "Pokémon TCG Classic - Blastoise",
+          "series": "Other",
+          "code": "CLB",
+          "total": 34,
+          "printed_total": 34,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/11/16",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/clb-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/clb-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 8,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "527994",
+                "purchase_url": "https://scrydex.com/pokemon/cards/clb-8/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "clb-9",
+        "name": "Articuno",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Water"
+        ],
+        "hp": "70",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Water",
+              "Water",
+              "Water"
+            ],
+            "converted_energy_cost": null,
+            "name": "Freeze-Dry",
+            "text": "Flip a coin. If heads, your opponent's Active Pokémon is now Paralyzed.",
+            "damage": "30"
+          },
+          {
+            "cost": [
+              "Water",
+              "Water",
+              "Water",
+              "Water"
+            ],
+            "converted_energy_cost": null,
+            "name": "Blizzard",
+            "text": "Flip a coin. If heads, this attack also does 10 damage to each of your opponent's Benched Pokémon. If tails, this attack also does 10 damage to each of your Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+            "damage": "50"
+          }
+        ],
+        "weaknesses": [],
+        "resistances": [
+          {
+            "type": "Fighting",
+            "value": "-30"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "9",
+        "printed_number": "009/034",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Mitsuhiro Arita",
+        "national_pokedex_numbers": [
+          144
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "A legendary bird Pokémon that is said to appear to doomed people who are lost in icy mountains.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/clb-9/small",
+            "medium": "https://images.scrydex.com/pokemon/clb-9/medium",
+            "large": "https://images.scrydex.com/pokemon/clb-9/large"
+          }
+        ],
+        "expansion": {
+          "id": "clb",
+          "name": "Pokémon TCG Classic - Blastoise",
+          "series": "Other",
+          "code": "CLB",
+          "total": 34,
+          "printed_total": 34,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/11/16",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/clb-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/clb-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 9,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "527996",
+                "purchase_url": "https://scrydex.com/pokemon/cards/clb-9/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "clb-10",
+        "name": "Suicune ex",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Water"
+        ],
+        "hp": "220",
+        "evolves_from": [],
+        "abilities": [
+          {
+            "type": "Ability",
+            "name": "Aqua Lift",
+            "text": "If this Pokémon has any Water Energy attached, it has no Retreat Cost."
+          }
+        ],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": null,
+            "name": "Crystal Blast",
+            "text": "This attack does 30 more damage for each Water Energy attached to this Pokémon.",
+            "damage": "60+"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Lightning",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "10",
+        "printed_number": "010/034",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "PLANETA Hiiragi",
+        "national_pokedex_numbers": [
+          245
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/clb-10/small",
+            "medium": "https://images.scrydex.com/pokemon/clb-10/medium",
+            "large": "https://images.scrydex.com/pokemon/clb-10/large"
+          }
+        ],
+        "expansion": {
+          "id": "clb",
+          "name": "Pokémon TCG Classic - Blastoise",
+          "series": "Other",
+          "code": "CLB",
+          "total": 34,
+          "printed_total": 34,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/11/16",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/clb-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/clb-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 10,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "527998",
+                "purchase_url": "https://scrydex.com/pokemon/cards/clb-10/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "clb-11",
+        "name": "Drowzee",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Psychic"
+        ],
+        "hp": "70",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Psychic"
+            ],
+            "converted_energy_cost": null,
+            "name": "Psychic Boom",
+            "text": "This attack does 10 damage for each Energy attached to your opponent's Active Pokémon.",
+            "damage": "10×"
+          },
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": null,
+            "name": "Headbutt",
+            "text": null,
+            "damage": "20"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Psychic",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "11",
+        "printed_number": "011/034",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Suwama Chiaki",
+        "national_pokedex_numbers": [
+          96
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "It finds really fun dreams tasty. When it makes friends with people, it may show them the most delicious dreams it's ever eaten.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/clb-11/small",
+            "medium": "https://images.scrydex.com/pokemon/clb-11/medium",
+            "large": "https://images.scrydex.com/pokemon/clb-11/large"
+          }
+        ],
+        "expansion": {
+          "id": "clb",
+          "name": "Pokémon TCG Classic - Blastoise",
+          "series": "Other",
+          "code": "CLB",
+          "total": 34,
+          "printed_total": 34,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/11/16",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/clb-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/clb-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 11,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "527999",
+                "purchase_url": "https://scrydex.com/pokemon/cards/clb-11/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "clb-12",
+        "name": "Hypno",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Psychic"
+        ],
+        "hp": "110",
+        "evolves_from": [
+          "Drowzee"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": null,
+            "name": "Meditate",
+            "text": "This attack does 10 more damage for each damage counter on your opponent's Active Pokémon.",
+            "damage": "20+"
+          },
+          {
+            "cost": [
+              "Psychic",
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": null,
+            "name": "Hypnoblast",
+            "text": "Your opponent's Active Pokémon is now Asleep.",
+            "damage": "70"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Psychic",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "12",
+        "printed_number": "012/034",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "OOYAMA",
+        "national_pokedex_numbers": [
+          97
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "As a matter of course, it makes anyone it meets fall asleep and has a taste of their dreams. Anyone having a good dream, it carries off.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/clb-12/small",
+            "medium": "https://images.scrydex.com/pokemon/clb-12/medium",
+            "large": "https://images.scrydex.com/pokemon/clb-12/large"
+          }
+        ],
+        "expansion": {
+          "id": "clb",
+          "name": "Pokémon TCG Classic - Blastoise",
+          "series": "Other",
+          "code": "CLB",
+          "total": 34,
+          "printed_total": 34,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/11/16",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/clb-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/clb-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 12,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "528000",
+                "purchase_url": "https://scrydex.com/pokemon/cards/clb-12/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "clb-13",
+        "name": "Mr. Mime",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Psychic"
+        ],
+        "hp": "50",
+        "evolves_from": [],
+        "abilities": [
+          {
+            "type": "Pokémon Power",
+            "name": "Dampening Shield",
+            "text": "As long as this Pokémon is on your Bench, Pokémon in play (both yours and your opponent's) have no Weakness or Resistance."
+          }
+        ],
+        "attacks": [
+          {
+            "cost": [
+              "Psychic",
+              "Colorless"
+            ],
+            "converted_energy_cost": null,
+            "name": "Juggling",
+            "text": "Flip 4 coins. This attack does 10 damage for each heads.",
+            "damage": "10×"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Psychic",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "13",
+        "printed_number": "013/034",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Kasumi Matsuda",
+        "national_pokedex_numbers": [
+          122
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "If interrupted while miming, it will slap around the enemy with its broad hands.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/clb-13/small",
+            "medium": "https://images.scrydex.com/pokemon/clb-13/medium",
+            "large": "https://images.scrydex.com/pokemon/clb-13/large"
+          }
+        ],
+        "expansion": {
+          "id": "clb",
+          "name": "Pokémon TCG Classic - Blastoise",
+          "series": "Other",
+          "code": "CLB",
+          "total": 34,
+          "printed_total": 34,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/11/16",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/clb-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/clb-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 13,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "528184",
+                "purchase_url": "https://scrydex.com/pokemon/cards/clb-13/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "clb-14",
+        "name": "Mewtwo",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Psychic"
+        ],
+        "hp": "130",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": null,
+            "name": "Psychic",
+            "text": "This attack does 20 more damage for each Energy attached to your opponent's Active Pokémon.",
+            "damage": "20+"
+          },
+          {
+            "cost": [
+              "Psychic",
+              "Psychic"
+            ],
+            "converted_energy_cost": null,
+            "name": "Barrier",
+            "text": "During your opponent's next turn, prevent all damage from and effects of attacks done to this Pokémon. If 1 of your Pokémon used Barrier during your last turn, this attack can't be used.",
+            "damage": null
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Psychic",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "14",
+        "printed_number": "014/034",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Ken Sugimori",
+        "national_pokedex_numbers": [
+          150
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "A Pokémon whose genetic code was repeatedly recombined for research. It turned vicious as a result.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/clb-14/small",
+            "medium": "https://images.scrydex.com/pokemon/clb-14/medium",
+            "large": "https://images.scrydex.com/pokemon/clb-14/large"
+          }
+        ],
+        "expansion": {
+          "id": "clb",
+          "name": "Pokémon TCG Classic - Blastoise",
+          "series": "Other",
+          "code": "CLB",
+          "total": 34,
+          "printed_total": 34,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/11/16",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/clb-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/clb-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 14,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "528002",
+                "purchase_url": "https://scrydex.com/pokemon/cards/clb-14/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "clb-15",
+        "name": "Lt. Surge's Rattata",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Colorless"
+        ],
+        "hp": "40",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": null,
+            "name": "Focus Energy",
+            "text": "During your next turn, this Pokémon's Gnaw attack does 20 more damage (before applying Weakness and Resistance).",
+            "damage": null
+          },
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": null,
+            "name": "Gnaw",
+            "text": null,
+            "damage": "20"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Psychic",
+            "value": "-30"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "15",
+        "printed_number": "015/034",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Ken Sugimori",
+        "national_pokedex_numbers": [
+          19
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/clb-15/small",
+            "medium": "https://images.scrydex.com/pokemon/clb-15/medium",
+            "large": "https://images.scrydex.com/pokemon/clb-15/large"
+          }
+        ],
+        "expansion": {
+          "id": "clb",
+          "name": "Pokémon TCG Classic - Blastoise",
+          "series": "Other",
+          "code": "CLB",
+          "total": 34,
+          "printed_total": 34,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/11/16",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/clb-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/clb-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 15,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "528003",
+                "purchase_url": "https://scrydex.com/pokemon/cards/clb-15/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "clb-16",
+        "name": "Lt. Surge's Raticate",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Stage 1"
+        ],
+        "types": [
+          "Colorless"
+        ],
+        "hp": "70",
+        "evolves_from": [
+          "Lt. Surge's Rattata"
+        ],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": null,
+            "name": "Super Fang",
+            "text": "Put damage counters on your opponent's Active Pokémon until its remaining HP is halved, rounded down. (If your opponent's Active Pokémon has 30 HP remaining, put 2 damage counters on it.)",
+            "damage": null
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [
+          {
+            "type": "Psychic",
+            "value": "-30"
+          }
+        ],
+        "retreat_cost": [
+          "Colorless"
+        ],
+        "converted_retreat_cost": 1,
+        "rules": [],
+        "number": "16",
+        "printed_number": "016/034",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Ken Sugimori",
+        "national_pokedex_numbers": [
+          20
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/clb-16/small",
+            "medium": "https://images.scrydex.com/pokemon/clb-16/medium",
+            "large": "https://images.scrydex.com/pokemon/clb-16/large"
+          }
+        ],
+        "expansion": {
+          "id": "clb",
+          "name": "Pokémon TCG Classic - Blastoise",
+          "series": "Other",
+          "code": "CLB",
+          "total": 34,
+          "printed_total": 34,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/11/16",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/clb-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/clb-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 16,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "528004",
+                "purchase_url": "https://scrydex.com/pokemon/cards/clb-16/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "clb-17",
+        "name": "Kangaskhan",
+        "supertype": "Pokémon",
+        "subtypes": [
+          "Basic"
+        ],
+        "types": [
+          "Colorless"
+        ],
+        "hp": "100",
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [
+          {
+            "cost": [
+              "Colorless"
+            ],
+            "converted_energy_cost": null,
+            "name": "Call for Family",
+            "text": "Search your deck for up to 2 Basic Pokémon and put them onto your Bench. Then, shuffle your deck.",
+            "damage": null
+          },
+          {
+            "cost": [
+              "Colorless",
+              "Colorless"
+            ],
+            "converted_energy_cost": null,
+            "name": "Comet Punch",
+            "text": "Flip 4 coins. This attack does 20 damage for each heads.",
+            "damage": "20×"
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "Fighting",
+            "value": "×2"
+          }
+        ],
+        "resistances": [],
+        "retreat_cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "converted_retreat_cost": 2,
+        "rules": [],
+        "number": "17",
+        "printed_number": "017/034",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Kouki Saitou",
+        "national_pokedex_numbers": [
+          115
+        ],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Legal"
+          }
+        ],
+        "flavor_text": "It raises its offspring in its belly pouch. It lets the baby out to play only when it feels safe.",
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/clb-17/small",
+            "medium": "https://images.scrydex.com/pokemon/clb-17/medium",
+            "large": "https://images.scrydex.com/pokemon/clb-17/large"
+          }
+        ],
+        "expansion": {
+          "id": "clb",
+          "name": "Pokémon TCG Classic - Blastoise",
+          "series": "Other",
+          "code": "CLB",
+          "total": 34,
+          "printed_total": 34,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/11/16",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/clb-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/clb-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 17,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "528005",
+                "purchase_url": "https://scrydex.com/pokemon/cards/clb-17/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "clb-18",
+        "name": "Bill",
+        "supertype": "Trainer",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": 0,
+        "rules": [
+          "Draw 2 cards."
+        ],
+        "number": "18",
+        "printed_number": "018/034",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Ken Sugimori",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/clb-18/small",
+            "medium": "https://images.scrydex.com/pokemon/clb-18/medium",
+            "large": "https://images.scrydex.com/pokemon/clb-18/large"
+          }
+        ],
+        "expansion": {
+          "id": "clb",
+          "name": "Pokémon TCG Classic - Blastoise",
+          "series": "Other",
+          "code": "CLB",
+          "total": 34,
+          "printed_total": 34,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/11/16",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/clb-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/clb-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 18,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "528014",
+                "purchase_url": "https://scrydex.com/pokemon/cards/clb-18/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "clb-19",
+        "name": "Boss's Orders",
+        "supertype": "Trainer",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": 0,
+        "rules": [
+          "Switch in 1 of your opponent's Benched Pokémon to the Active Spot."
+        ],
+        "number": "19",
+        "printed_number": "019/034",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "nagimiso",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/clb-19/small",
+            "medium": "https://images.scrydex.com/pokemon/clb-19/medium",
+            "large": "https://images.scrydex.com/pokemon/clb-19/large"
+          }
+        ],
+        "expansion": {
+          "id": "clb",
+          "name": "Pokémon TCG Classic - Blastoise",
+          "series": "Other",
+          "code": "CLB",
+          "total": 34,
+          "printed_total": 34,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/11/16",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/clb-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/clb-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 19,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "528015",
+                "purchase_url": "https://scrydex.com/pokemon/cards/clb-19/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "clb-20",
+        "name": "Computer Search",
+        "supertype": "Trainer",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": 0,
+        "rules": [
+          "You can use this card only if you discard 2 other cards from your hand.",
+          "Search your deck for a card and put it into your hand. Then, shuffle your deck."
+        ],
+        "number": "20",
+        "printed_number": "020/034",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Keiji Kinebuchi",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/clb-20/small",
+            "medium": "https://images.scrydex.com/pokemon/clb-20/medium",
+            "large": "https://images.scrydex.com/pokemon/clb-20/large"
+          }
+        ],
+        "expansion": {
+          "id": "clb",
+          "name": "Pokémon TCG Classic - Blastoise",
+          "series": "Other",
+          "code": "CLB",
+          "total": 34,
+          "printed_total": 34,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/11/16",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/clb-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/clb-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 20,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "528016",
+                "purchase_url": "https://scrydex.com/pokemon/cards/clb-20/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "clb-21",
+        "name": "Drops in the Ocean",
+        "supertype": "Trainer",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": 0,
+        "rules": [
+          "The attacks used by the Blastoise this card is attached to do 100 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance)."
+        ],
+        "number": "21",
+        "printed_number": "021/034",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Toyste Beach",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/clb-21/small",
+            "medium": "https://images.scrydex.com/pokemon/clb-21/medium",
+            "large": "https://images.scrydex.com/pokemon/clb-21/large"
+          }
+        ],
+        "expansion": {
+          "id": "clb",
+          "name": "Pokémon TCG Classic - Blastoise",
+          "series": "Other",
+          "code": "CLB",
+          "total": 34,
+          "printed_total": 34,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/11/16",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/clb-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/clb-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 21,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "528026",
+                "purchase_url": "https://scrydex.com/pokemon/cards/clb-21/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "clb-22",
+        "name": "Fisherman",
+        "supertype": "Trainer",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": 0,
+        "rules": [
+          "Put up to 4 Basic Energy cards from your discard pile into your hand."
+        ],
+        "number": "22",
+        "printed_number": "022/034",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Hitoshi Ariga",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/clb-22/small",
+            "medium": "https://images.scrydex.com/pokemon/clb-22/medium",
+            "large": "https://images.scrydex.com/pokemon/clb-22/large"
+          }
+        ],
+        "expansion": {
+          "id": "clb",
+          "name": "Pokémon TCG Classic - Blastoise",
+          "series": "Other",
+          "code": "CLB",
+          "total": 34,
+          "printed_total": 34,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/11/16",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/clb-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/clb-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 22,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "528027",
+                "purchase_url": "https://scrydex.com/pokemon/cards/clb-22/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "clb-23",
+        "name": "Poké Ball",
+        "supertype": "Trainer",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": 0,
+        "rules": [
+          "Flip a coin. If heads, search your deck for a Pokémon, reveal it, and put it into your hand. Then, shuffle your deck."
+        ],
+        "number": "23",
+        "printed_number": "023/034",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Ryo Ueda",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/clb-23/small",
+            "medium": "https://images.scrydex.com/pokemon/clb-23/medium",
+            "large": "https://images.scrydex.com/pokemon/clb-23/large"
+          }
+        ],
+        "expansion": {
+          "id": "clb",
+          "name": "Pokémon TCG Classic - Blastoise",
+          "series": "Other",
+          "code": "CLB",
+          "total": 34,
+          "printed_total": 34,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/11/16",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/clb-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/clb-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 23,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "528018",
+                "purchase_url": "https://scrydex.com/pokemon/cards/clb-23/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "clb-24",
+        "name": "Pokémon Fan Club",
+        "supertype": "Trainer",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": 0,
+        "rules": [
+          "Search your deck for up to 2 Basic Pokémon, reveal them, and put them into your hand. Then, shuffle your deck."
+        ],
+        "number": "24",
+        "printed_number": "024/034",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Sanosuke Sakuma",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/clb-24/small",
+            "medium": "https://images.scrydex.com/pokemon/clb-24/medium",
+            "large": "https://images.scrydex.com/pokemon/clb-24/large"
+          }
+        ],
+        "expansion": {
+          "id": "clb",
+          "name": "Pokémon TCG Classic - Blastoise",
+          "series": "Other",
+          "code": "CLB",
+          "total": 34,
+          "printed_total": 34,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/11/16",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/clb-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/clb-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 24,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "528019",
+                "purchase_url": "https://scrydex.com/pokemon/cards/clb-24/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "clb-25",
+        "name": "Professor Oak",
+        "supertype": "Trainer",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": 0,
+        "rules": [
+          "Discard your hand and draw 7 cards."
+        ],
+        "number": "25",
+        "printed_number": "025/034",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Ken Sugimori",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/clb-25/small",
+            "medium": "https://images.scrydex.com/pokemon/clb-25/medium",
+            "large": "https://images.scrydex.com/pokemon/clb-25/large"
+          }
+        ],
+        "expansion": {
+          "id": "clb",
+          "name": "Pokémon TCG Classic - Blastoise",
+          "series": "Other",
+          "code": "CLB",
+          "total": 34,
+          "printed_total": 34,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/11/16",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/clb-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/clb-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 25,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "528020",
+                "purchase_url": "https://scrydex.com/pokemon/cards/clb-25/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "clb-26",
+        "name": "Rare Candy",
+        "supertype": "Trainer",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": 0,
+        "rules": [
+          "Choose 1 of your Basic Pokémon in play. If you have a Stage 2 card in your hand that evolves from that Pokémon, put that card onto the Basic Pokémon to evolve it, skipping the Stage 1. You can't use this card during your first turn or on a Basic Pokémon that was put into play this turn."
+        ],
+        "number": "26",
+        "printed_number": "026/034",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Toyste Beach",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/clb-26/small",
+            "medium": "https://images.scrydex.com/pokemon/clb-26/medium",
+            "large": "https://images.scrydex.com/pokemon/clb-26/large"
+          }
+        ],
+        "expansion": {
+          "id": "clb",
+          "name": "Pokémon TCG Classic - Blastoise",
+          "series": "Other",
+          "code": "CLB",
+          "total": 34,
+          "printed_total": 34,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/11/16",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/clb-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/clb-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 26,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "528021",
+                "purchase_url": "https://scrydex.com/pokemon/cards/clb-26/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "clb-27",
+        "name": "Rocket's Admin",
+        "supertype": "Trainer",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": 0,
+        "rules": [
+          "Each player shuffles their hand into their deck. Then, each player draws a card for each of their remaining Prize cards."
+        ],
+        "number": "27",
+        "printed_number": "027/034",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Ken Sugimori",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/clb-27/small",
+            "medium": "https://images.scrydex.com/pokemon/clb-27/medium",
+            "large": "https://images.scrydex.com/pokemon/clb-27/large"
+          }
+        ],
+        "expansion": {
+          "id": "clb",
+          "name": "Pokémon TCG Classic - Blastoise",
+          "series": "Other",
+          "code": "CLB",
+          "total": 34,
+          "printed_total": 34,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/11/16",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/clb-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/clb-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 27,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "528022",
+                "purchase_url": "https://scrydex.com/pokemon/cards/clb-27/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "clb-28",
+        "name": "Super Rod",
+        "supertype": "Trainer",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": 0,
+        "rules": [
+          "Shuffle up to 3 in any combination of Pokémon and Basic Energy cards from your discard pile into your deck."
+        ],
+        "number": "28",
+        "printed_number": "028/034",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Toyste Beach",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/clb-28/small",
+            "medium": "https://images.scrydex.com/pokemon/clb-28/medium",
+            "large": "https://images.scrydex.com/pokemon/clb-28/large"
+          }
+        ],
+        "expansion": {
+          "id": "clb",
+          "name": "Pokémon TCG Classic - Blastoise",
+          "series": "Other",
+          "code": "CLB",
+          "total": 34,
+          "printed_total": 34,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/11/16",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/clb-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/clb-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 28,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "528023",
+                "purchase_url": "https://scrydex.com/pokemon/cards/clb-28/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "clb-29",
+        "name": "Switch",
+        "supertype": "Trainer",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": 0,
+        "rules": [
+          "Switch your Active Pokémon with 1 of your Benched Pokémon."
+        ],
+        "number": "29",
+        "printed_number": "029/034",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Studio Bora Inc.",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/clb-29/small",
+            "medium": "https://images.scrydex.com/pokemon/clb-29/medium",
+            "large": "https://images.scrydex.com/pokemon/clb-29/large"
+          }
+        ],
+        "expansion": {
+          "id": "clb",
+          "name": "Pokémon TCG Classic - Blastoise",
+          "series": "Other",
+          "code": "CLB",
+          "total": 34,
+          "printed_total": 34,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/11/16",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/clb-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/clb-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 29,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "528024",
+                "purchase_url": "https://scrydex.com/pokemon/cards/clb-29/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "clb-30",
+        "name": "Ultra Ball",
+        "supertype": "Trainer",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": 0,
+        "rules": [
+          "You can use this card only if you discard 2 other cards from your hand.",
+          "Search your deck for a Pokémon, reveal it, and put it into your hand. Then, shuffle your deck."
+        ],
+        "number": "30",
+        "printed_number": "030/034",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "sadaji",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/clb-30/small",
+            "medium": "https://images.scrydex.com/pokemon/clb-30/medium",
+            "large": "https://images.scrydex.com/pokemon/clb-30/large"
+          }
+        ],
+        "expansion": {
+          "id": "clb",
+          "name": "Pokémon TCG Classic - Blastoise",
+          "series": "Other",
+          "code": "CLB",
+          "total": 34,
+          "printed_total": 34,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/11/16",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/clb-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/clb-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 30,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "528025",
+                "purchase_url": "https://scrydex.com/pokemon/cards/clb-30/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "clb-31",
+        "name": "VS Seeker",
+        "supertype": "Trainer",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": 0,
+        "rules": [
+          "Put a Supporter card from your discard pile into your hand."
+        ],
+        "number": "31",
+        "printed_number": "031/034",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "5ban Graphics",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/clb-31/small",
+            "medium": "https://images.scrydex.com/pokemon/clb-31/medium",
+            "large": "https://images.scrydex.com/pokemon/clb-31/large"
+          }
+        ],
+        "expansion": {
+          "id": "clb",
+          "name": "Pokémon TCG Classic - Blastoise",
+          "series": "Other",
+          "code": "CLB",
+          "total": 34,
+          "printed_total": 34,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/11/16",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/clb-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/clb-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 31,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "528200",
+                "purchase_url": "https://scrydex.com/pokemon/cards/clb-31/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "clb-32",
+        "name": "Double Colorless Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": 0,
+        "rules": [
+          "As long as this card is attached to a Pokémon, it provides 2 Colorless Energy."
+        ],
+        "number": "32",
+        "printed_number": "032/034",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Keiji Kinebuchi",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/clb-32/small",
+            "medium": "https://images.scrydex.com/pokemon/clb-32/medium",
+            "large": "https://images.scrydex.com/pokemon/clb-32/large"
+          }
+        ],
+        "expansion": {
+          "id": "clb",
+          "name": "Pokémon TCG Classic - Blastoise",
+          "series": "Other",
+          "code": "CLB",
+          "total": 34,
+          "printed_total": 34,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/11/16",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/clb-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/clb-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 32,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "528017",
+                "purchase_url": "https://scrydex.com/pokemon/cards/clb-32/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "clb-33",
+        "name": "Basic Water Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": 0,
+        "rules": [],
+        "number": "33",
+        "printed_number": "033/034",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Keiji Kinebuchi",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/clb-33/small",
+            "medium": "https://images.scrydex.com/pokemon/clb-33/medium",
+            "large": "https://images.scrydex.com/pokemon/clb-33/large"
+          }
+        ],
+        "expansion": {
+          "id": "clb",
+          "name": "Pokémon TCG Classic - Blastoise",
+          "series": "Other",
+          "code": "CLB",
+          "total": 34,
+          "printed_total": 34,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/11/16",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/clb-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/clb-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 33,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "528201",
+                "purchase_url": "https://scrydex.com/pokemon/cards/clb-33/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      },
+      {
+        "id": "clb-34",
+        "name": "Basic Psychic Energy",
+        "supertype": "Energy",
+        "subtypes": [],
+        "types": [],
+        "hp": null,
+        "evolves_from": [],
+        "abilities": [],
+        "attacks": [],
+        "weaknesses": [],
+        "resistances": [],
+        "retreat_cost": [],
+        "converted_retreat_cost": 0,
+        "rules": [],
+        "number": "34",
+        "printed_number": "034/034",
+        "additional_numbers": [],
+        "rarity": null,
+        "rarity_code": null,
+        "artist": "Keiji Kinebuchi",
+        "national_pokedex_numbers": [],
+        "regulation_mark": null,
+        "legalities": [
+          {
+            "format": "Standard",
+            "status": "Not Legal"
+          },
+          {
+            "format": "Unlimited",
+            "status": "Legal"
+          },
+          {
+            "format": "Expanded",
+            "status": "Legal"
+          },
+          {
+            "format": "Gym Leader Challenge",
+            "status": "Not Legal"
+          }
+        ],
+        "flavor_text": null,
+        "images": [
+          {
+            "type": "front",
+            "small": "https://images.scrydex.com/pokemon/clb-34/small",
+            "medium": "https://images.scrydex.com/pokemon/clb-34/medium",
+            "large": "https://images.scrydex.com/pokemon/clb-34/large"
+          }
+        ],
+        "expansion": {
+          "id": "clb",
+          "name": "Pokémon TCG Classic - Blastoise",
+          "series": "Other",
+          "code": "CLB",
+          "total": 34,
+          "printed_total": 34,
+          "language": "English",
+          "language_code": "EN",
+          "release_date": "2023/11/16",
+          "is_online_only": false,
+          "logo": "https://images.scrydex.com/pokemon/clb-logo/logo",
+          "symbol": "https://images.scrydex.com/pokemon/clb-symbol/symbol"
+        },
+        "language": "English",
+        "language_code": "EN",
+        "expansion_sort_order": 34,
+        "variants": [
+          {
+            "name": "holofoil",
+            "images": [],
+            "marketplaces": [
+              {
+                "name": "tcgplayer",
+                "product_id": "528203",
+                "purchase_url": "https://scrydex.com/pokemon/cards/clb-34/purchase?type=tcgplayer&variant=holofoil"
+              }
+            ],
+            "prices": []
+          }
+        ]
+      }
+    ],
+    "page": 1,
+    "page_size": 100,
+    "count": 34,
+    "total_count": 34
+  }
+}

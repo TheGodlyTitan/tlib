@@ -1,0 +1,7 @@
+{
+  "server_id": "srv_001",
+  "difficulty": "hard",
+  "pvp": true,
+  "view_distance": 10,
+  "allow_flight": false
+}
