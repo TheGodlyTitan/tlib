@@ -5,7 +5,7 @@ from .mount import Mount
 
 if TYPE_CHECKING:
     from collections.abc import Callable
-    from endpoint.runtime import BaseComponent
+    from endpoint.components import BaseComponent
 
 
 __all__ = (

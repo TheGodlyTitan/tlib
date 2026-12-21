@@ -5,7 +5,7 @@ from endpoint.errors import DefinitionError
 from endpoint.messages import PathTemplate
 from endpoint.binding import type_hints
 from endpoint.clients import BaseClient
-from endpoint.runtime import (
+from endpoint.components import (
     BaseComponent,
     Declaration,
 )

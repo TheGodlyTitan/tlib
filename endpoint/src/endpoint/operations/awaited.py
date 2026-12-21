@@ -4,7 +4,7 @@ from functools import update_wrapper
 
 from endpoint.errors import DefinitionError
 from endpoint.engine import run_async
-from endpoint.runtime import SyncComponent
+from endpoint.components import SyncComponent
 
 from .results import process_response
 from .base import BaseOperation
@@ -13,7 +13,7 @@ if TYPE_CHECKING:
     from collections.abc import Coroutine, Callable
     from typing import Any
     from endpoint.engine import Reply
-    from endpoint.runtime import AsyncComponent
+    from endpoint.components import AsyncComponent
 
 
 __all__ = (

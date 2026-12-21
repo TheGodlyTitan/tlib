@@ -11,7 +11,7 @@ from endpoint.binding import (
     plan_binding,
     type_hints,
 )
-from endpoint.runtime import (
+from endpoint.components import (
     AsyncComponent,
     Declaration,
 )
@@ -27,7 +27,7 @@ if TYPE_CHECKING:
         Runtime,
         Call,
     )
-    from endpoint.runtime import BaseComponent
+    from endpoint.components import BaseComponent
 
 
 __all__ = (

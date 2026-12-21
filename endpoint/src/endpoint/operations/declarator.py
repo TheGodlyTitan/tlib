@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING, Concatenate, Protocol, overload
 if TYPE_CHECKING:
     from collections.abc import Coroutine, Callable
     from typing import Any
-    from endpoint.runtime import AsyncComponent
+    from endpoint.components import AsyncComponent
     from .awaited import AsyncOperation
 
 

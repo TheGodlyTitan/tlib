@@ -9,7 +9,7 @@ if TYPE_CHECKING:
     from typing import Any
     from endpoint.errors import ErrorRule
     from endpoint.messages import OpMethod
-    from endpoint.runtime import SyncComponent
+    from endpoint.components import SyncComponent
     from .declarator import AsyncDeclarator
 
 

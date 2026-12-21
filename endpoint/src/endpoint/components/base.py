@@ -1,64 +1,28 @@
-"""Holds what a declaration needs at call time, and the two mode bases.
-
-A declaration -- a `Namespace`, a `Resource`, an operation -- carries no
-transport and no credentials. It is mounted onto a client, and the client
-hands it a `Runtime`: the one object every call reads to find out where
-to send a request and how to decode the answer.
-
-Mounting is what makes the same declaration reusable. Binding is what
-makes it concrete: `bills.bind(congress=119)` returns a copy holding that
-value, makes no request, and leaves the original untouched.
-"""
 from __future__ import annotations
-from typing import TYPE_CHECKING, ClassVar, cast
-from dataclasses import replace
+from typing import TYPE_CHECKING, ClassVar
 
-from .errors import (
+from endpoint.errors import (
     ConfigurationError,
     DefinitionError,
 )
-from .messages import (
+from endpoint.messages import (
     encode_segment,
     PathTemplate,
     check_fixed,
-    JSON_MEDIA,
 )
-from .engine import (
-    decode_result,
-    direct_call,
-    run_async,
-    run_sync,
-)
+
+from .declaration import Declaration
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
     from typing import Any
-    from .errors import ErrorRule
-    from .messages import RequestOptions
-    from .engine import Runtime
+    from endpoint.errors import ErrorRule
+    from endpoint.engine import Runtime
 
 
 __all__ = (
-    "AsyncComponent",
     "BaseComponent",
-    "SyncComponent",
-    "Declaration",
 )
-
-
-class Declaration:
-    """Something declared on a component that may name path parameters."""
-
-    def placeholders(self, seen: frozenset[type]) -> frozenset[str]:
-        """Return every path parameter reachable through this one.
-
-        Parameters
-        ----------
-        seen
-            Component classes already being read, so one that mounts
-            itself does not recurse.
-        """
-        raise NotImplementedError
 
 
 class BaseComponent:
@@ -284,107 +248,3 @@ class BaseComponent:
     def __repr__(self) -> str:
         state = "ready" if self.is_ready else f"unbound={sorted(self.unbound)}"
         return f"<{type(self).__name__} {self.prefix.template} {state}>"
-
-
-class SyncComponent(BaseComponent):
-    """A component whose operations block until a response arrives."""
-
-    def request[T](
-        self,
-        method:      str,
-        path:        str,
-        response:    type[T],
-        path_params: Mapping[str, object] | None = None,
-        params:      Mapping[str, object] | None = None,
-        headers:     Mapping[str, str] | None    = None,
-        body:        object                      = None,
-        media_type:  str                         = JSON_MEDIA,
-        options:     RequestOptions | None       = None,
-    ) -> T:
-        """Send one request no operation declares, beneath this component.
-
-        For a call decided at run time, or an endpoint not yet declared.
-        It gets the same credentials, retries, error map and codecs a
-        declared operation does.
-
-        Parameters
-        ----------
-        path
-            Relative to this component, with ``{placeholders}``.
-        response
-            What to decode the body into, as a return annotation would
-            name it.
-        path_params
-            Values for placeholders `bind` has not filled.
-        params
-            Query parameters. A `None` value is omitted.
-
-        Examples
-        --------
-        .. code-block:: python
-
-            self.request("GET", "/{id}", Item, {"id": 1})
-        """
-        runtime = self.require_runtime()
-        url     = self.url_for(path, path_params or {})
-        host    = self.declared_host()
-        scoped  = runtime if host is None else replace(runtime, base_url=host)
-        call    = direct_call(
-            scoped, method, url, response, params, headers, body, media_type,
-            options, self.sends_auth(),
-        )
-        reply  = run_sync(scoped, call)
-        errors = self.merged_errors()
-        return cast("T", decode_result(scoped, reply, response, errors))
-
-
-class AsyncComponent(BaseComponent):
-    """A component whose operations are awaited."""
-
-    async def request[T](
-        self,
-        method:      str,
-        path:        str,
-        response:    type[T],
-        path_params: Mapping[str, object] | None = None,
-        params:      Mapping[str, object] | None = None,
-        headers:     Mapping[str, str] | None    = None,
-        body:        object                      = None,
-        media_type:  str                         = JSON_MEDIA,
-        options:     RequestOptions | None       = None,
-    ) -> T:
-        """Send one request no operation declares, beneath this component.
-
-        For a call decided at run time, or an endpoint not yet declared.
-        It gets the same credentials, retries, error map and codecs a
-        declared operation does.
-
-        Parameters
-        ----------
-        path
-            Relative to this component, with ``{placeholders}``.
-        response
-            What to decode the body into, as a return annotation would
-            name it.
-        path_params
-            Values for placeholders `bind` has not filled.
-        params
-            Query parameters. A `None` value is omitted.
-
-        Examples
-        --------
-        .. code-block:: python
-
-            await self.request("GET", "/{id}", Item, {"id": 1})
-        """
-        runtime = self.require_runtime()
-        url     = self.url_for(path, path_params or {})
-        host    = self.declared_host()
-        scoped  = runtime if host is None else replace(runtime, base_url=host)
-        call    = direct_call(
-            scoped, method, url, response, params, headers, body, media_type,
-            options, self.sends_auth(),
-        )
-        reply  = await run_async(scoped, call)
-        errors = self.merged_errors()
-        return cast("T", decode_result(scoped, reply, response, errors))
