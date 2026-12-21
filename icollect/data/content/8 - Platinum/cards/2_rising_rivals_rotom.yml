@@ -1,0 +1,86 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# Expansion: Rising Rivals - Rotom (pl2)
+# Series:    Platinum (tcg_pl)
+#
+# Standard Prints
+# - Reverse Holo
+#
+# Special Prints
+# - 
+#
+# Data Sources
+# - bulbapedia.bulbagarden.net
+#
+# Missing Data
+#
+# ──────────────────────────────────────────────────────────────────────────────
+
+- id:        pl2-RT1
+  name:      Fan Rotom
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [479]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Motofumi Fujiwara
+  image_url: https://images.pokemontcg.io/pl2/RT1_hires.png
+  prints:    []
+
+- id:        pl2-RT2
+  name:      Frost Rotom
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [479]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Hironobu Yoshida
+  image_url: https://images.pokemontcg.io/pl2/RT2_hires.png
+  prints:    []
+
+- id:        pl2-RT3
+  name:      Heat Rotom
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [479]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Lee HyunJung
+  image_url: https://images.pokemontcg.io/pl2/RT3_hires.png
+  prints:    []
+
+- id:        pl2-RT4
+  name:      Mow Rotom
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [479]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Yusuke Ohmura
+  image_url: https://images.pokemontcg.io/pl2/RT4_hires.png
+  prints:    []
+
+- id:        pl2-RT5
+  name:      Wash Rotom
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [479]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Hiroki Fuchino
+  image_url: https://images.pokemontcg.io/pl2/RT5_hires.png
+  prints:    []
+
+- id:        pl2-RT6
+  name:      Charon's Choice
+  supertype: trainer
+  subtypes:  [Supporter]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/pl2/RT6_hires.png
+  prints:    []

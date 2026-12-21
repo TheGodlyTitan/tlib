@@ -1,0 +1,1007 @@
+# ────────────────────────────────────────────────────────────────────────────── 
+# Expansion: Fossil (base2)
+# Series:    Original (tcg_base)
+#
+# Drawable Prints 
+# - 1st Edition 
+# - 1999-2000
+#
+# Locked Prints
+# - Prerelease
+# - Stain Error
+# - Holo Error
+# - Cigar Error
+# - Cosmos Holo
+# - Corrected
+# - W Stamp
+# - Error
+#
+# Data Sources
+# - PriceCharting.com
+#
+# ────────────────────────────────────────────────────────────────────────────── 
+
+- id:        base3-1
+  name:      Aerodactyl
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [142]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Kagemaru Himeno
+  image_url: https://images.pokemontcg.io/base3/1_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+  - variant: Prerelease
+    chance:  0.0
+    flags:   [promo]
+
+- id:        base3-2
+  name:      Articuno
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [144]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/base3/2_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-3
+  name:      Ditto
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [132]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base3/3_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-4
+  name:      Dragonite
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [149]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Kagemaru Himeno
+  image_url: https://images.pokemontcg.io/base3/4_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-5
+  name:      Gengar
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [94]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base3/5_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-6
+  name:      Haunter
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [93]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/base3/6_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+  - variant: Stain Error
+    chance:  0.0
+    flags:   [error]
+  - variant: Holo Error
+    chance:  0.0
+    flags:   [error]
+  - variant: Cigar Error
+    chance:  0.0
+    flags:   [error]
+
+- id:        base3-7
+  name:      Hitmonlee
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [106]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/base3/7_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-8
+  name:      Hypno
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [97]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/base3/8_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-9
+  name:      Kabutops
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [141]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/base3/9_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-10
+  name:      Lapras
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [131]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/base3/10_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-11
+  name:      Magneton
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [82]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/base3/11_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-12
+  name:      Moltres
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [146]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/base3/12_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-13
+  name:      Muk
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [89]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/base3/13_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-14
+  name:      Raichu
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [26]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/base3/14_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-15
+  name:      Zapdos
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [145]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/base3/15_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+  - variant: Cosmos Holo
+    chance:  0.0
+    flags:   [promo]
+  - variant: Corrected
+    chance:  0.0
+
+- id:        base3-16
+  name:      Aerodactyl
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [142]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Kagemaru Himeno
+  image_url: https://images.pokemontcg.io/base3/16_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-17
+  name:      Articuno
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [144]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/base3/17_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-18
+  name:      Ditto
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [132]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base3/18_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-19
+  name:      Dragonite
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [149]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Kagemaru Himeno
+  image_url: https://images.pokemontcg.io/base3/19_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-20
+  name:      Gengar
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [94]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base3/20_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-21
+  name:      Haunter
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [93]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/base3/21_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-22
+  name:      Hitmonlee
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [106]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/base3/22_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-23
+  name:      Hypno
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [97]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/base3/23_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-24
+  name:      Kabutops
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [141]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/base3/24_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-25
+  name:      Lapras
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [131]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/base3/25_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-26
+  name:      Magneton
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [82]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/base3/26_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-27
+  name:      Moltres
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [146]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/base3/27_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-28
+  name:      Muk
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [89]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/base3/28_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-29
+  name:      Raichu
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [26]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/base3/29_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-30
+  name:      Zapdos
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [145]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/base3/30_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-31
+  name:      Arbok
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [24]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/base3/31_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-32
+  name:      Cloyster
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [91]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Kagemaru Himeno
+  image_url: https://images.pokemontcg.io/base3/32_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-33
+  name:      Gastly
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [92]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/base3/33_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-34
+  name:      Golbat
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [42]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Kagemaru Himeno
+  image_url: https://images.pokemontcg.io/base3/34_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-35
+  name:      Golduck
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [55]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Kagemaru Himeno
+  image_url: https://images.pokemontcg.io/base3/35_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-36
+  name:      Golem
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [76]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Kagemaru Himeno
+  image_url: https://images.pokemontcg.io/base3/36_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-37
+  name:      Graveler
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [75]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Kagemaru Himeno
+  image_url: https://images.pokemontcg.io/base3/37_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-38
+  name:      Kingler
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [99]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Kagemaru Himeno
+  image_url: https://images.pokemontcg.io/base3/38_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-39
+  name:      Magmar
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [126]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/base3/39_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-40
+  name:      Omastar
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [139]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/base3/40_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-41
+  name:      Sandslash
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [28]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/base3/41_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-42
+  name:      Seadra
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [117]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/base3/42_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-43
+  name:      Slowbro
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [80]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Kagemaru Himeno
+  image_url: https://images.pokemontcg.io/base3/43_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-44
+  name:      Tentacruel
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [73]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Kagemaru Himeno
+  image_url: https://images.pokemontcg.io/base3/44_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-45
+  name:      Weezing
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [110]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/base3/45_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-46
+  name:      Ekans
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [23]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Kagemaru Himeno
+  image_url: https://images.pokemontcg.io/base3/46_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-47
+  name:      Geodude
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [74]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Kagemaru Himeno
+  image_url: https://images.pokemontcg.io/base3/47_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-48
+  name:      Grimer
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [88]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/base3/48_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-49
+  name:      Horsea
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [116]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/base3/49_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-50
+  name:      Kabuto
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [140]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/base3/50_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+  - variant: W Stamp
+    chance:  0.0
+    flags:   [promo]
+
+- id:        base3-51
+  name:      Krabby
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [98]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/base3/51_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+  - variant: Error
+    chance:  0.0
+    flags:   [error]
+
+- id:        base3-52
+  name:      Omanyte
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [138]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Kagemaru Himeno
+  image_url: https://images.pokemontcg.io/base3/52_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-53
+  name:      Psyduck
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [54]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Kagemaru Himeno
+  image_url: https://images.pokemontcg.io/base3/53_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-54
+  name:      Shellder
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [90]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/base3/54_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-55
+  name:      Slowpoke
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [79]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Miki Tanaka
+  image_url: https://images.pokemontcg.io/base3/55_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-56
+  name:      Tentacool
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [72]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Kagemaru Himeno
+  image_url: https://images.pokemontcg.io/base3/56_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-57
+  name:      Zubat
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [41]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Kagemaru Himeno
+  image_url: https://images.pokemontcg.io/base3/57_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-58
+  name:      Mr. Fuji
+  energy:    []
+  supertype: trainer
+  subtypes:  []
+  pokedex:   []
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/base3/58_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-59
+  name:      Energy Search
+  energy:    []
+  supertype: trainer
+  subtypes:  []
+  pokedex:   []
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base3/59_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-60
+  name:      Gambler
+  energy:    []
+  supertype: trainer
+  subtypes:  []
+  pokedex:   []
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base3/60_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-61
+  name:      Recycle
+  energy:    []
+  supertype: trainer
+  subtypes:  []
+  pokedex:   []
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base3/61_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        base3-62
+  name:      Mysterious Fossil
+  energy:    []
+  supertype: trainer
+  subtypes:  []
+  pokedex:   []
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base3/62_hires.png
+  prints:
+  - variant: 1999-2000
+    chance:  8.5
+  - variant: 1st Edition
+    chance:  1.5

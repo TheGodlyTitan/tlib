@@ -1,0 +1,45 @@
+name: Tests
+
+# Nothing but a developer's terminal ran the suite before this file, which
+# is how three tests stayed red through two releases. Every push runs the
+# `unit` tier; a pull request into main runs all of it.
+#
+# Both jobs run `-n auto`, which takes the runner's core count. It is not
+# in `addopts`, because a terminal running one directory would pay every
+# worker's setup for it: each worker rebuilds the session-scoped fixtures
+# its own tests touch, and `tests/flows/` is 2.7x slower that way.
+on:
+  push:
+  pull_request:
+    branches: [main]
+
+jobs:
+  unit:
+    name: Unit tier
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          # `requires-python` is the one place the version is stated.
+          python-version-file: pyproject.toml
+      - run: pip install ".[dev]"
+      - run: pytest -m unit -q -n auto
+
+  full:
+    name: Full suite
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version-file: pyproject.toml
+      - run: pip install ".[dev]"
+        # The coverage floor is enforced here and nowhere else. The `unit`
+        # tier is 1901 of 4214 tests and measures 59%, so a floor on the
+        # push job would fail every push. 85 is what the whole suite
+        # measures, so the only way this goes red is new code arriving
+        # without tests, which is what the floor is for.
+      - run: pytest -q -n auto --cov=icollect --cov-branch --cov-fail-under=85

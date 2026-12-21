@@ -1,0 +1,59 @@
+[project]
+name = "icollect"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = [
+    "discord.py>=2.7.1",
+    "SQLAlchemy[asyncio]>=2.0.48",
+    "aiosqlite>=0.22.1",
+    "alembic>=1.18.5",
+    "pydantic>=2.13.4",
+    "PyYAML>=6.0.3",
+    "python-dotenv>=1.2.2",
+    "tzdata>=2026.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=9.0.3",
+    "pytest-asyncio>=1.3.0",
+    "pytest-cov>=7.1.0",
+    "pytest-xdist>=3.6.1",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["icollect*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths    = ["tests"]
+pythonpath   = ["."]
+
+# -ra surfaces the skip/xfail reasons, which is where the repository
+# contracts record every deliberate deviation and every known bug.
+addopts = "-ra --strict-markers --strict-config"
+
+# `-n auto` is deliberately not here. It belongs to CI, which runs the
+# whole suite, and not to a terminal running one file. Every worker
+# rebuilds the session-scoped fixtures its own tests touch, so twelve
+# workers sync the catalog twelve times and `tests/flows/` costs 76s
+# against 28s serial. `.github/workflows/tests.yml` passes it on both
+# jobs, where the runner has four cores and the duplication is small.
+
+# An xfail that starts passing is a fixed bug, and should fail the run
+# until its marker is removed rather than quietly going green.
+xfail_strict = true
+
+# The tier is applied by `pytest_collection_modifyitems` in
+# `tests/conftest.py`, from the fixtures a test resolves rather than
+# from where it sits. Nothing here is written by hand on a test.
+markers = [
+    "unit: resolves neither `session` nor `engine`",
+    "integration: resolves `session` or `engine`, so it builds schema",
+    "slow: costs about a second on its own",
+    "flow: drives a whole flow through the real startup pipeline",
+]

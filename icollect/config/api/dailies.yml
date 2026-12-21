@@ -1,0 +1,95 @@
+# ══════════════════════════════════════════════════════════════════════════════
+# api/dailies.yml
+# What a daily claim pays: the base reward every claim earns, the
+# streak tiers a run reaches, and the milestones a month's claim count
+# lands on.
+#
+# Whether this client offers the extension at all is in
+# `discord/dailies.yml`.
+#
+# Every figure here is a placeholder. Read `api/draw.yml`'s bonus
+# block before changing one: `daily_draw` already pays for the first
+# draw of a day, so a player who draws and claims is paid twice for
+# the same attendance and these amounts have to be set with that one
+# in mind.
+#
+# A reward pays whichever of `xp`, `currency` and `cards` it sets, and
+# every amount is a range: `[20, 40]` rolls between the two and `20`
+# is fixed. A reward that sets none of the three is refused at load.
+# ══════════════════════════════════════════════════════════════════════════════
+
+# ── The Base Reward ──────────────────────────────────────────────────────────
+
+# What every claim pays, whatever the streak and the month count. The
+# one required section: a dailies file with no base reward is a
+# feature that pays nothing on most days.
+reward:
+  xp: [20, 40]
+  currency:
+    coin: [100, 250]
+
+# ── Streak Tiers ─────────────────────────────────────────────────────────────
+
+# What a run of consecutive days pays on top of the base reward,
+# keyed by the run length that earns it.
+#
+# The highest tier the streak has reached is the one that pays, and it
+# pays again on every claim at or above it. A tier rewards not
+# stopping, so a missed day drops the player back to the base reward
+# and the run starts again at 1.
+#
+# Sparse, and thresholds start at 2: one day is not a streak.
+streaks:
+  3:
+    currency:
+      coin: [100, 150]
+  7:
+    xp: [50, 50]
+    currency:
+      coin: [250, 400]
+  14:
+    xp: [100, 100]
+    currency:
+      coin: [500, 750]
+  30:
+    xp: [250, 250]
+    currency:
+      coin: [1000, 1500]
+      gold: [1, 1]
+
+# ── Monthly Milestones ───────────────────────────────────────────────────────
+
+# What a month's claim count pays on top, keyed by the count that
+# earns it.
+#
+# Paid once, on the claim whose count hits the threshold exactly, so
+# reaching 10 pays 10 and nothing else. The count is the player's
+# claims inside the current calendar month, which is zero again on the
+# first of the next one without a job having to run.
+#
+# A milestone rewards how much of the month was claimed at all rather
+# than how many days ran together, so the gaps a streak punishes cost
+# nothing here.
+#
+# `cards` rolls one copy per `count` out of the named pool, which has
+# to be a pool `pools.yml` defines. `drawpool` is the whole draw
+# catalog, so a card from one of these can be anything a draw can be.
+milestones:
+  5:
+    currency:
+      coin: [500, 500]
+  10:
+    xp: [150, 150]
+    currency:
+      coin: [1000, 1000]
+  15:
+    cards:
+      pool: drawpool
+      count: 1
+  20:
+    currency:
+      gold: [1, 1]
+  25:
+    cards:
+      pool: drawpool
+      count: 2

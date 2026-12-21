@@ -1,0 +1,150 @@
+
+# ══ Pokémon TCG ═══════════════════════════════════════════════════════════════
+
+# ──── Official - Vintage Era ──────────────────────────────────────────────────
+
+- id:             official_base
+  name:           Original
+  category:       official
+  release_date:   1999-01-09
+  image_url:      https://images.pokemontcg.io/base1/logo.png
+  weight:         1.0
+  expansions_dir: 1 - Original/
+
+- id:             official_gym
+  name:           Gym
+  category:       official
+  release_date:   2000-08-14
+  image_url:      https://images.pokemontcg.io/gym1/logo.png
+  weight:         1.0
+  expansions_dir: 2 - Gym/
+
+- id:             official_neo
+  name:           Neo
+  category:       official
+  release_date:   2000-12-16
+  image_url:      https://images.pokemontcg.io/neo1/logo.png
+  weight:         1.0
+  expansions_dir: 3 - Neo/
+
+- id:             official_legendary
+  name:           Legendary Collection
+  category:       official
+  release_date:   2002-05-24
+  image_url:      https://images.pokemontcg.io/base6/logo.png
+  weight:         1.0
+  expansions_dir: 4 - Legendary Collection/
+
+- id:             official_ecard
+  name:           e-Card
+  category:       official
+  release_date:   2002-09-15
+  image_url:      https://images.pokemontcg.io/ecard1/logo.png
+  weight:         1.0
+  expansions_dir: 5 - eCard/
+
+
+# ──── Official - Classic Era ──────────────────────────────────────────────────
+
+- id:             official_ex
+  name:           EX
+  category:       official
+  release_date:   2003-07-18
+  image_url:      https://images.pokemontcg.io/ex1/logo.png
+  weight:         1.0
+  expansions_dir: 6 - EX/
+
+- id:             official_dp
+  name:           Diamond & Pearl
+  category:       official
+  release_date:   2007-05-23
+  image_url:      https://images.pokemontcg.io/dp1/logo.png
+  weight:         1.0
+  expansions_dir: 7 - Diamond & Pearl/
+
+- id:             official_pl
+  name:           Platinum
+  category:       official
+  release_date:   2009-02-11
+  image_url:      https://images.pokemontcg.io/pl1/logo.png
+  weight:         1.0
+  expansions_dir: 8 - Platinum/
+
+- id:             official_hgss
+  name:           HeartGold & SoulSilver
+  category:       official
+  release_date:   2010-02-10
+  image_url:      https://images.pokemontcg.io/hgss1/logo.png
+  weight:         1.0
+  expansions_dir: 9 - HeartGold & SoulSilver/
+
+
+# ──── Official - Modern Era ───────────────────────────────────────────────────
+
+- id:             official_bw
+  name:           Black & White
+  category:       official
+  release_date:   2011-04-25
+  image_url:      https://images.pokemontcg.io/bw1/logo.png
+  weight:         1.0
+  expansions_dir: 10 - Black & White/
+
+- id:             official_xy
+  name:           XY
+  category:       official
+  release_date:   2013-11-08
+  image_url:      https://images.pokemontcg.io/xy1/logo.png
+  weight:         1.0
+  expansions_dir: null
+
+- id:             official_sm
+  name:           Sun & Moon
+  category:       official
+  release_date:   2017-02-03
+  image_url:      https://images.pokemontcg.io/sm1/logo.png
+  weight:         1.0
+  expansions_dir: null
+
+- id:             official_swsh
+  name:           Sword & Shield
+  category:       official
+  release_date:   2020-02-07
+  image_url:      https://images.pokemontcg.io/swsh1/logo.png
+  weight:         1.0
+  expansions_dir: null
+
+- id:             official_sv
+  name:           Scarlet & Violet
+  category:       official
+  release_date:   2023-03-31
+  image_url:      https://images.pokemontcg.io/sv1/logo.png
+  weight:         1.0
+  expansions_dir: null
+
+- id:             official_me
+  name:           Mega Evolution
+  category:       official
+  release_date:   2025-09-26
+  image_url:      https://images.pokemontcg.io/me1/logo.png
+  weight:         1.0
+  expansions_dir: null
+
+
+# ══ Pokémon TCG Pocket ═══════════════════════════════════════════════════════
+
+- id:             pocket_a
+  name:           A Series
+  category:       pocket
+  release_date:   2024-10-30
+  image_url:      null
+  weight:         1.0
+  expansions_dir: null
+
+- id:             pocket_b
+  name:           B Series
+  category:       pocket
+  release_date:   2025-10-30
+  image_url:      null
+  weight:         1.0
+  expansions_dir: null
+

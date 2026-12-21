@@ -1,0 +1,110 @@
+# ══════════════════════════════════════════════════════════════════════════════
+# api/grading.yml
+# The grading rules the service layer reads: how many copies a player
+# may have at the grader, what a submission costs, how long it takes,
+# and how likely each grade is.
+#
+# Whether this client offers the extension at all is in
+# `discord/grading.yml`.
+#
+# Every field is required. There are no implicit defaults, and where a
+# value's absence is meaningful it must be set explicitly to `null`
+# rather than omitted.
+# ══════════════════════════════════════════════════════════════════════════════
+
+# ── Throughput ───────────────────────────────────────────────────────────────
+
+# How many submissions a player may have live at once. One slot holds
+# one copy from the moment it is paid for until it is claimed or
+# cancelled, so this is the ceiling on how fast graded cards enter the
+# game.
+#
+# The one dial retuning cannot undo, because a graded card stays
+# graded. Raising it later is uncontroversial and lowering it is not,
+# which is why it starts low.
+#
+# Capped at 25 by `ICollectConfig`, which is Discord's per-select
+# option limit and therefore how many slots this client's board can
+# offer an action on. Raising it beyond that needs the board to
+# paginate first, so config load refuses the value rather than
+# rendering slots the player cannot reach.
+slots: 3
+
+# ── Cost ─────────────────────────────────────────────────────────────────────
+
+# What a submission costs, by the rarity of the card being graded.
+#
+# `CardRarity` has 49 members and this table lists four, which is
+# deliberate: a file requiring one line per rarity is not a file
+# anyone keeps correct. `default` covers everything unlisted and is
+# required, so a rarity nobody has priced is still priced — unlike
+# `draw.yml`'s discard table, where an unlisted rarity pays nothing and
+# that is the right answer.
+#
+# These figures are placeholders and are expected to be retuned.
+# Nothing in the game prices a graded copy yet, so there is no economy
+# for them to be right against.
+costs:
+  # What submissions are paid in. One currency for every rarity: a
+  # table that varied this too would make two submissions
+  # incomparable to a player holding only one of the currencies.
+  currency: coin
+
+  default: 500
+
+  by_rarity:
+    tcg_common:    500
+    tcg_uncommon:  1500
+    tcg_rare:      3000
+    tcg_rare_holo: 5000
+
+# ── Duration ─────────────────────────────────────────────────────────────────
+
+# How long a submission takes, in seconds, by the same rarity. Sparse
+# with a required default for the same reason as the costs above, so an
+# unlisted rarity is timed rather than instant.
+#
+# A slot becomes claimable when `submitted_at + duration` has passed.
+# That is a comparison made on read, so nothing runs on a clock to make
+# a card ready and these values need no interval to divide evenly into.
+durations:
+  default: 3600
+
+  by_rarity:
+    tcg_common:    900
+    tcg_uncommon:  1800
+    tcg_rare:      7200
+    tcg_rare_holo: 21600
+
+# ── Grades ───────────────────────────────────────────────────────────────────
+
+# Relative weight per grade. Unnormalised — only the ratios matter, so
+# retuning one entry does not mean rebalancing the rest.
+#
+# Keyed by the grade's name rather than its score, which is the one
+# enum map in the config that is. `CopyGrade` stores a float, so keying
+# it by value would make this a column of numbers against a column of
+# numbers.
+#
+# `ungraded` is not a grade and config load refuses it: it exists so an
+# ungraded copy has an icon to resolve, and `copies.grade` carries a
+# CHECK rejecting its value of zero, so a submission that rolled it
+# could never be claimed.
+#
+# This curve is secret. No screen renders it and no command reports it,
+# which is what lets it be retuned without changing anything a player
+# sees. The figures are placeholders, the same as the two tables above.
+grades:
+  poor:             2
+  fair:             4
+  good:             8
+  very_good:       14
+  fine:            20
+  fine_plus:       18
+  near_excellent:  14
+  excellent:        8
+  excellent_plus:   6
+  near_mint:        4
+  mint:             2
+  gem_mint:         1
+  pristine:         1

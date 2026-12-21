@@ -18,10 +18,10 @@ dist/
 *.db
 *.log
 
-# graft's local tooling: the graph cache and the ripgrep re-admit beside it.
-# Neither belongs in a clone -- run `graft build` instead.
-/graft/
-.ignore
+# .claude/skills/ is a directory junction to .agents/skills/, where the real
+# files live. Git would walk it and commit a second copy. Recreate in a clone:
+# mklink /J .claude\skills .agents\skills
+.claude/skills/
 
 # Machine-specific overrides (interpreter path). .claude/settings.json stays
 # committed and portable; this does not.

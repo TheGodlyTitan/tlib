@@ -1,0 +1,59 @@
+# ══════════════════════════════════════════════════════════════════════════════
+# api/content.yml
+# The content pipeline, one key per direction. `sync` validates the
+# YAML under `data/content/` and writes it into the database;
+# `catalog` governs the in-memory snapshot read back out of those
+# rows.
+#
+# Required. `sync.source` names the YAML tree and has no default, so
+# a deployment without this file fails at startup rather than
+# booting against a guess.
+# ══════════════════════════════════════════════════════════════════════════════
+
+sync:
+
+  # Directory containing catalog YAML source files. Required, with no
+  # default.
+  source: data/content
+
+  # Run a sync during application startup.
+  on_startup: false
+
+  # If true, the whole tree is validated and written, then rolled back
+  # instead of committed. Use this to check a content tree without
+  # actually touching the database.
+  dry_run: false
+
+  # Scopes that stop the sync on the first failure in that scope,
+  # instead of skipping the offending entry and continuing.
+  # Valid values: series, expansion, set, card, print
+  # Omitted, null, and empty all mean the same thing: nothing fails
+  # hard by default, every failure is skipped instead.
+  failure_scopes: []
+
+  # Series IDs to skip entirely, along with every expansion, set, and
+  # card beneath them.
+  excluded_series: []
+
+  # Scopes that emit per-entity progress logs (e.g. "Syncing base1").
+  # Warnings and failures are always logged regardless of this setting.
+  # Valid values: series, expansion, set, card, print
+  log_scopes:
+    - series
+    - expansion
+    - set
+    - card
+
+  # Treat an empty container (a series with no expansions, a set with
+  # no cards, etc.) as a failure rather than just a warning.
+  strict_empty: false
+
+  # Abandon the sync once this many non-strict (skipped, not hard)
+  # failures have accumulated. Leave null for no limit.
+  max_failures: null
+
+catalog:
+
+  # Log the size summary at WARNING rather than INFO once the catalog
+  # exceeds this size, in megabytes. `null` disables the check.
+  warn_above_mb: 10.0

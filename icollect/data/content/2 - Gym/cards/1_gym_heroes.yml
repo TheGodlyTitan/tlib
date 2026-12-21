@@ -1,0 +1,1873 @@
+# ────────────────────────────────────────────────────────────────────────────── 
+# Expansion: Gym Heros (gym1)
+# Series:    Gym (tcg_gym)
+#
+# Standard Prints    
+# - 1st Edition
+#
+# Special Prints
+# - Prerelease
+# - Jumbo
+# - W Stamp
+#
+# Data Sources
+# - PriceCharting.com
+#
+# ──────────────────────────────────────────────────────────────────────────────
+
+- id:        gym1-1
+  name:      Blaine's Moltres
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [146]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/1_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-2
+  name:      Brock's Rhydon
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [112]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/2_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-3
+  name:      Erika's Clefable
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [36]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Atsuko Nishida
+  image_url: https://images.pokemontcg.io/gym1/3_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-4
+  name:      Erika's Dragonair
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [148]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Atsuko Nishida
+  image_url: https://images.pokemontcg.io/gym1/4_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-5
+  name:      Erika's Vileplume
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [45]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/5_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-6
+  name:      Lt. Surge's Electabuzz
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [125]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/6_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-7
+  name:      Lt. Surge's Fearow
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [22]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/7_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-8
+  name:      Lt. Surge's Magneton
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [82]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/8_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-9
+  name:      Misty's Seadra
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [117]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Atsuko Nishida
+  image_url: https://images.pokemontcg.io/gym1/9_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+  - variant: Prerelease
+    chance:  0.0
+    flags:   [promo]
+
+- id:        gym1-10
+  name:      Misty's Tentacruel
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [73]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/10_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-11
+  name:      Rocket's Hitmonchan
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [107]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/11_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+  - variant: Jumbo
+    chance:  0.0
+    flags:   [promo]
+
+- id:        gym1-12
+  name:      Rocket's Moltres
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [146]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/12_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-13
+  name:      Rocket's Scyther
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [123]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/13_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-14
+  name:      Sabrina's Gengar
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [94]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/14_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-15
+  name:      Brock
+  energy:    []
+  supertype: trainer
+  subtypes:  []
+  pokedex:   []
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/15_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-16
+  name:      Erika
+  energy:    []
+  supertype: trainer
+  subtypes:  []
+  pokedex:   []
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/16_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-17
+  name:      Lt. Surge
+  energy:    []
+  supertype: trainer
+  subtypes:  []
+  pokedex:   []
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/17_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-18
+  name:      Misty
+  energy:    []
+  supertype: trainer
+  subtypes:  []
+  pokedex:   []
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/18_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-19
+  name:      The Rocket's Trap
+  energy:    []
+  supertype: trainer
+  subtypes:  []
+  pokedex:   []
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/19_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-20
+  name:      Brock's Golem
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [76]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/20_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-21
+  name:      Brock's Onix
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [95]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Benimaru Itoh
+  image_url: https://images.pokemontcg.io/gym1/21_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-22
+  name:      Brock's Rhyhorn
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [111]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/22_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-23
+  name:      Brock's Sandslash
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [28]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/23_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-24
+  name:      Brock's Zubat
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [41]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/24_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-25
+  name:      Erika's Clefairy
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [35]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/25_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-26
+  name:      Erika's Victreebel
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [71]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/26_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-27
+  name:      Lt. Surge's Electabuzz
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [125]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/27_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-28
+  name:      Lt. Surge's Raichu
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [26]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/28_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-29
+  name:      Misty's Cloyster
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [91]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/29_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-30
+  name:      Misty's Goldeen
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [118]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/30_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-31
+  name:      Misty's Poliwrath
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [62]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/31_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-32
+  name:      Misty's Tentacool
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [72]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/32_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-33
+  name:      Rocket's Snorlax
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [143]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Shin-ichi Yoshida
+  image_url: https://images.pokemontcg.io/gym1/33_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-34
+  name:      Sabrina's Venomoth
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [49]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/34_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-35
+  name:      Blaine's Growlithe
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [58]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/35_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-36
+  name:      Blaine's Kangaskhan
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [115]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/36_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-37
+  name:      Blaine's Magmar
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [126]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/37_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-38
+  name:      Brock's Geodude
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [74]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Atsuko Nishida
+  image_url: https://images.pokemontcg.io/gym1/38_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-39
+  name:      Brock's Golbat
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [42]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/39_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-40
+  name:      Brock's Graveler
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [75]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/40_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-41
+  name:      Brock's Lickitung
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [108]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/41_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-42
+  name:      Erika's Dratini
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [147]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/42_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-43
+  name:      Erika's Exeggcute
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [102]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Atsuko Nishida
+  image_url: https://images.pokemontcg.io/gym1/43_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-44
+  name:      Erika's Exeggutor
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [103]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/44_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-45
+  name:      Erika's Gloom
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [44]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/45_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-46
+  name:      Erika's Gloom
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [44]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/46_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-47
+  name:      Erika's Oddish
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [43]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Atsuko Nishida
+  image_url: https://images.pokemontcg.io/gym1/47_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-48
+  name:      Erika's Weepinbell
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [70]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Atsuko Nishida
+  image_url: https://images.pokemontcg.io/gym1/48_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-49
+  name:      Erika's Weepinbell
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [70]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/49_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-50
+  name:      Lt. Surge's Magnemite
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [81]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Atsuko Nishida
+  image_url: https://images.pokemontcg.io/gym1/50_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-51
+  name:      Lt. Surge's Raticate
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [20]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/51_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-52
+  name:      Lt. Surge's Spearow
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [21]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/52_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-53
+  name:      Misty's Poliwhirl
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [61]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/53_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-54
+  name:      Misty's Psyduck
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [54]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Atsuko Nishida
+  image_url: https://images.pokemontcg.io/gym1/54_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+  - variant: W Stamp
+    chance:  0.0
+    flags:   [promo]
+
+- id:        gym1-55
+  name:      Misty's Seaking
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [119]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/55_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-56
+  name:      Misty's Starmie
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [121]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/56_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-57
+  name:      Misty's Tentacool
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [72]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/57_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-58
+  name:      Sabrina's Haunter
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [93]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Atsuko Nishida
+  image_url: https://images.pokemontcg.io/gym1/58_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-59
+  name:      Sabrina's Jynx
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [124]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/59_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-60
+  name:      Sabrina's Slowbro
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [80]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/60_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-61
+  name:      Blaine's Charmander
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [4]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/61_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-62
+  name:      Blaine's Growlithe
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [58]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Atsuko Nishida
+  image_url: https://images.pokemontcg.io/gym1/62_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-63
+  name:      Blaine's Ponyta
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [77]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/63_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-64
+  name:      Blaine's Tauros
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [128]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/64_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-65
+  name:      Blaine's Vulpix
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [37]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/65_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-66
+  name:      Brock's Geodude
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [74]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/66_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-67
+  name:      Brock's Mankey
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [56]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Atsuko Nishida
+  image_url: https://images.pokemontcg.io/gym1/67_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-68
+  name:      Brock's Mankey
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [56]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/68_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-69
+  name:      Brock's Onix
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [95]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/69_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-70
+  name:      Brock's Rhyhorn
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [111]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/70_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-71
+  name:      Brock's Sandshrew
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [27]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/71_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-72
+  name:      Brock's Sandshrew
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [27]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/72_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-73
+  name:      Brock's Vulpix
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [37]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/73_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-74
+  name:      Brock's Zubat
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [41]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Atsuko Nishida
+  image_url: https://images.pokemontcg.io/gym1/74_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-75
+  name:      Erika's Bellsprout
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [69]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Atsuko Nishida
+  image_url: https://images.pokemontcg.io/gym1/75_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-76
+  name:      Erika's Bellsprout
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [69]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/76_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-77
+  name:      Erika's Exeggcute
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [102]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/77_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-78
+  name:      Erika's Oddish
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [43]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/78_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-79
+  name:      Erika's Tangela
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [114]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/79_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-80
+  name:      Lt. Surge's Magnemite
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [81]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/80_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-81
+  name:      Lt. Surge's Pikachu
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [25]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/81_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-82
+  name:      Lt. Surge's Rattata
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [19]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/82_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-83
+  name:      Lt. Surge's Spearow
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [21]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Atsuko Nishida
+  image_url: https://images.pokemontcg.io/gym1/83_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-84
+  name:      Lt. Surge's Voltorb
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [100]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/84_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-85
+  name:      Misty's Goldeen
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [118]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Atsuko Nishida
+  image_url: https://images.pokemontcg.io/gym1/85_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-86
+  name:      Misty's Horsea
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [116]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/86_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-87
+  name:      Misty's Poliwag
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [60]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/87_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-88
+  name:      Misty's Seel
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [86]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Atsuko Nishida
+  image_url: https://images.pokemontcg.io/gym1/88_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-89
+  name:      Misty's Shellder
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [90]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/89_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-90
+  name:      Misty's Staryu
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [120]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/90_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-91
+  name:      Sabrina's Abra
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [63]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/91_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-92
+  name:      Sabrina's Drowzee
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [96]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Atsuko Nishida
+  image_url: https://images.pokemontcg.io/gym1/92_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-93
+  name:      Sabrina's Gastly
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [92]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/93_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-94
+  name:      Sabrina's Mr. Mime
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [122]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/94_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-95
+  name:      Sabrina's Slowpoke
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [79]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/95_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-96
+  name:      Sabrina's Venonat
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [48]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/96_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-97
+  name:      "Blaine's Quiz #1"
+  energy:    []
+  supertype: trainer
+  subtypes:  []
+  pokedex:   []
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/97_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-98
+  name:      Brock
+  energy:    []
+  supertype: trainer
+  subtypes:  []
+  pokedex:   []
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/98_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-99
+  name:      Charity
+  energy:    []
+  supertype: trainer
+  subtypes:  []
+  pokedex:   []
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/99_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-100
+  name:      Erika
+  energy:    []
+  supertype: trainer
+  subtypes:  []
+  pokedex:   []
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/100_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-101
+  name:      Lt. Surge
+  energy:    []
+  supertype: trainer
+  subtypes:  []
+  pokedex:   []
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/101_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-102
+  name:      Misty
+  energy:    []
+  supertype: trainer
+  subtypes:  []
+  pokedex:   []
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/102_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-103
+  name:      No Removal Gym
+  energy:    []
+  supertype: trainer
+  subtypes:  [Stadium]
+  pokedex:   []
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/gym1/103_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-104
+  name:      The Rocket's Training Gym
+  energy:    []
+  supertype: trainer
+  subtypes:  [Stadium]
+  pokedex:   []
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/gym1/104_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-105
+  name:      Blaine's Last Resort
+  energy:    []
+  supertype: trainer
+  subtypes:  []
+  pokedex:   []
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/105_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-106
+  name:      Brock's Training Method
+  energy:    []
+  supertype: trainer
+  subtypes:  []
+  pokedex:   []
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/106_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-107
+  name:      Celadon City Gym
+  energy:    []
+  supertype: trainer
+  subtypes:  [Stadium]
+  pokedex:   []
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/gym1/107_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-108
+  name:      Cerulean City Gym
+  energy:    []
+  supertype: trainer
+  subtypes:  [Stadium]
+  pokedex:   []
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/gym1/108_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-109
+  name:      Erika's Maids
+  energy:    []
+  supertype: trainer
+  subtypes:  []
+  pokedex:   []
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/109_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-110
+  name:      Erika's Perfume
+  energy:    []
+  supertype: trainer
+  subtypes:  []
+  pokedex:   []
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/110_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-111
+  name:      Good Manners
+  energy:    []
+  supertype: trainer
+  subtypes:  []
+  pokedex:   []
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/111_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-112
+  name:      Lt. Surge's Treaty
+  energy:    []
+  supertype: trainer
+  subtypes:  []
+  pokedex:   []
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/112_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-113
+  name:      Minion of Team Rocket
+  energy:    []
+  supertype: trainer
+  subtypes:  []
+  pokedex:   []
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/113_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-114
+  name:      Misty's Wrath
+  energy:    []
+  supertype: trainer
+  subtypes:  []
+  pokedex:   []
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/114_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-115
+  name:      Pewter City Gym
+  energy:    []
+  supertype: trainer
+  subtypes:  [Stadium]
+  pokedex:   []
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/gym1/115_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-116
+  name:      Recall
+  energy:    []
+  supertype: trainer
+  subtypes:  []
+  pokedex:   []
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Sumiyoshi Kizuki
+  image_url: https://images.pokemontcg.io/gym1/116_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-117
+  name:      Sabrina's ESP
+  energy:    []
+  supertype: trainer
+  subtypes:  []
+  pokedex:   []
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/117_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-118
+  name:      Secret Mission
+  energy:    []
+  supertype: trainer
+  subtypes:  []
+  pokedex:   []
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/118_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-119
+  name:      Tickling Machine
+  energy:    []
+  supertype: trainer
+  subtypes:  [Rocket's Secret Machine]
+  pokedex:   []
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Sumiyoshi Kizuki
+  image_url: https://images.pokemontcg.io/gym1/119_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-120
+  name:      Vermilion City Gym
+  energy:    []
+  supertype: trainer
+  subtypes:  [Stadium]
+  pokedex:   []
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/gym1/120_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-121
+  name:      Blaine's Gamble
+  energy:    []
+  supertype: trainer
+  subtypes:  []
+  pokedex:   []
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/121_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-122
+  name:      Energy Flow
+  energy:    []
+  supertype: trainer
+  subtypes:  []
+  pokedex:   []
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/gym1/122_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-123
+  name:      Misty's Duel
+  energy:    []
+  supertype: trainer
+  subtypes:  []
+  pokedex:   []
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/123_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-124
+  name:      Narrow Gym
+  energy:    []
+  supertype: trainer
+  subtypes:  [Stadium]
+  pokedex:   []
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/gym1/124_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-125
+  name:      Sabrina's Gaze
+  energy:    []
+  supertype: trainer
+  subtypes:  []
+  pokedex:   []
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/gym1/125_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-126
+  name:      Trash Exchange
+  energy:    []
+  supertype: trainer
+  subtypes:  []
+  pokedex:   []
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/gym1/126_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-127
+  name:      Fighting Energy
+  energy:    []
+  supertype: energy
+  subtypes:  [Basic]
+  pokedex:   []
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/gym1/127_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-128
+  name:      Fire Energy
+  energy:    []
+  supertype: energy
+  subtypes:  [Basic]
+  pokedex:   []
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/gym1/128_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-129
+  name:      Grass Energy
+  energy:    []
+  supertype: energy
+  subtypes:  [Basic]
+  pokedex:   []
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/gym1/129_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-130
+  name:      Lightning Energy
+  energy:    []
+  supertype: energy
+  subtypes:  [Basic]
+  pokedex:   []
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/gym1/130_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-131
+  name:      Psychic Energy
+  energy:    []
+  supertype: energy
+  subtypes:  [Basic]
+  pokedex:   []
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/gym1/131_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        gym1-132
+  name:      Water Energy
+  energy:    []
+  supertype: energy
+  subtypes:  [Basic]
+  pokedex:   []
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/gym1/132_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5

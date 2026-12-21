@@ -1,0 +1,1589 @@
+# ────────────────────────────────────────────────────────────────────────────── 
+# Expansion: Neo Destiny (neo4)
+# Series:    Neo (tcg_neo)
+#
+# Standard Prints    
+# - 1st Edition
+#
+# Special Prints
+# - 
+#
+# Data Sources
+# - PriceCharting.com
+#
+# ──────────────────────────────────────────────────────────────────────────────
+
+- id:        neo4-1
+  name:      Dark Ampharos
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [181]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Kagemaru Himeno
+  image_url: https://images.pokemontcg.io/neo4/1_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-2
+  name:      Dark Crobat
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [169]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Shin-ichi Yoshikawa, CR CG gangs
+  image_url: https://images.pokemontcg.io/neo4/2_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-3
+  name:      Dark Donphan
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [232]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Shin-ichi Yoshida
+  image_url: https://images.pokemontcg.io/neo4/3_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-4
+  name:      Dark Espeon
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [196]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Atsuko Nishida
+  image_url: https://images.pokemontcg.io/neo4/4_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-5
+  name:      Dark Feraligatr
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [160]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Atsuko Nishida
+  image_url: https://images.pokemontcg.io/neo4/5_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-6
+  name:      Dark Gengar
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [94]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Aya Kusube
+  image_url: https://images.pokemontcg.io/neo4/6_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-7
+  name:      Dark Houndoom
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [229]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Kagemaru Himeno
+  image_url: https://images.pokemontcg.io/neo4/7_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-8
+  name:      Dark Porygon2
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [233]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Shin-ichi Yoshikawa, CR CG gangs
+  image_url: https://images.pokemontcg.io/neo4/8_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-9
+  name:      Dark Scizor
+  energy:    [Metal]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [212]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/neo4/9_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-10
+  name:      Dark Typhlosion
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [157]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/neo4/10_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-11
+  name:      Dark Tyranitar
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [248]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Shin-ichi Yoshida
+  image_url: https://images.pokemontcg.io/neo4/11_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-12
+  name:      Light Arcanine
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [59]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Atsuko Nishida
+  image_url: https://images.pokemontcg.io/neo4/12_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-13
+  name:      Light Azumarill
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [184]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Yuka Morii
+  image_url: https://images.pokemontcg.io/neo4/13_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-14
+  name:      Light Dragonite
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [149]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Atsuko Nishida
+  image_url: https://images.pokemontcg.io/neo4/14_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-15
+  name:      Light Togetic
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [176]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Naoyo Kimura
+  image_url: https://images.pokemontcg.io/neo4/15_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-16
+  name:      Miracle Energy
+  energy:    []
+  supertype: energy
+  subtypes:  [Special]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Milky Isobe
+  image_url: https://images.pokemontcg.io/neo4/16_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-17
+  name:      Dark Ariados
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [168]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Toshinao Aoki
+  image_url: https://images.pokemontcg.io/neo4/17_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-18
+  name:      Dark Magcargo
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [219]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Toshinao Aoki
+  image_url: https://images.pokemontcg.io/neo4/18_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-19
+  name:      Dark Omastar
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [139]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Tomokazu Komiya
+  image_url: https://images.pokemontcg.io/neo4/19_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-20
+  name:      Dark Slowking
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [199]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Tomokazu Komiya
+  image_url: https://images.pokemontcg.io/neo4/20_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-21
+  name:      Dark Ursaring
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [217]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/neo4/21_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-22
+  name:      Light Dragonair
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [148]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Atsuko Nishida
+  image_url: https://images.pokemontcg.io/neo4/22_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-23
+  name:      Light Lanturn
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [171]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Miki Tanaka
+  image_url: https://images.pokemontcg.io/neo4/23_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-24
+  name:      Light Ledian
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [166]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Tomokazu Komiya
+  image_url: https://images.pokemontcg.io/neo4/24_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-25
+  name:      Light Machamp
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [68]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Miki Tanaka
+  image_url: https://images.pokemontcg.io/neo4/25_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-26
+  name:      Light Piloswine
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [221]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Yukiko Baba
+  image_url: https://images.pokemontcg.io/neo4/26_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-27
+  name:      "Unown [G]"
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [201]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    CR CG gangs
+  image_url: https://images.pokemontcg.io/neo4/27_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-28
+  name:      "Unown [H]"
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [201]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    CR CG gangs
+  image_url: https://images.pokemontcg.io/neo4/28_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-29
+  name:      "Unown [W]"
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [201]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    CR CG gangs
+  image_url: https://images.pokemontcg.io/neo4/29_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-30
+  name:      "Unown [X]"
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [201]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    CR CG gangs
+  image_url: https://images.pokemontcg.io/neo4/30_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-31
+  name:      Chansey
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [113]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Yuka Morii
+  image_url: https://images.pokemontcg.io/neo4/31_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-32
+  name:      Dark Croconaw
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [159]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Shin-ichi Yoshida
+  image_url: https://images.pokemontcg.io/neo4/32_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-33
+  name:      Dark Exeggutor
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [103]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Toshinao Aoki
+  image_url: https://images.pokemontcg.io/neo4/33_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-34
+  name:      Dark Flaaffy
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [180]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Kagemaru Himeno
+  image_url: https://images.pokemontcg.io/neo4/34_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-35
+  name:      Dark Forretress
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [205]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/neo4/35_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-36
+  name:      Dark Haunter
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [93]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Aya Kusube
+  image_url: https://images.pokemontcg.io/neo4/36_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-37
+  name:      Dark Omanyte
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [138]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Tomokazu Komiya
+  image_url: https://images.pokemontcg.io/neo4/37_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-38
+  name:      Dark Pupitar
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [247]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/neo4/38_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-39
+  name:      Dark Quilava
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [156]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/neo4/39_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-40
+  name:      Dark Wigglytuff
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [40]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Miki Tanaka
+  image_url: https://images.pokemontcg.io/neo4/40_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-41
+  name:      Heracross
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [214]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    K. Hoshiba, CR CG gangs
+  image_url: https://images.pokemontcg.io/neo4/41_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-42
+  name:      Hitmonlee
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [106]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Yukiko Baba
+  image_url: https://images.pokemontcg.io/neo4/42_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-43
+  name:      Houndour
+  energy:    [Darkness]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [228]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Yukiko Baba
+  image_url: https://images.pokemontcg.io/neo4/43_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-44
+  name:      Jigglypuff
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [39]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Yuka Morii
+  image_url: https://images.pokemontcg.io/neo4/44_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-45
+  name:      Light Dewgong
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [87]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Masako Yamashita
+  image_url: https://images.pokemontcg.io/neo4/45_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-46
+  name:      Light Flareon
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [136]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Atsuko Nishida
+  image_url: https://images.pokemontcg.io/neo4/46_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-47
+  name:      Light Golduck
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [55]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Atsuko Nishida
+  image_url: https://images.pokemontcg.io/neo4/47_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-48
+  name:      Light Jolteon
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [135]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Naoyo Kimura
+  image_url: https://images.pokemontcg.io/neo4/48_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-49
+  name:      Light Machoke
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [67]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Miki Tanaka
+  image_url: https://images.pokemontcg.io/neo4/49_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-50
+  name:      Light Ninetales
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [38]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Masako Yamashita
+  image_url: https://images.pokemontcg.io/neo4/50_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-51
+  name:      Light Slowbro
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [80]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Tomokazu Komiya
+  image_url: https://images.pokemontcg.io/neo4/51_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-52
+  name:      Light Vaporeon
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [134]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Kagemaru Himeno
+  image_url: https://images.pokemontcg.io/neo4/52_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-53
+  name:      Light Venomoth
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [49]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Masako Yamashita
+  image_url: https://images.pokemontcg.io/neo4/53_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-54
+  name:      Light Wigglytuff
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [40]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Naoyo Kimura
+  image_url: https://images.pokemontcg.io/neo4/54_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-55
+  name:      Scyther
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [123]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Shin-ichi Yoshida
+  image_url: https://images.pokemontcg.io/neo4/55_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-56
+  name:      Togepi
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [175]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Yuka Morii
+  image_url: https://images.pokemontcg.io/neo4/56_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-57
+  name:      "Unown [C]"
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [201]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    CR CG gangs
+  image_url: https://images.pokemontcg.io/neo4/57_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-58
+  name:      "Unown [P]"
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [201]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    CR CG gangs
+  image_url: https://images.pokemontcg.io/neo4/58_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-59
+  name:      "Unown [Q]"
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [201]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    CR CG gangs
+  image_url: https://images.pokemontcg.io/neo4/59_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-60
+  name:      "Unown [Z]"
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [201]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    CR CG gangs
+  image_url: https://images.pokemontcg.io/neo4/60_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-61
+  name:      Cyndaquil
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [155]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Yukiko Baba
+  image_url: https://images.pokemontcg.io/neo4/61_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-62
+  name:      Dark Octillery
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [224]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Shin-ichi Yoshida
+  image_url: https://images.pokemontcg.io/neo4/62_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-63
+  name:      Dratini
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [147]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Yuka Morii
+  image_url: https://images.pokemontcg.io/neo4/63_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-64
+  name:      Exeggcute
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [102]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Toshinao Aoki
+  image_url: https://images.pokemontcg.io/neo4/64_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-65
+  name:      Gastly
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [92]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Aya Kusube
+  image_url: https://images.pokemontcg.io/neo4/65_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-66
+  name:      Girafarig
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [203]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Yuka Morii
+  image_url: https://images.pokemontcg.io/neo4/66_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-67
+  name:      Gligar
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [207]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/neo4/67_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-68
+  name:      Growlithe
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [58]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Atsuko Nishida
+  image_url: https://images.pokemontcg.io/neo4/68_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-69
+  name:      Hitmonchan
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [107]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Shin-ichi Yoshida
+  image_url: https://images.pokemontcg.io/neo4/69_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-70
+  name:      Larvitar
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [246]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/neo4/70_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-71
+  name:      Ledyba
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [165]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Tomokazu Komiya
+  image_url: https://images.pokemontcg.io/neo4/71_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-72
+  name:      Light Sunflora
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [192]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Toshinao Aoki
+  image_url: https://images.pokemontcg.io/neo4/72_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-73
+  name:      Machop
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [66]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Toshinao Aoki
+  image_url: https://images.pokemontcg.io/neo4/73_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-74
+  name:      Mantine
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [226]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Yukiko Baba
+  image_url: https://images.pokemontcg.io/neo4/74_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-75
+  name:      Mareep
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [179]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Kagemaru Himeno
+  image_url: https://images.pokemontcg.io/neo4/75_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-76
+  name:      Phanpy
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [231]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Miki Tanaka
+  image_url: https://images.pokemontcg.io/neo4/76_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-77
+  name:      Pineco
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [204]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/neo4/77_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-78
+  name:      Porygon
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [137]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Hiromichi Sugiyama, CR CG gangs
+  image_url: https://images.pokemontcg.io/neo4/78_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-79
+  name:      Psyduck
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [54]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Yuka Morii
+  image_url: https://images.pokemontcg.io/neo4/79_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-80
+  name:      Remoraid
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [223]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Jungo Suzuki, CR CG gangs
+  image_url: https://images.pokemontcg.io/neo4/80_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-81
+  name:      Seel
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [86]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Masako Yamashita
+  image_url: https://images.pokemontcg.io/neo4/81_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-82
+  name:      Slugma
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [218]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/neo4/82_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-83
+  name:      Sunkern
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [191]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Etsuya Hattori
+  image_url: https://images.pokemontcg.io/neo4/83_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-84
+  name:      Swinub
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [220]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Kagemaru Himeno
+  image_url: https://images.pokemontcg.io/neo4/84_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-85
+  name:      Totodile
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [158]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Miki Tanaka
+  image_url: https://images.pokemontcg.io/neo4/85_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-86
+  name:      "Unown [L]"
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [201]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    CR CG gangs
+  image_url: https://images.pokemontcg.io/neo4/86_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-87
+  name:      "Unown [S]"
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [201]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    CR CG gangs
+  image_url: https://images.pokemontcg.io/neo4/87_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-88
+  name:      "Unown [T]"
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [201]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    CR CG gangs
+  image_url: https://images.pokemontcg.io/neo4/88_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-89
+  name:      "Unown [V]"
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [201]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    CR CG gangs
+  image_url: https://images.pokemontcg.io/neo4/89_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-90
+  name:      Venonat
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [48]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Masako Yamashita
+  image_url: https://images.pokemontcg.io/neo4/90_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-91
+  name:      Vulpix
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [37]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Masako Yamashita
+  image_url: https://images.pokemontcg.io/neo4/91_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-92
+  name:      Broken Ground Gym
+  energy:    []
+  supertype: trainer
+  subtypes:  [Stadium]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Tomokazu Komiya
+  image_url: https://images.pokemontcg.io/neo4/92_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-93
+  name:      EXP.ALL
+  energy:    []
+  supertype: trainer
+  subtypes:  [Pokémon Tool]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/neo4/93_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-94
+  name:      Impostor Professor Oak's Invention
+  energy:    []
+  supertype: trainer
+  subtypes:  []
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/neo4/94_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-95
+  name:      Radio Tower
+  energy:    []
+  supertype: trainer
+  subtypes:  [Stadium]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Yousuke Hirata, CR CG gangs
+  image_url: https://images.pokemontcg.io/neo4/95_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-96
+  name:      Thought Wave Machine
+  energy:    []
+  supertype: trainer
+  subtypes:  [Rocket's Secret Machine]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Sumiyoshi Kizuki
+  image_url: https://images.pokemontcg.io/neo4/96_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-97
+  name:      Counterattack Claws
+  energy:    []
+  supertype: trainer
+  subtypes:  [Pokémon Tool]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/neo4/97_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-98
+  name:      Energy Amplifier
+  energy:    []
+  supertype: trainer
+  subtypes:  []
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    '"Big Mama" Tagawa, CR CG gangs'
+  image_url: https://images.pokemontcg.io/neo4/98_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-99
+  name:      Energy Stadium
+  energy:    []
+  supertype: trainer
+  subtypes:  [Stadium]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Hideki Kazama
+  image_url: https://images.pokemontcg.io/neo4/99_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-100
+  name:      Lucky Stadium
+  energy:    []
+  supertype: trainer
+  subtypes:  [Stadium]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    "Imakuni?"
+  image_url: https://images.pokemontcg.io/neo4/100_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-101
+  name:      Magnifier
+  energy:    []
+  supertype: trainer
+  subtypes:  []
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/neo4/101_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-102
+  name:      Pokémon Personality Test
+  energy:    []
+  supertype: trainer
+  subtypes:  []
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Tomokazu Komiya
+  image_url: https://images.pokemontcg.io/neo4/102_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-103
+  name:      Team Rocket's Evil Deeds
+  energy:    []
+  supertype: trainer
+  subtypes:  []
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/neo4/103_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-104
+  name:      Heal Powder
+  energy:    []
+  supertype: trainer
+  subtypes:  []
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ryuta Kusumi, CR CG gangs
+  image_url: https://images.pokemontcg.io/neo4/104_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-105
+  name:      Mail from Bill
+  energy:    []
+  supertype: trainer
+  subtypes:  []
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/neo4/105_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-106
+  name:      Shining Celebi
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [251]
+  rarity:    tcg_rare_shining
+  is_secret: true
+  weight:    1.0
+  artist:    Hironobu Yoshida
+  image_url: https://images.pokemontcg.io/neo4/106_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-107
+  name:      Shining Charizard
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [6]
+  rarity:    tcg_rare_shining
+  is_secret: true
+  weight:    1.0
+  artist:    Hironobu Yoshida
+  image_url: https://images.pokemontcg.io/neo4/107_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-108
+  name:      Shining Kabutops
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [141]
+  rarity:    tcg_rare_shining
+  is_secret: true
+  weight:    1.0
+  artist:    Hironobu Yoshida
+  image_url: https://images.pokemontcg.io/neo4/108_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-109
+  name:      Shining Mewtwo
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [150]
+  rarity:    tcg_rare_shining
+  is_secret: true
+  weight:    1.0
+  artist:    Hironobu Yoshida
+  image_url: https://images.pokemontcg.io/neo4/109_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-110
+  name:      Shining Noctowl
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [164]
+  rarity:    tcg_rare_shining
+  is_secret: true
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/neo4/110_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-111
+  name:      Shining Raichu
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [26]
+  rarity:    tcg_rare_shining
+  is_secret: true
+  weight:    1.0
+  artist:    Hironobu Yoshida
+  image_url: https://images.pokemontcg.io/neo4/111_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-112
+  name:      Shining Steelix
+  energy:    [Metal]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [208]
+  rarity:    tcg_rare_shining
+  is_secret: true
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/neo4/112_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5
+
+- id:        neo4-113
+  name:      Shining Tyranitar
+  energy:    [Darkness]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [248]
+  rarity:    tcg_rare_shining
+  is_secret: true
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/neo4/113_hires.png
+  prints:
+  - variant: 1st Edition
+    chance:  1.5

@@ -1,0 +1,1227 @@
+- id:        bw4-1
+  name:      Pinsir
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [127]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Masakazu Fukuda
+  image_url: https://images.pokemontcg.io/bw4/1_hires.png
+  prints:     []
+
+- id:        bw4-2
+  name:      Seedot
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [273]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Kagemaru Himeno
+  image_url: https://images.pokemontcg.io/bw4/2_hires.png
+  prints:     []
+
+- id:        bw4-3
+  name:      Kricketot
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [401]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    MAHOU
+  image_url: https://images.pokemontcg.io/bw4/3_hires.png
+  prints:     []
+
+- id:        bw4-4
+  name:      Kricketune
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [402]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Naoyo Kimura
+  image_url: https://images.pokemontcg.io/bw4/4_hires.png
+  prints:     []
+
+- id:        bw4-5
+  name:      Shaymin-EX
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Basic, EX]
+  pokedex:   [492]
+  rarity:    tcg_rare_holo_ex
+  weight:    1.0
+  artist:    Shizurow
+  image_url: https://images.pokemontcg.io/bw4/5_hires.png
+  prints:     []
+
+- id:        bw4-6
+  name:      Pansage
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [511]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Megumi Mizutani
+  image_url: https://images.pokemontcg.io/bw4/6_hires.png
+  prints:     []
+
+- id:        bw4-7
+  name:      Simisage
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [512]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    kawayoo
+  image_url: https://images.pokemontcg.io/bw4/7_hires.png
+  prints:     []
+
+- id:        bw4-8
+  name:      Foongus
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [590]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Masakazu Fukuda
+  image_url: https://images.pokemontcg.io/bw4/8_hires.png
+  prints:     []
+
+- id:        bw4-9
+  name:      Amoonguss
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [591]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Kouki Saitou
+  image_url: https://images.pokemontcg.io/bw4/9_hires.png
+  prints:     []
+
+- id:        bw4-10
+  name:      Growlithe
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [58]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Masakazu Fukuda
+  image_url: https://images.pokemontcg.io/bw4/10_hires.png
+  prints:     []
+
+- id:        bw4-11
+  name:      Growlithe
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [58]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Mizue
+  image_url: https://images.pokemontcg.io/bw4/11_hires.png
+  prints:     []
+
+- id:        bw4-12
+  name:      Arcanine
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [59]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/bw4/12_hires.png
+  prints:     []
+
+- id:        bw4-13
+  name:      Arcanine
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [59]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ryo Ueda
+  image_url: https://images.pokemontcg.io/bw4/13_hires.png
+  prints:     []
+
+- id:        bw4-14
+  name:      Moltres
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [146]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Ryo Ueda
+  image_url: https://images.pokemontcg.io/bw4/14_hires.png
+  prints:     []
+
+- id:        bw4-15
+  name:      Pansear
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [513]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    James Turner
+  image_url: https://images.pokemontcg.io/bw4/15_hires.png
+  prints:     []
+
+- id:        bw4-16
+  name:      Simisear
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [514]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Kouki Saitou
+  image_url: https://images.pokemontcg.io/bw4/16_hires.png
+  prints:     []
+
+- id:        bw4-17
+  name:      Darumaka
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [554]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Atsuko Nishida
+  image_url: https://images.pokemontcg.io/bw4/17_hires.png
+  prints:     []
+
+- id:        bw4-18
+  name:      Litwick
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [607]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Kanako Eo
+  image_url: https://images.pokemontcg.io/bw4/18_hires.png
+  prints:     []
+
+- id:        bw4-19
+  name:      Lampent
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [608]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Midori Harada
+  image_url: https://images.pokemontcg.io/bw4/19_hires.png
+  prints:     []
+
+- id:        bw4-20
+  name:      Chandelure
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [609]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    5ban Graphics
+  image_url: https://images.pokemontcg.io/bw4/20_hires.png
+  prints:     []
+
+- id:        bw4-21
+  name:      Reshiram
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [643]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    5ban Graphics
+  image_url: https://images.pokemontcg.io/bw4/21_hires.png
+  prints:     []
+
+- id:        bw4-22
+  name:      Reshiram-EX
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Basic, EX]
+  pokedex:   [643]
+  rarity:    tcg_rare_holo_ex
+  weight:    1.0
+  artist:    Shizurow
+  image_url: https://images.pokemontcg.io/bw4/22_hires.png
+  prints:     []
+
+- id:        bw4-23
+  name:      Staryu
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [120]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Naoyo Kimura
+  image_url: https://images.pokemontcg.io/bw4/23_hires.png
+  prints:     []
+
+- id:        bw4-24
+  name:      Starmie
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [121]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Shin Nagasawa
+  image_url: https://images.pokemontcg.io/bw4/24_hires.png
+  prints:     []
+
+- id:        bw4-25
+  name:      Lapras
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [131]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Kouki Saitou
+  image_url: https://images.pokemontcg.io/bw4/25_hires.png
+  prints:     []
+
+- id:        bw4-26
+  name:      Lapras
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [131]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Mizue
+  image_url: https://images.pokemontcg.io/bw4/26_hires.png
+  prints:     []
+
+- id:        bw4-27
+  name:      Articuno
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [144]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Ryo Ueda
+  image_url: https://images.pokemontcg.io/bw4/27_hires.png
+  prints:     []
+
+- id:        bw4-28
+  name:      Panpour
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [515]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Reiko Tanoue
+  image_url: https://images.pokemontcg.io/bw4/28_hires.png
+  prints:     []
+
+- id:        bw4-29
+  name:      Simipour
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [516]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Akira Komayama
+  image_url: https://images.pokemontcg.io/bw4/29_hires.png
+  prints:     []
+
+- id:        bw4-30
+  name:      Basculin
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [550]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Kagemaru Himeno
+  image_url: https://images.pokemontcg.io/bw4/30_hires.png
+  prints:     []
+
+- id:        bw4-31
+  name:      Vanillite
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [582]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Kanako Eo
+  image_url: https://images.pokemontcg.io/bw4/31_hires.png
+  prints:     []
+
+- id:        bw4-32
+  name:      Vanillish
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [583]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Mizue
+  image_url: https://images.pokemontcg.io/bw4/32_hires.png
+  prints:     []
+
+- id:        bw4-33
+  name:      Vanilluxe
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [584]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Akira Komayama
+  image_url: https://images.pokemontcg.io/bw4/33_hires.png
+  prints:     []
+
+- id:        bw4-34
+  name:      Frillish
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [592]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Suwama Chiaki
+  image_url: https://images.pokemontcg.io/bw4/34_hires.png
+  prints:     []
+
+- id:        bw4-35
+  name:      Jellicent
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [593]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/bw4/35_hires.png
+  prints:     []
+
+- id:        bw4-36
+  name:      Cubchoo
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [613]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Atsuko Nishida
+  image_url: https://images.pokemontcg.io/bw4/36_hires.png
+  prints:     []
+
+- id:        bw4-37
+  name:      Beartic
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [614]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    kawayoo
+  image_url: https://images.pokemontcg.io/bw4/37_hires.png
+  prints:     []
+
+- id:        bw4-38
+  name:      Kyurem-EX
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic, EX]
+  pokedex:   [646]
+  rarity:    tcg_rare_holo_ex
+  weight:    1.0
+  artist:    Shizurow
+  image_url: https://images.pokemontcg.io/bw4/38_hires.png
+  prints:     []
+
+- id:        bw4-39
+  name:      Pikachu
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [25]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Akira Komayama
+  image_url: https://images.pokemontcg.io/bw4/39_hires.png
+  prints:     []
+
+- id:        bw4-40
+  name:      Raichu
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [26]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Naoki Saito
+  image_url: https://images.pokemontcg.io/bw4/40_hires.png
+  prints:     []
+
+- id:        bw4-41
+  name:      Zapdos
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [145]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Ryo Ueda
+  image_url: https://images.pokemontcg.io/bw4/41_hires.png
+  prints:     []
+
+- id:        bw4-42
+  name:      Shinx
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [403]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Atsuko Nishida
+  image_url: https://images.pokemontcg.io/bw4/42_hires.png
+  prints:     []
+
+- id:        bw4-43
+  name:      Shinx
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [403]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Naoki Saito
+  image_url: https://images.pokemontcg.io/bw4/43_hires.png
+  prints:     []
+
+- id:        bw4-44
+  name:      Luxio
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [404]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Kouki Saitou
+  image_url: https://images.pokemontcg.io/bw4/44_hires.png
+  prints:     []
+
+- id:        bw4-45
+  name:      Luxio
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [404]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Naoki Saito
+  image_url: https://images.pokemontcg.io/bw4/45_hires.png
+  prints:     []
+
+- id:        bw4-46
+  name:      Luxray
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [405]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Shin Nagasawa
+  image_url: https://images.pokemontcg.io/bw4/46_hires.png
+  prints:     []
+
+- id:        bw4-47
+  name:      Blitzle
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [522]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    sui
+  image_url: https://images.pokemontcg.io/bw4/47_hires.png
+  prints:     []
+
+- id:        bw4-48
+  name:      Zebstrika
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [523]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Naoki Saito
+  image_url: https://images.pokemontcg.io/bw4/48_hires.png
+  prints:     []
+
+- id:        bw4-49
+  name:      Emolga
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [587]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Akira Komayama
+  image_url: https://images.pokemontcg.io/bw4/49_hires.png
+  prints:     []
+
+- id:        bw4-50
+  name:      Zekrom
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [644]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    5ban Graphics
+  image_url: https://images.pokemontcg.io/bw4/50_hires.png
+  prints:     []
+
+- id:        bw4-51
+  name:      Zekrom-EX
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic, EX]
+  pokedex:   [644]
+  rarity:    tcg_rare_holo_ex
+  weight:    1.0
+  artist:    Shizurow
+  image_url: https://images.pokemontcg.io/bw4/51_hires.png
+  prints:     []
+
+- id:        bw4-52
+  name:      Grimer
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [88]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Kagemaru Himeno
+  image_url: https://images.pokemontcg.io/bw4/52_hires.png
+  prints:     []
+
+- id:        bw4-53
+  name:      Muk
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [89]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    match
+  image_url: https://images.pokemontcg.io/bw4/53_hires.png
+  prints:     []
+
+- id:        bw4-54
+  name:      Mewtwo-EX
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic, EX]
+  pokedex:   [150]
+  rarity:    tcg_rare_holo_ex
+  weight:    1.0
+  artist:    Shizurow
+  image_url: https://images.pokemontcg.io/bw4/54_hires.png
+  prints:     []
+
+- id:        bw4-55
+  name:      Ralts
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [280]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/bw4/55_hires.png
+  prints:     []
+
+- id:        bw4-56
+  name:      Kirlia
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [281]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    MAHOU
+  image_url: https://images.pokemontcg.io/bw4/56_hires.png
+  prints:     []
+
+- id:        bw4-57
+  name:      Gardevoir
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [282]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Mizue
+  image_url: https://images.pokemontcg.io/bw4/57_hires.png
+  prints:     []
+
+- id:        bw4-58
+  name:      Munna
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [517]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/bw4/58_hires.png
+  prints:     []
+
+- id:        bw4-59
+  name:      Musharna
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [518]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Maiko Fujiwara
+  image_url: https://images.pokemontcg.io/bw4/59_hires.png
+  prints:     []
+
+- id:        bw4-60
+  name:      Darmanitan
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [555]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Shin Nagasawa
+  image_url: https://images.pokemontcg.io/bw4/60_hires.png
+  prints:     []
+
+- id:        bw4-61
+  name:      Elgyem
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [605]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Sumiyoshi Kizuki
+  image_url: https://images.pokemontcg.io/bw4/61_hires.png
+  prints:     []
+
+- id:        bw4-62
+  name:      Beheeyem
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [606]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Kouki Saitou
+  image_url: https://images.pokemontcg.io/bw4/62_hires.png
+  prints:     []
+
+- id:        bw4-63
+  name:      Riolu
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [447]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Sumiyoshi Kizuki
+  image_url: https://images.pokemontcg.io/bw4/63_hires.png
+  prints:     []
+
+- id:        bw4-64
+  name:      Lucario
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [448]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Naoki Saito
+  image_url: https://images.pokemontcg.io/bw4/64_hires.png
+  prints:     []
+
+- id:        bw4-65
+  name:      Hippopotas
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [449]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    match
+  image_url: https://images.pokemontcg.io/bw4/65_hires.png
+  prints:     []
+
+- id:        bw4-66
+  name:      Hippowdon
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [450]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Naoki Saito
+  image_url: https://images.pokemontcg.io/bw4/66_hires.png
+  prints:     []
+
+- id:        bw4-67
+  name:      Mienfoo
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [619]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Midori Harada
+  image_url: https://images.pokemontcg.io/bw4/67_hires.png
+  prints:     []
+
+- id:        bw4-68
+  name:      Mienshao
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [620]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Suwama Chiaki
+  image_url: https://images.pokemontcg.io/bw4/68_hires.png
+  prints:     []
+
+- id:        bw4-69
+  name:      Sneasel
+  energy:    [Darkness]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [215]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Masakazu Fukuda
+  image_url: https://images.pokemontcg.io/bw4/69_hires.png
+  prints:     []
+
+- id:        bw4-70
+  name:      Weavile
+  energy:    [Darkness]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [461]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Akira Komayama
+  image_url: https://images.pokemontcg.io/bw4/70_hires.png
+  prints:     []
+
+- id:        bw4-71
+  name:      Nuzleaf
+  energy:    [Darkness]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [274]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Naoyo Kimura
+  image_url: https://images.pokemontcg.io/bw4/71_hires.png
+  prints:     []
+
+- id:        bw4-72
+  name:      Shiftry
+  energy:    [Darkness]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [275]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    match
+  image_url: https://images.pokemontcg.io/bw4/72_hires.png
+  prints:     []
+
+- id:        bw4-73
+  name:      Scraggy
+  energy:    [Darkness]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [559]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Mizue
+  image_url: https://images.pokemontcg.io/bw4/73_hires.png
+  prints:     []
+
+- id:        bw4-74
+  name:      Scrafty
+  energy:    [Darkness]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [560]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Naoki Saito
+  image_url: https://images.pokemontcg.io/bw4/74_hires.png
+  prints:     []
+
+- id:        bw4-75
+  name:      Bronzor
+  energy:    [Metal]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [436]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Naoki Saito
+  image_url: https://images.pokemontcg.io/bw4/75_hires.png
+  prints:     []
+
+- id:        bw4-76
+  name:      Bronzong
+  energy:    [Metal]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [437]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Kouki Saitou
+  image_url: https://images.pokemontcg.io/bw4/76_hires.png
+  prints:     []
+
+- id:        bw4-77
+  name:      Ferroseed
+  energy:    [Metal]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [597]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    match
+  image_url: https://images.pokemontcg.io/bw4/77_hires.png
+  prints:     []
+
+- id:        bw4-78
+  name:      Jigglypuff
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [39]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    sui
+  image_url: https://images.pokemontcg.io/bw4/78_hires.png
+  prints:     []
+
+- id:        bw4-79
+  name:      Wigglytuff
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [40]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Shin Nagasawa
+  image_url: https://images.pokemontcg.io/bw4/79_hires.png
+  prints:     []
+
+- id:        bw4-80
+  name:      Meowth
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [52]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Naoki Saito
+  image_url: https://images.pokemontcg.io/bw4/80_hires.png
+  prints:     []
+
+- id:        bw4-81
+  name:      Persian
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [53]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Shigenori Negishi
+  image_url: https://images.pokemontcg.io/bw4/81_hires.png
+  prints:     []
+
+- id:        bw4-82
+  name:      Regigigas-EX
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic, EX]
+  pokedex:   [486]
+  rarity:    tcg_rare_holo_ex
+  weight:    1.0
+  artist:    Shizurow
+  image_url: https://images.pokemontcg.io/bw4/82_hires.png
+  prints:     []
+
+- id:        bw4-83
+  name:      Pidove
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [519]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    MAHOU
+  image_url: https://images.pokemontcg.io/bw4/83_hires.png
+  prints:     []
+
+- id:        bw4-84
+  name:      Minccino
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [572]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Tomohiro Kitakaze
+  image_url: https://images.pokemontcg.io/bw4/84_hires.png
+  prints:     []
+
+- id:        bw4-85
+  name:      Cinccino
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [573]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Kanako Eo
+  image_url: https://images.pokemontcg.io/bw4/85_hires.png
+  prints:     []
+
+- id:        bw4-86
+  name:      Cilan
+  energy:    []
+  supertype: trainer
+  subtypes:  [Supporter]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Yusuke Ohmura
+  image_url: https://images.pokemontcg.io/bw4/86_hires.png
+  prints:     []
+
+- id:        bw4-87
+  name:      Exp. Share
+  energy:    []
+  supertype: trainer
+  subtypes:  [Pokémon Tool]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ryo Ueda
+  image_url: https://images.pokemontcg.io/bw4/87_hires.png
+  prints:     []
+
+- id:        bw4-88
+  name:      Heavy Ball
+  energy:    []
+  supertype: trainer
+  subtypes:  [Item]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ryo Ueda
+  image_url: https://images.pokemontcg.io/bw4/88_hires.png
+  prints:     []
+
+- id:        bw4-89
+  name:      Level Ball
+  energy:    []
+  supertype: trainer
+  subtypes:  [Item]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    5ban Graphics
+  image_url: https://images.pokemontcg.io/bw4/89_hires.png
+  prints:     []
+
+- id:        bw4-90
+  name:      Pokémon Center
+  energy:    []
+  supertype: trainer
+  subtypes:  [Stadium]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    5ban Graphics
+  image_url: https://images.pokemontcg.io/bw4/90_hires.png
+  prints:     []
+
+- id:        bw4-91
+  name:      Skyarrow Bridge
+  energy:    []
+  supertype: trainer
+  subtypes:  [Stadium]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ryo Ueda
+  image_url: https://images.pokemontcg.io/bw4/91_hires.png
+  prints:     []
+
+- id:        bw4-92
+  name:      Double Colorless Energy
+  energy:    []
+  supertype: energy
+  subtypes:  [Special]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    5ban Graphics
+  image_url: https://images.pokemontcg.io/bw4/92_hires.png
+  prints:     []
+
+- id:        bw4-93
+  name:      Prism Energy
+  energy:    []
+  supertype: energy
+  subtypes:  [Special]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    5ban Graphics
+  image_url: https://images.pokemontcg.io/bw4/93_hires.png
+  prints:     []
+
+- id:        bw4-94
+  name:      Shaymin-EX
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Basic, EX]
+  pokedex:   [492]
+  rarity:    tcg_rare_ultra
+  weight:    1.0
+  artist:    5ban Graphics
+  image_url: https://images.pokemontcg.io/bw4/94_hires.png
+  prints:     []
+
+- id:        bw4-95
+  name:      Reshiram-EX
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Basic, EX]
+  pokedex:   [643]
+  rarity:    tcg_rare_ultra
+  weight:    1.0
+  artist:    5ban Graphics
+  image_url: https://images.pokemontcg.io/bw4/95_hires.png
+  prints:     []
+
+- id:        bw4-96
+  name:      Kyurem-EX
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic, EX]
+  pokedex:   [646]
+  rarity:    tcg_rare_ultra
+  weight:    1.0
+  artist:    5ban Graphics
+  image_url: https://images.pokemontcg.io/bw4/96_hires.png
+  prints:     []
+
+- id:        bw4-97
+  name:      Zekrom-EX
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic, EX]
+  pokedex:   [644]
+  rarity:    tcg_rare_ultra
+  weight:    1.0
+  artist:    5ban Graphics
+  image_url: https://images.pokemontcg.io/bw4/97_hires.png
+  prints:     []
+
+- id:        bw4-98
+  name:      Mewtwo-EX
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic, EX]
+  pokedex:   [150]
+  rarity:    tcg_rare_ultra
+  weight:    1.0
+  artist:    5ban Graphics
+  image_url: https://images.pokemontcg.io/bw4/98_hires.png
+  prints:     []
+
+- id:        bw4-99
+  name:      Regigigas-EX
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic, EX]
+  pokedex:   [486]
+  rarity:    tcg_rare_ultra
+  weight:    1.0
+  artist:    5ban Graphics
+  image_url: https://images.pokemontcg.io/bw4/99_hires.png
+  prints:     []
+
+- id:        bw4-100
+  name:      Emboar
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [500]
+  rarity:    tcg_rare_secret
+  weight:    1.0
+  artist:    5ban Graphics
+  image_url: https://images.pokemontcg.io/bw4/100_hires.png
+  prints:     []
+
+- id:        bw4-101
+  name:      Chandelure
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [609]
+  rarity:    tcg_rare_secret
+  weight:    1.0
+  artist:    5ban Graphics
+  image_url: https://images.pokemontcg.io/bw4/101_hires.png
+  prints:     []
+
+- id:        bw4-102
+  name:      Zoroark
+  energy:    [Darkness]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [571]
+  rarity:    tcg_rare_secret
+  weight:    1.0
+  artist:    5ban Graphics
+  image_url: https://images.pokemontcg.io/bw4/102_hires.png
+  prints:     []
+
+- id:        bw4-103
+  name:      Hydreigon
+  energy:    [Darkness]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [635]
+  rarity:    tcg_rare_secret
+  weight:    1.0
+  artist:    5ban Graphics
+  image_url: https://images.pokemontcg.io/bw4/103_hires.png
+  prints:     []

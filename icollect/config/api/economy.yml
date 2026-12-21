@@ -1,0 +1,47 @@
+# ══════════════════════════════════════════════════════════════════════════════
+# api/economy.yml
+# How often the buffered economy transactions are written, and how many
+# at a time. Read by `TransactionFlushJob`, which is the only drain.
+#
+# Every field is required. There are no implicit defaults, and where a
+# value's absence is meaningful it must be set explicitly to `null`
+# rather than omitted.
+# ══════════════════════════════════════════════════════════════════════════════
+
+# ── Flushing ─────────────────────────────────────────────────────────────────
+
+# Seconds between flushes. Above 0.
+#
+# Every movement of currency leaves one or two `payment_history` rows in
+# memory, and the transaction flush job writes what has accumulated in
+# one statement. A busy second then costs one insert rather than a
+# thousand.
+#
+# The cost is that those rows are not in the transaction that moved the
+# balance. Entries still buffered when the process is killed are lost
+# against balances that already committed, so this interval is the
+# exposure window. A reload or a clean shutdown flushes first.
+#
+# Admin adjustments and registration grants do not go through the
+# buffer. They happen once per player action, so there is nothing to
+# amortise, and their rows land with the balance change.
+flush_seconds: 1.0
+
+# The most entries one flush writes. At least 1.
+#
+# `max_batch / flush_seconds` is the sustained ceiling in entries per
+# second, 5,000 as set here against a design target of 1,000 movements
+# per second. A backlog above the batch size is written by the following
+# flushes rather than in one statement that holds the table for however
+# long it takes, and the job logs whenever one forms.
+max_batch: 5000
+
+# The most entries the buffer holds before dropping its oldest. At least
+# `max_batch`.
+#
+# A memory bound, not back-pressure. Reaching it means the flush has
+# been failing or falling behind for a hundred seconds at the design
+# rate, and the entries dropped are history that will never be written;
+# the oldest go first, because the recent end of the log is what players
+# and admins are about to read. Every drop is logged at error level.
+max_entries: 100000

@@ -1,0 +1,126 @@
+- id:           pl1
+  name:         Platinum
+  code:         PL
+  type:         regular
+  release_date: 2009-02-11
+  weight:       1.0
+  symbol_url:   https://images.pokemontcg.io/pl1/symbol.png
+  logo_url:     https://images.pokemontcg.io/pl1/logo.png
+  sets:
+  - id:            platinum
+    name:          Platinum
+    printed_total: 127
+    weight:        98.0
+    cards_file:    1_platinum.yml
+    rarities:
+      tcg_common:         88.97 # 6250/7025 // 10 Common    -> 1 Uncommon
+      tcg_uncommon:        8.90 #  625/7025 //  5 Uncommon  -> 1 Rare
+      tcg_rare:            1.78 #  125/7025 //  5 Rare      -> 1 Rare Holo
+      tcg_rare_holo:       0.28 #   20/7025 // 25 Rare Holo -> 4 Rare Holo Lv X
+      tcg_rare_holo_lv_x:  0.06 #    4/7025 // 25 Rare Holo -> 1 Rare Secret
+      tcg_rare_secret:     0.01 #    1/7025 // Final Tier
+  - id:            platinum_shiny
+    name:          Platinum Shiny
+    printed_total: 6
+    weight:        2.0
+    cards_file:    1_platinum_shiny.yml
+    is_subset:     true
+    rarities:
+      tcg_rare_holo: 100.0
+
+- id:           pl2
+  name:         Rising Rivals
+  code:         RR
+  type:         regular
+  release_date: 2009-05-16
+  weight:       1.0
+  symbol_url:   https://images.pokemontcg.io/pl2/symbol.png
+  logo_url:     https://images.pokemontcg.io/pl2/logo.png
+  sets:
+  - id:            rising_rivals
+    name:          Rising Rivals
+    printed_total: 111
+    weight:        99.75
+    cards_file:    2_rising_rivals.yml
+    rarities:
+      tcg_common:         88.97 # 6250/7025 // 10 Common    -> 1 Uncommon
+      tcg_uncommon:        8.90 #  625/7025 //  5 Uncommon  -> 1 Rare
+      tcg_rare:            1.78 #  125/7025 //  5 Rare      -> 1 Rare Holo
+      tcg_rare_holo:       0.28 #   20/7025 // 25 Rare Holo -> 4 Rare Holo Lv X
+      tcg_rare_holo_lv_x:  0.06 #    4/7025 // 25 Rare Holo -> 1 Rare Secret
+      tcg_rare_secret:     0.01 #    1/7025 // Final Tier
+  - id:            rising_rivals_rotom
+    name:          Rotom Cards
+    printed_total: 6
+    weight:        0.25
+    cards_file:    2_rising_rivals_rotom.yml
+    is_subset:     true
+    rarities:
+      tcg_rare_holo: 100.0
+
+- id:           pl3
+  name:         Supreme Victors
+  code:         SV
+  type:         regular
+  release_date: 2009-08-19
+  weight:       1.0
+  symbol_url:   https://images.pokemontcg.io/pl3/symbol.png
+  logo_url:     https://images.pokemontcg.io/pl3/logo.png
+  sets:
+  - id:            supreme_victors
+    name:          Supreme Victors
+    printed_total: 147
+    weight:        99.75
+    cards_file:    3_supreme_victors.yml
+    rarities:
+      tcg_common:         88.97 # 6250/7025 // 10 Common    -> 1 Uncommon
+      tcg_uncommon:        8.90 #  625/7025 //  5 Uncommon  -> 1 Rare
+      tcg_rare:            1.78 #  125/7025 //  5 Rare      -> 1 Rare Holo
+      tcg_rare_holo:       0.28 #   20/7025 // 25 Rare Holo -> 4 Rare Holo Lv X
+      tcg_rare_holo_lv_x:  0.06 #    4/7025 // 25 Rare Holo -> 1 Rare Secret
+      tcg_rare_secret:     0.01 #    1/7025 // Final Tier
+  - id:            supreme_victors_shiny
+    name:          Supreme Victors Shiny
+    printed_total: 9
+    weight:        0.25
+    cards_file:    3_supreme_victors_shiny.yml
+    is_subset:     true
+    rarities:
+      tcg_rare_holo: 100.0
+
+- id:           pl4
+  name:         Arceus
+  code:         AR
+  type:         regular
+  release_date: 2009-11-04
+  weight:       1.0
+  symbol_url:   https://images.pokemontcg.io/pl4/symbol.png
+  logo_url:     https://images.pokemontcg.io/pl4/logo.png
+  sets:
+  - id:            arceus
+    name:          Arceus
+    printed_total: 99
+    weight:        99.50
+    cards_file:    4_arceus.yml
+    rarities:
+      tcg_common:         88.90 # 1250/1406 // 10 Common    -> 1 Uncommon
+      tcg_uncommon:        8.89 #  125/1406 //  5 Uncommon  -> 1 Rare
+      tcg_rare:            1.78 #   25/1406 //  5 Rare      -> 1 Holo Rare
+      tcg_rare_holo:       0.36 #    5/1406 //  5 Holo Rare -> 1 Rare Holo Lv X
+      tcg_rare_holo_lv_x:  0.07 #    1/1406 // Final Tier
+  - id:            arceus_shiny
+    name:          Arceus Shiny
+    printed_total: 3
+    weight:        0.25
+    cards_file:    4_arceus_shiny.yml
+    is_subset:     true
+    rarities:
+      tcg_rare_holo: 100.0
+  - id:            arceus_arceus
+    name:          Arceus Cards
+    printed_total: 3
+    weight:        0.25
+    cards_file:    4_arceus_arceus.yml
+    is_subset:     true
+    rarities:
+      tcg_rare_holo: 100.0

@@ -1,0 +1,81 @@
+- id:           neo1
+  name:         Neo Genesis
+  code:         N1
+  type:         regular
+  release_date: 2000-12-16
+  symbol_url:   https://images.pokemontcg.io/neo1/symbol.png
+  logo_url:     https://images.pokemontcg.io/neo1/logo.png
+  weight:       1.0
+  sets:
+  - id:            neo_genesis
+    name:          Neo Genesis
+    printed_total: 111
+    weight:        1.0
+    cards_file:    1_neo_genesis.yml
+    rarities:
+      tcg_common:    88.96 # 250/281 // 10 Common -> 1 Uncommon
+      tcg_uncommon:   8.90 # 25/281 // 5 Uncommon -> 1 Rare
+      tcg_rare:       1.78 # 5/281 // 5 Rare -> 1 Holo Rare
+      tcg_rare_holo:  0.36 # 1/281 // Final Tier
+
+- id:           neo2
+  name:         Neo Discovery
+  code:         N2
+  type:         regular
+  release_date: 2001-06-01
+  weight:       1.0
+  symbol_url:   https://images.pokemontcg.io/neo2/symbol.png
+  logo_url:     https://images.pokemontcg.io/neo2/logo.png
+  sets:
+  - id:            neo_discovery
+    name:          Neo Discovery
+    printed_total: 75
+    weight:        1.0
+    cards_file:    2_neo_discovery.yml
+    rarities:
+      tcg_common:    88.96 # 250/281 // 10 Common -> 1 Uncommon
+      tcg_uncommon:   8.90 # 25/281 // 5 Uncommon -> 1 Rare
+      tcg_rare:       1.78 # 5/281 // 5 Rare -> 1 Holo Rare
+      tcg_rare_holo:  0.36 # 1/281 // Final Tier
+
+- id:           neo3
+  name:         Neo Revelation
+  code:         N3
+  type:         regular
+  release_date: 2001-09-21
+  weight:       1.0
+  symbol_url:   https://images.pokemontcg.io/neo3/symbol.png
+  logo_url:     https://images.pokemontcg.io/neo3/logo.png
+  sets:
+  - id:            neo_revelation
+    name:          Neo Revelation
+    printed_total: 64
+    weight:        1.0
+    cards_file:    3_neo_revelation.yml
+    rarities:
+      tcg_common:      88.90 # 1250/1406 // 10 Common -> 1 Uncommon
+      tcg_uncommon:     8.89 # 125/1406 // 5 Uncommon -> 1 Rare
+      tcg_rare:         1.78 # 25/1406 // 5 Rare -> 1 Holo Rare
+      tcg_rare_holo:    0.36 # 5/1406 // 5 Holo Rare -> 1 Shining
+      tcg_rare_shining: 0.07 # 1/1406 // Final Tier
+
+- id:           neo4
+  name:         Neo Destiny
+  code:         N4
+  type:         regular
+  release_date: 2002-02-28
+  weight:       1.0
+  symbol_url:   https://images.pokemontcg.io/neo4/symbol.png
+  logo_url:     https://images.pokemontcg.io/neo4/logo.png
+  sets:
+  - id:            neo_destiny
+    name:          Neo Destiny
+    printed_total: 105
+    weight:        1.0
+    cards_file:    4_neo_destiny.yml
+    rarities:
+      tcg_common:      88.90 # 1250/1406 // 10 Common -> 1 Uncommon
+      tcg_uncommon:     8.89 # 125/1406 // 5 Uncommon -> 1 Rare
+      tcg_rare:         1.78 # 25/1406 // 5 Rare -> 1 Holo Rare
+      tcg_rare_holo:    0.36 # 5/1406 // 5 Holo Rare -> 1 Shining
+      tcg_rare_shining: 0.07 # 1/1406 // Final Tier

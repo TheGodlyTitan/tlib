@@ -1,0 +1,1476 @@
+# ────────────────────────────────────────────────────────────────────────────── 
+# Expansion: Power Keepers (ex16)
+# Series:    EX (tcg_ex)
+#
+# Standard Prints
+# - Reverse Holo
+#
+# Special Prints
+# - Non Holo
+# - Cosmos Holo
+# - Prerelease
+#
+# Data Sources
+# - bulbapedia.bulbagarden.net
+#
+# ──────────────────────────────────────────────────────────────────────────────
+
+- id:        ex16-1
+  name:      Aggron
+  energy:    [Metal]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [306]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/ex16/1_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-2
+  name:      Altaria
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [334]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/ex16/2_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-3
+  name:      Armaldo
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [348]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/ex16/3_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-4
+  name:      Banette
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [354]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/ex16/4_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-5
+  name:      Blaziken
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [257]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Masakazu Fukuda
+  image_url: https://images.pokemontcg.io/ex16/5_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-6
+  name:      Charizard
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [6]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/ex16/6_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-7
+  name:      Cradily
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [346]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/ex16/7_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-8
+  name:      Delcatty
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [301]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Masakazu Fukuda
+  image_url: https://images.pokemontcg.io/ex16/8_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+  - variant: Non Holo
+    chance:  0.0
+    flags:   [promo]
+
+- id:        ex16-9
+  name:      Gardevoir
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [282]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Midori Harada
+  image_url: https://images.pokemontcg.io/ex16/9_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+  - variant: Non Holo
+    chance:  0.0
+    flags:   [promo]
+
+- id:        ex16-10
+  name:      Kabutops
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [141]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/ex16/10_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-11
+  name:      Machamp
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [68]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/ex16/11_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-12
+  name:      Raichu
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [26]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Hajime Kusajima
+  image_url: https://images.pokemontcg.io/ex16/12_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-13
+  name:      Slaking
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [289]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Midori Harada
+  image_url: https://images.pokemontcg.io/ex16/13_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-14
+  name:      Dusclops
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [356]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/ex16/14_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+  - variant: Cosmos Holo
+    chance:  0.0
+    flags:   [promo]
+
+- id:        ex16-15
+  name:      Lanturn
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [171]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Midori Harada
+  image_url: https://images.pokemontcg.io/ex16/15_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-16
+  name:      Magneton
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [82]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Masakazu Fukuda
+  image_url: https://images.pokemontcg.io/ex16/16_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-17
+  name:      Mawile
+  energy:    [Metal]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [303]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/ex16/17_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-18
+  name:      Mightyena
+  energy:    [Darkness]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [262]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Midori Harada
+  image_url: https://images.pokemontcg.io/ex16/18_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+  - variant: Cosmos Holo
+    chance:  0.0
+    flags:   [promo]
+
+- id:        ex16-19
+  name:      Ninetales
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [38]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Tomoaki Imakuni
+  image_url: https://images.pokemontcg.io/ex16/19_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-20
+  name:      Omastar
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [139]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/ex16/20_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-21
+  name:      Pichu
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [172]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/ex16/21_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-22
+  name:      Sableye
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [302]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/ex16/22_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-23
+  name:      Seviper
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [336]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Midori Harada
+  image_url: https://images.pokemontcg.io/ex16/23_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-24
+  name:      Wobbuffet
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [202]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Masakazu Fukuda
+  image_url: https://images.pokemontcg.io/ex16/24_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-25
+  name:      Zangoose
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [335]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/ex16/25_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-26
+  name:      Anorith
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [347]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Midori Harada
+  image_url: https://images.pokemontcg.io/ex16/26_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-27
+  name:      Cacturne
+  energy:    [Darkness]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [332]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/ex16/27_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+  - variant: Prerelease
+    chance:  0.0
+    flags:   [promo]
+
+- id:        ex16-28
+  name:      Charmeleon
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [5]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Midori Harada
+  image_url: https://images.pokemontcg.io/ex16/28_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-29
+  name:      Combusken
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [256]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Atsuko Nishida
+  image_url: https://images.pokemontcg.io/ex16/29_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-30
+  name:      Glalie
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [362]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/ex16/30_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-31
+  name:      Kirlia
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [281]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Sachiko Adachi
+  image_url: https://images.pokemontcg.io/ex16/31_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-32
+  name:      Lairon
+  energy:    [Metal]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [305]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Sachiko Adachi
+  image_url: https://images.pokemontcg.io/ex16/32_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-33
+  name:      Machoke
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [67]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/ex16/33_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-34
+  name:      Medicham
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [308]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Tomoaki Imakuni
+  image_url: https://images.pokemontcg.io/ex16/34_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-35
+  name:      Metang
+  energy:    [Metal]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [375]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Tomokazu Komiya
+  image_url: https://images.pokemontcg.io/ex16/35_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-36
+  name:      Nuzleaf
+  energy:    [Darkness]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [274]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Hajime Kusajima
+  image_url: https://images.pokemontcg.io/ex16/36_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-37
+  name:      Sealeo
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [364]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/ex16/37_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-38
+  name:      Sharpedo
+  energy:    [Darkness]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [319]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Midori Harada
+  image_url: https://images.pokemontcg.io/ex16/38_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-39
+  name:      Shelgon
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [372]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Midori Harada
+  image_url: https://images.pokemontcg.io/ex16/39_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-40
+  name:      Vibrava
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [329]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/ex16/40_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-41
+  name:      Vigoroth
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [288]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Hajime Kusajima
+  image_url: https://images.pokemontcg.io/ex16/41_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-42
+  name:      Aron
+  energy:    [Metal]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [304]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Tomokazu Komiya
+  image_url: https://images.pokemontcg.io/ex16/42_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-43
+  name:      Bagon
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [371]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Midori Harada
+  image_url: https://images.pokemontcg.io/ex16/43_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-44
+  name:      Baltoy
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [343]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/ex16/44_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-45
+  name:      Beldum
+  energy:    [Metal]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [374]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Midori Harada
+  image_url: https://images.pokemontcg.io/ex16/45_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-46
+  name:      Cacnea
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [331]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Hajime Kusajima
+  image_url: https://images.pokemontcg.io/ex16/46_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-47
+  name:      Carvanha
+  energy:    [Darkness]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [318]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/ex16/47_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-48
+  name:      Charmander
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [4]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Sachiko Adachi
+  image_url: https://images.pokemontcg.io/ex16/48_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-49
+  name:      Chinchou
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [170]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/ex16/49_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-50
+  name:      Duskull
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [355]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/ex16/50_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-51
+  name:      Kabuto
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [140]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/ex16/51_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-52
+  name:      Lileep
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [345]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Hajime Kusajima
+  image_url: https://images.pokemontcg.io/ex16/52_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-53
+  name:      Machop
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [66]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/ex16/53_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-54
+  name:      Magnemite
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [81]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Hajime Kusajima
+  image_url: https://images.pokemontcg.io/ex16/54_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-55
+  name:      Meditite
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [307]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Midori Harada
+  image_url: https://images.pokemontcg.io/ex16/55_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-56
+  name:      Omanyte
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [138]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/ex16/56_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-57
+  name:      Pikachu
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [25]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Kagemaru Himeno
+  image_url: https://images.pokemontcg.io/ex16/57_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-58
+  name:      Poochyena
+  energy:    [Darkness]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [261]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Midori Harada
+  image_url: https://images.pokemontcg.io/ex16/58_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-59
+  name:      Ralts
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [280]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Midori Harada
+  image_url: https://images.pokemontcg.io/ex16/59_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-60
+  name:      Seedot
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [273]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Midori Harada
+  image_url: https://images.pokemontcg.io/ex16/60_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-61
+  name:      Shuppet
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [353]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/ex16/61_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-62
+  name:      Skitty
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [300]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Tomokazu Komiya
+  image_url: https://images.pokemontcg.io/ex16/62_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-63
+  name:      Slakoth
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [287]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Tomokazu Komiya
+  image_url: https://images.pokemontcg.io/ex16/63_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-64
+  name:      Snorunt
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [361]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/ex16/64_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-65
+  name:      Spheal
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [363]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/ex16/65_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-66
+  name:      Swablu
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [333]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/ex16/66_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-67
+  name:      Torchic
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [255]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/ex16/67_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-68
+  name:      Trapinch
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [328]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Sachiko Adachi
+  image_url: https://images.pokemontcg.io/ex16/68_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-69
+  name:      Vulpix
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [37]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/ex16/69_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-70
+  name:      Wynaut
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [360]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/ex16/70_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-71
+  name:      Battle Frontier
+  energy:    []
+  supertype: Trainer
+  subtypes:  [Stadium]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Midori Harada
+  image_url: https://images.pokemontcg.io/ex16/71_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-72
+  name:      Drake's Stadium
+  energy:    []
+  supertype: Trainer
+  subtypes:  [Stadium]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ryo Ueda
+  image_url: https://images.pokemontcg.io/ex16/72_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-73
+  name:      Energy Recycle System
+  energy:    []
+  supertype: Trainer
+  subtypes:  [Item]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Zu-Ka
+  image_url: https://images.pokemontcg.io/ex16/73_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-74
+  name:      Energy Removal 2
+  energy:    []
+  supertype: Trainer
+  subtypes:  [Item]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/ex16/74_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-75
+  name:      Energy Switch
+  energy:    []
+  supertype: Trainer
+  subtypes:  [Item]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ken Ikuji
+  image_url: https://images.pokemontcg.io/ex16/75_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-76
+  name:      Glacia's Stadium
+  energy:    []
+  supertype: Trainer
+  subtypes:  [Stadium]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ryo Ueda
+  image_url: https://images.pokemontcg.io/ex16/76_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-77
+  name:      Great Ball
+  energy:    []
+  supertype: Trainer
+  subtypes:  [Item]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Nakaoka
+  image_url: https://images.pokemontcg.io/ex16/77_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-78
+  name:      Master Ball
+  energy:    []
+  supertype: Trainer
+  subtypes:  [Item]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/ex16/78_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-79
+  name:      Phoebe's Stadium
+  energy:    []
+  supertype: Trainer
+  subtypes:  [Stadium]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ryo Ueda
+  image_url: https://images.pokemontcg.io/ex16/79_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-80
+  name:      Professor Birch
+  energy:    []
+  supertype: Trainer
+  subtypes:  [Supporter]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/ex16/80_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-81
+  name:      Scott
+  energy:    []
+  supertype: Trainer
+  subtypes:  [Supporter]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/ex16/81_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-82
+  name:      Sidney's Stadium
+  energy:    []
+  supertype: Trainer
+  subtypes:  [Stadium]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ryo Ueda
+  image_url: https://images.pokemontcg.io/ex16/82_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-83
+  name:      Steven's Advice
+  energy:    []
+  supertype: Trainer
+  subtypes:  [Supporter]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/ex16/83_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-84
+  name:      Claw Fossil
+  energy:    []
+  supertype: Trainer
+  subtypes:  [Item]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ryo Ueda
+  image_url: https://images.pokemontcg.io/ex16/84_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-85
+  name:      Mysterious Fossil
+  energy:    []
+  supertype: Trainer
+  subtypes:  [Item]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ryo Ueda
+  image_url: https://images.pokemontcg.io/ex16/85_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-86
+  name:      Root Fossil
+  energy:    []
+  supertype: Trainer
+  subtypes:  [Item]
+  rarity:    tcg_common
+  weight:    1.0
+  artist:    Ryo Ueda
+  image_url: https://images.pokemontcg.io/ex16/86_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-87
+  name:      Darkness Energy
+  energy:    []
+  supertype: Energy
+  subtypes:  [Special]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Milky Isobe
+  image_url: https://images.pokemontcg.io/ex16/87_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-88
+  name:      Metal Energy
+  energy:    []
+  supertype: Energy
+  subtypes:  [Special]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Milky Isobe
+  image_url: https://images.pokemontcg.io/ex16/88_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-89
+  name:      Multi Energy
+  energy:    []
+  supertype: Energy
+  subtypes:  [Special]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Takumi Akabane
+  image_url: https://images.pokemontcg.io/ex16/89_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-90
+  name:      Cyclone Energy
+  energy:    []
+  supertype: Energy
+  subtypes:  [Special]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Shin-ichi Yoshikawa
+  image_url: https://images.pokemontcg.io/ex16/90_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-91
+  name:      Warp Energy
+  energy:    []
+  supertype: Energy
+  subtypes:  [Special]
+  rarity:    tcg_uncommon
+  weight:    1.0
+  artist:    Shin-ichi Yoshikawa
+  image_url: https://images.pokemontcg.io/ex16/91_hires.png
+  prints:
+  - variant: Reverse Holo
+    chance:  2.5
+
+- id:        ex16-92
+  name:      Absol ex
+  energy:    [Darkness]
+  supertype: pokemon
+  subtypes:  [Basic, ex]
+  pokedex:   [359]
+  rarity:    tcg_rare_holo_ex
+  weight:    1.0
+  artist:    Ryo Ueda
+  image_url: https://images.pokemontcg.io/ex16/92_hires.png
+  prints:    []
+
+- id:        ex16-93
+  name:      Claydol ex
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Stage 1, ex]
+  pokedex:   [344]
+  rarity:    tcg_rare_holo_ex
+  weight:    1.0
+  artist:    Ryo Ueda
+  image_url: https://images.pokemontcg.io/ex16/93_hires.png
+  prints:    []
+
+- id:        ex16-94
+  name:      Flygon ex
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Stage 2, ex]
+  pokedex:   [330]
+  rarity:    tcg_rare_holo_ex
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/ex16/94_hires.png
+  prints:    []
+
+- id:        ex16-95
+  name:      Metagross ex
+  energy:    [Metal]
+  supertype: pokemon
+  subtypes:  [Stage 2, ex]
+  pokedex:   [376]
+  rarity:    tcg_rare_holo_ex
+  weight:    1.0
+  artist:    Ryo Ueda
+  image_url: https://images.pokemontcg.io/ex16/95_hires.png
+  prints:    []
+
+- id:        ex16-96
+  name:      Salamence ex
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Stage 2, ex]
+  pokedex:   [373]
+  rarity:    tcg_rare_holo_ex
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/ex16/96_hires.png
+  prints:    []
+
+- id:        ex16-97
+  name:      Shiftry ex
+  energy:    [Darkness]
+  supertype: pokemon
+  subtypes:  [Stage 2, ex]
+  pokedex:   [275]
+  rarity:    tcg_rare_holo_ex
+  weight:    1.0
+  artist:    Ryo Ueda
+  image_url: https://images.pokemontcg.io/ex16/97_hires.png
+  prints:    []
+
+- id:        ex16-98
+  name:      Skarmory ex
+  energy:    [Metal]
+  supertype: pokemon
+  subtypes:  [Basic, ex]
+  pokedex:   [227]
+  rarity:    tcg_rare_holo_ex
+  weight:    1.0
+  artist:    Ryo Ueda
+  image_url: https://images.pokemontcg.io/ex16/98_hires.png
+  prints:    []
+
+- id:        ex16-99
+  name:      Walrein ex
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Stage 2, ex]
+  pokedex:   [365]
+  rarity:    tcg_rare_holo_ex
+  weight:    1.0
+  artist:    Ryo Ueda
+  image_url: https://images.pokemontcg.io/ex16/99_hires.png
+  prints:    []
+
+- id:        ex16-100
+  name:      Flareon ★
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Basic, Star]
+  pokedex:   [136]
+  rarity:    tcg_rare_holo_star
+  weight:    1.0
+  artist:    Masakazu Fukuda
+  image_url: https://images.pokemontcg.io/ex16/100_hires.png
+  prints:    []
+
+- id:        ex16-101
+  name:      Jolteon ★
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic, Star]
+  pokedex:   [135]
+  rarity:    tcg_rare_holo_star
+  weight:    1.0
+  artist:    Masakazu Fukuda
+  image_url: https://images.pokemontcg.io/ex16/101_hires.png
+  prints:    []
+
+- id:        ex16-102
+  name:      Vaporeon ★
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic, Star]
+  pokedex:   [134]
+  rarity:    tcg_rare_holo_star
+  weight:    1.0
+  artist:    Masakazu Fukuda
+  image_url: https://images.pokemontcg.io/ex16/102_hires.png
+  prints:    []
+
+- id:        ex16-103
+  name:      Grass Energy
+  energy:    []
+  supertype: Energy
+  subtypes:  [Basic]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  image_url: https://images.pokemontcg.io/ex16/103_hires.png
+  prints:    []
+
+- id:        ex16-104
+  name:      Fire Energy
+  energy:    []
+  supertype: Energy
+  subtypes:  [Basic]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  image_url: https://images.pokemontcg.io/ex16/104_hires.png
+  prints:    []
+
+- id:        ex16-105
+  name:      Water Energy
+  energy:    []
+  supertype: Energy
+  subtypes:  [Basic]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  image_url: https://images.pokemontcg.io/ex16/105_hires.png
+  prints:    []
+
+- id:        ex16-106
+  name:      Lightning Energy
+  energy:    []
+  supertype: Energy
+  subtypes:  [Basic]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  image_url: https://images.pokemontcg.io/ex16/106_hires.png
+  prints:    []
+
+- id:        ex16-107
+  name:      Psychic Energy
+  energy:    []
+  supertype: Energy
+  subtypes:  [Basic]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  image_url: https://images.pokemontcg.io/ex16/107_hires.png
+  prints:    []
+
+- id:        ex16-108
+  name:      Fighting Energy
+  energy:    []
+  supertype: Energy
+  subtypes:  [Basic]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  image_url: https://images.pokemontcg.io/ex16/108_hires.png
+  prints:    []

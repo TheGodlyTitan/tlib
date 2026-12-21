@@ -1,0 +1,814 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# Expansion: Base Promos (basep)
+# Series:    Original (tcg_base)
+#
+# Drawable Prints 
+# - 1st Edition 
+#
+# Locked Prints
+# - LPP Collecting Stamp
+# - Inverted Stamp Error
+# - Jr Stamp Error
+# - Kimura Corrected
+# - World Collection
+#
+# Data Sources
+# - PriceCharting.com
+#
+# ──────────────────────────────────────────────────────────────────────────────
+
+- id:        basep-1     
+  name:      Pikachu
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [25]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/basep/1_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+  - variant: LPP Collecting Stamp
+    chance:  0.0
+    flags:   [promo]
+
+- id:        basep-2
+  name:      Electabuzz
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [125]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/basep/2_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+  - variant: Inverted Stamp Error
+    chance:  0.0
+    flags:   [promo, error]
+
+- id:        basep-3
+  name:      Mewtwo
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [150]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/basep/3_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+  - variant: Inverted Stamp Error
+    chance:  0.0
+    flags:   [promo, error]
+
+- id:        basep-4
+  name:      Pikachu
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [25]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/basep/4_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+  - variant: Inverted Stamp Error
+    chance:  0.0
+    flags:   [promo, error]
+
+- id:        basep-5
+  name:      Dragonite
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [149]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Toshinao Aoki
+  image_url: https://images.pokemontcg.io/basep/5_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+  - variant: Inverted Stamp Error
+    chance:  0.0
+    flags:   [promo, error]
+
+- id:        basep-6
+  name:      Arcanine
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [59]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/basep/6_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        basep-7
+  name:      Jigglypuff
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [39]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/basep/7_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        basep-8
+  name:      Mew
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [151]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/basep/8_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        basep-9
+  name:      Mew
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [151]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/basep/9_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        basep-10
+  name:      Meowth
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [52]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Kagemaru Himeno
+  image_url: https://images.pokemontcg.io/basep/10_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        basep-11
+  name:      Eevee
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [133]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Kagemaru Himeno
+  image_url: https://images.pokemontcg.io/basep/11_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+  - variant: Jr Stamp Error
+    chance:  0.0
+    flags:   [promo]
+
+- id:        basep-12
+  name:      Mewtwo
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [150]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Christopher Rush
+  image_url: https://images.pokemontcg.io/basep/12_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        basep-13
+  name:      Venusaur
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [3]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/basep/13_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        basep-14
+  name:      Mewtwo
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [150]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Benimaru Itoh
+  image_url: https://images.pokemontcg.io/basep/14_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        basep-15
+  name:      Cool Porygon
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [137]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Hiromichi Sugiyama
+  image_url: https://images.pokemontcg.io/basep/15_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        basep-16
+  name:      Computer Error
+  energy:    []
+  supertype: trainer
+  subtypes:  [Rocket's Secret Machine]
+  pokedex:   []
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Sumiyoshi Kizuki
+  image_url: https://images.pokemontcg.io/basep/16_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        basep-17
+  name:      Dark Persian
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [53]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/basep/17_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+  - variant: No HP
+    chance:  0.0
+    flags:   [promo, error]
+
+- id:        basep-18
+  name:      Team Rocket's Meowth
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [52]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Kunihiko Yuyama
+  image_url: https://images.pokemontcg.io/basep/18_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        basep-19
+  name:      Sabrina's Abra
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [63]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Atsuko Nishida
+  image_url: https://images.pokemontcg.io/basep/19_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        basep-20
+  name:      Psyduck
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [54]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Kagemaru Himeno
+  image_url: https://images.pokemontcg.io/basep/20_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        basep-21
+  name:      Moltres
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [146]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Toshinao Aoki
+  image_url: https://images.pokemontcg.io/basep/21_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+  - variant: Kimura Corrected
+    chance:  0.0
+    flags:   [promo]
+
+- id:        basep-22
+  name:      Articuno
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [144]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Toshinao Aoki
+  image_url: https://images.pokemontcg.io/basep/22_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+  - variant: Kimura Corrected
+    chance:  0.0
+    flags:   [promo]
+
+- id:        basep-23
+  name:      Zapdos
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [145]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Toshinao Aoki
+  image_url: https://images.pokemontcg.io/basep/23_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+  - variant: Kimura Corrected
+    chance:  0.0
+    flags:   [promo]
+
+- id:        basep-24
+  name:      Birthday Pikachu
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [25]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Kagemaru Himeno
+  image_url: https://images.pokemontcg.io/basep/24_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+  - variant: World Collection
+    chance:  0.0
+    flags:   [promo]
+
+- id:        basep-25
+  name:      Flying Pikachu
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [25]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Toshinao Aoki
+  image_url: https://images.pokemontcg.io/basep/25_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        basep-26
+  name:      Pikachu
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [25]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Gakuji Nomoto
+  image_url: https://images.pokemontcg.io/basep/26_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        basep-27
+  name:      Pikachu
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [25]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Atsuko Nishida
+  image_url: https://images.pokemontcg.io/basep/27_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        basep-28
+  name:      Surfing Pikachu
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [25]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Toshinao Aoki
+  image_url: https://images.pokemontcg.io/basep/28_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        basep-29
+  name:      Marill
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [183]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/basep/29_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        basep-30
+  name:      Togepi
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [175]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/basep/30_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        basep-31
+  name:      Cleffa
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Baby]
+  pokedex:   [173]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/basep/31_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        basep-32
+  name:      Smeargle
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [235]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Tomokazu Komiya
+  image_url: https://images.pokemontcg.io/basep/32_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        basep-33
+  name:      Scizor
+  energy:    [Metal]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [212]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Hironobu Yoshida
+  image_url: https://images.pokemontcg.io/basep/33_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        basep-34
+  name:      Entei
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [244]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/basep/34_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        basep-35
+  name:      Pichu
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Baby]
+  pokedex:   [172]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/basep/35_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        basep-36
+  name:      Igglybuff
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Baby]
+  pokedex:   [174]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Kagemaru Himeno
+  image_url: https://images.pokemontcg.io/basep/36_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        basep-37
+  name:      Hitmontop
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [237]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Atsuko Nishida
+  image_url: https://images.pokemontcg.io/basep/37_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        basep-38
+  name:      Unown [J]
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [201]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Hideki Kazama
+  image_url: https://images.pokemontcg.io/basep/38_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        basep-39
+  name:      Misdreavus
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [200]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Shin-ichi Yoshida
+  image_url: https://images.pokemontcg.io/basep/39_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        basep-40
+  name:      Pokémon Center
+  energy:    []
+  supertype: trainer
+  subtypes:  []
+  pokedex:   []
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    '"Big Mama" Tagawa'
+  image_url: https://images.pokemontcg.io/basep/40_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        basep-41
+  name:      Lucky Stadium
+  energy:    []
+  supertype: trainer
+  subtypes:  [Stadium]
+  pokedex:   []
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    '"Big Mama" Tagawa'
+  image_url: https://images.pokemontcg.io/basep/41_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        basep-42
+  name:      Pokémon Tower
+  energy:    []
+  supertype: trainer
+  subtypes:  [Stadium]
+  pokedex:   []
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/basep/42_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        basep-43
+  name:      Machamp
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [68]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Tomokazu Komiya
+  image_url: https://images.pokemontcg.io/basep/43_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        basep-44
+  name:      Magmar
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [126]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Atsuko Nishida
+  image_url: https://images.pokemontcg.io/basep/44_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        basep-45
+  name:      Scyther
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [123]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Hironobu Yoshida
+  image_url: https://images.pokemontcg.io/basep/45_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        basep-46
+  name:      Electabuzz
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [125]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Miki Tanaka
+  image_url: https://images.pokemontcg.io/basep/46_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        basep-47
+  name:      Mew
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [151]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Ken Sugimori
+  image_url: https://images.pokemontcg.io/basep/47_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        basep-48
+  name:      Articuno
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [144]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Atsuko Nishida
+  image_url: https://images.pokemontcg.io/basep/48_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        basep-49
+  name:      Snorlax
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [143]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Craig Turvey
+  image_url: https://images.pokemontcg.io/basep/49_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        basep-50
+  name:      Celebi
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [251]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Hajime Kusajima
+  image_url: https://images.pokemontcg.io/basep/50_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        basep-51
+  name:      Rapidash
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [78]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/basep/51_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+  - variant: Pokemon Center NY
+    chance:  0.0
+    flags:   [promo]
+
+- id:        basep-52
+  name:      Ho-oh
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [250]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/basep/52_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+  - variant: Pokemon Center NY
+    chance:  0.0
+    flags:   [promo]
+
+- id:        basep-53
+  name:      Suicune
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [245]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Atsuko Nishida
+  image_url: https://images.pokemontcg.io/basep/53_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        basep-54
+  name:      Ancient Mew
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [151]
+  rarity:    tcg_black_star_promo
+  is_secret: true
+  weight:    1.0
+  artist:    Unknown
+  image_url: https://den-cards.pokellector.com/125/Ancient-Mew.WOTC.WOTC0.png
+  prints:
+  - variant: null
+    flags:   [promo]

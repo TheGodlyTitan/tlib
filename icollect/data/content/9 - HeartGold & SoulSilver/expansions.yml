@@ -1,0 +1,135 @@
+- id:           hgss1
+  name:         HeartGold & SoulSilver
+  code:         HS
+  type:         regular
+  release_date: 2010-02-10
+  symbol_url:   https://images.pokemontcg.io/hgss1/symbol.png
+  logo_url:     https://images.pokemontcg.io/hgss1/logo.png
+  weight:       1.0
+  sets:
+  - id:            heartgold_soulsilver
+    name:          HeartGold & SoulSilver
+    printed_total: 123
+    weight:        1.0
+    cards_file:    1_heartgold_soulsilver.yml
+    rarities:
+      tcg_common:     88.817 # 1/1.13    // 10 Common  -> 1 Uncommon
+      tcg_uncommon:    8.882 # 1/11.26   // 5 Uncommon -> 1 Rare
+      tcg_rare:        1.776 # 1/56.31   // 5 Rare     -> 1 Rare Holo
+      tcg_rare_holo:   0.355 # 1/281.69  // 3 Rare Holo   -> 1 Rare Prime
+      tcg_rare_prime:  0.118 # 1/847.46  // 3 Rare Prime  -> 1 LEGEND
+      tcg_legend:      0.039 # 1/2564.10 // 3 LEGEND      -> 1 Rare Secret
+      tcg_rare_secret: 0.013 # 1/7692.31 // base unit
+
+- id:           hgss2
+  name:         Unleashed
+  code:         UL
+  type:         regular
+  release_date: 2010-05-12
+  symbol_url:   https://images.pokemontcg.io/hgss2/symbol.png
+  logo_url:     https://images.pokemontcg.io/hgss2/logo.png
+  weight:       1.0
+  sets:
+  - id:            unleashed
+    name:          Unleashed
+    printed_total: 95
+    weight:        1.0
+    cards_file:    2_unleashed.yml
+    rarities:
+      tcg_common:     88.817 # 1/1.13    // 10 Common  -> 1 Uncommon
+      tcg_uncommon:    8.882 # 1/11.26   // 5 Uncommon -> 1 Rare
+      tcg_rare:        1.776 # 1/56.31   // 5 Rare     -> 1 Rare Holo
+      tcg_rare_holo:   0.355 # 1/281.69  // 3 Rare Holo   -> 1 Rare Prime
+      tcg_rare_prime:  0.118 # 1/847.46  // 3 Rare Prime  -> 1 LEGEND
+      tcg_legend:      0.039 # 1/2564.10 // 3 LEGEND      -> 1 Rare Secret
+      tcg_rare_secret: 0.013 # 1/7692.31 // base unit
+
+- id:           hgss3
+  name:         Undaunted
+  code:         UD
+  type:         regular
+  release_date: 2010-08-18
+  weight:       1.0
+  symbol_url:   https://images.pokemontcg.io/hgss3/symbol.png
+  logo_url:     https://images.pokemontcg.io/hgss3/logo.png
+  sets:
+  - id:            undaunted
+    name:          Undaunted
+    printed_total: 90
+    weight:        1.0
+    cards_file:    3_undaunted.yml
+    rarities:
+      tcg_common:     88.817 # 1/1.13    // 10 Common  -> 1 Uncommon
+      tcg_uncommon:    8.882 # 1/11.26   // 5 Uncommon -> 1 Rare
+      tcg_rare:        1.776 # 1/56.31   // 5 Rare     -> 1 Rare Holo
+      tcg_rare_holo:   0.355 # 1/281.69  // 3 Rare Holo   -> 1 Rare Prime
+      tcg_rare_prime:  0.118 # 1/847.46  // 3 Rare Prime  -> 1 LEGEND
+      tcg_legend:      0.039 # 1/2564.10 // 3 LEGEND      -> 1 Rare Secret
+      tcg_rare_secret: 0.013 # 1/7692.31 // base unit
+
+- id:           hgss4
+  name:         Triumphant
+  code:         TM
+  type:         regular
+  release_date: 2010-11-03
+  weight:       1.0
+  symbol_url:   https://images.pokemontcg.io/hgss4/symbol.png
+  logo_url:     https://images.pokemontcg.io/hgss4/logo.png
+  sets:
+  - id:            triumphant
+    name:          Triumphant
+    printed_total: 102
+    weight:        1.0
+    cards_file:    4_triumphant.yml
+    rarities:
+      tcg_common:     88.817 # 1/1.13    // 10 Common  -> 1 Uncommon
+      tcg_uncommon:    8.882 # 1/11.26   // 5 Uncommon -> 1 Rare
+      tcg_rare:        1.776 # 1/56.31   // 5 Rare     -> 1 Rare Holo
+      tcg_rare_holo:   0.355 # 1/281.69  // 3 Rare Holo   -> 1 Rare Prime
+      tcg_rare_prime:  0.118 # 1/847.46  // 3 Rare Prime  -> 1 LEGEND
+      tcg_legend:      0.039 # 1/2564.10 // 3 LEGEND      -> 1 Rare Secret
+      tcg_rare_secret: 0.013 # 1/7692.31 // base unit
+
+- id:           col1
+  name:         Call of Legends
+  code:         CL
+  type:         special
+  release_date: 2011-02-09
+  weight:       1.0
+  symbol_url:   https://images.pokemontcg.io/col1/symbol.png
+  logo_url:     https://images.pokemontcg.io/col1/logo.png
+  sets:
+  - id:            call_of_legends
+    name:          Call of Legends
+    printed_total: 95
+    weight:        99.90
+    cards_file:    5_call_of_legends.yml
+    rarities:
+      tcg_common:    88.96 # 250/281 // 10 Common -> 1 Uncommon
+      tcg_uncommon:   8.90 # 25/281 // 5 Uncommon -> 1 Rare
+      tcg_rare:       1.78 # 5/281 // 5 Rare -> 1 Holo Rare
+      tcg_rare_holo:  0.36 # 1/281 // Final Tier
+  - id:            call_of_legends_secrets
+    name:          Call of Legends Secrets
+    printed_total: 0
+    weight:        0.10
+    cards_file:    5a_call_of_legends_secrets.yml
+    rarities:
+      tcg_rare_holo: 100.0
+
+- id:           hsp
+  name:         HeartGold & SoulSilver Promos
+  code:         HSP
+  type:         promo
+  release_date: 2010-02-10
+  weight:       0.0
+  symbol_url:   https://images.pokemontcg.io/hsp/symbol.png
+  logo_url:     https://images.pokemontcg.io/hsp/logo.png
+  sets:
+  - id:            heartgold_soulsilver_promos
+    name:          HeartGold & SoulSilver Promos
+    printed_total: 25
+    weight:        1.0
+    cards_file:    0_promos.yml
+    rarities:
+      tcg_black_star_promo: 100.0

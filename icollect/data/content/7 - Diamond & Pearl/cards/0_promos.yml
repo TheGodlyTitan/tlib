@@ -1,0 +1,849 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# Expansion: DP Black Star Promos (dpp)
+# Series:    Diamond & Pearl (tcg_dp)
+#
+# Standard Prints
+# - (none — promo-only prints)
+#
+# Special Prints
+# - Top 32
+# - Top 16
+# - Quarter Finalist
+# - Semi Finalist
+# - Finalist
+# - Staff
+#
+# Data Sources
+# - pokemontcg.io
+#
+# Missing Data
+#
+# ──────────────────────────────────────────────────────────────────────────────
+
+- id:        dpp-DP01
+  name:      Turtwig
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [387]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Masakazu Fukuda
+  image_url: https://images.pokemontcg.io/dpp/DP01_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP02
+  name:      Chimchar
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [390]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Kagemaru Himeno
+  image_url: https://images.pokemontcg.io/dpp/DP02_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP03
+  name:      Piplup
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [393]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Atsuko Nishida
+  image_url: https://images.pokemontcg.io/dpp/DP03_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP04
+  name:      Pachirisu
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [417]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Atsuko Nishida
+  image_url: https://images.pokemontcg.io/dpp/DP04_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP05
+  name:      Tropical Wind
+  supertype: trainer
+  subtypes:  [Item]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Sumiyoshi Kizuki
+  image_url: https://images.pokemontcg.io/dpp/DP05_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+  - variant: Top 32
+    chance:  0.0
+    flags:   [promo]
+  - variant: Top 16
+    chance:  0.0
+    flags:   [promo]
+  - variant: Quarter Finalist
+    chance:  0.0
+    flags:   [promo]
+  - variant: Semi Finalist
+    chance:  0.0
+    flags:   [promo]
+  - variant: Finalist
+    chance:  0.0
+    flags:   [promo]
+  - variant: Staff
+    chance:  0.0
+    flags:   [promo]
+
+- id:        dpp-DP06
+  name:      Buneary
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [427]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Kagemaru Himeno
+  image_url: https://images.pokemontcg.io/dpp/DP06_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP07
+  name:      Cranidos
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [408]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/dpp/DP07_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP08
+  name:      Shieldon
+  energy:    [Metal]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [410]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Kouki Saitou
+  image_url: https://images.pokemontcg.io/dpp/DP08_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP09
+  name:      Torterra LV.X
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Level-Up]
+  pokedex:   [389]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Shizurow
+  image_url: https://images.pokemontcg.io/dpp/DP09_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP10
+  name:      Infernape LV.X
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Level-Up]
+  pokedex:   [392]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Shizurow
+  image_url: https://images.pokemontcg.io/dpp/DP10_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP11
+  name:      Empoleon LV.X
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Level-Up]
+  pokedex:   [395]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Shizurow
+  image_url: https://images.pokemontcg.io/dpp/DP11_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP12
+  name:      Lucario LV.X
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Level-Up]
+  pokedex:   [448]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Ryo Ueda
+  image_url: https://images.pokemontcg.io/dpp/DP12_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP13
+  name:      Buizel
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [418]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/dpp/DP13_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP14
+  name:      Chatot
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [441]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Masakazu Fukuda
+  image_url: https://images.pokemontcg.io/dpp/DP14_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP15
+  name:      Shinx
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [403]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Kagemaru Himeno
+  image_url: https://images.pokemontcg.io/dpp/DP15_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP16
+  name:      Pikachu
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [25]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Sumiyoshi Kizuki
+  image_url: https://images.pokemontcg.io/dpp/DP16_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP17
+  name:      Dialga LV.X
+  energy:    [Metal]
+  supertype: pokemon
+  subtypes:  [Level-Up]
+  pokedex:   [483]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Ryo Ueda
+  image_url: https://images.pokemontcg.io/dpp/DP17_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP18
+  name:      Palkia LV.X
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Level-Up]
+  pokedex:   [484]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Ryo Ueda
+  image_url: https://images.pokemontcg.io/dpp/DP18_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP19
+  name:      Darkrai LV.X
+  energy:    [Darkness]
+  supertype: pokemon
+  subtypes:  [Level-Up]
+  pokedex:   [491]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Shizurow
+  image_url: https://images.pokemontcg.io/dpp/DP19_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP20
+  name:      Magmortar
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [467]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Daisuke Ito
+  image_url: https://images.pokemontcg.io/dpp/DP20_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP21
+  name:      Raichu
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [26]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Daisuke Ito
+  image_url: https://images.pokemontcg.io/dpp/DP21_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP22
+  name:      Mime Jr.
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [439]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/dpp/DP22_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP23
+  name:      Glameow
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [431]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/dpp/DP23_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP24
+  name:      Darkrai
+  energy:    [Darkness]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [491]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Kouki Saitou
+  image_url: https://images.pokemontcg.io/dpp/DP24_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP25
+  name:      Tropical Wind
+  supertype: trainer
+  subtypes:  [Item]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Sumiyoshi Kizuki
+  image_url: https://images.pokemontcg.io/dpp/DP25_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+  - variant: Top 32
+    chance:  0.0
+    flags:   [promo]
+  - variant: Top 16
+    chance:  0.0
+    flags:   [promo]
+  - variant: Quarter Finalist
+    chance:  0.0
+    flags:   [promo]
+  - variant: Semi Finalist
+    chance:  0.0
+    flags:   [promo]
+  - variant: Finalist
+    chance:  0.0
+    flags:   [promo]
+  - variant: Staff
+    chance:  0.0
+    flags:   [promo]
+
+- id:        dpp-DP26
+  name:      Dialga
+  energy:    [Metal]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [483]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Kazuyuki Kano
+  image_url: https://images.pokemontcg.io/dpp/DP26_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP27
+  name:      Palkia
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [484]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Daisuke Ito
+  image_url: https://images.pokemontcg.io/dpp/DP27_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP28
+  name:      Mewtwo LV.X
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Level-Up]
+  pokedex:   [150]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Shizurow
+  image_url: https://images.pokemontcg.io/dpp/DP28_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP29
+  name:      Rhyperior LV.X
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Level-Up]
+  pokedex:   [464]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Ryo Ueda
+  image_url: https://images.pokemontcg.io/dpp/DP29_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP30
+  name:      Regigigas LV.X
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Level-Up]
+  pokedex:   [486]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Shizurow
+  image_url: https://images.pokemontcg.io/dpp/DP30_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP31
+  name:      Heatran LV.X
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Level-Up]
+  pokedex:   [485]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Shizurow
+  image_url: https://images.pokemontcg.io/dpp/DP31_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP32
+  name:      Magnezone
+  energy:    [Metal]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [462]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Kent Kanetsuna
+  image_url: https://images.pokemontcg.io/dpp/DP32_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP33
+  name:      Dusknoir
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [477]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Kent Kanetsuna
+  image_url: https://images.pokemontcg.io/dpp/DP33_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP34
+  name:      Drifblim
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [426]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/dpp/DP34_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP35
+  name:      Porygon-Z
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [474]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Kagemaru Himeno
+  image_url: https://images.pokemontcg.io/dpp/DP35_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP36
+  name:      Gliscor
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [472]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Kagemaru Himeno
+  image_url: https://images.pokemontcg.io/dpp/DP36_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP37
+  name:      Dialga LV.X
+  energy:    [Metal]
+  supertype: pokemon
+  subtypes:  [Level-Up]
+  pokedex:   [483]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Ryo Ueda
+  image_url: https://images.pokemontcg.io/dpp/DP37_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP38
+  name:      Giratina LV.X
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Level-Up]
+  pokedex:   [487]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Shizurow
+  image_url: https://images.pokemontcg.io/dpp/DP38_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP39
+  name:      Shaymin LV.X
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Level-Up]
+  pokedex:   [492]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Shizurow
+  image_url: https://images.pokemontcg.io/dpp/DP39_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP40
+  name:      Regigigas
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [486]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Kagemaru Himeno
+  image_url: https://images.pokemontcg.io/dpp/DP40_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP41
+  name:      Toxicroak G
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Basic, SP]
+  pokedex:   [454]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Ryota Saito
+  image_url: https://images.pokemontcg.io/dpp/DP41_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP42
+  name:      Carnivine G
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Basic, SP]
+  pokedex:   [455]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Makoto Imai
+  image_url: https://images.pokemontcg.io/dpp/DP42_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP43
+  name:      Probopass G
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Basic, SP]
+  pokedex:   [476]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Ryota Saito
+  image_url: https://images.pokemontcg.io/dpp/DP43_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP44
+  name:      Magnezone
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [462]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Kagemaru Himeno
+  image_url: https://images.pokemontcg.io/dpp/DP44_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP45
+  name:      Charizard G LV.X
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Level-Up, SP]
+  pokedex:   [6]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Wataru Kawahara
+  image_url: https://images.pokemontcg.io/dpp/DP45_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP46
+  name:      Garchomp C LV.X
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Level-Up, SP]
+  pokedex:   [445]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Shizurow
+  image_url: https://images.pokemontcg.io/dpp/DP46_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP47
+  name:      Rayquaza C LV.X
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Level-Up, SP]
+  pokedex:   [384]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Shizurow
+  image_url: https://images.pokemontcg.io/dpp/DP47_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP48
+  name:      Tropical Wind
+  supertype: trainer
+  subtypes:  [Item]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Sumiyoshi Kizuki
+  image_url: https://images.pokemontcg.io/dpp/DP48_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+  - variant: Top 32
+    chance:  0.0
+    flags:   [promo]
+  - variant: Top 16
+    chance:  0.0
+    flags:   [promo]
+  - variant: Quarter Finalist
+    chance:  0.0
+    flags:   [promo]
+  - variant: Semi Finalist
+    chance:  0.0
+    flags:   [promo]
+  - variant: Finalist
+    chance:  0.0
+    flags:   [promo]
+  - variant: Staff
+    chance:  0.0
+    flags:   [promo]
+
+- id:        dpp-DP49
+  name:      Dialga
+  energy:    [Metal]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [483]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Kagemaru Himeno
+  image_url: https://images.pokemontcg.io/dpp/DP49_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP50
+  name:      Arceus
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [493]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Kunihiko Yuyama
+  image_url: https://images.pokemontcg.io/dpp/DP50_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP51
+  name:      Cresselia
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [488]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Wataru Kawahara
+  image_url: https://images.pokemontcg.io/dpp/DP51_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP52
+  name:      Darkrai
+  energy:    [Darkness]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [491]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Wataru Kawahara
+  image_url: https://images.pokemontcg.io/dpp/DP52_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP53
+  name:      Arceus LV.X
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Level-Up]
+  pokedex:   [493]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Shizurow
+  image_url: https://images.pokemontcg.io/dpp/DP53_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP54
+  name:      Beginning Door
+  supertype: trainer
+  subtypes:  [Item]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Ryo Ueda
+  image_url: https://images.pokemontcg.io/dpp/DP54_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP55
+  name:      Ultimate Zone
+  supertype: trainer
+  subtypes:  [Stadium]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Yusuke Ishikawa
+  image_url: https://images.pokemontcg.io/dpp/DP55_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        dpp-DP56
+  name:      Arceus LV.X
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Level-Up]
+  pokedex:   [493]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Ryo Ueda
+  image_url: https://images.pokemontcg.io/dpp/DP56_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]

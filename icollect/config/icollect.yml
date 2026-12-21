@@ -1,0 +1,43 @@
+# ══════════════════════════════════════════════════════════════════════════════
+# icollect.yml
+# Points to each domain's own config file. Paths are resolved
+# relative to this file's own directory (config/).
+#
+# An entry is either one file path or a nested name -> file map.
+# `api/` holds the rules the service layer reads; `discord/` holds
+# which features this client offers and how it draws them.
+# ══════════════════════════════════════════════════════════════════════════════
+
+logging:  logging.yml
+database: database.yml
+pools:    pools.yml
+bot:      discord/bot.yml
+
+discord:
+  accounts:     discord/accounts.yml
+  draw:         discord/draw.yml
+  achievements: discord/achievements.yml
+  admin:        discord/admin.yml
+  leveling:     discord/leveling.yml
+  profile:      discord/profile.yml
+  catalog:      discord/catalog.yml
+  binder:       discord/binder.yml
+  grading:      discord/grading.yml
+  dailies:      discord/dailies.yml
+  wishlist:     discord/wishlist.yml
+  settings:     discord/settings.yml
+  payments:     discord/payments.yml
+  ui:           discord/ui/timezone_select.yml
+
+api:
+  content:      api/content.yml
+  accounts:     api/accounts.yml
+  achievements: api/achievements.yml
+  dailies:      api/dailies.yml
+  economy:      api/economy.yml
+  draw:         api/draw.yml
+  grading:      api/grading.yml
+  leveling:     api/leveling.yml
+  payments:     api/payments.yml
+  settings:     api/settings.yml
+  wishlist:     api/wishlist.yml

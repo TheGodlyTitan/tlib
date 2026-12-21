@@ -1,0 +1,65 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# Pool Configuration
+# ═══════════════════════════════════════════════════════════════════════════
+#
+# Defines every system-level draw pool + shared build behavior. Built
+# once at startup by PoolManager.build -> one PrintPool per entry.
+#
+# Each pool is a filtered/weighted subset of the catalog:
+#   - No include  -> starts with everything.
+#   - include     -> starts empty, only matches get in.
+#   - exclude     -> always active, subtracts from whatever's left.
+#
+# Within a filter block: fields AND together, values in a field's list
+# OR together.
+# ═══════════════════════════════════════════════════════════════════════════
+
+
+# ── Build Behavior ────────────────────────────────────────────────────────────
+
+# Prod True / test False: drop zero-odds prints from the built pool to
+# save memory, vs. keep everything visible for calibration.
+prune_zeros: false
+
+# True: a pool with zero prints after filtering raises at build time
+# (usually a config mistake). False: warns only.
+strict_validation: true
+
+# Log a warning when a pool's odds sum further than this from 1.0.
+warn_odds_deviation: null
+
+# ── Definitions ───────────────────────────────────────────────────────────────
+# Every system-defined pool. `id` must be unique.
+#
+# Filter fields (usable in include and/or exclude):
+#   series_ids, expansion_ids, set_ids, card_ids, print_ids,
+#   is_secret, rarities, artists, pokedex, supertypes,
+#   subtypes, energies, variants, flags
+#
+# Example — guaranteed rare, never promo:
+#   - id: guaranteed_rare_no_promo
+#     include:
+#       rarities: [tcg_rare, pkt_rare]
+#     exclude:
+#       flags: [promo]
+
+definitions:
+
+- id:     drawpool
+  debug:  false
+  exclude:
+    supertypes: [energy]
+    flags:
+      - promo 
+      - error 
+
+- id:     pitypool
+  debug:  false
+  include:
+     rarities:
+      - tcg_rare
+      - pkt_rare
+  exclude:
+    flags:
+      - promo
+      - error

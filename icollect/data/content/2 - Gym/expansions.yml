@@ -1,0 +1,39 @@
+- id:           gym1
+  name:         Gym Heroes
+  code:         G1
+  type:         regular
+  release_date: 2000-08-14
+  symbol_url:   https://images.pokemontcg.io/gym1/symbol.png
+  logo_url:     https://images.pokemontcg.io/gym1/logo.png
+  weight:       1.0
+  sets:
+  - id:            gym_heroes
+    name:          Gym Heroes
+    printed_total: 132
+    weight:        1.0
+    cards_file:    1_gym_heroes.yml
+    rarities:
+      tcg_common:    88.96 # 250/281 // 10 Common -> 1 Uncommon
+      tcg_uncommon:   8.90 # 25/281 // 5 Uncommon -> 1 Rare
+      tcg_rare:       1.78 # 5/281 // 5 Rare -> 1 Holo Rare
+      tcg_rare_holo:  0.36 # 1/281 // Final Tier
+
+- id:           gym2
+  name:         Gym Challenge
+  code:         G2
+  type:         regular
+  release_date: 2000-10-16
+  symbol_url:   https://images.pokemontcg.io/gym2/symbol.png
+  logo_url:     https://images.pokemontcg.io/gym2/logo.png
+  weight:       1.0
+  sets:
+  - id:            gym_challenge
+    name:          Gym Challenge
+    printed_total: 132
+    weight:        1.0
+    cards_file:    2_gym_challenge.yml
+    rarities:
+      tcg_common:    88.96 # 250/281 // 10 Common -> 1 Uncommon
+      tcg_uncommon:   8.90 # 25/281 // 5 Uncommon -> 1 Rare
+      tcg_rare:       1.78 # 5/281 // 5 Rare -> 1 Holo Rare
+      tcg_rare_holo:  0.36 # 1/281 // Final Tier

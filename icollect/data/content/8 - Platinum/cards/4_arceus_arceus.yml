@@ -1,0 +1,126 @@
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Expansion: Arceus - Arceus (pl4)
+# Series:    Platinum (tcg_pl)
+#
+# Standard Prints
+# - Reverse Holo
+#
+# Special Prints
+# - 
+#
+# Data Sources
+# - bulbapedia.bulbagarden.net
+#
+# Missing Data
+# - 
+#
+# ──────────────────────────────────────────────────────────────────────────────
+
+- id:        pl4-AR1
+  name:      Arceus
+  energy:    [Darkness]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [493]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    kawayoo
+  image_url: https://images.pokemontcg.io/pl4/AR1_hires.png
+  prints:    []
+
+- id:        pl4-AR2
+  name:      Arceus
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [493]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Shin Nagasawa
+  image_url: https://images.pokemontcg.io/pl4/AR2_hires.png
+  prints:    []
+
+- id:        pl4-AR3
+  name:      Arceus
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [493]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Wataru Kawahara
+  image_url: https://images.pokemontcg.io/pl4/AR3_hires.png
+  prints:    []
+
+- id:        pl4-AR4
+  name:      Arceus
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [493]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Kouki Saitou
+  image_url: https://images.pokemontcg.io/pl4/AR4_hires.png
+  prints:    []
+
+- id:        pl4-AR5
+  name:      Arceus
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [493]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/pl4/AR5_hires.png
+  prints:    []
+
+- id:        pl4-AR6
+  name:      Arceus
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [493]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Wataru Kawahara
+  image_url: https://images.pokemontcg.io/pl4/AR6_hires.png
+  prints:    []
+
+- id:        pl4-AR7
+  name:      Arceus
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [493]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Kagemaru Himeno
+  image_url: https://images.pokemontcg.io/pl4/AR7_hires.png
+  prints:    []
+
+- id:        pl4-AR8
+  name:      Arceus
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [493]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Hajime Kusajima
+  image_url: https://images.pokemontcg.io/pl4/AR8_hires.png
+  prints:    []
+
+- id:        pl4-AR9
+  name:      Arceus
+  energy:    [Metal]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [493]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    TOKIYA
+  image_url: https://images.pokemontcg.io/pl4/AR9_hires.png
+  prints:    []

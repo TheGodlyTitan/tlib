@@ -1,0 +1,12 @@
+# ══════════════════════════════════════════════════════════════════════════════
+# wishlist.yml
+# Whether this client offers the wishlist extension.
+#
+# How many prints a player may want at once is a rule the service layer
+# reads, and lives in `api/wishlist.yml`.
+# ══════════════════════════════════════════════════════════════════════════════
+
+# Master switch for the whole extension. When false, the command and
+# the context menu refuse, and no wishlist controls appear on a card
+# page or a profile.
+enabled: true

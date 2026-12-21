@@ -20,8 +20,10 @@ The dependency direction is one way and never the other:
 
 ```
 tlib/
-├── AGENTS.md         → This file. Workspace-wide instructions.
-├── .claude/          → Workspace agent: settings, hooks, skills.
+├── AGENTS.md         → This file. Shared rules for every agent.
+├── CLAUDE.md         → Points here, plus Claude Code's own setup.
+├── .agents/skills/   → Skills. The real files, shared by every agent.
+├── .claude/          → Claude Code: settings and hooks.
 ├── local/            → Agnostic documents: plans, notes, scripts, archive.
 ├── endpoint/         → Endpoint package  (docs, examples, src, tests)
 ├── integrity/        → Integrity package (src, tests)
@@ -41,6 +43,13 @@ pip install -e "./integrity[dev]" --no-deps
 A package's development notes -- roadmaps, issue lists, outlines -- live under
 `local/<package>/`, not beside its `src/`. What ships with the package is its
 `README`, `LICENSE`, `docs/` and `examples/`.
+
+## Agent Files
+
+`AGENTS.md` (this file) holds the rules every agent follows. `CLAUDE.md` points
+here and adds only what is specific to Claude Code. Skills live in
+`.agents/skills/`; read the relevant `SKILL.md` before changing code it covers,
+and run their scripts by that path, not through a per-agent alias.
 
 ## Guidelines
 
@@ -120,7 +129,7 @@ secrets), confirm explicitly before proceeding.
 
 **Use the right expertise for the task. Don't reinvent established workflows.**
 
-- Before starting a task, check whether an existing skill applies.
+- Before starting a task, check whether a skill in `.agents/skills/` applies.
 - Read and follow relevant skills before implementing changes.
 - Prefer existing skills over duplicating their instructions in prompts or creating redundant skills.
 - If multiple skills apply, use only those relevant to the task.

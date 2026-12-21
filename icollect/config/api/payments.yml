@@ -1,0 +1,80 @@
+# ══════════════════════════════════════════════════════════════════════════════
+# api/payments.yml
+# The transfer rules the service layer reads: what may be sent from one
+# player to another, how much, who is eligible, and how often.
+#
+# Whether this client offers `/pay` at all is in `game/payments.yml`.
+#
+# Every field is required. There are no implicit defaults, and where a
+# value's absence is meaningful it must be set explicitly to `null`
+# rather than omitted.
+# ══════════════════════════════════════════════════════════════════════════════
+
+# ── Currencies ───────────────────────────────────────────────────────────────
+
+# The currencies a player may send, in display order. At least one.
+#
+# A whitelist rather than a blacklist: seven of the nine currencies are
+# tickets bought from the bot, and a ticket that can change hands is a
+# ticket with a market — a different feature from the one that issued
+# it. Listing what may move means a currency added later is
+# untransferable until somebody decides otherwise, instead of
+# transferable until somebody notices.
+#
+# `/pay` offers all nine in its dropdown regardless, because the choice
+# list is fixed at load time and this is not. A currency missing from
+# here is refused with a message naming the ones that work.
+transferable:
+- coin
+- gold
+
+# ── Limits ───────────────────────────────────────────────────────────────────
+
+# The smallest transfer allowed. At least 1.
+#
+# The dust floor. A run of one-coin payments is how a player games a
+# volume-based reward, and it fills the payment log with rows nobody
+# will read.
+min_amount: 100
+
+# The largest transfer allowed in one command. At least `min_amount`.
+#
+# Bounds what a single mistyped figure or a compromised account can
+# move in one payment. How often a player may send is `cooldowns`.
+max_amount: 1000000
+
+# The level a sender has to reach before they may pay anybody. At
+# least 1, which lets every registered player send.
+#
+# A number here rather than a member of the `Unlock` enum. An unlock is
+# a permanent row in `player_unlocks` and raising its level never takes
+# the feature back off a player who holds it; this is read live on
+# every transfer, so lowering it opens payments to everyone who already
+# qualifies and raising it closes them again.
+#
+# A player below it still sees `/pay` and still gets the form. The
+# level is checked where every other refusal is, inside `PaymentsService`,
+# because `/pay` answers with a modal and cannot spend its three second
+# window on a query first.
+min_level: 5
+
+# ── Spam Control ─────────────────────────────────────────────────────────────
+
+# How long a sender waits between payments. Both windows are enforced
+# on the sender, and a refused payment does not start either one: only
+# a transfer that actually moved currency sets the clock.
+#
+# Two windows rather than one. The global window is the spam floor, and
+# the per-player window is longer so a sender cannot sit on one
+# recipient at the global rate. A ring of accounts passing currency
+# around is slowed by the first; one account feeding another is slowed
+# by the second.
+#
+# Zero removes either window.
+cooldowns:
+
+  # Seconds between payments of any kind, per sender.
+  global_seconds: 120
+
+  # Seconds between payments to the same recipient, per sender.
+  player_seconds: 300

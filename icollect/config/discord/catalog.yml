@@ -1,0 +1,22 @@
+# ══════════════════════════════════════════════════════════════════════════════
+# catalog.yml
+# Catalog configuration: whether the `/catalog` commands answer at all.
+#
+# Every field is required. There are no implicit defaults, and where a
+# value's absence is meaningful it must be set explicitly to `null`
+# rather than omitted.
+# ══════════════════════════════════════════════════════════════════════════════
+
+# Master switch for the whole extension. When false, every `/catalog`
+# command refuses and the wishlist's card select opens its print picker
+# rather than a catalog page.
+#
+# The only field here, and deliberately so. Page size is fixed by
+# Discord's limit of 25 options in a select, the view's timeout matches
+# every other browsing session in the bot, and each command carries its
+# own cooldown. Neither is a dial an operator would turn.
+#
+# The catalog sits behind no level unlock and no account check. Reading
+# what the game contains is not a feature to earn, so this switch is
+# the only gate on it.
+enabled: true

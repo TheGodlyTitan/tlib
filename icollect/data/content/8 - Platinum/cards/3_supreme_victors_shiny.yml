@@ -1,0 +1,52 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# Expansion: Supreme Victors (pl3)
+# Series:    Platinum (tcg_pl)
+#
+# Standard Prints
+# - Reverse Holo
+#
+# Special Prints
+# - 
+#
+# Data Sources
+# - bulbapedia.bulbagarden.net
+#
+# Missing Data
+#
+# ──────────────────────────────────────────────────────────────────────────────
+
+- id:        pl3-SH7
+  name:      Milotic
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [350]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Hajime Kusajima
+  image_url: https://images.pokemontcg.io/pl3/SH7_hires.png
+  prints:    []
+
+- id:        pl3-SH8
+  name:      Relicanth
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [369]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Sumiyoshi Kizuki
+  image_url: https://images.pokemontcg.io/pl3/SH8_hires.png
+  prints:    []
+
+- id:        pl3-SH9
+  name:      Yanma
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [193]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Midori Harada
+  image_url: https://images.pokemontcg.io/pl3/SH9_hires.png
+  prints:    []

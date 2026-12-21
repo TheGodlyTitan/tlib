@@ -1,0 +1,16 @@
+# ══════════════════════════════════════════════════════════════════════════════
+# settings.yml
+# Whether this client offers the settings extension.
+#
+# Which preferences a player may change, and the page each appears on,
+# are rules the service layer reads, and live in `api/settings.yml`.
+# ══════════════════════════════════════════════════════════════════════════════
+
+# Master switch for the whole extension. When false, `/settings`
+# refuses and no settings button appears on a profile.
+#
+# It does not switch the preferences off. The rows live in
+# `player_settings` and the extensions that act on them read
+# `SettingRepository` directly, so a disabled menu stops a player
+# changing a setting and never stops one applying.
+enabled: true

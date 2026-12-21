@@ -1,0 +1,350 @@
+# ────────────────────────────────────────────────────────────────────────────── 
+# Expansion: EX Unseen Forces (ex10)
+# Series:    EX (tcg_ex)
+#
+# Standard Prints
+# - Reverse Holo
+#
+# Special Prints
+# - 
+#
+# Data Sources
+# - PriceCharting.com
+#
+# ──────────────────────────────────────────────────────────────────────────────
+
+- id:        ex10u-A
+  name:      Unown
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [201]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Shin-ichi Yoshikawa
+  image_url: https://images.pokemontcg.io/ex10/A_hires.png
+  prints:    []
+
+- id:        ex10u-B
+  name:      Unown
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [201]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Shin-ichi Yoshikawa
+  image_url: https://images.pokemontcg.io/ex10/B_hires.png
+  prints:    []
+
+- id:        ex10u-C
+  name:      Unown
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [201]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Shin-ichi Yoshikawa
+  image_url: https://images.pokemontcg.io/ex10/C_hires.png
+  prints:    []
+
+- id:        ex10u-D
+  name:      Unown
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [201]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Shin-ichi Yoshikawa
+  image_url: https://images.pokemontcg.io/ex10/D_hires.png
+  prints:    []
+
+- id:        ex10u-E
+  name:      Unown
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [201]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Shin-ichi Yoshikawa
+  image_url: https://images.pokemontcg.io/ex10/E_hires.png
+  prints:    []
+
+- id:        ex10u-F
+  name:      Unown
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [201]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Shin-ichi Yoshikawa
+  image_url: https://images.pokemontcg.io/ex10/F_hires.png
+  prints:    []
+
+- id:        ex10u-G
+  name:      Unown
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [201]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Shin-ichi Yoshikawa
+  image_url: https://images.pokemontcg.io/ex10/G_hires.png
+  prints:    []
+
+- id:        ex10u-H
+  name:      Unown
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [201]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Shin-ichi Yoshikawa
+  image_url: https://images.pokemontcg.io/ex10/H_hires.png
+  prints:    []
+
+- id:        ex10u-I
+  name:      Unown
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [201]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Nakaoka
+  image_url: https://images.pokemontcg.io/ex10/I_hires.png
+  prints:    []
+
+- id:        ex10u-J
+  name:      Unown
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [201]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Nakaoka
+  image_url: https://images.pokemontcg.io/ex10/J_hires.png
+  prints:    []
+
+- id:        ex10u-K
+  name:      Unown
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [201]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Nakaoka
+  image_url: https://images.pokemontcg.io/ex10/K_hires.png
+  prints:    []
+
+- id:        ex10u-L
+  name:      Unown
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [201]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Nakaoka
+  image_url: https://images.pokemontcg.io/ex10/L_hires.png
+  prints:    []
+
+- id:        ex10u-M
+  name:      Unown
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [201]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Nakaoka
+  image_url: https://images.pokemontcg.io/ex10/M_hires.png
+  prints:    []
+
+- id:        ex10u-N
+  name:      Unown
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [201]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Nakaoka
+  image_url: https://images.pokemontcg.io/ex10/N_hires.png
+  prints:    []
+
+- id:        ex10u-O
+  name:      Unown
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [201]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Nakaoka
+  image_url: https://images.pokemontcg.io/ex10/O_hires.png
+  prints:    []
+
+- id:        ex10u-P
+  name:      Unown
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [201]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Kyoko Koizumi
+  image_url: https://images.pokemontcg.io/ex10/P_hires.png
+  prints:    []
+
+- id:        ex10u-Q
+  name:      Unown
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [201]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Nakaoka
+  image_url: https://images.pokemontcg.io/ex10/Q_hires.png
+  prints:    []
+
+- id:        ex10u-R
+  name:      Unown
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [201]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Nakaoka
+  image_url: https://images.pokemontcg.io/ex10/R_hires.png
+  prints:    []
+
+- id:        ex10u-S
+  name:      Unown
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [201]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Nakaoka
+  image_url: https://images.pokemontcg.io/ex10/S_hires.png
+  prints:    []
+
+- id:        ex10u-T
+  name:      Unown
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [201]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Kyoko Koizumi
+  image_url: https://images.pokemontcg.io/ex10/T_hires.png
+  prints:    []
+
+- id:        ex10u-U
+  name:      Unown
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [201]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Kyoko Koizumi
+  image_url: https://images.pokemontcg.io/ex10/U_hires.png
+  prints:    []
+
+- id:        ex10u-V
+  name:      Unown
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [201]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Kyoko Koizumi
+  image_url: https://images.pokemontcg.io/ex10/V_hires.png
+  prints:    []
+
+- id:        ex10u-W
+  name:      Unown
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [201]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Kyoko Koizumi
+  image_url: https://images.pokemontcg.io/ex10/W_hires.png
+  prints:    []
+
+- id:        ex10u-X
+  name:      Unown
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [201]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Kyoko Koizumi
+  image_url: https://images.pokemontcg.io/ex10/X_hires.png
+  prints:    []
+
+- id:        ex10u-Y
+  name:      Unown
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [201]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Kyoko Koizumi
+  image_url: https://images.pokemontcg.io/ex10/Y_hires.png
+  prints:    []
+
+- id:        ex10u-Z
+  name:      Unown
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [201]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Kyoko Koizumi
+  image_url: https://images.pokemontcg.io/ex10/Z_hires.png
+  prints:    []
+
+- id:        ex10u-!
+  name:      Unown
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [201]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Kyoko Koizumi
+  image_url: https://images.pokemontcg.io/ex10/!_hires.png
+  prints:    []
+
+- id:        ex10u-?
+  name:      Unown
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [201]
+  rarity:    tcg_rare
+  weight:    1.0
+  artist:    Kyoko Koizumi
+  image_url: https://images.pokemontcg.io/ex10/question_hires.png
+  prints:    []

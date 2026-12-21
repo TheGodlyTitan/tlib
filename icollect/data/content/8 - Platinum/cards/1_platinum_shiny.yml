@@ -1,0 +1,60 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# Expansion: Rising Rivals - Shiny (pl1)
+# Series:    Platinum (tcg_pl)
+#
+# Standard Prints
+# - Reverse Holo
+#
+# Special Prints
+# - Pokemon League
+# - Non Holo
+# - Cosmos Holo
+# - Prerelease
+# - Staff Prerelease
+# - Comic Con
+# - Staff Comic Con
+# - Ink Misprint
+#
+# Data Sources
+# - bulbapedia.bulbagarden.net
+#
+# Missing Data
+# -
+#
+# ──────────────────────────────────────────────────────────────────────────────
+
+- id:        pl1-SH4
+  name:      Lotad
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [270]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Masakazu Fukuda
+  image_url: https://images.pokemontcg.io/pl1/SH4_hires.png
+  prints:    []
+
+- id:        pl1-SH5
+  name:      Swablu
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [333]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Kagemaru Himeno
+  image_url: https://images.pokemontcg.io/pl1/SH5_hires.png
+  prints:    []
+
+- id:        pl1-SH6
+  name:      Vulpix
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [37]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/pl1/SH6_hires.png
+  prints:    []

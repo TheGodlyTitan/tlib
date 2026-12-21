@@ -1,0 +1,28 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# pokemon.yml
+# Icon IDs for Pokémon sprites.
+#
+# Flat key→value — filename is the namespace.
+# Retrieved via icons.get_pokemon("key") or icons.get("pokemon", "key").
+# Null values return the fallback icon defined in defaults.yml.
+# ──────────────────────────────────────────────────────────────────────────────
+
+charizard:  1500205409724530698  # Gen 9 sprite
+blastoise:  1500205408734937259  # Gen 9 sprite
+venusaur:   1500205410580435144  # Gen 9 sprite
+lugia:      1500205499923304561  # Gen 9 sprite
+suicune:    1500209735582879916  # Gen 9 sprite
+raichu:     1500210102995783882  # Gen 9 sprite
+palkia:     1500210604428886036  # Gen 9 sprite
+ho_oh:      1500211120865017987  # Gen 9 sprite
+zekrom:     1500211363308503070  # Gen 9 sprite
+mewtwo:     1500230115878240336  # Gen 9 sprite
+solgaleo:   1500211976024887502  # Gen 9 sprite
+zacian:     1500212389738577960  # Gen 9 sprite
+koraidon:   1500212598363394208  # Gen 9 sprite
+dragonite:  1500214393403736204  # Gen 9 sprite
+pikachu:    1500241619377717338  # Gen 9 sprite
+giratina:   1500210881567654051  # Gen 8 sprite
+arceus:     1500216047347961886  # Gen 8 sprite
+machamp:    1500504578557218897  # Gen 7 sprite
+xerneas:    1500211763172343880  # Gen 6 sprite

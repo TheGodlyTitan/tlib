@@ -1,0 +1,1981 @@
+# ────────────────────────────────────────────────────────────────────────────── 
+# Expansion: Base Set (base1)
+# Series:    Original (tcg_base)
+#
+# Drawable Prints
+# - 1999-2000
+# - Shadowless    
+# - 1st Edition 
+#
+# Locked Prints
+# - Trainer Deck
+# - Stage Error
+# - Black Dot Error
+# - Red Heart Error
+# - Black Flame
+# - No Damage
+# - Evolution Box Error
+# - Fight Symbol Error
+# - Red Cheeks
+# - E3
+# - Ghost Stamp
+# - PokeTour 1999
+# - Gray Stamp
+#
+# Data Sources
+# - PriceCharting.com
+#
+# prints:
+# - variant: null
+# - chance: auto
+# - flags: null
+# ────────────────────────────────────────────────────────────────────────────── 
+
+
+- id:         base1-1
+  name:       Alakazam
+  energy:     [Psychic]
+  supertype:  pokemon
+  subtypes:   [Stage 2]
+  pokedex:    [65]
+  rarity:     tcg_rare_holo
+  weight:     1.0
+  artist:     Ken Sugimori
+  image_url:  https://images.pokemontcg.io/base1/1_hires.png
+  prints:
+  - variant:  1999-2000
+    chance:   8.5
+  - variant:  Shadowless
+    chance:   5.0
+  - variant:  1st Edition
+    chance:   1.5
+
+- id:         base1-2
+  name:       Blastoise
+  energy:     [Water]
+  supertype:  pokemon
+  subtypes:   [Stage 2]
+  pokedex:    [9]
+  rarity:     tcg_rare_holo
+  weight:     1.0
+  artist:     Ken Sugimori
+  image_url:  https://images.pokemontcg.io/base1/2_hires.png
+  prints:
+  - variant:  1999-2000
+    chance:   8.5
+  - variant:  Shadowless
+    chance:   5.0
+  - variant:  1st Edition
+    chance:   1.5
+  - variant:  Trainer Deck
+    chance:   0.0
+    flags:    [promo]
+  - variant:  Stage Error
+    chance:   0.0
+    flags:    [error]
+
+- id:         base1-3
+  name:       Chansey
+  energy:     [Colorless]
+  supertype:  pokemon
+  subtypes:   [Basic]
+  pokedex:    [113]
+  rarity:     tcg_rare_holo
+  weight:     1.0
+  artist:     Ken Sugimori
+  image_url:  https://images.pokemontcg.io/base1/3_hires.png
+  prints:
+  - variant:  1999-2000
+    chance:   8.5
+  - variant:  Shadowless
+    chance:   5.0
+  - variant:  1st Edition
+    chance:   1.5
+
+- id: base1-4
+  name: Charizard
+  energy: [Fire]
+  supertype: pokemon
+  subtypes: [Stage 2]
+  pokedex: [6]
+  rarity: tcg_rare_holo
+  weight: 1.0
+  artist: Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/base1/4_hires.png
+  prints:
+  - variant:  1999-2000
+    chance:   8.5
+  - variant:  Shadowless
+    chance:   5.0
+  - variant:  1st Edition
+    chance:   1.5
+  - variant:  Black Dot Error
+    chance:   0.0
+    flags:    [error]
+
+- id: base1-5
+  name: Clefairy
+  energy: [Colorless]
+  supertype: pokemon
+  subtypes: [Basic]
+  pokedex: [35]
+  rarity: tcg_rare_holo
+  weight: 1.0
+  artist: Ken Sugimori
+  image_url: https://images.pokemontcg.io/base1/5_hires.png
+  prints:
+  - variant:  1999-2000
+    chance:   8.5
+  - variant:  Shadowless
+    chance:   5.0
+  - variant:  1st Edition
+    chance:   1.5
+  - variant:  Red Heart Error
+    chance:   0.0
+    flags:    [error]
+
+- id: base1-6
+  name: Gyarados
+  energy: [Water]
+  supertype: pokemon
+  subtypes: [Stage 1]
+  pokedex: [130]
+  rarity: tcg_rare_holo
+  weight: 1.0
+  artist: Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/base1/6_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-7
+  name: Hitmonchan
+  energy: [Fighting]
+  supertype: pokemon
+  subtypes: [Basic]
+  pokedex: [107]
+  rarity: tcg_rare_holo
+  weight: 1.0
+  artist: Ken Sugimori
+  image_url: https://images.pokemontcg.io/base1/7_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-8
+  name: Machamp
+  energy: [Fighting]
+  supertype: pokemon
+  subtypes: [Stage 2]
+  pokedex: [68]
+  rarity: tcg_rare_holo
+  weight: 1.0
+  artist: Ken Sugimori
+  image_url: https://images.pokemontcg.io/base1/8_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+  - variant: Trainer Deck
+    chance: 0.0
+    flags:    [promo]
+
+- id: base1-9
+  name: Magneton
+  energy: [Lightning]
+  supertype: pokemon
+  subtypes: [Stage 1]
+  pokedex: [82]
+  rarity: tcg_rare_holo
+  weight: 1.0
+  artist: Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base1/9_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-10
+  name: Mewtwo
+  energy: [Psychic]
+  supertype: pokemon
+  subtypes: [Basic]
+  pokedex: [150]
+  rarity: tcg_rare_holo
+  weight: 1.0
+  artist: Ken Sugimori
+  image_url: https://images.pokemontcg.io/base1/10_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-11
+  name: Nidoking
+  energy: [Grass]
+  supertype: pokemon
+  subtypes: [Stage 2]
+  pokedex: [34]
+  rarity: tcg_rare_holo
+  weight: 1.0
+  artist: Ken Sugimori
+  image_url: https://images.pokemontcg.io/base1/11_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-12
+  name: Ninetales
+  energy: [Fire]
+  supertype: pokemon
+  subtypes: [Stage 1]
+  pokedex: [38]
+  rarity: tcg_rare_holo
+  weight: 1.0
+  artist: Ken Sugimori
+  image_url: https://images.pokemontcg.io/base1/12_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+  - variant: Black Flame
+    chance: 0.0
+  - variant: No Damage
+    chance: 0.0
+    flags: [error]
+
+- id: base1-13
+  name: Poliwrath
+  energy: [Water]
+  supertype: pokemon
+  subtypes: [Stage 2]
+  pokedex: [62]
+  rarity: tcg_rare_holo
+  weight: 1.0
+  artist: Ken Sugimori
+  image_url: https://images.pokemontcg.io/base1/13_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-14
+  name: Raichu
+  energy: [Lightning]
+  supertype: pokemon
+  subtypes: [Stage 1]
+  pokedex: [26]
+  rarity: tcg_rare_holo
+  weight: 1.0
+  artist: Ken Sugimori
+  image_url: https://images.pokemontcg.io/base1/14_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-15
+  name: Venusaur
+  energy: [Grass]
+  supertype: pokemon
+  subtypes: [Stage 2]
+  pokedex: [3]
+  rarity: tcg_rare_holo
+  weight: 1.0
+  artist: Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/base1/15_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-16
+  name: Zapdos
+  energy: [Lightning]
+  supertype: pokemon
+  subtypes: [Basic]
+  pokedex: [145]
+  rarity: tcg_rare_holo
+  weight: 1.0
+  artist: Ken Sugimori
+  image_url: https://images.pokemontcg.io/base1/16_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-17
+  name: Beedrill
+  energy: [Grass]
+  supertype: pokemon
+  subtypes: [Stage 2]
+  pokedex: [15]
+  rarity: tcg_rare
+  weight: 1.0
+  artist: Ken Sugimori
+  image_url: https://images.pokemontcg.io/base1/17_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-18
+  name: Dragonair
+  energy: [Colorless]
+  supertype: pokemon
+  subtypes: [Stage 1]
+  pokedex: [148]
+  rarity: tcg_rare
+  weight: 1.0
+  artist: Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/base1/18_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-19
+  name: Dugtrio
+  energy: [Fighting]
+  supertype: pokemon
+  subtypes: [Stage 1]
+  pokedex: [51]
+  rarity: tcg_rare
+  weight: 1.0
+  artist: Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base1/19_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-20
+  name: Electabuzz
+  energy: [Lightning]
+  supertype: pokemon
+  subtypes: [Basic]
+  pokedex: [125]
+  rarity: tcg_rare
+  weight: 1.0
+  artist: Ken Sugimori
+  image_url: https://images.pokemontcg.io/base1/20_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-21
+  name: Electrode
+  energy: [Lightning]
+  supertype: pokemon
+  subtypes: [Stage 1]
+  pokedex: [101]
+  rarity: tcg_rare
+  weight: 1.0
+  artist: Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base1/21_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-22
+  name: Pidgeotto
+  energy: [Colorless]
+  supertype: pokemon
+  subtypes: [Stage 1]
+  pokedex: [17]
+  rarity: tcg_rare
+  weight: 1.0
+  artist: Ken Sugimori
+  image_url: https://images.pokemontcg.io/base1/22_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+  - variant: Trainer Deck
+    chance: 0.0
+    flags:    [promo]
+
+- id: base1-23
+  name: Arcanine
+  energy: [Fire]
+  supertype: pokemon
+  subtypes: [Stage 1]
+  pokedex: [59]
+  rarity: tcg_uncommon
+  weight: 1.0
+  artist: Ken Sugimori
+  image_url: https://images.pokemontcg.io/base1/23_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-24
+  name: Charmeleon
+  energy: [Fire]
+  supertype: pokemon
+  subtypes: [Stage 1]
+  pokedex: [5]
+  rarity: tcg_uncommon
+  weight: 1.0
+  artist: Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/base1/24_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-25
+  name: Dewgong
+  energy: [Water]
+  supertype: pokemon
+  subtypes: [Stage 1]
+  pokedex: [87]
+  rarity: tcg_uncommon
+  weight: 1.0
+  artist: Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/base1/25_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-26
+  name: Dratini
+  energy: [Colorless]
+  supertype: pokemon
+  subtypes: [Basic]
+  pokedex: [147]
+  rarity: tcg_uncommon
+  weight: 1.0
+  artist: Ken Sugimori
+  image_url: https://images.pokemontcg.io/base1/26_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-27
+  name: Farfetch'd
+  energy: [Colorless]
+  supertype: pokemon
+  subtypes: [Basic]
+  pokedex: [83]
+  rarity: tcg_uncommon
+  weight: 1.0
+  artist: Ken Sugimori
+  image_url: https://images.pokemontcg.io/base1/27_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-28
+  name: Growlithe
+  energy: [Fire]
+  supertype: pokemon
+  subtypes: [Basic]
+  pokedex: [58]
+  rarity: tcg_uncommon
+  weight: 1.0
+  artist: Ken Sugimori
+  image_url: https://images.pokemontcg.io/base1/28_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-29
+  name: Haunter
+  energy: [Psychic]
+  supertype: pokemon
+  subtypes: [Stage 1]
+  pokedex: [93]
+  rarity: tcg_uncommon
+  weight: 1.0
+  artist: Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base1/29_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-30
+  name: Ivysaur
+  energy: [Grass]
+  supertype: pokemon
+  subtypes: [Stage 1]
+  pokedex: [2]
+  rarity: tcg_uncommon
+  weight: 1.0
+  artist: Ken Sugimori
+  image_url: https://images.pokemontcg.io/base1/30_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-31
+  name: Jynx
+  energy: [Psychic]
+  supertype: pokemon
+  subtypes: [Basic]
+  pokedex: [124]
+  rarity: tcg_uncommon
+  weight: 1.0
+  artist: Ken Sugimori
+  image_url: https://images.pokemontcg.io/base1/31_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-32
+  name: Kadabra
+  energy: [Psychic]
+  supertype: pokemon
+  subtypes: [Stage 1]
+  pokedex: [64]
+  rarity: tcg_uncommon
+  weight: 1.0
+  artist: Ken Sugimori
+  image_url: https://images.pokemontcg.io/base1/32_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-33
+  name: Kakuna
+  energy: [Grass]
+  supertype: pokemon
+  subtypes: [Stage 1]
+  pokedex: [14]
+  rarity: tcg_uncommon
+  weight: 1.0
+  artist: Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base1/33_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-34
+  name: Machoke
+  energy: [Fighting]
+  supertype: pokemon
+  subtypes: [Stage 1]
+  pokedex: [67]
+  rarity: tcg_uncommon
+  weight: 1.0
+  artist: Ken Sugimori
+  image_url: https://images.pokemontcg.io/base1/34_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+  - variant: Trainer Deck
+    chance: 0.0
+    flags: [promo]
+
+- id: base1-35
+  name: Magikarp
+  energy: [Water]
+  supertype: pokemon
+  subtypes: [Basic]
+  pokedex: [129]
+  rarity: tcg_uncommon
+  weight: 1.0
+  artist: Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/base1/35_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-36
+  name: Magmar
+  energy: [Fire]
+  supertype: pokemon
+  subtypes: [Basic]
+  pokedex: [126]
+  rarity: tcg_uncommon
+  weight: 1.0
+  artist: Ken Sugimori
+  image_url: https://images.pokemontcg.io/base1/36_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-37
+  name: Nidorino
+  energy: [Grass]
+  supertype: pokemon
+  subtypes: [Stage 1]
+  pokedex: [33]
+  rarity: tcg_uncommon
+  weight: 1.0
+  artist: Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/base1/37_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-38
+  name: Poliwhirl
+  energy: [Water]
+  supertype: pokemon
+  subtypes: [Stage 1]
+  pokedex: [61]
+  rarity: tcg_uncommon
+  weight: 1.0
+  artist: Ken Sugimori
+  image_url: https://images.pokemontcg.io/base1/38_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-39
+  name: Porygon
+  energy: [Colorless]
+  supertype: pokemon
+  subtypes: [Basic]
+  pokedex: [137]
+  rarity: tcg_uncommon
+  weight: 1.0
+  artist: Tomoaki Imakuni
+  image_url: https://images.pokemontcg.io/base1/39_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-40
+  name: Raticate
+  energy: [Colorless]
+  supertype: pokemon
+  subtypes: [Stage 1]
+  pokedex: [20]
+  rarity: tcg_uncommon
+  weight: 1.0
+  artist: Ken Sugimori
+  image_url: https://images.pokemontcg.io/base1/40_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+  - variant: Trainer Deck
+    chance: 0.0
+    flags: [promo]
+
+- id: base1-41
+  name: Seel
+  energy: [Water]
+  supertype: pokemon
+  subtypes: [Basic]
+  pokedex: [86]
+  rarity: tcg_uncommon
+  weight: 1.0
+  artist: Ken Sugimori
+  image_url: https://images.pokemontcg.io/base1/41_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+  - variant: Trainer Deck
+    chance: 0.0
+    flags: [promo]
+
+- id: base1-42
+  name: Wartortle
+  energy: [Water]
+  supertype: pokemon
+  subtypes: [Stage 1]
+  pokedex: [8]
+  rarity: tcg_uncommon
+  weight: 1.0
+  artist: Ken Sugimori
+  image_url: https://images.pokemontcg.io/base1/42_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+  - variant: Trainer Deck
+    chance: 0.0
+    flags: [promo]
+  - variant: Evolution Box Error
+    chance: 0.0
+    flags: [error]
+
+- id: base1-43
+  name: Abra
+  energy: [Psychic]
+  supertype: pokemon
+  subtypes: [Basic]
+  pokedex: [63]
+  rarity: tcg_common
+  weight: 1.0
+  artist: Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/base1/43_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-44
+  name: Bulbasaur
+  energy: [Grass]
+  supertype: pokemon
+  subtypes: [Basic]
+  pokedex: [1]
+  rarity: tcg_common
+  weight: 1.0
+  artist: Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/base1/44_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-45
+  name: Caterpie
+  energy: [Grass]
+  supertype: pokemon
+  subtypes: [Basic]
+  pokedex: [10]
+  rarity: tcg_common
+  weight: 1.0
+  artist: Ken Sugimori
+  image_url: https://images.pokemontcg.io/base1/45_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-46
+  name: Charmander
+  energy: [Fire]
+  supertype: pokemon
+  subtypes: [Basic]
+  pokedex: [4]
+  rarity: tcg_common
+  weight: 1.0
+  artist: Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/base1/46_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-47
+  name: Diglett
+  energy: [Fighting]
+  supertype: pokemon
+  subtypes: [Basic]
+  pokedex: [50]
+  rarity: tcg_common
+  weight: 1.0
+  artist: Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base1/47_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+  - variant: Fight Symbol Error
+    chance: 0.0
+    flags: [error]
+
+- id: base1-48
+  name: Doduo
+  energy: [Colorless]
+  supertype: pokemon
+  subtypes: [Basic]
+  pokedex: [84]
+  rarity: tcg_common
+  weight: 1.0
+  artist: Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/base1/48_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-49
+  name: Drowzee
+  energy: [Psychic]
+  supertype: pokemon
+  subtypes: [Basic]
+  pokedex: [96]
+  rarity: tcg_common
+  weight: 1.0
+  artist: Ken Sugimori
+  image_url: https://images.pokemontcg.io/base1/49_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-50
+  name: Gastly
+  energy: [Psychic]
+  supertype: pokemon
+  subtypes: [Basic]
+  pokedex: [92]
+  rarity: tcg_common
+  weight: 1.0
+  artist: Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base1/50_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-51
+  name: Koffing
+  energy: [Grass]
+  supertype: pokemon
+  subtypes: [Basic]
+  pokedex: [109]
+  rarity: tcg_common
+  weight: 1.0
+  artist: Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/base1/51_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-52
+  name: Machop
+  energy: [Fighting]
+  supertype: pokemon
+  subtypes: [Basic]
+  pokedex: [66]
+  rarity: tcg_common
+  weight: 1.0
+  artist: Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/base1/52_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+  - variant: Trainer Deck
+    chance: 0.0
+    flags: [promo]
+
+- id: base1-53
+  name: Magnemite
+  energy: [Lightning]
+  supertype: pokemon
+  subtypes: [Basic]
+  pokedex: [81]
+  rarity: tcg_common
+  weight: 1.0
+  artist: Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base1/53_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-54
+  name: Metapod
+  energy: [Grass]
+  supertype: pokemon
+  subtypes: [Stage 1]
+  pokedex: [11]
+  rarity: tcg_common
+  weight: 1.0
+  artist: Ken Sugimori
+  image_url: https://images.pokemontcg.io/base1/54_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-55
+  name: Nidoran ♂
+  energy: [Grass]
+  supertype: pokemon
+  subtypes: [Basic]
+  pokedex: [32]
+  rarity: tcg_common
+  weight: 1.0
+  artist: Ken Sugimori
+  image_url: https://images.pokemontcg.io/base1/55_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-56
+  name: Onix
+  energy: [Fighting]
+  supertype: pokemon
+  subtypes: [Basic]
+  pokedex: [95]
+  rarity: tcg_common
+  weight: 1.0
+  artist: Ken Sugimori
+  image_url: https://images.pokemontcg.io/base1/56_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+  - variant: Trainer Deck
+    chance: 0.0
+    flags: [promo]
+
+- id: base1-57
+  name: Pidgey
+  energy: [Colorless]
+  supertype: pokemon
+  subtypes: [Basic]
+  pokedex: [16]
+  rarity: tcg_common
+  weight: 1.0
+  artist: Ken Sugimori
+  image_url: https://images.pokemontcg.io/base1/57_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+  - variant: Trainer Deck
+    chance: 0.0
+    flags: [promo]
+
+- id: base1-58
+  name: Pikachu
+  energy: [Lightning]
+  supertype: pokemon
+  subtypes: [Basic]
+  pokedex: [25]
+  rarity: tcg_common
+  weight: 1.0
+  artist: Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/base1/58_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+  - variant: Red Cheeks
+    chance: 0.0
+  - variant: PokeTour 1999
+    chance: 0.0
+    flags: [promo]
+  - variant: E3
+    chance: 0.0
+    flags: [promo]
+  - variant: Ghost Stamp
+    chance: 0.0
+    flags: [error]
+
+- id: base1-59
+  name: Poliwag
+  energy: [Water]
+  supertype: pokemon
+  subtypes: [Basic]
+  pokedex: [60]
+  rarity: tcg_common
+  weight: 1.0
+  artist: Ken Sugimori
+  image_url: https://images.pokemontcg.io/base1/59_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-60
+  name: Ponyta
+  energy: [Fire]
+  supertype: pokemon
+  subtypes: [Basic]
+  pokedex: [77]
+  rarity: tcg_common
+  weight: 1.0
+  artist: Ken Sugimori
+  image_url: https://images.pokemontcg.io/base1/60_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-61
+  name: Rattata
+  energy: [Colorless]
+  supertype: pokemon
+  subtypes: [Basic]
+  pokedex: [19]
+  rarity: tcg_common
+  weight: 1.0
+  artist: Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/base1/61_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+  - variant: Trainer Deck
+    chance: 0.0
+    flags: [promo]
+  - variant: Gray Stamp
+    chance: 0.0
+    flags: [error]
+
+- id: base1-62
+  name: Sandshrew
+  energy: [Fighting]
+  supertype: pokemon
+  subtypes: [Basic]
+  pokedex: [27]
+  rarity: tcg_common
+  weight: 1.0
+  artist: Ken Sugimori
+  image_url: https://images.pokemontcg.io/base1/62_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+  - variant: Trainer Deck
+    chance: 0.0
+    flags: [promo]
+
+- id: base1-63
+  name: Squirtle
+  energy: [Water]
+  supertype: pokemon
+  subtypes: [Basic]
+  pokedex: [7]
+  rarity: tcg_common
+  weight: 1.0
+  artist: Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/base1/63_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+  - variant: Trainer Deck
+    chance: 0.0
+    flags: [promo]
+
+- id: base1-64
+  name: Starmie
+  energy: [Water]
+  supertype: pokemon
+  subtypes: [Stage 1]
+  pokedex: [121]
+  rarity: tcg_common
+  weight: 1.0
+  artist: Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base1/64_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+  - variant: Trainer Deck
+    chance: 0.0
+    flags: [promo]
+
+- id: base1-65
+  name: Staryu
+  energy: [Water]
+  supertype: pokemon
+  subtypes: [Basic]
+  pokedex: [120]
+  rarity: tcg_common
+  weight: 1.0
+  artist: Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base1/65_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+  - variant: Trainer Deck
+    chance: 0.0
+    flags: [promo]
+
+- id: base1-66
+  name: Tangela
+  energy: [Grass]
+  supertype: pokemon
+  subtypes: [Basic]
+  pokedex: [114]
+  rarity: tcg_common
+  weight: 1.0
+  artist: Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/base1/66_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-67
+  name: Voltorb
+  energy: [Lightning]
+  supertype: pokemon
+  subtypes: [Basic]
+  pokedex: [100]
+  rarity: tcg_common
+  weight: 1.0
+  artist: Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base1/67_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-68
+  name: Vulpix
+  energy: [Fire]
+  supertype: pokemon
+  subtypes: [Basic]
+  pokedex: [37]
+  rarity: tcg_common
+  weight: 1.0
+  artist: Ken Sugimori
+  image_url: https://images.pokemontcg.io/base1/68_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-69
+  name: Weedle
+  energy: [Grass]
+  supertype: pokemon
+  subtypes: [Basic]
+  pokedex: [13]
+  rarity: tcg_common
+  weight: 1.0
+  artist: Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/base1/69_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-70
+  name: Clefairy Doll
+  energy: []
+  supertype: Trainer
+  subtypes: []
+  rarity: tcg_rare
+  weight: 1.0
+  artist: Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base1/70_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-71
+  name: Computer Search
+  energy: []
+  supertype: Trainer
+  subtypes: []
+  rarity: tcg_rare
+  weight: 1.0
+  artist: Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base1/71_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+  - variant: Trainer Deck
+    chance: 0.0
+    flags: [promo]
+
+- id: base1-72
+  name: Devolution Spray
+  energy: []
+  supertype: Trainer
+  subtypes: []
+  rarity: tcg_rare
+  weight: 1.0
+  artist: Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base1/72_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-73
+  name: Imposter Professor Oak
+  energy: []
+  supertype: Trainer
+  subtypes: []
+  rarity: tcg_rare
+  weight: 1.0
+  artist: Ken Sugimori
+  image_url: https://images.pokemontcg.io/base1/73_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-74
+  name: Item Finder
+  energy: []
+  supertype: Trainer
+  subtypes: []
+  rarity: tcg_rare
+  weight: 1.0
+  artist: Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base1/74_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-75
+  name: Lass
+  energy: []
+  supertype: Trainer
+  subtypes: []
+  rarity: tcg_rare
+  weight: 1.0
+  artist: Ken Sugimori
+  image_url: https://images.pokemontcg.io/base1/75_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-76
+  name: Pokémon Breeder
+  energy: []
+  supertype: Trainer
+  subtypes: []
+  rarity: tcg_rare
+  weight: 1.0
+  artist: Ken Sugimori
+  image_url: https://images.pokemontcg.io/base1/76_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-77
+  name: Pokémon Trader
+  energy: []
+  supertype: Trainer
+  subtypes: []
+  rarity: tcg_rare
+  weight: 1.0
+  artist: Ken Sugimori
+  image_url: https://images.pokemontcg.io/base1/77_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+  - variant: Trainer Deck
+    chance: 0.0
+    flags: [promo]
+
+- id: base1-78
+  name: Scoop Up
+  energy: []
+  supertype: Trainer
+  subtypes: []
+  rarity: tcg_rare
+  weight: 1.0
+  artist: Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base1/78_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-79
+  name: Super Energy Removal
+  energy: []
+  supertype: Trainer
+  subtypes: []
+  rarity: tcg_rare
+  weight: 1.0
+  artist: Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base1/79_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-80
+  name: Defender
+  energy: []
+  supertype: Trainer
+  subtypes: []
+  rarity: tcg_uncommon
+  weight: 1.0
+  artist: Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base1/80_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+  - variant: Trainer Deck
+    chance: 0.0
+    flags: [promo]
+
+- id: base1-81
+  name: Energy Retrieval
+  energy: []
+  supertype: Trainer
+  subtypes: []
+  rarity: tcg_uncommon
+  weight: 1.0
+  artist: Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base1/81_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-82
+  name: Full Heal
+  energy: []
+  supertype: Trainer
+  subtypes: []
+  rarity: tcg_uncommon
+  weight: 1.0
+  artist: Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base1/82_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-83
+  name: Maintenance
+  energy: []
+  supertype: Trainer
+  subtypes: []
+  rarity: tcg_uncommon
+  weight: 1.0
+  artist: Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base1/83_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-84
+  name: PlusPower
+  energy: []
+  supertype: Trainer
+  subtypes: []
+  rarity: tcg_uncommon
+  weight: 1.0
+  artist: Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base1/84_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-85
+  name: Pokémon Center
+  energy: []
+  supertype: Trainer
+  subtypes: []
+  rarity: tcg_uncommon
+  weight: 1.0
+  artist: Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base1/85_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-86
+  name: Pokémon Flute
+  energy: []
+  supertype: Trainer
+  subtypes: []
+  rarity: tcg_uncommon
+  weight: 1.0
+  artist: Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base1/86_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-87
+  name: Pokédex
+  energy: []
+  supertype: Trainer
+  subtypes: []
+  rarity: tcg_uncommon
+  weight: 1.0
+  artist: Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base1/87_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-88
+  name: Professor Oak
+  energy: []
+  supertype: Trainer
+  subtypes: []
+  rarity: tcg_uncommon
+  weight: 1.0
+  artist: Ken Sugimori
+  image_url: https://images.pokemontcg.io/base1/88_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-89
+  name: Revive
+  energy: []
+  supertype: Trainer
+  subtypes: []
+  rarity: tcg_uncommon
+  weight: 1.0
+  artist: Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base1/89_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-90
+  name: Super Potion
+  energy: []
+  supertype: Trainer
+  subtypes: []
+  rarity: tcg_uncommon
+  weight: 1.0
+  artist: Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base1/90_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+  - variant: Trainer Deck
+    chance: 0.0
+    flags: [promo]
+
+- id: base1-91
+  name: Bill
+  energy: []
+  supertype: Trainer
+  subtypes: []
+  rarity: tcg_common
+  weight: 1.0
+  artist: Ken Sugimori
+  image_url: https://images.pokemontcg.io/base1/91_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-92
+  name: Energy Removal
+  energy: []
+  supertype: Trainer
+  subtypes: []
+  rarity: tcg_common
+  weight: 1.0
+  artist: Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base1/92_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+  - variant: Trainer Deck
+    chance: 0.0
+    flags: [promo]
+
+- id: base1-93
+  name: Gust of Wind
+  energy: []
+  supertype: Trainer
+  subtypes: []
+  rarity: tcg_common
+  weight: 1.0
+  artist: Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base1/93_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-94
+  name: Potion
+  energy: []
+  supertype: Trainer
+  subtypes: []
+  rarity: tcg_common
+  weight: 1.0
+  artist: Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base1/94_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+  - variant: Trainer Deck
+    chance: 0.0
+    flags: [promo]
+
+- id: base1-95
+  name: Switch
+  energy: []
+  supertype: Trainer
+  subtypes: []
+  rarity: tcg_common
+  weight: 1.0
+  artist: Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base1/95_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+  - variant: Trainer Deck
+    chance: 0.0
+    flags: [promo]
+
+- id: base1-96
+  name: Double Colorless Energy
+  energy: []
+  supertype: Energy
+  subtypes: [Special]
+  rarity: tcg_uncommon
+  weight: 1.0
+  artist: Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base1/96_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-97
+  name: Fighting Energy
+  energy: []
+  supertype: Energy
+  subtypes: [Basic]
+  rarity: tcg_common
+  weight: 1.0
+  artist: Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base1/97_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+  - variant: Trainer Deck
+    chance: 0.0
+    flags: [promo]
+
+- id: base1-98
+  name: Fire Energy
+  energy: []
+  supertype: Energy
+  subtypes: [Basic]
+  rarity: tcg_common
+  weight: 1.0
+  artist: Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base1/98_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-99
+  name: Grass Energy
+  energy: []
+  supertype: Energy
+  subtypes: [Basic]
+  rarity: tcg_common
+  weight: 1.0
+  artist: Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base1/99_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-100
+  name: Lightning Energy
+  energy: []
+  supertype: Energy
+  subtypes: [Basic]
+  rarity: tcg_common
+  weight: 1.0
+  artist: Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base1/100_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-101
+  name: Psychic Energy
+  energy: []
+  supertype: Energy
+  subtypes: [Basic]
+  rarity: tcg_common
+  weight: 1.0
+  artist: Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base1/101_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+
+- id: base1-102
+  name: Water Energy
+  energy: []
+  supertype: Energy
+  subtypes: [Basic]
+  rarity: tcg_common
+  weight: 1.0
+  artist: Keiji Kinebuchi
+  image_url: https://images.pokemontcg.io/base1/102_hires.png
+  prints:
+  - variant: 1999-2000
+    chance: 8.5
+  - variant: Shadowless
+    chance: 5.0
+  - variant: 1st Edition
+    chance: 1.5
+  - variant: Trainer Deck
+    chance: 0.0
+    flags: [promo]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

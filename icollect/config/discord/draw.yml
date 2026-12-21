@@ -1,0 +1,63 @@
+# ══════════════════════════════════════════════════════════════════════════════
+# discord/draw.yml
+# How a draw is shown in Discord, and whether it is offered at all.
+#
+# What a draw *gives* — the pool it rolls, the odds, the rewards, what
+# a discard pays, how often it may be asked for, and whether a cadence
+# scores as scripted — is a rule the service layer reads, and lives in
+# `api/draw.yml`.
+# ══════════════════════════════════════════════════════════════════════════════
+
+# Whether the draw command is currently active.
+enabled: true
+
+reveal:
+  enabled:   true
+  image_url: assets/card_backside.png
+  threshold: 100000
+
+broadcast:
+  enabled:    true
+  channel_id: 1534362190692221141
+  threshold:  10000000
+
+# ── Anti-Automation Challenge ─────────────────────────────────────────────────
+# What a player the detector flagged is asked to do. The scoring that
+# flags them is `api/draw.yml`; this is only the prompt, which is a
+# Discord view and so this client's own.
+challenge:
+
+  # Icons offered. Capped at 5 by Discord's buttons-per-row limit.
+  options: 4
+
+  # Wrong answers allowed before the draw is cancelled.
+  attempts: 2
+
+  # Seconds before an unanswered challenge expires.
+  timeout: 60.0
+
+# ── Result Colours ────────────────────────────────────────────────────────────
+# The embed colour a drawn card gets, by print tier. A tier is how a
+# print's odds compare with an even share of its pool: tier 1 is an even
+# share down to a tenth of one, and each tier after it is one decade
+# rarer. Tier 0 is the unattainable — a promo, or anything else the pool
+# holds at zero odds.
+#
+#   tier_0  unattainable      tier_5  1/100,000
+#   tier_1  1 to 1/10         tier_6  1/1,000,000
+#   tier_2  1/100             tier_7  1/10,000,000
+#   tier_3  1/1,000           tier_8  1/100,000,000
+#   tier_4  1/10,000
+#
+# A hidden draw ignores these and stays neutral until it is revealed —
+# the colour would give the card away.
+colors:
+  tier_0: "#4f545c"   # Dark Gray
+  tier_1: "#b9bbbe"   # Light Gray
+  tier_2: "#77dd77"   # Light Green
+  tier_3: "#85c1ff"   # Light Blue
+  tier_4: "#fee75c"   # Yellow
+  tier_5: "#ff9f43"   # Orange
+  tier_6: "#ff6b6b"   # Light Red
+  tier_7: "#ff47c3"   # Magenta
+  tier_8: "#8a2be2"   # Violet

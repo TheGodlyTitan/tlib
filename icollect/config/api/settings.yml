@@ -1,0 +1,96 @@
+# ══════════════════════════════════════════════════════════════════════════════
+# api/settings.yml
+# Which preferences a player can change in the `/settings` menu.
+#
+# Whether this client offers the menu at all is in
+# `discord/settings.yml`.
+#
+# Every field is required. There are no implicit defaults, and where a
+# value's absence is meaningful it must be set explicitly to `null`
+# rather than omitted.
+# ══════════════════════════════════════════════════════════════════════════════
+
+# ── Visible ─────────────────────────────────────────────────────────────────
+#
+# One ordered list of every setting a player may change. A name must be
+# a member of the `Setting` enum and may not appear twice, or the
+# config fails to load.
+#
+# This list is the one rule the API enforces: `SettingsService` refuses
+# a change to a setting that is not on it. The menu's pages are derived
+# from each setting's own `SettingSpec.group`, so there is no page
+# structure here to keep in step, and a page is hidden entirely while
+# nothing is listed for it. Order within a page is this list's order,
+# filtered.
+#
+# `Setting` carries every preference, because code names the setting it
+# reads. A name only belongs here once something actually honours it: a
+# toggle a player can flip that changes nothing is worse than no toggle
+# at all. Add one on the day its consumer ships, the same way
+# `profile.yml` lists a section.
+
+visible:
+
+# Settings that are not any one feature's business. `DailyService`
+# reads the timezone before it resolves which day a claim lands on, so
+# a player changing it moves their own reset.
+#
+# Not yet listed:
+#   play_mode          - every embed renders the same whichever
+#                        client a player is on
+#   game_announcements - no announcement broadcast exists, so
+#                        nothing would be suppressed by turning
+#                        it off
+- account_timezone
+
+# Levels and unlocks. `LevelingService.level_up_target` reads this,
+# and the draw cog sends the announcement where it names.
+- level_up_messages
+
+# Player-to-player payments. `PaymentsService.transfer` refuses a
+# transfer aimed at a player with the first off, and
+# `PaymentsService.wants_receipt` reads the second after a transfer
+# commits, which is what decides whether the cog DMs the recipient.
+- accept_payments
+- payment_receipts
+
+# Drawing cards. `/draw` reads all three in one go before it builds
+# the result, and each one narrows what this client's own `draw`
+# config already allows: a pull still has to clear the rarity gate
+# before a player's preference is asked about it.
+- draw_images
+- draw_broadcast
+- draw_reveals
+- confirm_discards
+
+# What a profile shows other players. `ProfileService.load` answers a
+# visitor with an unavailable profile while the first is off, and
+# counts their visit only while the second is on.
+#
+# Not yet listed:
+#   public_balances - balances are shown on the owner's profile only
+- public_profile
+- public_views
+
+# The cards a player wants. `WishlistCommands._show` answers another
+# player's `/wishlist` with the same empty page a deleted account
+# gets while this is off.
+- public_wishlist
+
+# A player's collection. `BinderCommands._show` answers another
+# player's `/binder` the same way.
+- public_binder
+
+# What a player has earned. `DrawCommands._maybe_announce_achievements`
+# reads this once a draw has earned something, and sends the news
+# where it names.
+- achievement_notifications
+
+# Sending a card away to be graded.
+# `GradingCommands._open_confirm` asks for the typed confirmation
+# while this is on and submits straight away while it is off, and
+# `GradingService.take_ready` reads the second once a wait is over,
+# which is what decides whether the sweep DMs the player. A DM the
+# bot cannot deliver turns the second one off by itself.
+- confirm_grading
+- grading_notifications

@@ -1,0 +1,88 @@
+# ══════════════════════════════════════════════════════════════════════════════
+# .gitignore
+# Source, config and content YAML are tracked. Secrets, generated data,
+# and anything a run produces are not.
+# ══════════════════════════════════════════════════════════════════════════════
+
+# ── Secrets ───────────────────────────────────────────────────────────────────
+# ICOLLECT_DISCORD_TOKEN and ICOLLECT_DATABASE_URL live here — never commit it.
+.env
+.env.*
+!.env.example
+
+# ── Python ────────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Packaging / build artifacts
+build/
+dist/
+*.egg-info/
+*.egg
+.eggs/
+
+# ── Virtual environments ──────────────────────────────────────────────────────
+.venv/
+venv/
+env/
+ENV/
+
+# ── Tooling caches ────────────────────────────────────────────────────────────
+.pytest_cache/
+.mypy_cache/
+.dmypy.json
+.ruff_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# ── Claude ────────────────────────────────────────────────────────────────────
+.claude/
+# MCP Related
+# graft's local graph cache — regenerable, not committed (run `graft build`).
+/graft/
+.ignore
+.mcp.json
+
+# ── Database ──────────────────────────────────────────────────────────────────
+# Local SQLite database and its WAL/journal sidecars. The schema is
+# reproduced from migrations; the data in it is not shared.
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+# Alembic revision scripts ARE tracked — only their bytecode is not.
+database/migrations/versions/__pycache__/
+
+# ── Logs ──────────────────────────────────────────────────────────────────────
+# config/logging.yml writes iCollect.log plus up to 5 rotated backups.
+*.log
+*.log.*
+
+# ── Legacy / scratch ──────────────────────────────────────────────────────────
+# Local copies of superseded code kept for reference, not part of the build.
+docs/
+scripts/
+.scrydex/
+
+# ── Editors ───────────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ── OS / OneDrive ─────────────────────────────────────────────────────────────
+desktop.ini
+Thumbs.db
+ehthumbs.db
+.DS_Store
+
+

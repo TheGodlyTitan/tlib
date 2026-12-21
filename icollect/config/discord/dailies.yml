@@ -1,0 +1,20 @@
+# ══════════════════════════════════════════════════════════════════════════════
+# dailies.yml
+# Whether this client offers the dailies extension.
+#
+# What a claim pays, when the UTC day turns over, what each streak
+# tier is worth and what a milestone costs to reach are all rules the
+# service layer reads, and live in `api/dailies.yml`.
+# ══════════════════════════════════════════════════════════════════════════════
+
+# Master switch for the whole extension. When false, `/daily`
+# refuses.
+#
+# The only field here, and deliberately so. The calendar's week start,
+# its glyphs and its legend are fixed in the embed, and the view's
+# 180-second timeout matches every other browsing session in the bot.
+# Neither is a dial an operator would turn on its own.
+#
+# Dailies sits behind no unlock level. A reward for coming back is
+# what gives a new player a reason to, so the switch is the only gate.
+enabled: true

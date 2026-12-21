@@ -1,0 +1,45 @@
+# ══════════════════════════════════════════════════════════════════════════════
+# api/leveling.yml
+# The progression rules the service layer reads: which feature a player
+# earns at which level.
+#
+# What `/level` displays is this client's own and lives in
+# `discord/leveling.yml`; the extension's switch is in `game/leveling.yml`.
+#
+# Every field is required. There are no implicit defaults, and where a
+# value's absence is meaningful it must be set explicitly to `null`
+# rather than omitted.
+# ══════════════════════════════════════════════════════════════════════════════
+
+# ── Unlocks ──────────────────────────────────────────────────────────────────
+
+# The level each feature arrives at. Every member of the `Unlock` enum
+# must appear here or the config fails to load: a member added to the
+# enum and forgotten here would simply never show up on the page, and
+# nothing would report it.
+#
+# These levels are placeholders and are expected to be retuned as
+# content lands. Retuning is safe. An unlock is a row in
+# `player_unlocks`, written the first time a player is seen at or
+# above its level, and nothing reads this mapping to decide what a
+# player *keeps* — only what they gain next. Lowering a level grants
+# the unlock to everyone who has already passed it; raising one above
+# a player who holds it changes nothing for them.
+#
+# A level of `null` is a feature nobody can reach: nothing grants it
+# and it is never offered as the next unlock. Most of these features
+# are not built yet, which is why they sit at null — they take a
+# level once there is something to unlock.
+unlocks:
+  wishlist:       5
+  quests:         null
+  lottery:        null
+  trading:        null
+  marketplace:    null
+  auction_house:  null
+  wonder_swap:    null
+  card_grading:   10
+  copy_showcase:  null
+  item_shop:      null
+  foil_forge:     null
+  coinflips:      null

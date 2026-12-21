@@ -1,0 +1,39 @@
+# ══════════════════════════════════════════════════════════════════════════════
+# profile.yml
+# Profile configuration: what `/me`, `/profile` and the View Profile
+# context menu display, and whether they answer at all.
+#
+# Every field is required. There are no implicit defaults, and where a
+# value's absence is meaningful it must be set explicitly to `null`
+# rather than omitted.
+# ══════════════════════════════════════════════════════════════════════════════
+
+# Master switch for the whole extension. When false, both commands and
+# the context menu refuse.
+enabled: true
+
+# ── Display ──────────────────────────────────────────────────────────────────
+
+# Balances a profile shows, in display order. Nine currencies exist and
+# seven of them are tickets bought from the bot rather than held against
+# other players, so listing every one would bury the two figures that
+# say something about a player's standing. At least one is required.
+currencies:
+- coin
+- gold
+
+# ── Navigation ───────────────────────────────────────────────────────────────
+
+# The per-player features reachable from a profile, in option order.
+# Each name is an extension's cog name, resolved at render time: a name
+# with nothing loaded behind it is skipped, so a feature can be listed
+# here before it is built. An empty list renders a profile with no
+# navigation.
+#
+# The navigation is one select, which holds twenty-five options, so
+# the order is the only thing this list decides.
+sections:
+- binder
+- wishlist
+- achievements
+- settings

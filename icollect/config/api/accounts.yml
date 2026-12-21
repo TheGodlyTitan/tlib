@@ -1,0 +1,102 @@
+# ══════════════════════════════════════════════════════════════════════════════
+# api/accounts.yml
+# The account rules the service layer reads: what a new account starts
+# with, whether a deletion is permanent, the status cache, and how long
+# a deleted account is kept.
+#
+# Whether registration is open, and whether a player may delete or
+# restore, is this client's own and lives in `discord/accounts.yml`.
+#
+# Every field is required — there are no implicit defaults. Where a
+# value's absence is meaningful, it must be set explicitly to `null`,
+# not omitted.
+# ══════════════════════════════════════════════════════════════════════════════
+
+# ── Status Cache ─────────────────────────────────────────────────────────────
+# Every command in every extension is gated on an account check, and each
+# one used to open its own session to ask the same question about the same
+# player. Statuses are cached in memory instead, and invalidated by the
+# account service on every write that could change one.
+
+cache:
+
+  # Whether statuses are cached at all. Set false to make every check a
+  # database read — the thing to fall back to if a status ever looks
+  # wrong.
+  enabled: true
+
+  # How long a cached status stays usable. Bounds how long a status
+  # changed outside the account service — a hand-edited row — can be
+  # wrong, so this trades staleness against reads rather than being a
+  # pure win.
+  ttl_seconds: 30.0
+
+  # Cap on cached players, a bound on memory rather than a policy.
+  # Expired entries are evicted first, then the oldest.
+  max_entries: 10000
+
+# ── Auto Purge ───────────────────────────────────────────────────────────────
+# The retention policy, and the sweep that enforces it. The player
+# explicitly starts this window by deleting their account — accounts
+# never enter it involuntarily.
+
+auto_purge:
+
+  # Whether purge-eligible accounts are purged automatically by a
+  # scheduled job, or only flagged and left for an admin to purge
+  # manually.
+  enabled: true
+
+  # How often (in hours) the sweep checks for eligible accounts.
+  interval_hours: 24
+
+  # Days after a player deletes their account before it becomes
+  # eligible for permanent purge. The same number AccountDeletedEmbed
+  # advertises as the restore deadline, which is why it is stated once
+  # here rather than copied onto each side.
+  retention_days: 7
+
+  # Maximum number of accounts purged per sweep. `null` means no cap
+  # — every eligible account is purged in one run.
+  batch_size: null
+
+  # How many failures to tolerate in one sweep before abandoning it. A
+  # sweep that keeps failing is usually failing for one reason, and
+  # grinding through the rest of the batch to rediscover that fills the
+  # log without purging anything. `null` means never give up early.
+  max_failures: 5
+
+  # If true, the sweep logs which accounts would be purged without
+  # actually deleting anything. Useful for verifying behavior before
+  # trusting it to run unattended.
+  dry_run: false
+
+  # If true, the first sweep runs immediately when the bot starts.
+  # If false, the job waits one full interval_hours before its
+  # first run.
+  on_startup: false
+
+# ── Registration ─────────────────────────────────────────────────────────────
+# What a new account is given. The same grant on every client, which is
+# why it is here rather than beside the switch that opens registration.
+
+registration:
+
+  # Currency amounts granted to a player on registration. Currencies
+  # not listed here are not granted, and read as zero.
+  starting_balances:
+    coin: 100
+    gold: 0
+
+  # Item ids granted to a player on registration. `null` means no
+  # starting items.
+  starting_items: null
+
+# ── Deletion ─────────────────────────────────────────────────────────────────
+
+deletion:
+
+  # If true, a deletion purges the account immediately rather than
+  # soft-deleting it into the retention window that auto_purge later
+  # sweeps. The confirmation modal warns the player accordingly.
+  purge_mode: false

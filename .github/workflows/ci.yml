@@ -114,10 +114,10 @@ jobs:
         run: pytest -q
 
       # Collects the agent-infrastructure self-checks under
-      # python-standards/scripts. A package's testpaths excludes .claude/,
+      # python-standards/scripts. A package's testpaths excludes .agents/,
       # so the path is named explicitly here.
       - name: Infra tests
-        run: pytest .claude/skills/python-standards/scripts -q --import-mode=importlib
+        run: pytest .agents/skills/python-standards/scripts -q --import-mode=importlib
 
       # Wires the python-standards checkers into CI (standards-enforcement-
       # automation). check_style.py, check_naming.py and lint_docs.py block --
@@ -138,7 +138,7 @@ jobs:
       # under check_style.py are advisory by design.
       - name: Standards
         run: |
-          S=.claude/skills/python-standards/scripts
+          S=.agents/skills/python-standards/scripts
           python $S/check_style.py scrydex/src scrydex/tests scrydex/examples
           python $S/check_naming.py scrydex/src/scrydex
           # --root is the package, not the workspace: a docstring's path

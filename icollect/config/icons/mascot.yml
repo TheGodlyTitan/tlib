@@ -1,0 +1,27 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# mascot.yml
+# Icon IDs for series mascots.
+#
+# Flat key→value — filename is the namespace.
+# Retrieved via icons.get_mascot("key") or icons.get("mascot", "key").
+# Null values return the fallback icon defined in defaults.yml.
+# ──────────────────────────────────────────────────────────────────────────────
+
+official_base:      1500205409724530698  # Charizard   — Original
+official_gym:       1500210102995783882  # Raichu      — Gym
+official_neo:       1500205499923304561  # Lugia       — Neo
+official_legendary: 1500504578557218897  # Machamp     — Legendary Collection
+official_ecard:     1500209735582879916  # Suicune     — e-Card
+official_ex:        1500230115878240336  # Mewtwo      — EX
+official_dp:        1500210604428886036  # Palkia      — Diamond & Pearl
+official_pl:        1500210881567654051  # Giratina    — Platinum [Replace with Arceus?]
+official_hgss:      1500211120865017987  # Ho-Oh       — HeartGold & SoulSilver
+official_bw:        1500211363308503070  # Zekrom      — Black & White
+official_xy:        1500211763172343880  # Xerneas     — XY
+official_sm:        1500211976024887502  # Solgaleo    — Sun & Moon
+official_swsh:      1500212389738577960  # Zacian      — Sword & Shield
+official_sv:        1500212598363394208  # Koraidon    — Scarlet & Violet
+official_me:        1500214393403736204  # Dragonite   — Mega Evolution
+
+pkt_a:         1500241619377717338  # Pikachu     — Pocket A Series
+pkt_b:         1500230115878240336  # Mewtwo      — Pocket B Series

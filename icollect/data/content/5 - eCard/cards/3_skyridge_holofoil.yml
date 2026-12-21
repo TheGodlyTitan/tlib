@@ -1,0 +1,398 @@
+# ────────────────────────────────────────────────────────────────────────────── 
+# Expansion: Skyridge Holofoil (ecard3h)
+# Series:    eCard (tcg_ecard)
+#
+# Standard Prints
+# - 
+#
+# Special Prints
+# -
+#
+# Data Sources
+# - PriceCharting.com
+#
+# ──────────────────────────────────────────────────────────────────────────────
+
+- id:        ecard3h-H1
+  name:      Alakazam
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [65]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Kimiya Masago
+  image_url: https://images.pokemontcg.io/ecard3/H1_hires.png
+  prints:    []
+
+- id:        ecard3h-H2
+  name:      Arcanine
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [59]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Aya Kusube
+  image_url: https://images.pokemontcg.io/ecard3/H2_hires.png
+  prints:    []
+
+- id:        ecard3h-H3
+  name:      Articuno
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [144]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Hajime Kusajima
+  image_url: https://images.pokemontcg.io/ecard3/H3_hires.png
+  prints:    []
+
+- id:        ecard3h-H4
+  name:      Beedrill
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [15]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Hikaru Koike
+  image_url: https://images.pokemontcg.io/ecard3/H4_hires.png
+  prints:    []
+
+- id:        ecard3h-H5
+  name:      Crobat
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [169]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Kimiya Masago
+  image_url: https://images.pokemontcg.io/ecard3/H5_hires.png
+  prints:    []
+
+- id:        ecard3h-H6
+  name:      Dewgong
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [87]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Kouki Saitou
+  image_url: https://images.pokemontcg.io/ecard3/H6_hires.png
+  prints:    []
+
+- id:        ecard3h-H7
+  name:      Flareon
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [136]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Kyoko Umemoto
+  image_url: https://images.pokemontcg.io/ecard3/H7_hires.png
+  prints:    []
+
+- id:        ecard3h-H8
+  name:      Forretress
+  energy:    [Metal]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [205]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Midori Harada
+  image_url: https://images.pokemontcg.io/ecard3/H8_hires.png
+  prints:    []
+
+- id:        ecard3h-H9
+  name:      Gengar
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [94]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Kyoko Umemoto
+  image_url: https://images.pokemontcg.io/ecard3/H9_hires.png
+  prints:    []
+
+- id:        ecard3h-H10
+  name:      Gyarados
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [130]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Kimiya Masago
+  image_url: https://images.pokemontcg.io/ecard3/H10_hires.png
+  prints:    []
+
+- id:        ecard3h-H11
+  name:      Houndoom
+  energy:    [Darkness]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [229]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Kimiya Masago
+  image_url: https://images.pokemontcg.io/ecard3/H11_hires.png
+  prints:    []
+
+- id:        ecard3h-H12
+  name:      Jolteon
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [135]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Hikaru Koike
+  image_url: https://images.pokemontcg.io/ecard3/H12_hires.png
+  prints:    []
+
+- id:        ecard3h-H13
+  name:      Kabutops
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [141]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Kouki Saitou
+  image_url: https://images.pokemontcg.io/ecard3/H13_hires.png
+  prints:    []
+
+- id:        ecard3h-H14
+  name:      Ledian
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [166]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Hikaru Koike
+  image_url: https://images.pokemontcg.io/ecard3/H14_hires.png
+  prints:    []
+
+- id:        ecard3h-H15
+  name:      Machamp
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [68]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Naoyo Kimura
+  image_url: https://images.pokemontcg.io/ecard3/H15_hires.png
+  prints:    []
+
+- id:        ecard3h-H16
+  name:      Magcargo
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [219]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Hajime Kusajima
+  image_url: https://images.pokemontcg.io/ecard3/H16_hires.png
+  prints:    []
+
+- id:        ecard3h-H17
+  name:      Magcargo
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [219]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/ecard3/H17_hires.png
+  prints:    []
+
+- id:        ecard3h-H18
+  name:      Magneton
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [82]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Hajime Kusajima
+  image_url: https://images.pokemontcg.io/ecard3/H18_hires.png
+  prints:    []
+
+- id:        ecard3h-H19
+  name:      Magneton
+  energy:    [Metal]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [82]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Kouki Saitou
+  image_url: https://images.pokemontcg.io/ecard3/H19_hires.png
+  prints:    []
+
+- id:        ecard3h-H20
+  name:      Moltres
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [146]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Kouki Saitou
+  image_url: https://images.pokemontcg.io/ecard3/H20_hires.png
+  prints:    []
+
+- id:        ecard3h-H21
+  name:      Nidoqueen
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [31]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/ecard3/H21_hires.png
+  prints:    []
+
+- id:        ecard3h-H22
+  name:      Piloswine
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [221]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Yuka Morii
+  image_url: https://images.pokemontcg.io/ecard3/H22_hires.png
+  prints:    []
+
+- id:        ecard3h-H23
+  name:      Politoed
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [186]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Atsuko Nishida
+  image_url: https://images.pokemontcg.io/ecard3/H23_hires.png
+  prints:    []
+
+- id:        ecard3h-H24
+  name:      Poliwrath
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Stage 2]
+  pokedex:   [62]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Naoyo Kimura
+  image_url: https://images.pokemontcg.io/ecard3/H24_hires.png
+  prints:    []
+
+- id:        ecard3h-H25
+  name:      Raichu
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [26]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Yuka Morii
+  image_url: https://images.pokemontcg.io/ecard3/H25_hires.png
+  prints:    []
+
+- id:        ecard3h-H26
+  name:      Raikou
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [243]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/ecard3/H26_hires.png
+  prints:    []
+
+- id:        ecard3h-H27
+  name:      Rhydon
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [112]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Mitsuhiro Arita
+  image_url: https://images.pokemontcg.io/ecard3/H27_hires.png
+  prints:    []
+
+- id:        ecard3h-H28
+  name:      Starmie
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [121]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Hajime Kusajima
+  image_url: https://images.pokemontcg.io/ecard3/H28_hires.png
+  prints:    []
+
+- id:        ecard3h-H29
+  name:      Steelix
+  energy:    [Metal]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [208]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Hikaru Koike
+  image_url: https://images.pokemontcg.io/ecard3/H29_hires.png
+  prints:    []
+
+- id:        ecard3h-H30
+  name:      Umbreon
+  energy:    [Darkness]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [197]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Atsuko Nishida
+  image_url: https://images.pokemontcg.io/ecard3/H30_hires.png
+  prints:    []
+
+- id:        ecard3h-H31
+  name:      Vaporeon
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [134]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Naoyo Kimura
+  image_url: https://images.pokemontcg.io/ecard3/H31_hires.png
+  prints:    []
+
+- id:        ecard3h-H32
+  name:      Xatu
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [178]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Atsuko Nishida
+  image_url: https://images.pokemontcg.io/ecard3/H32_hires.png
+  prints:    []

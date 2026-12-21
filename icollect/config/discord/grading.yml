@@ -1,0 +1,21 @@
+# ══════════════════════════════════════════════════════════════════════════════
+# grading.yml
+# Whether this client offers the grading extension.
+#
+# What a submission costs, how long it takes, how many a player may
+# have at the grader and how likely each grade is are all rules the
+# service layer reads, and live in `api/grading.yml`.
+# ══════════════════════════════════════════════════════════════════════════════
+
+# Master switch for the whole extension. When false, `/grading`
+# refuses.
+#
+# The only field here, and deliberately so. The board's row count is
+# the slot count from `api/grading.yml`, and the view's 180-second
+# timeout matches every other browsing session in the bot. Neither is
+# a dial an operator would turn on its own.
+#
+# Grading sits behind `card_grading` in the unlock curve, so the switch
+# is not the only gate: a player below that level is refused by the
+# check rather than by this.
+enabled: true

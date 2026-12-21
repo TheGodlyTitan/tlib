@@ -1,0 +1,365 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# Expansion: HeartGold & SoulSilver Promos (hsp)
+# Series:    HeartGold & SoulSilver (tcg_hgss)
+#
+# [Standard Prints]
+# -
+#
+# [Special Prints]
+# -
+#
+# [Data Sources]
+# - pokemontcg.io
+# - bulbapedia.bulbagarden.net
+#
+# [Missing Data]
+#
+# ──────────────────────────────────────────────────────────────────────────────
+
+- id:        hsp-HGSS01
+  name:      Ho-Oh
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [250]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Takashi Yamaguchi
+  image_url: https://images.pokemontcg.io/hsp/HGSS01_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        hsp-HGSS02
+  name:      Lugia
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [249]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Takashi Yamaguchi
+  image_url: https://images.pokemontcg.io/hsp/HGSS02_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        hsp-HGSS03
+  name:      Pikachu
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [25]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Kanako Eo
+  image_url: https://images.pokemontcg.io/hsp/HGSS03_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        hsp-HGSS04
+  name:      Wobbuffet
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [202]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    match
+  image_url: https://images.pokemontcg.io/hsp/HGSS04_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        hsp-HGSS05
+  name:      Hoothoot
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [163]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Masakazu Fukuda
+  image_url: https://images.pokemontcg.io/hsp/HGSS05_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        hsp-HGSS06
+  name:      Noctowl
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [164]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Masakazu Fukuda
+  image_url: https://images.pokemontcg.io/hsp/HGSS06_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        hsp-HGSS07
+  name:      Feraligatr
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Stage 2, Prime]
+  pokedex:   [160]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Kent Kanetsuna
+  image_url: https://images.pokemontcg.io/hsp/HGSS07_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        hsp-HGSS08
+  name:      Meganium
+  energy:    [Grass]
+  supertype: pokemon
+  subtypes:  [Stage 2, Prime]
+  pokedex:   [154]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Noriko Hotta
+  image_url: https://images.pokemontcg.io/hsp/HGSS08_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        hsp-HGSS09
+  name:      Typhlosion
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Stage 2, Prime]
+  pokedex:   [157]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Wataru Kawahara
+  image_url: https://images.pokemontcg.io/hsp/HGSS09_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        hsp-HGSS10
+  name:      Latias
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [380]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Wataru Kawahara
+  image_url: https://images.pokemontcg.io/hsp/HGSS10_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        hsp-HGSS11
+  name:      Latios
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [381]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Wataru Kawahara
+  image_url: https://images.pokemontcg.io/hsp/HGSS11_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        hsp-HGSS12
+  name:      Cleffa
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [173]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Masakazu Fukuda
+  image_url: https://images.pokemontcg.io/hsp/HGSS12_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        hsp-HGSS13
+  name:      Smoochum
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [238]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Midori Harada
+  image_url: https://images.pokemontcg.io/hsp/HGSS13_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        hsp-HGSS14
+  name:      Lapras
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [131]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Masakazu Fukuda
+  image_url: https://images.pokemontcg.io/hsp/HGSS14_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        hsp-HGSS15
+  name:      Shuckle
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [213]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    match
+  image_url: https://images.pokemontcg.io/hsp/HGSS15_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        hsp-HGSS16
+  name:      Plusle
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [311]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Kouki Saitou
+  image_url: https://images.pokemontcg.io/hsp/HGSS16_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        hsp-HGSS17
+  name:      Minun
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [312]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Kouki Saitou
+  image_url: https://images.pokemontcg.io/hsp/HGSS17_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        hsp-HGSS18
+  name:      Tropical Tidal Wave
+  supertype: trainer
+  subtypes:  [Item]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Sumiyoshi Kizuki
+  image_url: https://images.pokemontcg.io/hsp/HGSS18_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        hsp-HGSS19
+  name:      Raikou
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [243]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Noriko Hotta
+  image_url: https://images.pokemontcg.io/hsp/HGSS19_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        hsp-HGSS20
+  name:      Entei
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [244]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Yuri Umemura
+  image_url: https://images.pokemontcg.io/hsp/HGSS20_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        hsp-HGSS21
+  name:      Suicune
+  energy:    [Water]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [245]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Hideaki Hakozaki
+  image_url: https://images.pokemontcg.io/hsp/HGSS21_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        hsp-HGSS22
+  name:      Porygon
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [137]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    TOKIYA
+  image_url: https://images.pokemontcg.io/hsp/HGSS22_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        hsp-HGSS23
+  name:      Porygon2
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Stage 1]
+  pokedex:   [233]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    TOKIYA
+  image_url: https://images.pokemontcg.io/hsp/HGSS23_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        hsp-HGSS24
+  name:      Hitmonchan
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [107]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Kouki Saitou
+  image_url: https://images.pokemontcg.io/hsp/HGSS24_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]
+
+- id:        hsp-HGSS25
+  name:      Hitmonlee
+  energy:    [Fighting]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [106]
+  rarity:    tcg_black_star_promo
+  weight:    1.0
+  artist:    Kouki Saitou
+  image_url: https://images.pokemontcg.io/hsp/HGSS25_hires.png
+  prints:
+  - variant: null
+    flags:   [promo]

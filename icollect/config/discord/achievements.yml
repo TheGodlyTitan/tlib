@@ -1,0 +1,11 @@
+# ══════════════════════════════════════════════════════════════════════════════
+# discord/achievements.yml
+# Whether this client offers achievements at all.
+#
+# The achievements themselves — what each one is, what earns it and
+# what it pays — are rules the service layer reads, and live in
+# `api/achievements.yml`.
+# ══════════════════════════════════════════════════════════════════════════════
+
+# Master switch. Off earns nothing, pays nothing, and refuses the page.
+enabled: true

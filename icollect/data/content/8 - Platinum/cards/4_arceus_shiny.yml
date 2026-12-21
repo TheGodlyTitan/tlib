@@ -1,0 +1,53 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# Expansion: Arceus - Shiny (pl4)
+# Series:    Platinum (tcg_pl)
+#
+# Standard Prints
+# - Reverse Holo
+#
+# Special Prints
+# - 
+#
+# Data Sources
+# - bulbapedia.bulbagarden.net
+#
+# Missing Data
+# - 
+#
+# ──────────────────────────────────────────────────────────────────────────────
+
+- id:        pl4-SH10
+  name:      Bagon
+  energy:    [Colorless]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [371]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Naoyo Kimura
+  image_url: https://images.pokemontcg.io/pl4/SH10_hires.png
+  prints:    []
+
+- id:        pl4-SH11
+  name:      Ponyta
+  energy:    [Fire]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [77]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Kanako Eo
+  image_url: https://images.pokemontcg.io/pl4/SH11_hires.png
+  prints:    []
+
+- id:        pl4-SH12
+  name:      Shinx
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [403]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    sui
+  image_url: https://images.pokemontcg.io/pl4/SH12_hires.png
+  prints:    []

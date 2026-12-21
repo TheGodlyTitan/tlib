@@ -1,0 +1,53 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# Expansion: Stormfront [Shiny] (dp7)
+# Series:    Diamond & Pearl (tcg_dp)
+#
+# Standard Prints
+# - Reverse Holo
+#
+# Special Prints
+# - 
+#
+# Data Sources
+# - bulbapedia.bulbagarden.net
+#
+# Missing Data
+# -
+# 
+# ──────────────────────────────────────────────────────────────────────────────
+
+- id:        dp7-SH1
+  name:      Drifloon
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [425]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Atsuko Nishida
+  image_url: https://images.pokemontcg.io/dp7/SH1_hires.png
+  prints:    []
+
+- id:        dp7-SH2
+  name:      Duskull
+  energy:    [Psychic]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [355]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Kouki Saitou
+  image_url: https://images.pokemontcg.io/dp7/SH2_hires.png
+  prints:    []
+
+- id:        dp7-SH3
+  name:      Voltorb
+  energy:    [Lightning]
+  supertype: pokemon
+  subtypes:  [Basic]
+  pokedex:   [100]
+  rarity:    tcg_rare_holo
+  weight:    1.0
+  artist:    Kent Kanetsuna
+  image_url: https://images.pokemontcg.io/dp7/SH3_hires.png
+  prints:    []

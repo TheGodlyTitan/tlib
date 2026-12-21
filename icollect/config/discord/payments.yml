@@ -1,0 +1,10 @@
+# ══════════════════════════════════════════════════════════════════════════════
+# payments.yml
+# Whether this client offers the payments extension.
+#
+# What may be transferred, how much, who is eligible and how often are
+# rules the service layer reads, and live in `api/payments.yml`.
+# ══════════════════════════════════════════════════════════════════════════════
+
+# Master switch for the whole extension. When false, `/pay` refuses.
+enabled: true

@@ -1,0 +1,83 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# logging.yml
+# Logging configuration for iCollect.
+#
+# handlers:
+#   console:  Log to stdout, with colour when the stream supports it
+#   file:     Log to a file, rotated on size, appended to across runs
+#
+# levels:
+#   level:    The root logger's level, and the ceiling on every handler
+#   modules:  Per-logger overrides. `null` inherits `level`
+#
+# A level is a standard name (DEBUG, INFO, WARNING, ERROR, CRITICAL) in
+# any case. An unknown name fails validation and the bot does not start.
+#
+# A `modules` key is the bare dotted module path, exactly as `__name__`
+# produces it: `bot.client`, `api.content.catalog.builder`. A key
+# naming a module that does not exist is a silent no-op, which is why
+# tests/utils/logging/test_config.py asserts every project key
+# resolves. Third-party keys are that library's root logger.
+# ──────────────────────────────────────────────────────────────────────────────
+
+handlers:
+  console:
+    enabled: true
+    level:   INFO
+
+  file:
+    enabled:      true
+    level:        DEBUG
+    path:         iCollect.log
+    max_bytes:    10_000_000  # 10MB
+    backup_count: 5
+
+level: DEBUG
+
+modules:
+
+  # Libraries
+  discord:                     ERROR
+  asyncio:                     ERROR
+  sqlalchemy:                  ERROR
+  aiosqlite:                   ERROR
+
+  # The startup report
+  startup:                     INFO
+
+  # Database
+  database:                    null
+  database.engine:             null
+  database.migrate:            null
+  database.repositories:       null
+
+  # Content
+  api.content.service:         null
+  api.content.sync:            null
+  api.content.sync.manager:    null
+  api.content.catalog:         null
+  api.content.catalog.builder: null
+  api.content.catalog.store:   null
+
+  # Pools
+  pools:                       null
+  pools.manager:               null
+  pools.builder:               null
+
+  # Services
+  api.accounts.service:        null
+  api.draw.service:            null
+  api.economy.buffer:          null
+  api.moderation.service:      null
+  api.payments.service:        null
+  api.maintenance.runner:      null
+
+  # Bot
+  bot:                         null
+  bot.client:                  null
+  bot.commands:                null
+  bot.extensions:              null
+  bot.icons.registry:          null
+  bot.cogs.accounts.commands:  null
+  bot.cogs.catalog.commands:   null
+  bot.cogs.draw.commands:      null

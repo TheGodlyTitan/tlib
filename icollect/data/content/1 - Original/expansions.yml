@@ -1,0 +1,117 @@
+- id:           base1
+  name:         Base Set
+  code:         BS
+  type:         regular
+  release_date: 1999-01-09
+  symbol_url:   https://images.pokemontcg.io/base1/symbol.png
+  logo_url:     https://images.pokemontcg.io/base1/logo.png
+  weight:       1.0
+  sets:
+  - id:            base_set
+    name:          Base Set
+    printed_total: 102
+    weight:        1.0
+    cards_file:    1_base_set.yml
+    rarities:
+      tcg_common:    88.96 # 250/281 // 10 Common -> 1 Uncommon
+      tcg_uncommon:   8.90 # 25/281 // 5 Uncommon -> 1 Rare
+      tcg_rare:       1.78 # 5/281 // 5 Rare -> 1 Holo Rare
+      tcg_rare_holo:  0.36 # 1/281 // Final Tier
+
+
+- id:           base2
+  name:         Jungle
+  code:         JU
+  type:         regular
+  release_date: 1999-06-16
+  symbol_url:   https://images.pokemontcg.io/base2/symbol.png
+  logo_url:     https://images.pokemontcg.io/base2/logo.png
+  weight:       1.0
+  sets:
+  - id:            jungle
+    name:          Jungle
+    printed_total: 64
+    weight:        1.0
+    cards_file:    2_jungle.yml
+    rarities:
+      tcg_common:    88.96 # 250/281 // 10 Common -> 1 Uncommon
+      tcg_uncommon:   8.90 # 25/281 // 5 Uncommon -> 1 Rare
+      tcg_rare:       1.78 # 5/281 // 5 Rare -> 1 Holo Rare
+      tcg_rare_holo:  0.36 # 1/281 // Final Tier
+
+- id:           base3
+  name:         Fossil
+  code:         FO
+  type:         regular
+  release_date: 1999-10-10
+  symbol_url:   https://images.pokemontcg.io/base3/symbol.png
+  logo_url:     https://images.pokemontcg.io/base3/logo.png
+  weight:       1.0
+  sets:
+  - id:            fossil
+    name:          Fossil
+    printed_total: 62
+    weight:        1.0
+    cards_file:    3_fossil.yml
+    rarities:
+      tcg_common:    88.96 # 250/281 // 10 Common -> 1 Uncommon
+      tcg_uncommon:   8.90 # 25/281 // 5 Uncommon -> 1 Rare
+      tcg_rare:       1.78 # 5/281 // 5 Rare -> 1 Holo Rare
+      tcg_rare_holo:  0.36 # 1/281 // Final Tier
+
+- id:           base4
+  name:         Base Set 2
+  code:         B2
+  type:         regular
+  release_date: 2000-02-24
+  symbol_url:   https://images.pokemontcg.io/base4/symbol.png
+  logo_url:     https://images.pokemontcg.io/base4/logo.png
+  weight:       1.0
+  sets:
+  - id:            base_set_2
+    name:          Base Set 2
+    printed_total: 130
+    weight:        1.0
+    cards_file:    4_base_set_2.yml
+    rarities:
+      tcg_common:    88.96 # 250/281 // 10 Common -> 1 Uncommon
+      tcg_uncommon:   8.90 # 25/281 // 5 Uncommon -> 1 Rare
+      tcg_rare:       1.78 # 5/281 // 5 Rare -> 1 Holo Rare
+      tcg_rare_holo:  0.36 # 1/281 // Final Tier
+
+- id:           base5
+  name:         Team Rocket
+  code:         TR
+  type:         regular
+  release_date: 2000-04-24
+  symbol_url:   https://images.pokemontcg.io/base5/symbol.png
+  logo_url:     https://images.pokemontcg.io/base5/logo.png
+  weight:       1.0
+  sets:
+  - id:            team_rocket
+    name:          Team Rocket
+    printed_total: 82
+    weight:        1.0
+    cards_file:    5_team_rocket.yml
+    rarities:
+      tcg_common:    88.96 # 250/281 // 10 Common -> 1 Uncommon
+      tcg_uncommon:   8.90 # 25/281 // 5 Uncommon -> 1 Rare
+      tcg_rare:       1.78 # 5/281 // 5 Rare -> 1 Holo Rare
+      tcg_rare_holo:  0.36 # 1/281 // Final Tier
+
+- id:           basep
+  name:         Base Promos
+  code:         PR
+  type:         promo
+  release_date: 1999-07-01
+  weight:       0.0
+  symbol_url:   https://images.pokemontcg.io/basep/symbol.png
+  logo_url:     https://images.pokemontcg.io/basep/logo.png
+  sets:
+  - id:            base_promos
+    name:          Base Promos
+    printed_total: 53
+    weight:        1.0
+    cards_file:    0_promos.yml
+    rarities:
+      tcg_black_star_promo: 100.0

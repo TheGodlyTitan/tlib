@@ -1,0 +1,33 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# bot.yml
+# Discord client settings for iCollect.
+#
+# Secrets (token) come from .env, never from this file. Subsystem
+# config (database, logging, cache, pools) and per-extension config
+# live in their own YAML files under config/ — see icollect.yml for
+# the full map. This file holds only Discord-client settings: who
+# can run admin commands, icon loader behavior, and slash command
+# sync behavior.
+#
+# ──────────────────────────────────────────────────────────────────────────────
+
+owner_ids:
+- 300011770540589058
+
+icons:
+  path: config/icons
+  fallback_id: 1497487576884318229
+
+commands:
+  clear_stale: False
+  global_sync: False
+  guild_ids:
+  - 1479922123207344268
+  - 1482649390127517698 # [TEMP]: Kerly's Guild
+
+extensions:
+  packages:
+  - bot.cogs
+  excluded: []
+  load_first: null
+

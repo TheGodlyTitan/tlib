@@ -1,0 +1,218 @@
+# ══════════════════════════════════════════════════════════════════════════════
+# api/draw.yml
+# The draw rules the service layer reads.
+#
+# How a draw is *shown* — the reveal, the broadcast, the tier colours,
+# the challenge a flagged player answers — is this client's own and
+# lives in `discord/draw.yml` with the switch.
+#
+# Every field is required — there are no implicit defaults. Where a
+# value's absence is meaningful, it must be set explicitly to `null`,
+# not omitted.
+# ══════════════════════════════════════════════════════════════════════════════
+
+pool_id: drawpool
+
+# ── Cooldown ─────────────────────────────────────────────────────────────────
+# How often a draw may be asked for.
+# rate:         number of draws permitted per cooldown window
+# per_seconds:  length of the cooldown window, in seconds
+# owner_bypass: whether or not bot owners bypass the cooldown limit
+cooldown:
+  rate:         1
+  per_seconds:  10.0
+  owner_bypass: true
+
+rewards:
+
+  # ── Rarity Rewards ─────────────────────────────────────────────
+  # What you get just for drawing a card of this rarity. Rarities not
+  # listed will not earn a reward
+  rarity_rewards:
+  
+      tcg_common:
+        xp: 1
+        currencies:
+          coin: [1, 3]
+
+      tcg_uncommon:
+        xp: [1, 2]
+        currencies:
+          coin: [2, 5]
+
+      tcg_rare:
+        xp: [2, 4]
+        currencies:
+          coin: 10
+
+      tcg_rare_holo:
+        xp: [5, 10]
+        currencies:
+          coin: 15
+
+  # ── Variant Multipliers ───────────────────────────────────────────────────
+  # Applied on top of the base reward for the card's rarity.
+  # Only effects XP & coins
+  # Variants not listed default to 1.0.
+  variant_multipliers:
+  - name: Reverse Holo
+    mult: [1.0, 1.2]
+  - name: Holofoil    
+    mult: [1.2, 1.5]
+  - name: Shadowless
+    mult: [1.5, 1.7]
+  - name: First Edition
+    mult: [1.5, 2.0]
+
+  # ── Variant Rewards ────────────────────────────────────────────────────────
+  # Flat bonus currency granted for pulling a non-default variant, on
+  # top of the rarity reward + multiplier. Variants not listed grant
+  # nothing (no entry needed for `normal`).
+  variant_rewards:
+  - name: Reverse Holo
+    currencies:
+      shinedust: 5
+  - name: Holofoil
+    currencies:
+      shinedust: 10
+  - name: Shadowless
+    currencies:
+      shinedust: 15
+  - name: First Edition
+    currencies:
+      shinedust: 25
+
+
+  # ── Bonus Rewards ───────────────────────────────────────────────────────────
+  # Discrete bonuses, stack on top of base + multiplier.
+  # new_card   - First copy of a card the player has ever drawn
+  # daily_draw - First draw of the day
+  # draw_count - Small bonus for a players Nth draw
+  # lucky_draw - Large bonus, small chance of happening
+  bonus_rewards:
+
+    new_card:
+      xp: [1, 5]
+      currencies:
+        coin: [1, 3]
+    
+    daily_draw:
+      xp: [25, 100]
+      currencies:
+        coin: [25, 100]
+      
+    draw_count:
+      every: 100
+      xp: [1, 5]
+      currencies:
+        coin: [1, 5]
+        shinedust: [1, 10]
+
+    lucky_draw:
+      chance: 0.01
+      currencies:
+        coin: [250, 1000]
+        gold: 1
+
+# ── Discard ──────────────────────────────────────────────────────────────────
+# Coins paid for throwing a drawn card away instead of keeping it, by
+# rarity. A rarity not listed here pays nothing — the card still goes.
+discard:
+  coins:
+    tcg_common:    2
+    tcg_uncommon:  5
+    tcg_rare:      15
+    tcg_rare_holo: 30
+
+pity:
+  enabled: true
+  pool_id: pitypool
+  threshold: 50
+  counters:
+  - tcg_common
+  - pkt_common
+
+recency:
+
+  player:
+    enabled: true
+    window:  15
+    scope:   card
+
+  global:
+    enabled: true
+    window:  5
+    scope:   print
+    
+  max_attempts: 20
+
+# ── Anti-Automation ──────────────────────────────────────────────────────────
+# Detects scripted draw cadence. Timing only — nothing here reads who
+# the player is or what they own, because automation is a property of
+# *how* draws arrive.
+#
+# This is the detector: it scores every draw and decides whether one
+# looks automated. What a flagged player is then *asked* to do is a
+# Discord prompt and lives in `discord/draw.yml`. Tune `threshold` with
+# `dry_run: true` first — that scores and logs without ever stopping
+# anyone.
+
+antibot:
+
+  # Whether draws are scored at all. False skips scoring and challenges
+  # both.
+  enabled: true
+
+  # Score (0.0-1.0) at or above which a player is challenged. Lower
+  # catches more automation and more honest players with it.
+  threshold: 0.85
+
+  # Score and log, but never challenge. The way to calibrate `threshold`
+  # against real traffic before it can refuse anyone.
+  dry_run: true
+
+  # Draws allowed after passing a challenge before the player can be
+  # challenged again - stops a still-high score re-challenging
+  # immediately, which to the player reads as an unbreakable loop.
+  grace_draws: 100
+
+  # What the detector measures.
+  heuristics:
+
+    # How many recent draw intervals to keep per player.
+    sample_size: 12
+
+    # Intervals required before any score is produced. Below this the
+    # player scores zero, so nobody is challenged on their first draws.
+    min_samples: 6
+
+    # Signal weights. Regularity is load-bearing: a human's gaps between
+    # draws vary, a loop's do not, and the measure is scale-free so a
+    # script cannot defeat it without genuinely slowing down.
+    regularity_weight: 0.6
+
+    # How tightly draws hug the cooldown floor. Cheap to defeat by
+    # waiting, so it contributes rather than decides.
+    promptness_weight: 0.25
+
+    # Sustained rate. Weakest signal — a dedicated player genuinely draws
+    # a lot — so it is weighted to make "relentless AND metronomic" score
+    # higher than either alone.
+    volume_weight: 0.15
+
+    # Draws per hour that scores the volume signal at 1.0.
+    volume_per_hour: 300
+
+    # Seconds above the cooldown floor still counted as "instant", so
+    # normal enthusiasm does not read as automation.
+    promptness_grace: 2.0
+
+# ── Draw Buffer ──────────────────────────────────────────────────────────────
+# Draws leave their `draw_history` row in memory and the flush job
+# writes an interval of them in one insert. This is how long a row
+# waits, and how many of them a kill -9 loses.
+
+buffer:
+
+  # Seconds between flushes. Above 0.
+  flush_seconds: 15.0

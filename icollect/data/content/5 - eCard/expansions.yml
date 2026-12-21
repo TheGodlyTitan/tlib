@@ -1,0 +1,75 @@
+- id:           ecard1
+  name:         Expedition
+  code:         EX
+  type:         regular
+  release_date: 2002-09-15
+  weight:       1.0
+  symbol_url:   https://images.pokemontcg.io/ecard1/symbol.png
+  logo_url:     https://images.pokemontcg.io/ecard1/logo.png
+  sets:
+  - id:            expedition
+    name:          Expedition
+    printed_total: 165
+    weight:        1.0
+    cards_file:    1_expedition.yml
+    rarities:
+      tcg_common:    88.96 # 250/281 // 10 Common -> 1 Uncommon
+      tcg_uncommon:   8.90 # 25/281 // 5 Uncommon -> 1 Rare
+      tcg_rare:       1.78 # 5/281 // 5 Rare -> 1 Holo Rare
+      tcg_rare_holo:  0.36 # 1/281 // Final Tier
+
+- id:           ecard2
+  name:         Aquapolis
+  code:         AQ
+  type:         regular
+  release_date: 2003-01-15
+  weight:       1.0
+  symbol_url:   https://images.pokemontcg.io/ecard2/symbol.png
+  logo_url:     https://images.pokemontcg.io/ecard2/logo.png
+  sets:
+  - id:            aquapolis
+    name:          Aquapolis
+    printed_total: 147
+    weight:        99.64
+    cards_file:    2_aquapolis.yml
+    rarities:
+      tcg_common:     89.23 # 1250/1401 // 10 Common -> 1 Uncommon
+      tcg_uncommon:    8.92 # 125/1401 // 5 Uncommon -> 1 Rare
+      tcg_rare:        1.78 # 25/1401 // 25 Rare -> 1 Rare Secret
+      tcg_rare_secret: 0.07 # 1/1401 // Final Tier
+  - id:            aquapolis_holofoils
+    name:          Aquapolis Holofoils
+    printed_total: 32
+    weight:        0.36
+    cards_file:    2_aquapolis_holofoil.yml
+    is_subset:     true
+    rarities:
+      tcg_rare_holo: 100.0
+
+- id:           ecard3
+  name:         Skyridge
+  code:         SK
+  type:         regular
+  release_date: 2003-05-12
+  weight:       1.0
+  symbol_url:   https://images.pokemontcg.io/ecard3/symbol.png
+  logo_url:     https://images.pokemontcg.io/ecard3/logo.png
+  sets:
+  - id:            skyridge
+    name:          Skyridge
+    printed_total: 144
+    weight:        99.64
+    cards_file:    3_skyridge.yml
+    rarities:
+      tcg_common:     89.23 # 1250/1401 // 10 Common -> 1 Uncommon
+      tcg_uncommon:    8.92 # 125/1401 // 5 Uncommon -> 1 Rare
+      tcg_rare:        1.78 # 25/1401 // 25 Rare -> 1 Rare Secret
+      tcg_rare_secret: 0.07 # 1/1401 // Final Tier
+  - id:            skyridge_holofoils
+    name:          Skyridge Holofoils
+    printed_total: 32
+    weight:        0.36
+    cards_file:    3_skyridge_holofoil.yml
+    is_subset:     true
+    rarities:
+      tcg_rare_holo: 100.0

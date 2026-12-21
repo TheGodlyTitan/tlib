@@ -1,0 +1,23 @@
+# ══════════════════════════════════════════════════════════════════════════════
+# binder.yml
+# Binder configuration: whether `/binder`, the `View Cards` menu and
+# the profile's binder button answer at all.
+#
+# Every field is required. There are no implicit defaults, and where a
+# value's absence is meaningful it must be set explicitly to `null`
+# rather than omitted.
+# ══════════════════════════════════════════════════════════════════════════════
+
+# Master switch for the whole extension. When false, `/binder` and the
+# `View Cards` menu both refuse, and no binder button appears on a
+# profile.
+#
+# The only field here, and deliberately so. Page size is fixed by
+# Discord's limit of 25 options in a select, and the view's 180-second
+# timeout matches every other browsing session in the bot. Neither is a
+# dial an operator would turn.
+#
+# The binder sits behind no level unlock. Looking through cards you
+# already own is not a feature to earn, so the only gates are this
+# switch and account registration.
+enabled: true

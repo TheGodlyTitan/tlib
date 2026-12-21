@@ -1,0 +1,42 @@
+# ══════════════════════════════════════════════════════════════════════════════
+# accounts.yml
+# Whether this client offers the accounts extension, and which of its
+# three actions are currently open.
+#
+# What a new account starts with, whether a deletion is permanent, and
+# how long a deleted account is kept are rules the service layer reads,
+# and live in `api/accounts.yml`.
+#
+# `enabled` below is the module-wide switch — when false, it overrides
+# every sub-section's own `enabled`, regardless of what they say.
+# ══════════════════════════════════════════════════════════════════════════════
+
+# Master switch for the whole extension. When false, every command in
+# the cog refuses and every sub-section below is treated as disabled,
+# regardless of its own `enabled` value.
+enabled: true
+
+# ── Registration ─────────────────────────────────────────────────────────────
+
+registration:
+
+  # Whether new player registration is currently open. When false,
+  # /start refuses a new registration (e.g. maintenance, beta gating,
+  # capacity limits).
+  enabled: true
+
+# ── Deletion ─────────────────────────────────────────────────────────────────
+
+deletion:
+
+  # Whether players can currently delete their own accounts, from the
+  # Delete Account button on the settings menu.
+  enabled: true
+
+# ── Restoration ──────────────────────────────────────────────────────────────
+
+restoration:
+
+  # Whether players can currently restore a soft-deleted account
+  # before its retention window expires.
+  enabled: true

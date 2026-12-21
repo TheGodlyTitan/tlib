@@ -1,0 +1,19 @@
+# ══════════════════════════════════════════════════════════════════════════════
+# api/wishlist.yml
+# The wishlist rules the service layer reads.
+#
+# Whether this client offers the extension at all is in
+# `game/wishlist.yml`.
+# ══════════════════════════════════════════════════════════════════════════════
+
+# ── Limits ───────────────────────────────────────────────────────────────────
+
+# Base number of prints a player may want at once. One wish is one
+# print, so three prints of one card spend three of these.
+#
+# Capped at 25 by `ICollectConfig`, which is Discord's per-select
+# option limit and therefore how many rows this client's page can
+# edit. Raising it beyond that needs the page to paginate first, so
+# config load refuses the value rather than rendering a list whose
+# tail cannot be reached.
+max_entries: 25

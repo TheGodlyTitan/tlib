@@ -1,0 +1,26 @@
+# ══════════════════════════════════════════════════════════════════════════════
+# leveling.yml
+# Whether this client offers the levels extension, and how it draws it.
+#
+# The unlock curve is a rule the service layer reads, and lives in
+# `api/leveling.yml`.
+# ══════════════════════════════════════════════════════════════════════════════
+
+# Master switch for the whole extension. When false, `/level` refuses
+# and no level button appears on a profile.
+enabled: true
+
+# ── Display ──────────────────────────────────────────────────────────────────
+
+# How many cells the XP bar is drawn with, between 2 and 40.
+#
+# A cell is a custom emoji with three pieces — left cap, middle, right
+# cap — so the narrowest bar is the two caps alone. Emoji are wider
+# than text, so a long bar wraps on a narrow client.
+#
+# The bar is the only indication a player gets of how far through a
+# level they are — the XP the next level costs is deliberately never
+# displayed. A wider bar is a more precise estimate, so this is the
+# dial between "nearly there" and a figure players can decode back
+# into XP.
+bar_width: 20

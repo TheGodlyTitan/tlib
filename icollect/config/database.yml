@@ -1,0 +1,11 @@
+# ══════════════════════════════════════════════════════════════════════════════
+# database.yml
+# Database connection and engine configuration for CardClub.
+#
+# `url` is not set here — it comes from the ICOLLECT_DATABASE_URL environment
+# variable in .env.
+# ══════════════════════════════════════════════════════════════════════════════
+
+pool_size:    10
+echo:         false
+auto_migrate: true

@@ -1,0 +1,1011 @@
+# ══════════════════════════════════════════════════════════════════════════════
+# api/achievements.yml
+# Every achievement the game defines, read by the service that earns
+# one and pays for it.
+#
+# Whether this client offers achievements at all is the master switch
+# in `discord/achievements.yml`.
+# ══════════════════════════════════════════════════════════════════════════════
+
+# ── Achievement Definitions ──────────────────────────────────────────────────
+#
+# definitions:
+# - id:          # Unique identifier, and the key an earned row is written under
+#   name:        # Player facing name
+#   description: # Player facing description or hint
+#   group:       # Which area lists the entry (See: AchievementGroup)
+#   difficulty:  # How hard it is, by name (See: AchievementDifficulty)
+#   hidden:      # Optional, conceals the name and description until earned
+#   requires:    # Optional, the id of an achievement that must be earned first
+#   trigger:     # What decides the achievement has been earned
+#     method:    # Names one trigger model, which states the remaining fields
+#     ...        # That model's own fields
+#   reward:      # Optional, what earning it pays
+#     xp:        # Experience granted
+#     currency:  # Amount per currency, keyed by currency name
+#
+# The trigger models under `icollect/api/achievements/triggers/` are the
+# only statement of what a method's fields are, and startup validates
+# this file against them.
+#
+# Every reward below is a placeholder: 1 XP, 1 coin and 1 gold, the same
+# for a first hundred draws as for a completed generation. The real
+# figures are not set yet, and nothing reads an amount out of this file
+# except the service that pays it.
+#
+# What replaces them is one scheme stated here rather than a figure
+# picked per entry, so retuning a tier cannot leave the ladder lopsided:
+# a step per target on a count ladder, an amount per Pokémon a
+# `seen_pokedex` entry requires, a flat amount for a generation, and a
+# flat amount by difficulty for a one-off nothing ladders towards.
+# GOLD is paid by the hardest tier and nothing else, which is 250,000
+# draws, a completed generation, and the capstone over all nine.
+
+definitions:
+
+  - id: draw_count_1
+    name: Draw Rookie
+    description: Draw `x100` times
+    group: draw
+    difficulty: easy
+    trigger:
+      method: count_stat
+      stat: draws_total
+      comparison: gte
+      target: 100
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_count_2
+    name: Draw Novice
+    description: Draw `x500` times
+    group: draw
+    difficulty: easy
+    trigger:
+      method: count_stat
+      stat: draws_total
+      comparison: gte
+      target: 500
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_count_3
+    name: Draw Regular
+    description: Draw `x1,000` times
+    group: draw
+    difficulty: moderate
+    trigger:
+      method: count_stat
+      stat: draws_total
+      comparison: gte
+      target: 1000
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_count_4
+    name: Draw Contender
+    description: Draw `x2,500` times
+    group: draw
+    difficulty: moderate
+    trigger:
+      method: count_stat
+      stat: draws_total
+      comparison: gte
+      target: 2500
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_count_5
+    name: Draw Veteran
+    description: Draw `x10,000` times
+    group: draw
+    difficulty: hard
+    trigger:
+      method: count_stat
+      stat: draws_total
+      comparison: gte
+      target: 10000
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_count_6
+    name: Draw Prodigy
+    description: Draw `x25,000` times
+    group: draw
+    difficulty: hard
+    trigger:
+      method: count_stat
+      stat: draws_total
+      comparison: gte
+      target: 25000
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_count_7
+    name: Draw Master
+    description: Draw `x50,000` times
+    group: draw
+    difficulty: extreme
+    trigger:
+      method: count_stat
+      stat: draws_total
+      comparison: gte
+      target: 50000
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_count_8
+    name: Draw Champion
+    description: Draw `x100,000` times
+    group: draw
+    difficulty: extreme
+    trigger:
+      method: count_stat
+      stat: draws_total
+      comparison: gte
+      target: 100000
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_count_9
+    name: Draw Legend
+    description: Draw `x250,000` times
+    group: draw
+    difficulty: impossible
+    trigger:
+      method: count_stat
+      stat: draws_total
+      comparison: gte
+      target: 250000
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_common
+    name: Common Collector
+    description: Draw `x2,500` *Common* cards
+    group: draw
+    difficulty: moderate
+    trigger:
+      method: count_stat
+      stat: draws_common
+      comparison: gte
+      target: 2500
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_uncommon
+    name: Uncommon Underdog
+    description: Draw `x2,500` *Uncommon* cards
+    group: draw
+    difficulty: moderate
+    trigger:
+      method: count_stat
+      stat: draws_uncommon
+      comparison: gte
+      target: 2500
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_rare
+    name: Rare Ranger
+    description: Draw `x2,500` *Rare* cards
+    group: draw
+    difficulty: moderate
+    trigger:
+      method: count_stat
+      stat: draws_rare
+      comparison: gte
+      target: 2500
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_starters_kanto
+    name: Kanto Starters
+    description: Draw a `Bulbasaur`, `Charmander`, and `Squirtle` card
+    group: draw
+    difficulty: moderate
+    trigger:
+      method: seen_pokedex
+      numbers: [1, 4, 7]
+      comparison: all
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_starters_johto
+    name: Johto Starters
+    description: Draw a `Chikorita`, `Cyndaquil`, and `Totodile` card
+    group: draw
+    difficulty: moderate
+    trigger:
+      method: seen_pokedex
+      numbers: [152, 155, 158]
+      comparison: all
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_starters_hoenn
+    name: Hoenn Starters
+    description: Draw a `Treecko`, `Torchic`, and `Mudkip` card
+    group: draw
+    difficulty: moderate
+    trigger:
+      method: seen_pokedex
+      numbers: [252, 255, 258]
+      comparison: all
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_starters_sinnoh
+    name: Sinnoh Starters
+    description: Draw a `Turtwig`, `Chimchar`, and `Piplup` card
+    group: draw
+    difficulty: moderate
+    trigger:
+      method: seen_pokedex
+      numbers: [387, 390, 393]
+      comparison: all
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_starters_unova
+    name: Unova Starters
+    description: Draw a `Snivy`, `Tepig`, and `Oshawott` card
+    group: draw
+    difficulty: moderate
+    trigger:
+      method: seen_pokedex
+      numbers: [495, 498, 501]
+      comparison: all
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_starters_kalos
+    name: Kalos Starters
+    description: Draw a `Chespin`, `Fennekin`, and `Froakie` card
+    group: draw
+    difficulty: moderate
+    trigger:
+      method: seen_pokedex
+      numbers: [650, 653, 656]
+      comparison: all
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_starters_alola
+    name: Alola Starters
+    description: Draw a `Rowlet`, `Litten`, and `Popplio` card
+    group: draw
+    difficulty: moderate
+    trigger:
+      method: seen_pokedex
+      numbers: [722, 725, 728]
+      comparison: all
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_starters_galar
+    name: Galar Starters
+    description: Draw a `Grookey`, `Scorbunny`, and `Sobble` card
+    group: draw
+    difficulty: moderate
+    trigger:
+      method: seen_pokedex
+      numbers: [810, 813, 816]
+      comparison: all
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_starters_paldea
+    name: Paldea Starters
+    description: Draw a `Sprigatito`, `Fuecoco`, and `Quaxly` card
+    group: draw
+    difficulty: moderate
+    trigger:
+      method: seen_pokedex
+      numbers: [906, 909, 912]
+      comparison: all
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_generation_1
+    name: Generation I
+    description: Draw all Generation I Pokémon (`#1-151`)
+    group: draw
+    difficulty: extreme
+    trigger:
+      method: seen_pokedex
+      range: [1, 151]
+      comparison: all
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_generation_2
+    name: Generation II
+    description: Draw all Generation II Pokémon (`#152-251`)
+    group: draw
+    difficulty: extreme
+    trigger:
+      method: seen_pokedex
+      range: [152, 251]
+      comparison: all
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_generation_3
+    name: Generation III
+    description: Draw all Generation III Pokémon (`#252-386`)
+    group: draw
+    difficulty: extreme
+    trigger:
+      method: seen_pokedex
+      range: [252, 386]
+      comparison: all
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_generation_4
+    name: Generation IV
+    description: Draw all Generation IV Pokémon (`#387-493`)
+    group: draw
+    difficulty: extreme
+    trigger:
+      method: seen_pokedex
+      range: [387, 493]
+      comparison: all
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_generation_5
+    name: Generation V
+    description: Draw all Generation V Pokémon (`#494-649`)
+    group: draw
+    difficulty: extreme
+    trigger:
+      method: seen_pokedex
+      range: [494, 649]
+      comparison: all
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_generation_6
+    name: Generation VI
+    description: Draw all Generation VI Pokémon (`#650-721`)
+    group: draw
+    difficulty: extreme
+    trigger:
+      method: seen_pokedex
+      range: [650, 721]
+      comparison: all
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_generation_7
+    name: Generation VII
+    description: Draw all Generation VII Pokémon (`#722-809`)
+    group: draw
+    difficulty: extreme
+    trigger:
+      method: seen_pokedex
+      range: [722, 809]
+      comparison: all
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_generation_8
+    name: Generation VIII
+    description: Draw all Generation VIII Pokémon (`#810-905`)
+    group: draw
+    difficulty: extreme
+    trigger:
+      method: seen_pokedex
+      range: [810, 905]
+      comparison: all
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_generation_9
+    name: Generation IX
+    description: Draw all Generation IX Pokémon (`#906-1025`)
+    group: draw
+    difficulty: extreme
+    trigger:
+      method: seen_pokedex
+      range: [906, 1025]
+      comparison: all
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_pikachu
+    name: I Choose You!
+    description: Draw any `Pikachu` card
+    group: draw
+    difficulty: easy
+    trigger:
+      method: seen_pokedex
+      numbers: [25]
+      comparison: any
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_regigigas
+    name: The Colossal
+    description: Draw any `Regigigas` card
+    group: draw
+    difficulty: easy
+    trigger:
+      method: seen_pokedex
+      numbers: [486]
+      comparison: any
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_arceus
+    name: The Alpha
+    description: Draw any `Arceus` card
+    group: draw
+    difficulty: easy
+    trigger:
+      method: seen_pokedex
+      numbers: [493]
+      comparison: any
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_eternatus
+    name: Eternal Visitor
+    description: Draw any `Eternatus` card
+    group: draw
+    difficulty: easy
+    trigger:
+      method: seen_pokedex
+      numbers: [890]
+      comparison: any
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_eevee_evolutions
+    name: Eeveelutionary
+    description: Draw all `Eevee` evolution cards
+    group: draw
+    difficulty: hard
+    trigger:
+      method: seen_pokedex
+      numbers: [133, 134, 135, 136, 196, 197, 470, 471, 700]
+      comparison: all
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_mew_duo
+    name: Mew Duo
+    description: Draw a `Mewtwo` and `Mew` card
+    group: draw
+    difficulty: easy
+    trigger:
+      method: seen_pokedex
+      numbers: [150, 151]
+      comparison: all
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_tower_duo
+    name: Tower Duo
+    description: Draw a `Lugia` and `Ho-Oh` card
+    group: draw
+    difficulty: easy
+    trigger:
+      method: seen_pokedex
+      numbers: [249, 250]
+      comparison: all
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_eon_duo
+    name: Eon Duo
+    description: Draw a `Latias` and `Latios` card
+    group: draw
+    difficulty: easy
+    trigger:
+      method: seen_pokedex
+      numbers: [380, 381]
+      comparison: all
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_lunar_duo
+    name: Lunar Duo
+    description: Draw a `Cresselia` and `Darkrai` card
+    group: draw
+    difficulty: easy
+    trigger:
+      method: seen_pokedex
+      numbers: [488, 491]
+      comparison: all
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_sea_guardians
+    name: Sea Guardians
+    description: Draw a `Phione` and `Manaphy` card
+    group: draw
+    difficulty: easy
+    trigger:
+      method: seen_pokedex
+      numbers: [489, 490]
+      comparison: all
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_legendary_heroes
+    name: Legendary Heroes
+    description: Draw a `Zacian` and `Zamazenta` card
+    group: draw
+    difficulty: easy
+    trigger:
+      method: seen_pokedex
+      numbers: [888, 889]
+      comparison: all
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_paradox_duo
+    name: Paradox Duo
+    description: Draw a `Koraidon` and `Miraidon` card
+    group: draw
+    difficulty: easy
+    trigger:
+      method: seen_pokedex
+      numbers: [1007, 1008]
+      comparison: all
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_legendary_birds
+    name: Legendary Birds
+    description: Draw an `Articuno`, `Zapdos`, and `Moltres` card
+    group: draw
+    difficulty: moderate
+    trigger:
+      method: seen_pokedex
+      numbers: [144, 145, 146]
+      comparison: all
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_legendary_beasts
+    name: Legendary Beasts
+    description: Draw a `Raikou`, `Entei`, and `Suicune` card
+    group: draw
+    difficulty: moderate
+    trigger:
+      method: seen_pokedex
+      numbers: [243, 244, 245]
+      comparison: all
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_weather_trio
+    name: Weather Trio
+    description: Draw a `Kyogre`, `Groudon`, and `Rayquaza` card
+    group: draw
+    difficulty: moderate
+    trigger:
+      method: seen_pokedex
+      numbers: [382, 383, 384]
+      comparison: all
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_lake_guardians
+    name: Lake Guardians
+    description: Draw an `Uxie`, `Mesprit`, and `Azelf` card
+    group: draw
+    difficulty: moderate
+    trigger:
+      method: seen_pokedex
+      numbers: [480, 481, 482]
+      comparison: all
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_creation_trio
+    name: Creation Trio
+    description: Draw a `Dialga`, `Palkia`, and `Giratina` card
+    group: draw
+    difficulty: moderate
+    trigger:
+      method: seen_pokedex
+      numbers: [483, 484, 487]
+      comparison: all
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_tao_trio
+    name: Tao Trio
+    description: Draw a `Reshiram`, `Zekrom`, and `Kyurem` card
+    group: draw
+    difficulty: moderate
+    trigger:
+      method: seen_pokedex
+      numbers: [643, 644, 646]
+      comparison: all
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_aura_trio
+    name: Aura Trio
+    description: Draw a `Xerneas`, `Yveltal`, and `Zygarde` card
+    group: draw
+    difficulty: moderate
+    trigger:
+      method: seen_pokedex
+      numbers: [716, 717, 718]
+      comparison: all
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_light_trio
+    name: Light Trio
+    description: Draw a `Solgaleo`, `Lunala`, and `Necrozma` card
+    group: draw
+    difficulty: moderate
+    trigger:
+      method: seen_pokedex
+      numbers: [791, 792, 800]
+      comparison: all
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_loyal_three
+    name: Loyal Three
+    description: Draw an `Okidogi`, `Munkidori`, and `Fezandipiti` card
+    group: draw
+    difficulty: moderate
+    trigger:
+      method: seen_pokedex
+      numbers: [1014, 1015, 1016]
+      comparison: all
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_swords_of_justice
+    name: Swords of Justice
+    description: Draw a `Cobalion`, `Terrakion`, `Virizion`, and `Keldeo` card
+    group: draw
+    difficulty: moderate
+    trigger:
+      method: seen_pokedex
+      numbers: [638, 639, 640, 647]
+      comparison: all
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_forces_of_nature
+    name: Forces of Nature
+    description: Draw a `Tornadus`, `Thundurus`, `Landorus`, and `Enamorus` card
+    group: draw
+    difficulty: moderate
+    trigger:
+      method: seen_pokedex
+      numbers: [641, 642, 645, 905]
+      comparison: all
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_guardian_deities
+    name: Guardian Deities
+    description: Draw a `Tapu Koko`, `Tapu Lele`, `Tapu Bulu`, and `Tapu Fini` card
+    group: draw
+    difficulty: moderate
+    trigger:
+      method: seen_pokedex
+      numbers: [785, 786, 787, 788]
+      comparison: all
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_treasures_of_ruin
+    name: Treasures of Ruin
+    description: Draw a `Wo-Chien`, `Chien-Pao`, `Ting-Lu`, and `Chi-Yu` card
+    group: draw
+    difficulty: moderate
+    trigger:
+      method: seen_pokedex
+      numbers: [1001, 1002, 1003, 1004]
+      comparison: all
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_legendary_giants
+    name: Legendary Giants
+    description: Draw a `Regirock`, `Regice`, `Registeel`, `Regieleki`, and `Regidrago` card
+    group: draw
+    difficulty: hard
+    trigger:
+      method: seen_pokedex
+      numbers: [377, 378, 379, 894, 895]
+      comparison: all
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_generation_all
+    name: Caught Them All
+    description: Draw all Generation I-IX Pokémon (`#1-1025`)
+    group: draw
+    difficulty: impossible
+    trigger:
+      method: earned_achievements
+      comparison: all
+      ids:
+        - draw_generation_1
+        - draw_generation_2
+        - draw_generation_3
+        - draw_generation_4
+        - draw_generation_5
+        - draw_generation_6
+        - draw_generation_7
+        - draw_generation_8
+        - draw_generation_9
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_deja_vu
+    name: Déjà Vu
+    description: Draw the same card within `x100` draws
+    group: draw
+    difficulty: moderate
+    hidden: true
+    trigger:
+      method: repeated_draw
+      window: 100
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_doubled_up
+    name: Doubled Up
+    description: Draw a card print you already own
+    group: draw
+    difficulty: easy
+    trigger:
+      method: count_stat
+      stat: draws_duplicate
+      comparison: gte
+      target: 1
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_hot_streak
+    name: Hot Streak
+    description: Draw `x3` cards `Rare` or higher in a row
+    group: draw
+    difficulty: hard
+    trigger:
+      method: count_stat
+      stat: draws_rare_streak
+      comparison: gte
+      target: 3
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_lucky_seven
+    name: Lucky Seven
+    description: Draw a card every day for a week
+    group: draw
+    difficulty: moderate
+    trigger:
+      method: day_streak
+      target: 7
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_early_bird
+    name: Early Bird
+    description: Draw a card within the first minute of the day
+    group: draw
+    difficulty: easy
+    hidden: true
+    trigger:
+      method: time_window
+      start: "00:00"
+      end: "00:01"
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1
+
+  - id: draw_anniversary_pull
+    name: Anniversary Pull
+    description: Draw a card on your account anniversary
+    group: draw
+    difficulty: moderate
+    hidden: true
+    trigger:
+      method: account_anniversary
+    reward:
+      xp: 1
+      currency:
+        coin: 1
+        gold: 1

@@ -1,0 +1,31 @@
+# ══════════════════════════════════════════════════════════════════════════════
+# admin.yml
+# The admin panel: who may open it, and how it draws itself.
+# ══════════════════════════════════════════════════════════════════════════════
+
+# Whether admin commands are currently available.
+#
+# The extension controls panel writes this at runtime, which is in-memory
+# only — a restart returns to whatever is set here.
+enabled: true
+
+# Discord user IDs permitted to run admin commands.
+user_ids:
+- 300011770540589058 # Albie
+- 418899525738954753 # Kerly - Temporary
+
+# How many of the most recent draw-log entries the windowed analytics
+# figures cover — the rarity split, the pity rate, and the "active
+# drawers" count.
+#
+# Entries rather than hours: a fixed time window says nothing useful
+# across very different draw rates, whereas "the last n draws" means the
+# same thing on a quiet bot and a busy one.
+analytics_window: 1000
+
+# Seconds a panel's action result stays on screen before it deletes
+# itself.
+#
+# Only the results sent alongside the panel are swept; the panel message
+# itself stays until it is closed or times out.
+result_ttl: 15

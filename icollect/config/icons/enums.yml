@@ -1,0 +1,156 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# enums.yml
+# Icon IDs for every closed, enum-backed domain.
+#
+# One top-level section per registered enum, each loaded by
+# `IconRegistry.register(EnumClass, ...)`. A section's keys are member
+# *names*, lowercased (`EnumClass[key.upper()]`), not values — this is
+# what lets an IntFlag domain (bitmask members, no string value) live in
+# the same file as a StrEnum one.
+#
+# Null means an explicit, deliberate placeholder (Case A): the member is
+# accounted for, no art exists yet, the fallback renders until it does.
+# A member with no key at all is Case B: nobody accounted for it. Under
+# an "exhaustive" registration (see IconsConfig.on_missing) that is
+# reported, and raises if on_missing is "raise".
+#
+# List values [id, count] render the same emoji repeated — Pocket's
+# rarity diamonds/stars.
+# ──────────────────────────────────────────────────────────────────────────────
+
+category: # SeriesCategory — exhaustive
+  official: 1500563425699561503
+  pocket:   1500563654511296604
+  custom:   1499175678614962226 # Needs Rehaul
+
+currency: # Currency — exhaustive
+  coin:             1495666471496323104
+  gold:             1495574221747781632
+  shinedust:        1519235929573953556
+  shop_ticket:      1519234866233872404
+  event_ticket:     1519234863725543466
+  premium_ticket:   1519234865214656692
+  emblem_ticket:    1519234862895202314
+  advanced_ticket:  1519234861842436186
+  special_ticket:   1519234867294900365
+
+energy: # CardEnergy — exhaustive (NONE excluded, it renders nothing)
+  colorless:  1495651788605489232
+  fire:       1495651783308087296
+  water:      1495651791969320981
+  grass:      1495651784155467837
+  lightning:  1495651785480605886
+  fighting:   1495651782465159239
+  psychic:    1495651789943603420
+  darkness:   1495651658993111123
+  metal:      1495651787359780984
+  dragon:     1505646272579768500  # v2
+  fairy:      1495652298905485403
+
+expansion_type: # ExpansionType — exhaustive
+  regular: 1502370523055652905
+  special: 1502371157654114475
+  energy:  null # No art yet — was silently falling back as a key mismatch before this fix
+  promo:   null # No art yet — was silently falling back as a key mismatch before this fix
+
+pokeball: # PokeBall — exhaustive
+  poke_ball:    1500548444492664934
+  great_ball:   1500548441703452843
+  ultra_ball:   1500548445356691486
+  master_ball:  1500546201982992575
+  premier_ball: 1500545966229684382
+  repeat_ball:  1500546000287170700
+  level_ball:   1500548442630652024
+  luxury_ball:  1500548443515523132
+
+rarity: # CardRarity — exhaustive
+  # ──── TCG ────────────────────────────────────────────────────────────────
+  tcg_common:                    1495671002217316393
+  tcg_uncommon:                  1495671005119516672
+  tcg_rare:                      1495671003395788891
+  tcg_black_star_promo:          1495589610192109699
+  tcg_rare_holo:                 1499322573211832360
+  tcg_rare_holo_star:            1505644856792322150
+  tcg_rare_holo_ex:              1502810732062834841
+  tcg_rare_holo_gx:              1502813679404585132
+  tcg_rare_holo_v:               1502813977158357103
+  tcg_rare_holo_vmax:            1502813976122359930
+  tcg_rare_holo_vstar:           1502813975224647730
+  tcg_rare_holo_lv_x:            1505645323136139365
+  tcg_rare_shining:              1502809714726273225
+  tcg_rare_shiny:                null
+  tcg_rare_shiny_gx:             null
+  tcg_shiny_rare:                1495581152910774433
+  tcg_shiny_ultra_rare:          1495581052951859232
+  tcg_double_rare:               1495580531507855501
+  tcg_rare_ultra:                1495580801298075658
+  tcg_rare_secret:               1502811110384996482
+  tcg_rare_rainbow:              1502844202533519412
+  tcg_ultra_rare:                1495580801298075658
+  tcg_hyper_rare:                1495580983045656669
+  tcg_illustration_rare:         1495580573643706428
+  tcg_special_illustration_rare: 1495580890879754252
+  tcg_rare_break:                1502859074306445462
+  tcg_rare_prime:                1502859330070904842
+  tcg_rare_prism_star:           1502857976560619631
+  tcg_rare_ace:                  1495581269680062624
+  tcg_ace_spec_rare:             1495581269680062624
+  tcg_amazing_rare:              1502855864938401994
+  tcg_radiant_rare:              1502842405861331024
+  tcg_legend:                    1502814807559114782
+  tcg_classic_collection:        null
+  tcg_mega_attack_rare:          1495581518394036434
+  tcg_mega_hyper_rare:           1495581603529883659
+  tcg_black_white_rare:          1495581442485260513
+  # ──── Pocket ─────────────────────────────────────────────────────────────
+  pkt_promo:                     1495589610192109699
+  pkt_common:                    1502864990498062437
+  pkt_uncommon:                  [1502864990498062437, 2]
+  pkt_rare:                      [1502864990498062437, 3]
+  pkt_double_rare:               [1502864990498062437, 4]
+  pkt_illustration_rare:         1502865836740837536
+  pkt_special_illustration_rare: [1502865836740837536, 2]
+  pkt_super_rare:                [1502865836740837536, 2]
+  pkt_immersive_rare:            [1502865836740837536, 3]
+  pkt_crown_rare:                1502865841555767478
+  pkt_shiny_rare:                1502865837667647689
+  pkt_shiny_super_rare:          [1502865837667647689, 2]
+
+series_era: # SeriesEra — exhaustive
+  vintage: 1500548444492664934
+  classic: 1500548441703452843
+  modern:  1500548445356691486
+
+supertype: # CardSupertype — exhaustive
+  pokemon: 1500548444492664934
+  trainer: 1495651791025471619
+  energy:  1495651781575704698
+
+achievement_difficulty: # AchievementDifficulty — exhaustive
+  easy:       1500548444492664934
+  moderate:   1500548441703452843
+  hard:       1500548445356691486
+  extreme:    1500548443515523132
+  impossible: 1500546201982992575
+
+achievement_group: # AchievementGroup — exhaustive
+  draw:       1543376307008573610
+  collection: 1518442489881559097
+  economy:    1543376297802080427
+  misc:       null # No art yet, and no definition is grouped here yet
+
+copy_grade:
+  ungraded: 1561238917750071306
+  poor: 1561238915728408657
+  fair: 1561238904932405278
+  good: 1561238909005070448
+  very_good: 1561238918710698074
+  fine: 1561238905804689488
+  fine_plus: 1561239088315629588
+  near_excellent: 1561238911714328747
+  excellent: 1561238902990438460
+  excellent_plus: 1561238903984230471
+  near_mint: 1561238914772242472
+  mint: 1561238910619877427
+  gem_mint: 1561238908233191494
+  pristine: 1561244179957289050

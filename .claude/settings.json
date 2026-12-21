@@ -21,17 +21,7 @@
           {
             "type": "command",
             "shell": "bash",
-            "command": "python -c \"import json,sys,re,subprocess as s; d=json.load(sys.stdin); p=((d.get('tool_input') or {}).get('file_path')) or ''; p=p.replace(chr(92),'/'); m=re.search(r'\\.claude/skills/([^/]+)/', p); s.run([sys.executable, '.claude/skills/agent-skills/scripts/check_infra.py', '--skill', m.group(1)]) if m else None\""
-          }
-        ]
-      },
-      {
-        "matcher": "Write|Edit",
-        "hooks": [
-          {
-            "type": "command",
-            "shell": "bash",
-            "command": "python -c \"import json,sys,re,subprocess as s; d=json.load(sys.stdin); p=((d.get('tool_input') or {}).get('file_path')) or ''; p=p.replace(chr(92),'/'); m = p.endswith('.py') and re.search(r'(^|/)(src|tests)/', p); [s.run([sys.executable, '.claude/skills/python-standards/scripts/check_style.py', p]), s.run([sys.executable, '-I', '.claude/skills/python-standards/scripts/lint_docs.py', p, '--root', '.'])] if m else None\""
+            "command": "python -c \"import json,sys,re,subprocess as s; d=json.load(sys.stdin); p=((d.get('tool_input') or {}).get('file_path')) or ''; p=p.replace(chr(92),'/'); m = p.endswith('.py') and re.search(r'(^|/)(src|tests)/', p); [s.run([sys.executable, '.agents/skills/python-standards/scripts/check_style.py', p]), s.run([sys.executable, '-I', '.agents/skills/python-standards/scripts/lint_docs.py', p, '--root', '.'])] if m else None\""
           }
         ]
       }
