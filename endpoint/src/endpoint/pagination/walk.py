@@ -1,0 +1,59 @@
+from __future__ import annotations
+from typing import TYPE_CHECKING
+
+from .guard import (
+    PAGE_CEILING,
+    PageGuard,
+)
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Hashable, Iterator
+
+
+__all__ = (
+    "paginate",
+)
+
+
+def paginate[PageT, TokenT: Hashable](
+    first: PageT,
+    token: Callable[[PageT], TokenT | None],
+    fetch: Callable[[TokenT], PageT],
+    limit: int = PAGE_CEILING,
+) -> Iterator[PageT]:
+    """Yield `first` and every page after it.
+
+    Parameters
+    ----------
+    token
+        Returns what names the page after the one given, or `None` on
+        the last.
+    fetch
+        Returns the page one token names.
+    limit
+        Pages to yield at most.
+
+    Raises
+    ------
+    `PaginationError`
+        If a page names one already visited, or more than `limit` exist.
+
+    Examples
+    --------
+    .. code-block:: python
+
+        pages = paginate(
+            first = api.customers.list(),
+            token = lambda page: page.data[-1].id if page.has_more else None,
+            fetch = lambda last: api.customers.list(starting_after=last),
+        )
+    """
+    guard = PageGuard(limit)
+    page  = first
+    while True:
+        yield page
+        following = token(page)
+        if following is None:
+            return
+        guard.admit(following)
+        page = fetch(following)
