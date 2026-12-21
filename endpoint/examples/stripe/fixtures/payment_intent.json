@@ -1,0 +1,11 @@
+{
+  "id": "pi_example1",
+  "object": "payment_intent",
+  "amount": 2000,
+  "currency": "usd",
+  "status": "requires_payment_method",
+  "customer": "cus_example1",
+  "created": 1700000000,
+  "livemode": false,
+  "metadata": {}
+}

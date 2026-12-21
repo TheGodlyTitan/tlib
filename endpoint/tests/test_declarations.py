@@ -1,0 +1,412 @@
+"""Covers what a declaration resolves to: binding, scope and encoding."""
+from __future__ import annotations
+from typing import Annotated, Any
+from dataclasses import dataclass, field
+from datetime import date, datetime
+from enum import Enum
+
+import pytest
+
+from endpoint import (
+    RequestValidationError,
+    AuthenticationError,
+    PaginationError,
+    DefinitionError,
+    ForbiddenError,
+    HTTPStatusError,
+    RateLimitError,
+    StdlibAdapter,
+    NotFoundError,
+    BearerAuth,
+    QueryStyle,
+    Namespace,
+    namespace,
+    operation,
+    RateLimit,
+    OpMethod,
+    Resource,
+    paginate,
+    resource,
+    Response,
+    Client,
+    Header,
+    Query,
+)
+from endpoint.testing import MockTransport, Route
+
+
+class Color(Enum):
+    RED = "red"
+
+
+@dataclass
+class Filters:
+    since: date | None = None
+    tags:  list[str]   = field(default_factory=list)
+    size:  int | None  = field(default=None, metadata={"alias": "pageSize"})
+
+
+class Leaf(Resource[dict]):
+    PATH = "/leaf"
+
+    @operation(OpMethod.GET, "/")
+    def get(self) -> dict[str, Any]: ...
+
+
+class Item(Resource[dict]):
+    PATH = "/{group}/{kind}/{number}"
+
+    @resource()
+    def leaf(self) -> Leaf: ...
+
+    @operation(OpMethod.GET, "/")
+    def get(self, group: int, kind: str, number: int) -> dict[str, Any]: ...
+
+
+class Items(Namespace[dict]):
+    PATH = "/items"
+
+    @resource()
+    def item(self) -> Item: ...
+
+    @resource(path="/{group}/{kind}/{number}/leaf")
+    def leaf(self) -> Leaf: ...
+
+    @operation(OpMethod.GET, "/")
+    def search(
+        self,
+        filters: Annotated[Filters | None, Query(
+            spread=True, style=QueryStyle.COMMA,
+        )] = None,
+        color:   Color | None = None,
+        at:      datetime | None = None,
+        ratio:   Annotated[float | None, Query(
+            encoder=lambda value: f"{value:.2f}",
+        )] = None,
+        format:  str | None = None,
+        accept:  Annotated[str | None, Header()] = None,
+        range:   Any = None,
+    ) -> dict[str, Any]: ...
+
+
+class FixedItems(Namespace[dict]):
+    @operation(OpMethod.GET, "/{number}")
+    def get(self, number: int) -> dict[str, Any]: ...
+
+    @operation(OpMethod.GET, "/{number}/named")
+    def named(self, number: int, kind: str = "zz") -> dict[str, Any]: ...
+
+
+class Api(Client):
+    HOST         = "https://api.test"
+    ADAPTER      = StdlibAdapter
+    QUERY_PARAMS = {"format": "json"}
+
+    @namespace()
+    def items(self) -> Items: ...
+
+    @namespace(path="/items/{group}/{kind}", group=1, kind="x")
+    def ones(self) -> FixedItems: ...
+
+    @namespace(path="/items/{group}/{kind}", group=2, kind="y")
+    def twos(self) -> FixedItems: ...
+
+
+@pytest.fixture
+def transport():
+    return MockTransport(fallback=lambda request: Response(
+        200, {"content-type": "application/json"}, b"{}", request,
+    ))
+
+
+@pytest.fixture
+def api(transport):
+    return Api(transport=transport)
+
+
+# ── Binding ──────────────────────────────────────────────────────────────────
+
+def test_a_bound_value_satisfies_a_declared_argument(api, transport):
+    api.items.item.bind(group=1, kind="x", number=3).get()
+    assert transport.last.path == "/items/1/x/3"
+
+
+def test_a_call_overrides_what_was_bound(api, transport):
+    api.items.item.bind(group=1, kind="x", number=3).get(number=9)
+    assert transport.last.path == "/items/1/x/9"
+
+
+def test_binding_reaches_parameters_a_child_declares(api, transport):
+    bound = api.items.bind(group=1, kind="x", number=3)
+    bound.leaf.get()
+    bound.item.leaf.get()
+    bound.item.get()
+    assert transport.paths() == [
+        "/items/1/x/3/leaf", "/items/1/x/3/leaf", "/items/1/x/3",
+    ]
+
+
+def test_binding_can_happen_in_stages(api, transport):
+    api.items.bind(group=1).item.bind(kind="x").get(number=3)
+    assert transport.last.path == "/items/1/x/3"
+
+
+def test_two_mounts_of_one_component_stay_apart(api, transport):
+    api.ones.get(5)
+    api.twos.get(5)
+    assert transport.paths() == ["/items/1/x/5", "/items/2/y/5"]
+
+
+def test_a_static_binding_cannot_be_rebound(api, transport):
+    api.ones.bind(group=1)
+    with pytest.raises(DefinitionError, match="fixed to 1"):
+        api.ones.bind(group=2)
+    with pytest.raises(RequestValidationError, match="fixed to 'x'"):
+        api.ones.named(5, kind="y")
+    assert transport.calls == []
+
+
+def test_an_imperative_call_respects_what_a_mount_fixed(api, transport):
+    with pytest.raises(RequestValidationError, match="fixed to 1"):
+        api.ones.request("GET", "/5", dict, path_params={"group": 2})
+    assert transport.calls == []
+
+
+def test_a_bound_value_beats_a_declared_default(api, transport):
+    api.ones.named(5)
+    assert transport.last.path == "/items/1/x/5/named"
+
+
+def test_a_static_naming_nothing_is_rejected():
+    class Typo(Client):
+        HOST = "https://api.test"
+
+        @namespace(path="/{group}", gruop=1)
+        def items(self) -> FixedItems: ...
+
+    with pytest.raises(DefinitionError, match="gruop"):
+        Typo(transport=MockTransport()).items
+
+
+class Tree(Resource[dict]):
+    PATH = "/{node}"
+
+    @resource(path="/sub")
+    def again(self) -> Tree: ...
+
+
+class Root(Namespace[dict]):
+    @resource()
+    def tree(self) -> Tree: ...
+
+
+class Forest(Client):
+    HOST = "https://api.test"
+
+    @namespace(path="/trees")
+    def trees(self) -> Root: ...
+
+
+def test_a_component_mounting_itself_still_binds(transport):
+    assert Forest(transport=transport).trees.bind(node=1).bound == {"node": 1}
+
+
+# ── Query Encoding ───────────────────────────────────────────────────────────
+
+def test_a_model_spreads_into_query_parameters(api, transport):
+    filters = Filters(since=date(2026, 1, 2), tags=["a", "b"], size=5)
+    api.items.search(filters)
+    assert transport.last.query_map == {
+        "format": ["json"], "since": ["2026-01-02"],
+        "tags": ["a,b"], "pageSize": ["5"],
+    }
+
+
+def test_spreading_a_scalar_is_refused(api):
+    with pytest.raises(RequestValidationError, match="spreads"):
+        api.items.search(7)
+
+
+def test_scalars_render_in_their_wire_form(api, transport):
+    api.items.search(
+        color = Color.RED,
+        at    = datetime(2026, 1, 2, 3, 4),
+        ratio = 0.5,
+        range = {"gte": 1, "lt": {"x": [2]}},
+    )
+    assert transport.last.query_map == {
+        "format": ["json"], "color": ["red"], "at": ["2026-01-02T03:04:00"],
+        "ratio": ["0.50"], "range[gte]": ["1"], "range[lt][x][0]": ["2"],
+    }
+
+
+def test_an_argument_replaces_the_client_default(api, transport):
+    api.items.search(format="xml")
+    assert transport.last.query_map["format"] == ["xml"]
+
+
+def test_header_names_merge_without_regard_to_case(transport):
+    api = Api(transport=transport, headers={"Accept": "a/b"})
+    api.items.search(accept="c/d")
+    assert transport.last.headers == {"accept": "c/d"}
+
+
+# ── Scope ────────────────────────────────────────────────────────────────────
+
+class ParentMissing(NotFoundError): ...
+class ClientMissing(NotFoundError): ...
+
+
+class Child(Resource[dict]):
+    PATH = "/child"
+
+    @operation(OpMethod.GET, "/")
+    def get(self) -> dict[str, Any]: ...
+
+
+class Parent(Namespace[dict]):
+    PATH   = "/parent"
+    AUTH   = False
+    HOST   = "https://files.test/"
+    ERRORS = {404: ParentMissing}
+
+    @resource()
+    def child(self) -> Child: ...
+
+
+class Scoped(Client):
+    HOST = "https://api.test"
+
+    @namespace()
+    def parent(self) -> Parent: ...
+
+
+def missing(path):
+    return Route.json("GET", path, {}, 404)
+
+
+def test_a_child_inherits_errors_auth_and_host():
+    transport = MockTransport([missing("/parent/child")])
+    api       = Scoped(transport=transport, auth=BearerAuth("secret"))
+    with pytest.raises(ParentMissing):
+        api.parent.child.get()
+    assert transport.last.url == "https://files.test/parent/child"
+    assert "Authorization" not in transport.last.headers
+
+    with pytest.raises(ParentMissing):
+        api.parent.child.request("GET", "/", dict)
+    assert transport.last.url == "https://files.test/parent/child"
+    assert "Authorization" not in transport.last.headers
+
+
+def test_two_clients_do_not_share_an_error_map():
+    """One component on two clients resolves against each client's own."""
+    class First(Client):
+        HOST = "https://a.test"
+
+        @namespace()
+        def items(self) -> Items: ...
+
+    class Second(First):
+        ERRORS = {404: ClientMissing}
+
+    routes = [missing("/items")]
+    with pytest.raises(NotFoundError) as caught:
+        First(transport=MockTransport(routes)).items.search()
+    assert not isinstance(caught.value, ClientMissing)
+    with pytest.raises(ClientMissing):
+        Second(transport=MockTransport(routes)).items.search()
+
+
+def test_a_followed_url_uses_the_client_error_map():
+    class Mapped(Client):
+        HOST   = "https://api.test"
+        ERRORS = {403: AuthenticationError}
+
+    transport = MockTransport([Route.json("GET", "/next", {}, 403)])
+    with pytest.raises(AuthenticationError):
+        Mapped(transport=transport).follow("https://api.test/next", dict)
+
+
+def test_an_error_rule_can_read_the_response():
+    def classify(response: Response) -> type[HTTPStatusError] | None:
+        spent = RateLimit.read(response).is_exhausted
+        return RateLimitError if spent else None
+
+    class Ruled(Client):
+        HOST   = "https://api.test"
+        ERRORS = {403: classify}
+
+    spent = {"X-RateLimit-Remaining": "0"}
+    for headers, expected in ((spent, RateLimitError), ({}, ForbiddenError)):
+        route = Route.json("GET", "/x", {}, 403, headers)
+        with pytest.raises(expected):
+            Ruled(transport=MockTransport([route])).request("GET", "/x", dict)
+
+
+class Unresolved(Namespace[dict]):
+    @operation(OpMethod.GET, "/")
+    def go(self) -> NeverImported: ...  # noqa: F821
+
+
+class Broken(Client):
+    HOST = "https://api.test"
+
+    @namespace()
+    def bad(self) -> Unresolved: ...
+
+    @namespace()
+    def worse(self) -> NeverImported: ...  # noqa: F821
+
+
+def test_an_unresolvable_return_type_is_rejected(transport):
+    """Dropping it would discard the body and return None."""
+    with pytest.raises(DefinitionError, match="'NeverImported', which"):
+        Broken(transport=transport).worse
+    with pytest.raises(DefinitionError, match="NeverImported"):
+        Broken(transport=transport).bad.go()
+
+
+# ── Bodies ───────────────────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("media, body, sent", [
+    ("application/x-www-form-urlencoded",
+     {"a": {"b": [1, True]}, "c": None, "d": "x y"},
+     b"a%5Bb%5D%5B0%5D=1&a%5Bb%5D%5B1%5D=true&c=&d=x+y"),
+    ("text/csv", [{"a": 1, "b": 2}], b"a,b\r\n1,2\r\n"),
+    ("text/plain", "caf\u00e9", "caf\u00e9".encode()),
+    ("application/octet-stream", b"\x00", b"\x00"),
+    ("application/merge-patch+json", {"a": 1}, b'{"a": 1}'),
+])
+def test_a_body_is_written_in_its_declared_format(api, transport, media, body, sent):
+    api.request("POST", "/x", dict, body=body, media_type=media)
+    assert transport.last.content == sent
+    assert transport.last.headers["Content-Type"] == media
+
+
+# ── Pagination ───────────────────────────────────────────────────────────────
+
+def test_a_walk_ends_with_the_last_page():
+    pages = {None: (1, "b"), "b": (2, "c"), "c": (3, None)}
+    walk  = paginate(pages[None], lambda page: page[1], pages.__getitem__)
+    assert [number for number, _ in walk] == [1, 2, 3]
+
+
+def test_a_walk_that_revisits_a_page_is_stopped():
+    with pytest.raises(PaginationError, match="already visited"):
+        list(paginate(1, lambda page: "same", lambda token: 2))
+
+
+def test_a_walk_stops_at_its_ceiling():
+    seen = []
+    with pytest.raises(PaginationError, match="after 3 page"):
+        for page in paginate(0, lambda n: n + 1, lambda n: n, limit=3):
+            seen.append(page)
+    assert seen == [0, 1, 2]
+
+
+def test_a_scripted_failure_needs_a_route():
+    from endpoint import ConfigurationError
+
+    with pytest.raises(ConfigurationError, match="ends with an exception"):
+        MockTransport().script(ValueError())

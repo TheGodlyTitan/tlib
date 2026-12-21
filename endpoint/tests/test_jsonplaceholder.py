@@ -1,36 +1,51 @@
-﻿"""Exercise real request construction against deterministic responses."""
+"""Exercise real request construction against deterministic responses."""
 
 
 import pytest
 
 from endpoint import NotFoundError
 from endpoint.testing import MockTransport, Route
-from jsonplaceholder import JSONPlaceholder
+from jsonplaceholder import CreatePost, JSONPlaceholder, Post, UpdatePost
 
 
-POST = {"userId": 1, "id": 1, "title": "title", "body": "body"}
+POST  = {"userId": 1, "id": 1, "title": "title", "body": "body"}
+BUILT = Post(id=1, title="title", body="body", user_id=1)
 
 
 def test_posts_crud_and_nested_routes():
+    comment   = {"postId": 1, "id": 2, "name": "n", "email": "e", "body": "b"}
     transport = MockTransport([
         Route.json("GET", "/posts", [POST]),
         Route.json("GET", "/posts/1", POST),
-        Route.json("GET", "/posts/1/comments", [{"postId": 1}]),
+        Route.json("GET", "/posts/1/comments", [comment]),
         Route.json("POST", "/posts", {**POST, "id": 101}, 201),
         Route.json("PUT", "/posts/1", POST),
         Route.json("PATCH", "/posts/1", POST),
         Route.json("DELETE", "/posts/1", {}),
     ])
     api = JSONPlaceholder(transport=transport)
-    assert api.posts.list(user_id=1) == [POST]
+    new = CreatePost(title="title", body="body", user_id=1)
+
+    assert api.posts.list(user_id=1) == [BUILT]
     assert ("userId", "1") in transport.last.query
-    assert api.posts.retrieve(1) == POST
-    assert api.posts.comments(1) == [{"postId": 1}]
-    assert api.posts.create(POST)["id"] == 101
-    assert transport.last.json() == POST
-    assert api.posts.update(1, POST) == POST
-    assert api.posts.patch(1, {"title": "title"}) == POST
-    assert api.posts.delete(1) == {}
+    assert api.posts.retrieve(1) == BUILT
+    assert api.posts.comments(1)[0].post_id == 1
+    assert api.posts.create(new).id == 101
+    assert transport.last.json() == {
+        "title": "title", "body": "body", "userId": 1,
+    }
+    assert api.posts.replace(1, new) == BUILT
+    assert api.posts.update(1, UpdatePost(title="title")) == BUILT
+    assert transport.last.json() == {"title": "title"}
+    assert api.posts.delete(1) is None
+
+
+def test_an_undeclared_route_is_reachable_imperatively():
+    transport = MockTransport([Route.json("GET", "/posts", [POST])])
+    with JSONPlaceholder(transport=transport) as api:
+        found = api.request("GET", "/posts", list[Post], params={"_limit": 1})
+    assert found == [BUILT]
+    assert transport.last.query == (("_limit", "1"),)
 
 
 def test_missing_post_raises_native_exception():

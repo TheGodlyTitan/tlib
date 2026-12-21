@@ -15,10 +15,11 @@ with authenticated ones on one component.
 from __future__ import annotations
 # Any is read at runtime: it appears inside @async_operation's response=
 # argument, which is a call rather than an annotation.
-from typing import Annotated, Any
+from typing import TYPE_CHECKING, Annotated, Any
 
 from endpoint import (
     AsyncNamespace,
+    AsyncStream,
     AsyncResource,
     async_operation,
     namespace,
@@ -27,7 +28,9 @@ from endpoint import (
     Resource,
     OpMethod,
     PydanticAdapter,
+    paginate_async,
     Response,
+    Stream,
     resource,
     Query,
     Body,
@@ -57,6 +60,10 @@ from .models import (
     World,
     Page,
 )
+
+
+if TYPE_CHECKING:
+    from collections.abc import AsyncIterator
 
 
 __all__ = (
@@ -111,6 +118,15 @@ class Worlds(AsyncResource[World]):
     )
     def download(self, server_id: str, world_id: str) -> bytes:
         """Return the world archive as raw bytes."""
+        ...
+
+    @async_operation(
+        OpMethod.GET,
+        "/{world_id}/download",
+        media_type = "application/zip",
+    )
+    def export(self, server_id: str, world_id: str) -> AsyncStream:
+        """Return the world archive unread, for one too large to hold."""
         ...
 
 
@@ -198,6 +214,16 @@ class Servers(AsyncNamespace[Server]):
     ) -> Page[Server]:
         """List public servers."""
         ...
+
+    async def pages(self, limit: int = 20) -> AsyncIterator[Page[Server]]:
+        """Yield every page of public servers, following its cursor."""
+        pages = paginate_async(
+            first = await self.list(limit=limit),
+            token = lambda page: page.pagination.next_cursor,
+            fetch = lambda cursor: self.list(limit=limit, cursor=cursor),
+        )
+        async for page in pages:
+            yield page
 
     @async_operation(
         OpMethod.POST,
@@ -399,6 +425,13 @@ class SyncWorlds(Resource[World]):
 
     @operation(OpMethod.GET, "/{world_id}")
     def retrieve(self, server_id: str, world_id: str) -> World: ...
+
+    @operation(
+        OpMethod.GET,
+        "/{world_id}/download",
+        media_type = "application/zip",
+    )
+    def export(self, server_id: str, world_id: str) -> Stream: ...
 
 
 class SyncServers(Namespace[Server]):

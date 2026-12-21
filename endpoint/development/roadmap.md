@@ -686,22 +686,20 @@ fixtures that describe Endpoint's intended developer experience.
 
 ### Acceptance Criteria
 
-- [ ] Example API specification completed.
-- [ ] Client, namespace, and resource sketches completed.
-- [ ] Representative operations defined.
-- [ ] Mock request and response data available.
-- [ ] Architectural responsibilities documented.
-- [ ] Core unresolved decisions recorded.
-- [ ] Initial infrastructure proposals created.
+- [x] Example API specification completed.
+- [x] Client, namespace, and resource sketches completed.
+- [x] Representative operations defined.
+- [x] Mock request and response data available.
+- [x] Architectural responsibilities documented.
+- [x] Core unresolved decisions recorded.
+- [x] Initial infrastructure proposals created.
 
 ---
 
 ## 9. Phase 02 — JSONPlaceholder
 
-**Status:** Example implemented; owner review pending. The imperative
-execution criterion remains open: the current public API uses declarative
-operations, and the example has not established a need for a new execution
-interface. See `ISSUES.md`.
+**Status:** Complete. Imperative execution is `request()` on clients and
+components. See [progress.md](progress.md).
 
 ### Objective
 
@@ -764,7 +762,7 @@ requests and processing JSON responses.
 - [x] JSONPlaceholder client implemented.
 - [x] Basic HTTP methods supported.
 - [x] Declarative operations executable.
-- [ ] Imperative operations executable.
+- [x] Imperative operations executable.
 - [x] Request and response handling verified.
 - [x] Native exceptions verified.
 - [x] Mock transport available.
@@ -839,15 +837,15 @@ through a consistent adapter interface.
 
 ### Acceptance Criteria
 
-- [ ] PokéAPI client implemented.
-- [ ] Model adapter protocol established.
-- [ ] All required model systems supported.
-- [ ] Nested and generic model types verified.
-- [ ] Mixed-model operations supported.
-- [ ] Optional dependencies verified.
-- [ ] Validation guarantees documented.
-- [ ] Previous examples remain functional.
-- [ ] Retrospective completed.
+- [x] PokéAPI client implemented.
+- [x] Model adapter protocol established.
+- [x] All required model systems supported.
+- [x] Nested and generic model types verified.
+- [x] Mixed-model operations supported.
+- [x] Optional dependencies verified.
+- [x] Validation guarantees documented.
+- [x] Previous examples remain functional.
+- [x] Retrospective completed.
 
 ---
 
@@ -934,16 +932,16 @@ bound namespaces and resources.
 
 ### Acceptance Criteria
 
-- [ ] Congress.gov example implemented.
-- [ ] Namespace mounts functional.
-- [ ] Resource mounts functional.
-- [ ] Static and dynamic bindings supported.
-- [ ] Partial bindings supported.
-- [ ] Binding contexts isolated.
-- [ ] API-key authentication supported.
-- [ ] Offset and link pagination verified.
-- [ ] Minecraft composition updated.
-- [ ] Retrospective completed.
+- [x] Congress.gov example implemented.
+- [x] Namespace mounts functional.
+- [x] Resource mounts functional.
+- [x] Static and dynamic bindings supported.
+- [x] Partial bindings supported.
+- [x] Binding contexts isolated.
+- [x] API-key authentication supported.
+- [x] Offset and link pagination verified.
+- [x] Minecraft composition updated.
+- [x] Retrospective completed.
 
 ---
 
@@ -1015,15 +1013,15 @@ service-specific assumptions within the core framework.
 
 ### Acceptance Criteria
 
-- [ ] Representative GitHub namespaces implemented.
-- [ ] Nested resources supported.
-- [ ] Authentication strategies verified.
-- [ ] Header-based pagination supported.
-- [ ] Rate-limit metadata accessible.
-- [ ] Conditional requests supported.
-- [ ] Sync and async behavior verified.
-- [ ] Previous examples remain functional.
-- [ ] Retrospective completed.
+- [x] Representative GitHub namespaces implemented.
+- [x] Nested resources supported.
+- [x] Authentication strategies verified.
+- [x] Header-based pagination supported.
+- [x] Rate-limit metadata accessible.
+- [x] Conditional requests supported.
+- [x] Sync and async behavior verified.
+- [x] Previous examples remain functional.
+- [x] Retrospective completed.
 
 ---
 
@@ -1086,13 +1084,13 @@ requiring unnecessary procedural request construction.
 
 ### Acceptance Criteria
 
-- [ ] Open-Meteo example implemented.
-- [ ] Structured query parameters supported.
-- [ ] Collection values serialized correctly.
-- [ ] Optional parameter behavior verified.
-- [ ] Custom parameter encoders supported.
-- [ ] Existing request-binding behavior preserved.
-- [ ] Retrospective completed.
+- [x] Open-Meteo example implemented.
+- [x] Structured query parameters supported.
+- [x] Collection values serialized correctly.
+- [x] Optional parameter behavior verified.
+- [x] Custom parameter encoders supported.
+- [x] Existing request-binding behavior preserved.
+- [x] Retrospective completed.
 
 ---
 
@@ -1155,15 +1153,15 @@ particular modelling system.
 
 ### Acceptance Criteria
 
-- [ ] Representative NWS operations implemented.
-- [ ] Representative FRED operations implemented.
-- [ ] Codec registry established.
-- [ ] Alternative response formats supported.
-- [ ] Binary downloads verified.
-- [ ] Content negotiation verified.
-- [ ] Model adapter boundaries preserved.
-- [ ] Previous examples remain functional.
-- [ ] Retrospective completed.
+- [x] Representative NWS operations implemented.
+- [x] Representative FRED operations implemented.
+- [x] Codec registry established.
+- [x] Alternative response formats supported.
+- [x] Binary downloads verified.
+- [x] Content negotiation verified.
+- [x] Model adapter boundaries preserved.
+- [x] Previous examples remain functional.
+- [x] Retrospective completed.
 
 ---
 
@@ -1239,15 +1237,15 @@ testable, and reliable execution policies.
 
 ### Acceptance Criteria
 
-- [ ] Representative Stripe sandbox operations implemented.
-- [ ] Form-encoded requests supported.
-- [ ] Idempotency mechanisms verified.
-- [ ] Cursor pagination supported.
-- [ ] Retry policies verified.
-- [ ] Unsafe mutation retries prevented.
-- [ ] Structured errors mapped correctly.
-- [ ] Previous examples remain functional.
-- [ ] Retrospective completed.
+- [x] Representative Stripe sandbox operations implemented.
+- [x] Form-encoded requests supported.
+- [x] Idempotency mechanisms verified.
+- [x] Cursor pagination supported.
+- [x] Retry policies verified.
+- [x] Unsafe mutation retries prevented.
+- [x] Structured errors mapped correctly.
+- [x] Previous examples remain functional.
+- [x] Retrospective completed.
 
 ---
 
@@ -1302,17 +1300,17 @@ architecture.
 
 ### Acceptance Criteria
 
-- [ ] Transport contract tests completed.
-- [ ] Request construction verified.
-- [ ] Response processing verified.
-- [ ] Timeout behavior verified.
-- [ ] Retry behavior verified.
-- [ ] Redirect behavior verified.
-- [ ] Authentication behavior verified.
-- [ ] Error mapping verified.
-- [ ] Sync and async parity verified.
-- [ ] All example regression tests pass.
-- [ ] Retrospective completed.
+- [x] Transport contract tests completed.
+- [x] Request construction verified.
+- [x] Response processing verified.
+- [x] Timeout behavior verified.
+- [x] Retry behavior verified.
+- [x] Redirect behavior verified.
+- [x] Authentication behavior verified.
+- [x] Error mapping verified.
+- [x] Sync and async parity verified.
+- [x] All example regression tests pass.
+- [x] Retrospective completed.
 
 ---
 
@@ -1398,14 +1396,14 @@ Endpoint.
 ### Acceptance Criteria
 
 - [ ] Public interfaces stabilized.
-- [ ] Architecture documentation updated.
-- [ ] All reference examples verified.
-- [ ] All regression tests pass.
-- [ ] Extension contracts documented.
-- [ ] Supported dependencies verified.
-- [ ] Package builds successfully.
-- [ ] Installation verified in clean environments.
-- [ ] Outstanding architectural limitations documented.
+- [x] Architecture documentation updated.
+- [x] All reference examples verified.
+- [x] All regression tests pass.
+- [x] Extension contracts documented.
+- [x] Supported dependencies verified.
+- [x] Package builds successfully.
+- [x] Installation verified in clean environments.
+- [x] Outstanding architectural limitations documented.
 - [ ] Owner approves release.
 
 ---

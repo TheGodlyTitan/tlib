@@ -12,6 +12,6 @@ class Todos(Collection):
     @operation(OpMethod.GET, "/")
     def list(
         self,
-        user_id: Annotated[int | None, Query(alias="userId")] = None,
-        completed: Annotated[bool | None, Query()] = None,
+        user_id:   Annotated[int | None, Query("userId")] = None,
+        completed: Annotated[bool | None, Query()]        = None,
     ) -> List[dict[str, Any]]: ...

@@ -4,18 +4,31 @@ A transport sends one resolved `Request` and returns one `Response`. It
 owns connection pooling, redirects, proxies and TLS, and nothing above
 them: it never builds a URL, reads a declaration, or decodes a body.
 
+A transport may also have a ``stream`` method taking a request and
+returning a `Stream` or `AsyncStream`. It is optional, and only an
+operation returning a stream asks for it.
+
 Two protocols rather than one, because a blocking call and an awaitable
 call are not interchangeable. `httpx` supplies both clients, so both
 implementations are thin.
 """
 from __future__ import annotations
 from typing import TYPE_CHECKING, Protocol, runtime_checkable
+from contextlib import contextmanager
 from inspect import iscoroutinefunction
+from urllib.parse import quote, urlencode
 
-from .errors import EndpointTimeoutError, ConfigurationError, TransportError
+from .errors import (
+    EndpointTimeoutError,
+    RequestValidationError,
+    ConfigurationError,
+    TransportError,
+)
 from .response import Response
+from .streaming import AsyncStream, Stream
 
 if TYPE_CHECKING:
+    from collections.abc import AsyncIterator, Iterator
     from types import TracebackType
     from typing import Any
 
@@ -26,7 +39,10 @@ if TYPE_CHECKING:
 
 __all__ = (
     "AsyncHTTPXTransport",
+    "translate_errors",
+    "complete_url",
     "build_response",
+    "build_head",
     "HTTPXTransport",
     "AsyncTransport",
     "require_async",
@@ -89,16 +105,63 @@ def build_response(raw: httpx.Response, request: Request) -> Response:
     )
 
 
+def build_head(raw: httpx.Response, request: Request) -> Response:
+    """Return the framework response of a stream, its body unread."""
+    return Response(
+        status_code = raw.status_code,
+        headers     = {k.lower(): v for k, v in raw.headers.items()},
+        request     = request,
+        raw         = raw,
+    )
+
+
+@contextmanager
+def translate_errors(request: Request) -> Iterator[None]:
+    """Raise the framework's own error for any HTTPX raises inside.
+
+    Raises
+    ------
+    `EndpointTimeoutError`
+        If a network operation timed out.
+    `TransportError`
+        If the request failed in any other way.
+    `RequestValidationError`
+        If the URL cannot be sent at all.
+    """
+    import httpx
+
+    try:
+        yield
+    except httpx.TimeoutException as exc:
+        raise EndpointTimeoutError(f"{request} timed out") from exc
+    except httpx.HTTPError as exc:
+        raise TransportError(f"{request} failed: {exc}") from exc
+    except httpx.InvalidURL as exc:
+        raise RequestValidationError(f"{request} is not sendable: {exc}") from exc
+
+
+def complete_url(request: Request) -> str:
+    """Return the request's URL with its parameters encoded into it.
+
+    Encoded here because HTTPX releases disagree on a value that already
+    holds a percent sign, and some send it as a different value.
+    """
+    if not request.params:
+        return request.url
+    url    = request.url.partition("#")[0]
+    joiner = "&" if "?" in url else "?"
+    query  = urlencode(request.params, quote_via=quote)
+    return f"{url}{joiner}{query}"
+
+
 def send_kwargs(request: Request) -> dict[str, Any]:
     """Return the keyword arguments one request becomes for HTTPX."""
     kwargs: dict[str, Any] = {
         "method":  request.method,
-        "url":     request.url,
+        "url":     complete_url(request),
         "headers": dict(request.headers),
     }
 
-    if request.params:
-        kwargs["params"] = list(request.params)
     if request.content is not None:
         kwargs["content"] = request.content
     if request.files is not None:
@@ -133,16 +196,21 @@ class HTTPXTransport:
 
     def send(self, request: Request) -> Response:
         """Return the response to `request`."""
-        import httpx
-
-        try:
+        with translate_errors(request):
             raw = self.client.request(**send_kwargs(request))
-        except httpx.TimeoutException as exc:
-            raise EndpointTimeoutError(f"{request} timed out") from exc
-        except httpx.HTTPError as exc:
-            raise TransportError(f"{request} failed: {exc}") from exc
-
         return build_response(raw, request)
+
+    def stream(self, request: Request) -> Stream:
+        """Return the response to `request` with its body unread."""
+        with translate_errors(request):
+            built = self.client.build_request(**send_kwargs(request))
+            raw   = self.client.send(built, stream=True)
+
+        def chunks() -> Iterator[bytes]:
+            with translate_errors(request):
+                yield from raw.iter_bytes()
+
+        return Stream(build_head(raw, request), chunks(), raw.close)
 
     def close(self) -> None:
         """Close the client, unless it was supplied from outside."""
@@ -187,16 +255,22 @@ class AsyncHTTPXTransport:
 
     async def send(self, request: Request) -> Response:
         """Return the response to `request`."""
-        import httpx
-
-        try:
+        with translate_errors(request):
             raw = await self.client.request(**send_kwargs(request))
-        except httpx.TimeoutException as exc:
-            raise EndpointTimeoutError(f"{request} timed out") from exc
-        except httpx.HTTPError as exc:
-            raise TransportError(f"{request} failed: {exc}") from exc
-
         return build_response(raw, request)
+
+    async def stream(self, request: Request) -> AsyncStream:
+        """Return the response to `request` with its body unread."""
+        with translate_errors(request):
+            built = self.client.build_request(**send_kwargs(request))
+            raw   = await self.client.send(built, stream=True)
+
+        async def chunks() -> AsyncIterator[bytes]:
+            with translate_errors(request):
+                async for chunk in raw.aiter_bytes():
+                    yield chunk
+
+        return AsyncStream(build_head(raw, request), chunks(), raw.aclose)
 
     async def close(self) -> None:
         """Close the client, unless it was supplied from outside."""

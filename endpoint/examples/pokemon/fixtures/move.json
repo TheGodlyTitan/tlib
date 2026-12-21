@@ -1,0 +1,17 @@
+{
+  "id": 85,
+  "name": "thunderbolt",
+  "accuracy": 100,
+  "effect_chance": 10,
+  "pp": 15,
+  "priority": 0,
+  "power": 90,
+  "damage_class": {
+    "name": "special",
+    "url": "https://pokeapi.co/api/v2/move-damage-class/3/"
+  },
+  "type": {
+    "name": "electric",
+    "url": "https://pokeapi.co/api/v2/type/13/"
+  }
+}

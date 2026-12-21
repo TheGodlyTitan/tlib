@@ -9,7 +9,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Callable, Mapping
     from typing import Any
 
     from .response import Response
@@ -39,8 +39,10 @@ __all__ = (
     "ConflictError",
     "NotFoundError",
     "RequestError",
+    "response_error",
     "status_error",
     "STATUS_ERRORS",
+    "ErrorRule",
 )
 
 
@@ -172,13 +174,7 @@ class RateLimitError(HTTPStatusError):
         `None` where the header is absent or not a number. A date-form
         ``Retry-After`` is not parsed.
         """
-        raw = self.response.headers.get("retry-after")
-        if raw is None:
-            return None
-        try:
-            return float(raw)
-        except ValueError:
-            return None
+        return self.response.retry_after
 
 
 class InternalServerError(HTTPStatusError):
@@ -224,6 +220,30 @@ STATUS_ERRORS: dict[int, type[HTTPStatusError]] = {
     429: RateLimitError,
 }
 """Default exception per HTTP status, before any declared override."""
+
+
+type ErrorRule = (
+    type[HTTPStatusError]
+    | Callable[[Response], type[HTTPStatusError] | None]
+)
+"""One status's exception, or a function choosing it from the response."""
+
+
+def response_error(
+    response: Response,
+    rules:    Mapping[int, ErrorRule],
+) -> HTTPStatusError:
+    """Return the exception one rejected response becomes.
+
+    A rule that is a function reads the response, for an API answering
+    two different failures with one status. It returns `None` to leave
+    the choice to the framework's own mapping.
+    """
+    status = response.status_code
+    rule   = rules.get(status)
+    chosen = rule if rule is None or isinstance(rule, type) else rule(response)
+    error: type[HTTPStatusError] = chosen or status_error(status)
+    return error(f"{response.request} returned {status}", response)
 
 
 def status_error(

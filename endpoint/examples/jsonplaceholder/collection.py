@@ -1,14 +1,15 @@
 """JSONPlaceholder collection declarations."""
-from typing import Annotated, Any, List
+from typing import Annotated, Any
 
 from endpoint import Body, Namespace, OpMethod, operation
 
 
 class Collection(Namespace[dict[str, Any]]):
-    """CRUD operations shared by JSONPlaceholder collections."""
+    """Operations every collection shares, answering in dictionaries.
 
-    @operation(OpMethod.GET, "/")
-    def list(self) -> List[dict[str, Any]]: ...
+    ``list`` is absent because each collection filters by a different
+    parameter, and an override may not change a signature.
+    """
 
     @operation(OpMethod.GET, "/{item_id}")
     def retrieve(self, item_id: int) -> dict[str, Any]: ...

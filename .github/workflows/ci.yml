@@ -111,15 +111,26 @@ jobs:
 
       - name: Test endpoint
         working-directory: endpoint
-        run: pytest -q
+        run: pytest -q --cov --cov-report=term-missing --cov-fail-under=93
+
+      # The wheel is built and installed alone, so a missing file or an
+      # undeclared dependency fails here and not for a user.
+      - name: Build endpoint
+        working-directory: endpoint
+        run: |
+          python -m pip install build
+          python -m build
+          python -m venv /tmp/clean
+          /tmp/clean/bin/pip install dist/*.whl
+          cd /tmp && clean/bin/python -c "import endpoint, endpoint.testing"
 
       # Collects the agent-infrastructure self-checks under
-      # python-standards/scripts. A package's testpaths excludes .agents/,
+      # python-coding/scripts. A package's testpaths excludes .agents/,
       # so the path is named explicitly here.
       - name: Infra tests
-        run: pytest .agents/skills/python-standards/scripts -q --import-mode=importlib
+        run: pytest .agents/skills/python-coding/scripts -q --import-mode=importlib
 
-      # Wires the python-standards checkers into CI (standards-enforcement-
+      # Wires the python-coding checkers into CI (standards-enforcement-
       # automation). check_style.py, check_naming.py and lint_docs.py block --
       # all three exit 0 today, including over examples/, which ruff already
       # lints and which both checkers find 0 errors on (7 wide-line warnings
@@ -138,7 +149,7 @@ jobs:
       # under check_style.py are advisory by design.
       - name: Standards
         run: |
-          S=.agents/skills/python-standards/scripts
+          S=.agents/skills/python-coding/scripts
           python $S/check_style.py scrydex/src scrydex/tests scrydex/examples
           python $S/check_naming.py scrydex/src/scrydex
           # --root is the package, not the workspace: a docstring's path
@@ -150,3 +161,37 @@ jobs:
               --isolated pokemon lorcana mtg gundam one_piece riftbound --json \
               | python -c "import json,sys; print(len(json.load(sys.stdin)))" || true)
           [ "$IMP_COUNT" = "14" ] || { echo "check_imports.py: expected 14 pinned findings, got $IMP_COUNT" >&2; exit 1; }
+
+  # The oldest versions endpoint/pyproject.toml accepts, which no other job
+  # installs. A raised floor is changed here, there and in
+  # endpoint/docs/compatibility.md together.
+  endpoint-oldest:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Congress and one Stripe test need newer model libraries than the
+          # framework does.
+          - python-version: "3.12"
+            pins: "httpx==0.24.0 pydantic==2.4.2 msgspec==0.18.4"
+            skip: >-
+              --ignore=tests/test_congress.py
+              --deselect=tests/test_stripe.py::test_pages_continue_from_the_last_customer
+          # httpx 0.24 and 0.25 cannot be imported on 3.14.
+          - python-version: "3.14"
+            pins: "httpx==0.26.0 pydantic msgspec"
+            skip: ""
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "${{ matrix.python-version }}"
+
+      - name: Install
+        run: python -m pip install -e ./endpoint pytest ${{ matrix.pins }}
+
+      - name: Test endpoint
+        working-directory: endpoint
+        run: pytest -q ${{ matrix.skip }}

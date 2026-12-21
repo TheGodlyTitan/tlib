@@ -15,7 +15,7 @@ from congress.ratelimit import RateLimitTracker
 tracker = RateLimitTracker()
 
 async with AsyncCongress(api_key=key, on_response=tracker) as congress:
-    page = await congress.bills.search(limit=250)
+    page = await congress.bills.list(limit=250)
     for bill in page.items:
         print(bill.citation, bill.title)
 
@@ -80,7 +80,7 @@ and the model names the key:
 
 ```python
 @async_operation(OpMethod.GET, "/")
-def search(self, limit: Annotated[int, Query()] = 20) -> BillPage: ...
+def list(self, limit: Annotated[int, Query()] = 20) -> BillPage: ...
 ```
 
 **Extend the framework's exceptions.** `ApiKeyError` subclasses

@@ -16,6 +16,8 @@ if TYPE_CHECKING:
 
 __all__ = (
     "IDEMPOTENT_METHODS",
+    "RequestOptions",
+    "merge_headers",
     "OpMethod",
     "Request",
 )
@@ -29,12 +31,13 @@ class OpMethod(StrEnum):
     assumes a method implies CRUD behaviour.
     """
 
-    GET    = "GET"
-    POST   = "POST"
-    PUT    = "PUT"
-    PATCH  = "PATCH"
-    DELETE = "DELETE"
-    HEAD   = "HEAD"
+    GET     = "GET"
+    POST    = "POST"
+    PUT     = "PUT"
+    PATCH   = "PATCH"
+    DELETE  = "DELETE"
+    HEAD    = "HEAD"
+    OPTIONS = "OPTIONS"
 
 
 IDEMPOTENT_METHODS: frozenset[str] = frozenset({
@@ -42,6 +45,7 @@ IDEMPOTENT_METHODS: frozenset[str] = frozenset({
     OpMethod.PUT,
     OpMethod.DELETE,
     OpMethod.HEAD,
+    OpMethod.OPTIONS,
 })
 """Methods a retry may repeat without risking a duplicate side effect.
 
@@ -71,20 +75,46 @@ class Request:
     timeout : `float` | `None`
         Seconds to wait for this request. `None` defers to the
         transport's own configuration.
+    idempotency_key : `str` | `None`
+        The key the request carries, already among its headers. Its
+        presence makes any method safe to repeat.
+
+    Notes
+    -----
+    Headers, parameters and body are left out of the `repr`, since each
+    may hold a credential.
     """
 
     method:  str
     url:     str
-    params:  tuple[tuple[str, str], ...]   = ()
-    headers: Mapping[str, str]             = field(default_factory=dict)
-    content: bytes | None                  = None
-    files:   Mapping[str, Any] | None      = None
-    timeout: float | None                  = None
+    params:  tuple[tuple[str, str], ...] = field(default=(), repr=False)
+    headers: Mapping[str, str]           = field(
+        default_factory = dict,
+        repr            = False,
+    )
+    content: bytes | None                = field(default=None, repr=False)
+    files:   Mapping[str, Any] | None    = field(default=None, repr=False)
+    timeout: float | None                = None
+    idempotency_key: str | None          = field(default=None, repr=False)
 
     @property
     def is_idempotent(self) -> bool:
         """Return whether repeating this request is safe."""
-        return self.method in IDEMPOTENT_METHODS
+        return self.method.upper() in IDEMPOTENT_METHODS
+
+    @property
+    def is_replayable(self) -> bool:
+        """Return whether the body can be sent a second time.
+
+        False where a multipart part is an open file, which the first
+        attempt leaves read to its end.
+        """
+        parts = (self.files or {}).values()
+        return all(
+            isinstance(item, (str, bytes, dict, type(None)))
+            for part in parts
+            for item in (part if isinstance(part, tuple) else (part,))
+        )
 
     def with_headers(self, extra: Mapping[str, str]) -> Request:
         """Return a copy carrying `extra` merged over its headers.
@@ -92,8 +122,7 @@ class Request:
         Used by authentication and middleware, which add headers without
         owning the rest of the request.
         """
-        merged = {**self.headers, **extra}
-        return replace(self, headers=merged)
+        return replace(self, headers=merge_headers(self.headers, extra))
 
     def with_params(self, extra: Sequence[tuple[str, str]]) -> Request:
         """Return a copy with `extra` query pairs appended.
@@ -104,4 +133,46 @@ class Request:
         return replace(self, params=(*self.params, *extra))
 
     def __str__(self) -> str:
-        return f"{self.method} {self.url}"
+        # A followed or signed URL may carry a credential in its query.
+        address = self.url.partition("?")[0]
+        return f"{self.method} {address}"
+
+
+@dataclass(frozen=True, slots=True)
+class RequestOptions:
+    """Per-call settings an operation accepts by declaring a parameter.
+
+    An operation opts in with ``options: RequestOptions | None = None``.
+    The parameter is recognised by its annotation, whatever its name.
+
+    Attributes
+    ----------
+    timeout : `float` | `None`
+        Seconds for one attempt. `None` uses the client's.
+    deadline : `float` | `None`
+        Seconds for the whole call, retries and waits included. `None`
+        uses the client's.
+    idempotency_key : `str` | `None`
+        The key that lets the API recognise a repeated mutation. `None`
+        generates one where the client declares a header for it.
+    headers : `Mapping[str, str]`
+        Extra headers, winning over every declared one.
+    """
+
+    timeout:         float | None      = None
+    deadline:        float | None      = None
+    idempotency_key: str | None        = field(default=None, repr=False)
+    headers:         Mapping[str, str] = field(
+        default_factory = dict,
+        repr            = False,
+    )
+
+
+def merge_headers(
+    base:  Mapping[str, str],
+    extra: Mapping[str, str],
+) -> dict[str, str]:
+    """Return `extra` merged over `base`, names compared without case."""
+    replaced = {name.lower() for name in extra}
+    kept     = {k: v for k, v in base.items() if k.lower() not in replaced}
+    return {**kept, **extra}

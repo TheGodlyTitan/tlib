@@ -1,0 +1,54 @@
+"""Checks that the documentation still describes the code."""
+from __future__ import annotations
+from pathlib import Path
+import ast
+import re
+
+import pytest
+
+import endpoint
+
+
+ROOT  = Path(__file__).parents[1]
+PAGES = [
+    page for page in [
+        ROOT / "README.md",
+        *ROOT.glob("docs/**/*.md"),
+        *ROOT.glob("examples/*/*.md"),
+    ]
+    if page.exists()
+]
+
+
+@pytest.mark.parametrize("page", PAGES, ids=lambda p: str(p.relative_to(ROOT)))
+def test_links_resolve_and_imports_exist(page):
+    text = page.read_text(encoding="utf-8")
+    for target in re.findall(r"\]\(([^)#\s]+)", text):
+        if "://" not in target:
+            assert (page.parent / target).exists(), target
+
+    for block in re.findall(r"```python\n(.*?)```", text, re.DOTALL):
+        try:
+            tree = ast.parse(block)
+        except SyntaxError:
+            continue        # a fragment, such as one parameter
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom) and node.module == "endpoint":
+                for name in node.names:
+                    assert name.name in endpoint.__all__, name.name
+
+
+def test_the_reference_names_every_export():
+    text    = (ROOT / "docs/reference.md").read_text(encoding="utf-8")
+    missing = [n for n in endpoint.__all__ if f"| `{n}` |" not in text]
+    assert not missing
+
+
+def test_the_getting_started_example_runs():
+    text   = (ROOT / "docs/getting-started.md").read_text(encoding="utf-8")
+    blocks = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
+
+    scope: dict[str, object] = {}
+    client, _, _ = blocks[0].partition("with Blog()")
+    exec(client, scope)
+    exec(blocks[1], scope)

@@ -33,18 +33,23 @@ classifiers = [
 # One runtime dependency, and it is the transport. A model library is the
 # SDK's choice, so pydantic and msgspec are extras rather than requirements.
 dependencies = [
-  "httpx>=0.24.0",
+  "httpx>=0.24.0; python_version < '3.14'",
+  # Older releases need an httpcore that cannot be imported on 3.14.
+  "httpx>=0.26.0; python_version >= '3.14'",
 ]
 
 [project.optional-dependencies]
-pydantic = ["pydantic>=2.0.0"]
-msgspec  = ["msgspec>=0.18.0"]
+pydantic = ["pydantic>=2.4.2"]
+msgspec  = ["msgspec>=0.18.4"]
 dev = [
   "pytest>=8.0",
   "pytest-cov>=5.0",
   "ruff>=0.14",
   "mypy>=1.13",
-  "pydantic>=2.0.0",
+  # Higher than the extras: the examples use `type` aliases and generic
+  # structs, which older releases of these cannot read.
+  "pydantic>=2.10",
+  "msgspec>=0.22",
 ]
 
 [build-system]
@@ -53,6 +58,9 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+endpoint = ["py.typed"]
 
 [tool.ruff]
 # Matches the parent repository's configuration so one style governs both
@@ -74,7 +82,20 @@ max-doc-length = 79
 "src/endpoint/__init__.py" = ["F401"]
 
 [tool.mypy]
-files = ["src/endpoint"]
+files = [
+  "src/endpoint",
+  "examples/congress",
+  "examples/fred",
+  "examples/github",
+  "examples/httpbin",
+  "examples/jsonplaceholder",
+  "examples/minecraft",
+  "examples/nws",
+  "examples/open_meteo",
+  "examples/pokemon",
+  "examples/scrydex",
+  "examples/stripe",
+]
 python_version = "3.12"
 strict = true
 mypy_path = "src:examples"

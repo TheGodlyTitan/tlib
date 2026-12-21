@@ -1,0 +1,29 @@
+{
+  "object": "list",
+  "url": "/v1/customers",
+  "has_more": true,
+  "data": [
+    {
+      "id": "cus_example1",
+      "object": "customer",
+      "created": 1700000000,
+      "email": "ada@example.com",
+      "name": "Ada",
+      "livemode": false,
+      "metadata": {
+        "plan": "pro"
+      }
+    },
+    {
+      "id": "cus_example2",
+      "object": "customer",
+      "created": 1700000000,
+      "email": "grace@example.com",
+      "name": "Grace",
+      "livemode": false,
+      "metadata": {
+        "plan": "pro"
+      }
+    }
+  ]
+}

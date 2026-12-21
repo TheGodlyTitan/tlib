@@ -6,13 +6,18 @@ decodes on demand. It exposes the transport's own response object under
 """
 from __future__ import annotations
 from typing import TYPE_CHECKING
+from collections.abc import Mapping
 from dataclasses import dataclass, field
+from urllib.parse import urljoin
+from math import isfinite
 import json
+import re
 
 from .errors import ResponseDecodingError
+from .params import bare_media
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Iterator
     from typing import Any
 
     from .request import Request
@@ -20,12 +25,45 @@ if TYPE_CHECKING:
 
 __all__ = (
     "EMPTY_STATUSES",
+    "LINK_PATTERN",
     "Response",
+    "Headers",
+    "Result",
 )
 
 
 EMPTY_STATUSES: frozenset[int] = frozenset({204, 205, 304})
 """Statuses whose responses carry no body by definition."""
+
+LINK_PATTERN = re.compile(
+    r"<([^>]*)>[^<]*?;\s*rel=(?:\"([^\"]*)\"|([^\s;,\"]+))",
+    re.IGNORECASE,
+)
+"""Matches one ``<url>; rel=name`` entry of a ``Link`` header."""
+
+
+class Headers(Mapping[str, str]):
+    """Response headers, looked up without regard to case.
+
+    Iterating yields lowercase names.
+    """
+
+    __slots__ = ("_items",)
+
+    def __init__(self, items: Mapping[str, str]) -> None:
+        self._items = {name.lower(): value for name, value in items.items()}
+
+    def __getitem__(self, name: str) -> str:
+        return self._items[name.lower()]
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(self._items)
+
+    def __len__(self) -> int:
+        return len(self._items)
+
+    def __repr__(self) -> str:
+        return repr(self._items)
 
 
 @dataclass(frozen=True, slots=True)
@@ -35,8 +73,8 @@ class Response:
     Attributes
     ----------
     headers : `Mapping[str, str]`
-        Response headers with lowercase keys, so a lookup does not depend
-        on the casing a server chose.
+        Response headers. A lookup ignores case, and iterating yields
+        lowercase names.
     raw : `Any`
         The transport's own response object. `None` where no transport
         produced one, as in a cache hit or a constructed fixture.
@@ -51,6 +89,9 @@ class Response:
     request:     Request | None     = None
     raw:         Any                = None
     elapsed:     float | None       = None
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "headers", Headers(self.headers))
 
     @property
     def is_success(self) -> bool:
@@ -68,21 +109,70 @@ class Response:
         header = self.headers.get("content-type")
         if header is None:
             return None
-        return header.split(";")[0].strip().lower()
+        return bare_media(header)
 
-    def text(self, encoding: str = "utf-8") -> str:
+    @property
+    def charset(self) -> str | None:
+        """Return the charset ``Content-Type`` names, or `None`."""
+        header = self.headers.get("content-type", "")
+        for part in header.split(";")[1:]:
+            name, _, value = part.partition("=")
+            if name.strip().lower() == "charset":
+                return value.strip().strip('"') or None
+        return None
+
+    @property
+    def etag(self) -> str | None:
+        """Return the validator to send as ``If-None-Match``, or `None`."""
+        return self.headers.get("etag")
+
+    @property
+    def retry_after(self) -> float | None:
+        """Return the ``Retry-After`` delay in seconds, or `None`.
+
+        `None` where the header is absent, negative or not a number. A
+        date-form ``Retry-After`` is not parsed.
+        """
+        try:
+            seconds = float(self.headers.get("retry-after", ""))
+        except ValueError:
+            return None
+        return seconds if isfinite(seconds) and seconds >= 0 else None
+
+    @property
+    def links(self) -> dict[str, str]:
+        """Return the ``Link`` header's URLs, keyed by relation.
+
+        A relative URL is resolved against the request's own.
+        """
+        base  = self.request.url if self.request is not None else ""
+        found: dict[str, str] = {}
+        for match in LINK_PATTERN.finditer(self.headers.get("link", "")):
+            url, quoted, bare = match.groups()
+            for relation in (quoted or bare or "").split():
+                found.setdefault(relation, urljoin(base, url))
+        return found
+
+    def text(self, encoding: str | None = None) -> str:
         """Return the body decoded as text.
+
+        Parameters
+        ----------
+        encoding
+            The charset to read with. `None` uses the one the response
+            names, then UTF-8.
 
         Raises
         ------
         `ResponseDecodingError`
-            If the body is not valid under `encoding`.
+            If the body is not valid under that charset.
         """
+        charset = encoding or self.charset or "utf-8"
         try:
-            return self.content.decode(encoding)
-        except UnicodeDecodeError as exc:
+            return self.content.decode(charset)
+        except (UnicodeDecodeError, LookupError) as exc:
             raise ResponseDecodingError(
-                f"response body is not valid {encoding}",
+                f"response body is not valid {charset}",
             ) from exc
 
     def json(self) -> Any:
@@ -122,3 +212,16 @@ class Response:
 
     def __str__(self) -> str:
         return f"<Response {self.status_code} {len(self.content)}b>"
+
+
+@dataclass(frozen=True, slots=True)
+class Result[T]:
+    """A decoded value together with the response that carried it.
+
+    Annotate an operation ``-> Result[Page]`` where a caller needs both
+    the model and a header: a ``Link`` to the next page, an ``ETag``, a
+    rate limit.
+    """
+
+    value:    T
+    response: Response

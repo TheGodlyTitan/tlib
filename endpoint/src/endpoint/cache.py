@@ -1,23 +1,26 @@
 """Holds the response-cache contract and the two built-in stores.
 
 A cache here maps a request key to response bytes with a time to live,
-and that is its whole scope. A response cache is keyed by method, URL and
-parameters, and answers only an exact repeat. A data store holds
+and that is its whole scope. A response cache is keyed by method, URL,
+parameters and headers, credentials included, and answers only an exact
+repeat. A data store holds
 normalised rows an SDK queries, filters and sorts. Endpoint owns the
 first and never the second.
 
-Nothing in the request pipeline knows this module exists. An SDK wires a
-cache in itself, which keeps the core small and leaves an SDK free to
-cache whatever subset of its calls is worth caching.
+A client given one uses it to revalidate: a GET response carrying an
+``ETag`` is stored, and the next identical GET sends that ``ETag``. The
+stored body is used only when the API answers 304, so nothing stale is
+ever returned.
 
 Not implemented, and not planned here: ``Cache-Control`` semantics,
-``Vary`` handling, conditional requests and negative caching. An SDK
-needing RFC 9111 should reach for ``hishel`` instead.
+``Vary`` handling and negative caching. An SDK needing RFC 9111 should
+reach for ``hishel`` instead.
 """
 from __future__ import annotations
 from typing import TYPE_CHECKING, Protocol, runtime_checkable, Final
 from hashlib import sha256
 import sqlite3
+import json
 import time
 
 if TYPE_CHECKING:
@@ -41,16 +44,20 @@ DEFAULT_TTL = 300
 def request_key(request: Request) -> str:
     """Return the cache key for one request.
 
-    Built from the method, URL and query parameters, with the parameters
-    sorted so two requests differing only in parameter order share an
-    entry. Headers are excluded, so a credential never reaches a key.
+    Built from the method, URL, query parameters and headers of a signed
+    request, so two callers with different credentials never share an
+    entry. Neither the order of differently named parameters nor the
+    casing of a header name matters. The key is a digest, and holds no
+    credential in readable form.
 
-    An SDK needing a different key -- one folding in a header, or
-    ignoring a parameter -- passes its own function wherever a key is
-    taken.
+    Notes
+    -----
+    A header or signature that changes on every call gives every call a
+    key of its own, so nothing it stores is reused.
     """
-    params = "&".join(f"{k}={v}" for k, v in sorted(request.params))
-    raw    = f"{request.method}:{request.url}:{params}"
+    params  = sorted(request.params, key=lambda pair: pair[0])
+    headers = sorted((k.lower(), v) for k, v in request.headers.items())
+    raw     = json.dumps([request.method, request.url, params, headers])
     return sha256(raw.encode("utf-8")).hexdigest()
 
 

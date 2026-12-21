@@ -442,10 +442,25 @@ def test_request_key_ignores_parameter_order():
     assert request_key(first) == request_key(second)
 
 
-def test_request_key_excludes_headers():
-    plain  = Request(method="GET", url="https://x.test/")
-    authed = plain.with_headers({"Authorization": "Bearer secret"})
-    assert request_key(plain) == request_key(authed)
+def test_request_key_separates_credentials_without_showing_them():
+    plain = Request(method="GET", url="https://x.test/")
+    lower = plain.with_headers({"authorization": "Bearer ada"})
+    ada   = plain.with_headers({"Authorization": "Bearer ada"})
+    bob   = plain.with_headers({"Authorization": "Bearer bob"})
+    assert len({request_key(plain), request_key(ada), request_key(bob)}) == 3
+    assert "ada" not in request_key(ada)
+    assert request_key(lower) == request_key(ada)
+
+
+@pytest.mark.parametrize("first, second", [
+    ((("x", "1&y=2"),), (("x", "1"), ("y", "2"))),
+    ((("x", "1"), ("x", "2")), (("x", "2"), ("x", "1"))),
+])
+def test_request_key_separates_different_queries(first, second):
+    url = "https://x.test/"
+    assert request_key(Request("GET", url, first)) != request_key(
+        Request("GET", url, second),
+    )
 
 
 # ── Request And Response ─────────────────────────────────────────────────────

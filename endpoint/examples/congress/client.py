@@ -67,6 +67,7 @@ from .models import (
 __all__ = (
     "MAX_PAGE_SIZE",
     "AsyncCongress",
+    "HouseBills",
     "Amendments",
     "Congresses",
     "HOST",
@@ -269,8 +270,11 @@ class Bills(AsyncNamespace[BillPage]):
     @resource()
     def item(self) -> BillItem: ...
 
+    @resource(path="/{congress}/{bill_type}/{bill_number}/actions")
+    def actions(self) -> Actions: ...
+
     @async_operation(OpMethod.GET, "/")
-    def search(
+    def list(
         self,
         offset:         Annotated[int, Query()]        = 0,
         limit:          Annotated[int, Query()]        = 20,
@@ -312,6 +316,27 @@ class Bills(AsyncNamespace[BillPage]):
         limit:     Annotated[int, Query()]        = 20,
         sort:      Annotated[str | None, Query()] = None,
     ) -> BillPage: ...
+
+
+class HouseBills(AsyncNamespace[BillPage]):
+    """Bills of one Congress and type, both fixed by the mount.
+
+    The mount path holds ``{congress}`` and ``{bill_type}``, so an
+    operation declares only what a caller still has to say.
+    """
+
+    @resource(path="/{bill_number}/actions")
+    def actions(self) -> Actions: ...
+
+    @async_operation(OpMethod.GET, "/")
+    def list(
+        self,
+        offset: Annotated[int, Query()] = 0,
+        limit:  Annotated[int, Query()] = 20,
+    ) -> BillPage: ...
+
+    @async_operation(OpMethod.GET, "/{bill_number}")
+    def retrieve(self, bill_number: Annotated[int, Path()]) -> BillResponse: ...
 
 
 class Laws(AsyncNamespace[BillPage]):
@@ -377,7 +402,7 @@ class Amendments(AsyncNamespace[AmendmentPage]):
     def item(self) -> AmendmentItem: ...
 
     @async_operation(OpMethod.GET, "/")
-    def search(
+    def list(
         self,
         offset: Annotated[int, Query()]        = 0,
         limit:  Annotated[int, Query()]        = 20,
@@ -461,7 +486,7 @@ class Members(AsyncNamespace[MemberPage]):
     def item(self) -> MemberItem: ...
 
     @async_operation(OpMethod.GET, "/")
-    def search(
+    def list(
         self,
         offset:         Annotated[int, Query()]         = 0,
         limit:          Annotated[int, Query()]         = 20,
@@ -511,11 +536,11 @@ class Congresses(AsyncNamespace[CongressPage]):
     """The Congresses themselves, and their sessions.
 
     The API does not filter this collection at the list level, so
-    `search` takes paging parameters and nothing else.
+    `list` takes paging parameters and nothing else.
     """
 
     @async_operation(OpMethod.GET, "/")
-    def search(
+    def list(
         self,
         offset: Annotated[int, Query()] = 0,
         limit:  Annotated[int, Query()] = 20,
@@ -558,7 +583,7 @@ class AsyncCongress(AsyncClient):
     .. code-block:: python
 
         async with AsyncCongress(api_key=key) as congress:
-            page = await congress.bills.search(limit=5)
+            page = await congress.bills.list(limit=5)
             bill = await congress.bills.item.retrieve(119, BillType.HR, 1)
             acts = await congress.bills.item.bind(
                 congress    = 119,
@@ -597,6 +622,13 @@ class AsyncCongress(AsyncClient):
 
     @namespace(path="/v3/bill")
     def bills(self) -> Bills: ...
+
+    @namespace(
+        path      = "/v3/bill/{congress}/{bill_type}",
+        congress  = 119,
+        bill_type = BillType.HR,
+    )
+    def house_bills(self) -> HouseBills: ...
 
     @namespace(path="/v3/law")
     def laws(self) -> Laws: ...

@@ -1,8 +1,7 @@
 """JSONPlaceholder client and namespace mounts."""
-from endpoint import Client, namespace
+from endpoint import Client, StdlibAdapter, namespace
 
 from .posts import Posts
-from .collection import Collection as Collection
 from .comments import Comments
 from .albums import Albums
 from .photos import Photos
@@ -13,7 +12,8 @@ from .users import Users
 class JSONPlaceholder(Client):
     """Unauthenticated client for the public fake REST API."""
 
-    HOST = "https://jsonplaceholder.typicode.com"
+    HOST    = "https://jsonplaceholder.typicode.com"
+    ADAPTER = StdlibAdapter
 
     @namespace()
     def posts(self) -> Posts: ...

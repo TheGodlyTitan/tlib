@@ -16,15 +16,17 @@ class Minecraft(AsyncClient):
 ```
 """
 from __future__ import annotations
-from typing import TYPE_CHECKING, ClassVar, cast
-from dataclasses import replace
+from typing import TYPE_CHECKING, ClassVar, Self, cast
+from inspect import iscoroutinefunction
 
 from .errors import ConfigurationError
-from .adapters import DictAdapter
-from .auth import CREDENTIAL_HEADERS
-from .request import OpMethod, Request
-from .runtime import Runtime
-from .pipeline import decode_followed
+from .adapters import StdlibAdapter
+from .codecs import DEFAULT_CODECS
+from .params import JSON_MEDIA
+from .paths import PathTemplate
+from .runtime import direct_call, follow_call, Runtime
+from .pipeline import decode_result
+from .execution import run_async, run_sync
 from .transport import (
     AsyncHTTPXTransport,
     HTTPXTransport,
@@ -38,9 +40,12 @@ if TYPE_CHECKING:
     from typing import Any
 
     from .adapters import ResponseAdapter
-    from .runtime import ResponseObserver
-    from .errors import HTTPStatusError
+    from .runtime import RequestObserver, ResponseObserver
+    from .request import RequestOptions
+    from .errors import ErrorRule
     from .cache import AsyncCache, Cache
+    from .codecs import Codec
+    from .retry import RetryPolicy
     from .auth import Auth
 
 
@@ -63,18 +68,31 @@ class BaseClient:
         Query parameters added to every request this client sends.
     HEADERS : `ClassVar[Mapping[str, str]]`
         Headers added to every request this client sends.
-    ERRORS : `ClassVar[Mapping[int, type[HTTPStatusError]]]`
+    ERRORS : `ClassVar[Mapping[int, ErrorRule]]`
         Status-to-exception overrides for every operation under this
         client. An API answering an authentication failure with 403
         rather than 401 is corrected once here, instead of on every
         namespace.
+    CODECS : `ClassVar[Mapping[str, Codec]]`
+        Codecs added to the framework's own, keyed by media type.
+    MAX_REDIRECTS : `ClassVar[int]`
+        Redirects to follow. Zero, the default, raises on a 3xx.
+        Credentials are dropped at the first hop to another origin.
+    IDEMPOTENCY_HEADER : `ClassVar[str | None]`
+        The header this API reads an idempotency key from. Setting it
+        sends a generated key with every POST and PATCH that names none,
+        which makes them safe to retry.
     """
 
     HOST:         ClassVar[str | None]                    = None
     QUERY_PARAMS: ClassVar[Mapping[str, str]]             = {}
     HEADERS:      ClassVar[Mapping[str, str]]             = {}
     ADAPTER:      ClassVar[type[ResponseAdapter] | None]   = None
-    ERRORS:       ClassVar[Mapping[int, type[HTTPStatusError]]] = {}
+    ERRORS:       ClassVar[Mapping[int, ErrorRule]]        = {}
+    CODECS:       ClassVar[Mapping[str, Codec]]            = {}
+
+    MAX_REDIRECTS:      ClassVar[int]        = 0
+    IDEMPOTENCY_HEADER: ClassVar[str | None] = None
 
     def __init__(
         self,
@@ -88,6 +106,9 @@ class BaseClient:
         cache:       Cache | AsyncCache | None    = None,
         bound:       Mapping[str, object] | None  = None,
         on_response: ResponseObserver | None      = None,
+        on_request:  RequestObserver | None       = None,
+        retry:       RetryPolicy | None           = None,
+        deadline:    float | None                 = None,
     ) -> None:
         resolved = host or type(self).HOST
         if not resolved:
@@ -107,16 +128,22 @@ class BaseClient:
         self.bound: dict[str, object] = dict(bound or {})
 
         self.runtime = Runtime(
-            transport    = self.transport,
-            base_url     = self.host,
-            adapter      = adapter or self.default_adapter(),
-            auth         = auth,
-            headers      = {**type(self).HEADERS, **(headers or {})},
-            query_params = tuple(defaults.items()),
-            timeout      = timeout,
-            cache        = cache,
-            on_response  = on_response,
-            errors       = self.error_map(),
+            transport          = self.transport,
+            base_url           = self.host,
+            adapter            = adapter or self.default_adapter(),
+            auth               = auth,
+            headers            = {**type(self).HEADERS, **(headers or {})},
+            query_params       = tuple(defaults.items()),
+            timeout            = timeout,
+            cache              = self.check_cache(cache),
+            on_response        = on_response,
+            on_request         = on_request,
+            errors             = self.error_map(),
+            retry              = retry,
+            deadline           = deadline,
+            codecs             = {**DEFAULT_CODECS, **type(self).CODECS},
+            max_redirects      = type(self).MAX_REDIRECTS,
+            idempotency_header = type(self).IDEMPOTENCY_HEADER,
         )
 
     # ── Subclass Hooks ───────────────────────────────────────────────────────
@@ -126,21 +153,21 @@ class BaseClient:
 
         Instantiates `ADAPTER` where a subclass declares one, so an SDK
         names its model library once on the class rather than at every
-        call site. Falls back to `DictAdapter`, which returns parsed
-        JSON and depends on nothing.
+        call site. Falls back to `StdlibAdapter`, which builds what the
+        standard library can and depends on nothing.
         """
         declared = type(self).ADAPTER
         if declared is not None:
             return declared()
-        return DictAdapter()
+        return StdlibAdapter()
 
-    def error_map(self) -> dict[int, type[HTTPStatusError]]:
+    def error_map(self) -> dict[int, ErrorRule]:
         """Return this client's status overrides, merged down the MRO.
 
         A subclass's `ERRORS` wins over the class it inherited from, so
         one client may extend another's map rather than replacing it.
         """
-        merged: dict[int, type[HTTPStatusError]] = {}
+        merged: dict[int, ErrorRule] = {}
         for klass in reversed(type(self).__mro__):
             declared = klass.__dict__.get("ERRORS")
             if declared:
@@ -161,6 +188,13 @@ class BaseClient:
         """
         raise NotImplementedError
 
+    def check_cache(
+        self,
+        cache: Cache | AsyncCache | None,
+    ) -> Cache | AsyncCache | None:
+        """Return `cache` if this client's execution mode can use it."""
+        return cache
+
     # ── Runtime ──────────────────────────────────────────────────────────────
 
     def require_runtime(self) -> Runtime:
@@ -179,37 +213,13 @@ class BaseClient:
             )
         return self.runtime
 
-    def follow_request(self, url: str) -> Request:
-        """Return the GET request for one URL an API supplied.
-
-        Built for a URL read out of a response body -- a pagination
-        link, a next-page cursor -- rather than from a declaration. The
-        URL is sent as given: its query is neither reordered nor
-        re-encoded, so a signed or filtered link survives intact.
-
-        Credentials are attached only when the URL is on the client's own
-        origin. A link pointing elsewhere is still followed, with every
-        header in `CREDENTIAL_HEADERS` removed, because a response body
-        is data and may name any host it likes.
-        """
+    def url_for(self, path: str, values: Mapping[str, object]) -> str:
+        """Return the absolute URL of one path, or of a URL as given."""
         runtime = self.require_runtime()
-        request = Request(
-            method  = OpMethod.GET,
-            url     = url,
-            headers = dict(runtime.headers),
-            timeout = runtime.timeout,
-        )
-
-        if not runtime.is_own_origin(url):
-            kept = {
-                name: value for name, value in request.headers.items()
-                if name.lower() not in CREDENTIAL_HEADERS
-            }
-            return replace(request, headers=kept)
-
-        if runtime.auth is not None:
-            request = runtime.auth.apply(request)
-        return request
+        if path.startswith(("http://", "https://")):
+            return path
+        full = PathTemplate.parse(path)
+        return runtime.url_for(full.render({**self.bound, **values}))
 
     def __repr__(self) -> str:
         state = "closed" if self.closed else "open"
@@ -238,6 +248,24 @@ class Client(BaseClient):
         """Return `transport` if its `send` does not need awaiting."""
         return require_sync(transport)
 
+    def check_cache(
+        self,
+        cache: Cache | AsyncCache | None,
+    ) -> Cache | AsyncCache | None:
+        """Return `cache` if its `get` does not need awaiting.
+
+        Raises
+        ------
+        `ConfigurationError`
+            If it does, since nothing here can await it.
+        """
+        if cache is not None and iscoroutinefunction(cache.get):
+            raise ConfigurationError(
+                f"{type(cache).__name__}.get() is a coroutine function; a "
+                f"blocking client needs a cache satisfying Cache",
+            )
+        return cache
+
     def close(self) -> None:
         """Close the transport and mark this client unusable.
 
@@ -248,11 +276,61 @@ class Client(BaseClient):
         self.closed = True
         self.transport.close()
 
+    def request[T](
+        self,
+        method:      str,
+        path:        str,
+        response:    type[T],
+        path_params: Mapping[str, object] | None = None,
+        params:      Mapping[str, object] | None = None,
+        headers:     Mapping[str, str] | None    = None,
+        body:        object                      = None,
+        media_type:  str                         = JSON_MEDIA,
+        options:     RequestOptions | None       = None,
+    ) -> T:
+        """Send one request no operation declares.
+
+        For a call decided at run time, an endpoint not yet declared, or
+        a presigned URL. It gets the same retries, error map and codecs
+        a declared operation does.
+
+        Parameters
+        ----------
+        path
+            Relative to the host, with ``{placeholders}``, or a complete
+            URL. One on another origin is sent without credentials.
+        response
+            What to decode the body into, as a return annotation would
+            name it.
+        path_params
+            Values for the placeholders in `path`.
+        params
+            Query parameters. A `None` value is omitted.
+        media_type
+            The body's ``Content-Type``.
+
+        Examples
+        --------
+        .. code-block:: python
+
+            api.request("GET", "/items/{id}", Item, {"id": 1})
+        """
+        runtime = self.require_runtime()
+        url     = self.url_for(path, path_params or {})
+        call    = direct_call(
+            runtime, method, url, response, params, headers, body, media_type,
+            options, True,
+        )
+        reply  = run_sync(runtime, call)
+        errors = runtime.errors
+        return cast("T", decode_result(runtime, reply, response, errors))
+
     def follow[T](self, url: str, response: type[T]) -> T:
         """Return one URL an API supplied, decoded into `response`.
 
-        The companion to `follow_request`, which documents how the URL
-        is sent and when credentials are attached.
+        Built for a pagination link or a next-page cursor. The URL is
+        sent as given, its query neither reordered nor added to, and
+        credentials go with it only on the client's own origin.
 
         Parameters
         ----------
@@ -268,12 +346,13 @@ class Client(BaseClient):
             while page.pagination.next:
                 page = congress.follow(page.pagination.next, BillPage)
         """
-        runtime  = self.require_runtime()
-        request  = self.follow_request(url)
-        received = self.transport.send(request)
-        return cast("T", decode_followed(runtime, received, response))
+        runtime = self.require_runtime()
+        call    = follow_call(runtime, url, response)
+        reply   = run_sync(runtime, call)
+        errors  = runtime.errors
+        return cast("T", decode_result(runtime, reply, response, errors))
 
-    def __enter__(self) -> Client:
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(
@@ -318,11 +397,61 @@ class AsyncClient(BaseClient):
         self.closed = True
         await self.transport.close()
 
+    async def request[T](
+        self,
+        method:      str,
+        path:        str,
+        response:    type[T],
+        path_params: Mapping[str, object] | None = None,
+        params:      Mapping[str, object] | None = None,
+        headers:     Mapping[str, str] | None    = None,
+        body:        object                      = None,
+        media_type:  str                         = JSON_MEDIA,
+        options:     RequestOptions | None       = None,
+    ) -> T:
+        """Send one request no operation declares.
+
+        For a call decided at run time, an endpoint not yet declared, or
+        a presigned URL. It gets the same retries, error map and codecs
+        a declared operation does.
+
+        Parameters
+        ----------
+        path
+            Relative to the host, with ``{placeholders}``, or a complete
+            URL. One on another origin is sent without credentials.
+        response
+            What to decode the body into, as a return annotation would
+            name it.
+        path_params
+            Values for the placeholders in `path`.
+        params
+            Query parameters. A `None` value is omitted.
+        media_type
+            The body's ``Content-Type``.
+
+        Examples
+        --------
+        .. code-block:: python
+
+            await api.request("GET", "/items/{id}", Item, {"id": 1})
+        """
+        runtime = self.require_runtime()
+        url     = self.url_for(path, path_params or {})
+        call    = direct_call(
+            runtime, method, url, response, params, headers, body, media_type,
+            options, True,
+        )
+        reply  = await run_async(runtime, call)
+        errors = runtime.errors
+        return cast("T", decode_result(runtime, reply, response, errors))
+
     async def follow[T](self, url: str, response: type[T]) -> T:
         """Return one URL an API supplied, decoded into `response`.
 
-        The companion to `follow_request`, which documents how the URL
-        is sent and when credentials are attached.
+        Built for a pagination link or a next-page cursor. The URL is
+        sent as given, its query neither reordered nor added to, and
+        credentials go with it only on the client's own origin.
 
         Parameters
         ----------
@@ -338,12 +467,13 @@ class AsyncClient(BaseClient):
             while page.pagination.next:
                 page = await congress.follow(page.pagination.next, BillPage)
         """
-        runtime  = self.require_runtime()
-        request  = self.follow_request(url)
-        received = await self.transport.send(request)
-        return cast("T", decode_followed(runtime, received, response))
+        runtime = self.require_runtime()
+        call    = follow_call(runtime, url, response)
+        reply   = await run_async(runtime, call)
+        errors  = runtime.errors
+        return cast("T", decode_result(runtime, reply, response, errors))
 
-    async def __aenter__(self) -> AsyncClient:
+    async def __aenter__(self) -> Self:
         return self
 
     async def __aexit__(

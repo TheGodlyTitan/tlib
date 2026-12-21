@@ -6,16 +6,15 @@ that link beats rebuilding the request with a bumped offset: the link
 already carries whatever the original call filtered on, so nothing can
 drift between pages.
 
-Endpoint supplies the two pieces this needs -- `AsyncClient.follow` sends
-a URL an API supplied, and does not attach credentials to one that points
-off the client's own origin -- and leaves the strategy here, because
-every API paginates differently. ``ISSUES.md`` issue 10 records why that
-boundary sits where it does.
+Endpoint supplies both halves: `AsyncClient.follow` sends a URL an API
+supplied, without credentials where it points off the client's own
+origin, and `paginate_async` walks. What is left here is this API's one
+decision, where the next link lives.
 """
 from __future__ import annotations
 from typing import TYPE_CHECKING
 
-from endpoint import PaginationError
+from endpoint import paginate_async
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator
@@ -40,7 +39,7 @@ would otherwise spend the hourly allowance in one loop.
 """
 
 
-async def walk_pages[PageT: Page[Any]](
+def walk_pages[PageT: Page[Any]](
     client: AsyncCongress,
     first:  PageT,
     model:  type[PageT],
@@ -70,36 +69,24 @@ async def walk_pages[PageT: Page[Any]](
     Raises
     ------
     `PaginationError`
-        If the API supplies more than `limit` pages, which means a
-        traversal that would not terminate on its own.
+        If the API supplies more than `limit` pages, or a next link it
+        already supplied.
 
     Examples
     --------
     .. code-block:: python
 
-        first = await congress.bills.search(limit=250)
+        first = await congress.bills.list(limit=250)
         async for page in walk_pages(congress, first, BillPage):
             for bill in page.items:
                 print(bill.citation)
     """
-    page = first
-    seen = 0
-
-    while True:
-        yield page
-        seen += 1
-
-        following = page.pagination.next
-        if following is None:
-            return
-
-        if seen >= limit:
-            raise PaginationError(
-                f"stopped after {seen} page(s): the API is still supplying "
-                f"a next link, which would spend the hourly allowance",
-            )
-
-        page = await client.follow(following, model)
+    return paginate_async(
+        first = first,
+        token = lambda page: page.pagination.next,
+        fetch = lambda url: client.follow(url, model),
+        limit = limit,
+    )
 
 
 async def collect[ItemT](

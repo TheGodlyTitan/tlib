@@ -62,19 +62,28 @@ from .errors import (
     ConflictError,
     NotFoundError,
     RequestError,
+    ErrorRule,
 )
 from .params  import QueryStyle, Location, Header, Query, Param, Path, Body
-from .request import OpMethod, Request
+from .request import RequestOptions, OpMethod, Request
 from .cache   import MemoryCache, SQLiteCache, AsyncCache, Cache
 from .auth    import ApiKeyAuth, BearerAuth, BasicAuth, NoAuth, Auth
 from .paths   import PathTemplate
-from .runtime import Runtime
+from .runtime import ResponseObserver, RequestObserver, Runtime
 from .client  import AsyncClient, Client
-from .response   import Response
+from .response   import Response, Result
+from .streaming  import AsyncStream, Stream
+from .retry      import RetryBudget, RetryPolicy
+from .ratelimit  import RateLimitTracker, integer_header, RateLimit
+from .pagination import paginate_async, paginate
+from .codecs     import FORM_MEDIA, FormCodec, CSVCodec, XMLCodec, Codec
 from .adapters   import (
     ResponseAdapter,
+    AdapterRegistry,
     PydanticAdapter,
     MsgspecAdapter,
+    ModelConverter,
+    StdlibAdapter,
     DictAdapter,
 )
 from .transport  import (
@@ -85,6 +94,7 @@ from .transport  import (
 )
 from .components import AsyncNamespace, AsyncResource, Namespace, Resource
 from .operations import (
+    AsyncDeclarator,
     AsyncOperation,
     async_operation,
     namespace,
@@ -111,6 +121,7 @@ __all__ = (
     "namespace",
     "operation",
     "resource",
+    "AsyncDeclarator",
     "AsyncOperation",
     "OpMethod",
     "Operation",
@@ -127,9 +138,28 @@ __all__ = (
 
     # Messages
     "PathTemplate",
+    "RequestOptions",
     "Response",
     "Request",
     "Runtime",
+    "Result",
+
+    # Streaming
+    "AsyncStream",
+    "Stream",
+
+    # Execution
+    "ResponseObserver",
+    "RequestObserver",
+    "RateLimitTracker",
+    "integer_header",
+    "RetryBudget",
+    "RetryPolicy",
+    "RateLimit",
+
+    # Pagination
+    "paginate_async",
+    "paginate",
 
     # Transports
     "AsyncHTTPXTransport",
@@ -139,9 +169,19 @@ __all__ = (
 
     # Adapters
     "ResponseAdapter",
+    "AdapterRegistry",
     "PydanticAdapter",
     "MsgspecAdapter",
+    "ModelConverter",
+    "StdlibAdapter",
     "DictAdapter",
+
+    # Codecs
+    "FORM_MEDIA",
+    "FormCodec",
+    "CSVCodec",
+    "XMLCodec",
+    "Codec",
 
     # Authentication
     "ApiKeyAuth",
@@ -180,6 +220,7 @@ __all__ = (
     "ConflictError",
     "NotFoundError",
     "RequestError",
+    "ErrorRule",
 )
 
 __version__ = "0.1.0"

@@ -1,0 +1,6 @@
+{
+  "error": {
+    "message": "Keys for idempotent requests can only be used with the same parameters they were first used with.",
+    "type": "idempotency_error"
+  }
+}

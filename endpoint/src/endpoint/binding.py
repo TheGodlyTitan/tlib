@@ -23,9 +23,10 @@ from inspect import Parameter, signature
 
 from .errors import DefinitionError, RequestValidationError
 from .params import Location, Query, Param, Path, Body
+from .request import RequestOptions
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping, Sequence
+    from collections.abc import Callable, Container, Mapping, Sequence
     from typing import Any
 
     from .paths import PathTemplate
@@ -38,6 +39,7 @@ __all__ = (
     "BindingPlan",
     "ArgumentSpec",
     "annotated_marker",
+    "names_options",
     "resolve_marker",
     "plan_binding",
     "type_hints",
@@ -98,6 +100,9 @@ class BindingPlan:
     positional : `tuple[str, ...]`
         Parameter names in declaration order, so positional arguments at
         a call site map to the right names.
+    options : `str` | `None`
+        The parameter taking a `RequestOptions`, which configures the
+        call and is not sent. `None` where the operation declares none.
     """
 
     positional: tuple[str, ...]
@@ -105,6 +110,7 @@ class BindingPlan:
     query:      tuple[ArgumentSpec, ...]
     headers:    tuple[ArgumentSpec, ...]
     body:       ArgumentSpec | None
+    options:    str | None = None
 
     @property
     def specs(self) -> tuple[ArgumentSpec, ...]:
@@ -118,12 +124,19 @@ class BindingPlan:
         self,
         args:   Sequence[object],
         kwargs: Mapping[str, object],
+        bound:  Container[str] = (),
     ) -> dict[str, object]:
         """Return one call's arguments as a name-to-value mapping.
 
         Positional arguments are matched to `positional` in order, then
         keyword arguments are merged over them. Declared defaults fill
         anything the caller omitted.
+
+        Parameters
+        ----------
+        bound
+            Path parameters the component already holds. One the caller
+            omits is left out of the result, so the bound value stands.
 
         Raises
         ------
@@ -157,6 +170,8 @@ class BindingPlan:
         missing: list[str] = []
         for spec in self.specs:
             if spec.name in values:
+                continue
+            if spec.location is Location.PATH and spec.wire in bound:
                 continue
             if spec.is_required:
                 missing.append(spec.name)
@@ -197,7 +212,9 @@ def plan_binding(
     parameters = signature(fn).parameters
     hints      = type_hints(fn)
 
-    specs: list[ArgumentSpec] = []
+    specs:      list[ArgumentSpec] = []
+    positional: list[str]          = []
+    options:    str | None         = None
     for name, parameter in parameters.items():
         if name in BOUND_PARAM_NAMES:
             continue
@@ -207,6 +224,16 @@ def plan_binding(
                 f"operation {fn.__qualname__!r} declares {name!r}; an "
                 f"operation's arguments must each be named",
             )
+
+        positional.append(name)
+        if names_options(hints.get(name)):
+            if parameter.default is Parameter.empty:
+                raise DefinitionError(
+                    f"operation {fn.__qualname__!r} requires {name!r}; "
+                    f"request options must default to None",
+                )
+            options = name
+            continue
 
         marker = resolve_marker(
             name       = name,
@@ -230,11 +257,12 @@ def plan_binding(
         )
 
     return BindingPlan(
-        positional = tuple(spec.name for spec in specs),
+        positional = tuple(positional),
         path       = tuple(s for s in specs if s.location is Location.PATH),
         query      = tuple(s for s in specs if s.location is Location.QUERY),
         headers    = tuple(s for s in specs if s.location is Location.HEADER),
         body       = bodies[0] if bodies else None,
+        options    = options,
     )
 
 
@@ -276,6 +304,13 @@ def resolve_marker(
         return Body()
 
     return Query()
+
+
+def names_options(annotation: Any) -> bool:
+    """Return whether an annotation is `RequestOptions`, or allows one."""
+    return annotation is RequestOptions or (
+        RequestOptions in get_args(annotation)
+    )
 
 
 def annotated_marker(annotation: Any) -> Param | None:

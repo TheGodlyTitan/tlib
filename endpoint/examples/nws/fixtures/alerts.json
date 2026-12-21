@@ -1,0 +1,29 @@
+{
+  "@context": [
+    "https://geojson.org/geojson-ld/geojson-context.jsonld"
+  ],
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.7f6bb5195efe4a278b6e3f904cb37d305ab50eb0.002.1",
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "id": "urn:oid:2.49.0.1.840.0.7f6bb5195efe4a278b6e3f904cb37d305ab50eb0.002.1",
+        "areaDesc": "Eddy County Plains; Northern Lea County; Central Lea County; Southern Lea County; Eastern Culberson County; Reeves County Plains; Chinati Mountains; Marfa Plateau; Davis Mountains; Davis Mountains Foothills; Chisos Basin; Presidio Valley",
+        "sent": "2026-12-21T12:30:00-07:00",
+        "effective": "2026-12-21T12:30:00-07:00",
+        "onset": "2026-12-22T11:00:00-07:00",
+        "expires": "2026-12-23T00:00:00-07:00",
+        "status": "Actual",
+        "severity": "Severe",
+        "certainty": "Likely",
+        "urgency": "Expected",
+        "event": "High Wind Warning",
+        "headline": "High Wind Warning issued December 21 at 12:30PM MST until December 23 at 12:00AM MST by NWS Midland/Odessa TX"
+      }
+    }
+  ],
+  "title": "Current watches, warnings, and advisories for Texas",
+  "updated": "2026-12-21T22:01:23+00:00"
+}

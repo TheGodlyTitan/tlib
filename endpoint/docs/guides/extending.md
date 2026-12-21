@@ -1,0 +1,46 @@
+# Extending Endpoint
+
+Each extension point is a small protocol. Match the methods; there is
+nothing to register or inherit.
+
+| To add | Implement | Pass it as |
+|---|---|---|
+| A transport | `send(request) -> Response`, `close()`; optionally `stream(request)` | `transport=` |
+| A model library | `decode(content, target)`, `encode(value)`; `convert(value, target)` for non-JSON | `ADAPTER` |
+| A wire format | `decode(content, charset)`, `encode(value)` | `CODECS` |
+| Credentials | `apply(request) -> Request` | `auth=` |
+| A cache | `get`, `set`, `delete`, `clear` | `cache=` |
+| A retry rule | Subclass `RetryPolicy` | `retry=` |
+| A hook | A function of a `Request` or a `Response` | `on_request=`, `on_response=` |
+
+## What each must uphold
+
+**Transport.** Make one exchange: no retries, no redirects. Raise
+`EndpointTimeoutError` or `TransportError` and keep the original as
+`__cause__`. In async mode `send` is a
+coroutine function. A `Stream` passes its closer and must release the
+connection when that runs.
+
+**Adapter.** Raise `ResponseDecodingError` for bytes that do not parse and
+`ResponseValidationError` for values that do not fit. Never read headers.
+`encode` returns `bytes` unchanged.
+
+**Codec.** Return dictionaries, lists and scalars. Never build a model.
+
+**Auth.** Return a new request; `Request` is frozen. Do no I/O. With a
+cache, `apply` also runs once to find the entry, and nothing is sent then.
+
+**Hooks.** They run synchronously in both modes. `on_request` may raise to
+refuse a call before it costs anything.
+
+## Generating the blocking tree
+
+Write the awaited declarations, then:
+
+```bash
+python -m endpoint.twin aio.py client.py
+python -m endpoint.twin --check aio.py client.py
+```
+
+The second form exits 1 when the twin is out of date, for CI. `github` and
+`httpbin` are both built this way.

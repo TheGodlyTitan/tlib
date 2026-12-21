@@ -13,19 +13,21 @@ Declaration (one set of rules, mode-free)
         └── AsyncClient ──> AsyncTransport ──> httpx.AsyncClient
 ```
 
-Roughly ninety percent of the framework is mode-free and written once:
-`paths.py`, `params.py`, `binding.py`, `pipeline.py`, `request.py`,
-`response.py`, `errors.py`, `auth.py`, `adapters.py`. Only three things
-differ between modes:
+Everything else is mode-free and written once, retries, redirects,
+deadlines and caching included: `execution.py` holds them in a generator
+that yields each step, and a driver per mode runs the steps. Only these
+differ:
 
 | Module | What differs |
 |---|---|
 | `client.py` | `Client` vs `AsyncClient` -- one `close()` awaits |
 | `transport.py` | Two protocols and two HTTPX implementations |
 | `operations.py` | `Operation` returns `T`; `AsyncOperation` returns a coroutine |
+| `execution.py` | `run_sync` calls each step; `run_async` also awaits it |
+| `streaming.py`, `pagination.py` | An iterator, and an async iterator |
 
-`build_request` and `process_response` neither block nor await, which is
-what lets both operation descriptors share them.
+`plan_call` and `process_response` neither block nor await, which is what
+lets both operation descriptors share them.
 
 ## Why declarations are written per mode
 
@@ -47,7 +49,8 @@ What was tried, and what each produced:
 | An awaitable-and-callable `Protocol` return | Types one mode correctly and the other wrongly |
 | Two decorators, two component bases | Both checkers reveal the exact type in both modes |
 
-The third is what ships. `typecheck.py` holds the assertions, and both
+The third is what ships. An awaited declaration may be written `def` or
+`async def`; both type as a coroutine of the declared result. `typecheck.py` holds the assertions, and both
 checkers agree on every one.
 
 ## What the mode split costs an SDK
@@ -80,22 +83,14 @@ Anthropic clients -- emit two complete parallel trees, because duplication
 costs nothing when a generator writes it. Endpoint is hand-written, so the
 same trick needs a small generator of its own.
 
-`httpcore`, `elastic-transport` and `urllib3` solve it with `unasync`: the
-async source is the one a human maintains, and a build step strips `async`
-and `await` to produce the sync twin. The same transformation applied to
-Endpoint declarations is three substitutions:
+`python -m endpoint.twin aio.py client.py` writes it. The awaited module
+is the one a human maintains; the generator drops `async` and `await` and
+the `Async` prefix, helper methods included. `--check` exits 1 when the
+twin is out of date. `httpcore` and `elastic-transport` do the same with
+`unasync`.
 
-| Async | Sync |
-|---|---|
-| `AsyncNamespace` | `Namespace` |
-| `AsyncResource` | `Resource` |
-| `@async_operation` | `@operation` |
-
-No statement rewriting is needed, because a declaration body is `...`.
-
-**Not implemented.** See `ISSUES.md` issue 1. Until it exists, an SDK
-needing both modes writes both trees, and an SDK needing one writes one.
-Most need one.
+The `github` and `httpbin` examples are built this way. An SDK needing one
+mode writes one tree, which is most of them.
 
 ## Mode mismatches are caught early
 

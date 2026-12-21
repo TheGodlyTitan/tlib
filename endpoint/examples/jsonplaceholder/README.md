@@ -1,26 +1,25 @@
-﻿# JSONPlaceholder
+# JSONPlaceholder
 
 A blocking client for [JSONPlaceholder](https://jsonplaceholder.typicode.com/),
 which needs no API key. Writes are simulated by the service and do not persist.
 
 ```python
-from jsonplaceholder import JSONPlaceholder
+from jsonplaceholder import CreatePost, JSONPlaceholder, Post, UpdatePost
 
 with JSONPlaceholder() as api:
-    post = api.posts.retrieve(1)
-    comments = api.posts.comments(1)
-    photos = api.albums.photos(1)
-    todos = api.todos.list(user_id=1, completed=False)
-    albums = api.users.albums(1)
-    created = api.posts.create({"title": "Example", "body": "Hello", "userId": 1})
+    post    = api.posts.retrieve(1)                       # Post
+    created = api.posts.create(CreatePost("Example", "Hello", user_id=1))
+    api.posts.update(1, UpdatePost(title="Only the title is sent"))
+    todos   = api.todos.list(user_id=1, completed=False)  # dictionaries
+
+    # An endpoint nothing declares:
+    first = api.request("GET", "/posts", list[Post], params={"_limit": 1})
 ```
 
-The `posts`, `comments`, `albums`, `photos`, `todos`, and `users`
-namespaces each provide `list`, `retrieve`, `create`, `update`, `patch`,
-and `delete`. Relationship filters are available on posts, comments,
-albums, photos, and todos; todos can also be filtered by completion.
-Nested reads are available through `posts.comments`, `albums.photos`,
-and `users.posts`, `users.albums`, and `users.todos`.
+`posts` answers in standard-library dataclasses. The other namespaces
+share one `Collection` base and answer in dictionaries. All of them
+provide `list`, `retrieve`, `create`, `update` and `delete`; see
+`collection.py` and `posts.py` for the exact set.
 
 To run a short live demonstration from `endpoint/` in PowerShell:
 
@@ -29,6 +28,4 @@ $env:PYTHONPATH = "src;examples"
 python -m jsonplaceholder
 ```
 
-Run its deterministic tests with `pytest tests/test_jsonplaceholder.py` from
-`endpoint/`. Responses are decoded into dictionaries and lists by the default
-adapter.
+Its deterministic tests are `tests/test_jsonplaceholder.py`.

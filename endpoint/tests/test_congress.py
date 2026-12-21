@@ -8,7 +8,12 @@ import asyncio
 
 import pytest
 
-from endpoint import AuthenticationError, PaginationError, NotFoundError
+from endpoint import (
+    AuthenticationError,
+    DefinitionError,
+    PaginationError,
+    NotFoundError,
+)
 from endpoint.testing import AsyncMockTransport, Route
 
 from congress import fixtures as fx
@@ -99,10 +104,10 @@ def bill_item(client):
 # ── Documented Routes ───────────────────────────────────────────────────────
 
 @pytest.mark.parametrize("call, expected", [
-    ("bills.search",            f"{V3}/bill"),
-    ("amendments.search",       f"{V3}/amendment"),
-    ("members.search",          f"{V3}/member"),
-    ("congresses.search",       f"{V3}/congress"),
+    ("bills.list",            f"{V3}/bill"),
+    ("amendments.list",       f"{V3}/amendment"),
+    ("members.list",          f"{V3}/member"),
+    ("congresses.list",       f"{V3}/congress"),
 ])
 def test_list_routes_resolve(client, transport, call, expected):
     space, method = call.split(".")
@@ -219,7 +224,7 @@ def test_actions_mount_under_both_bills_and_amendments(client, transport):
 
 def test_format_json_is_sent_on_every_request(client, transport):
     async def go():
-        return await client.bills.search()
+        return await client.bills.list()
 
     run(go())
     assert transport.last.query_map["format"] == ["json"]
@@ -227,7 +232,7 @@ def test_format_json_is_sent_on_every_request(client, transport):
 
 def test_paging_parameters_are_sent(client, transport):
     async def go():
-        return await client.bills.search(offset=40, limit=MAX_PAGE_SIZE)
+        return await client.bills.list(offset=40, limit=MAX_PAGE_SIZE)
 
     run(go())
     assert transport.last.query_map["offset"] == ["40"]
@@ -236,7 +241,7 @@ def test_paging_parameters_are_sent(client, transport):
 
 def test_a_sort_value_containing_a_space_survives(client, transport):
     async def go():
-        return await client.bills.search(sort=str(Sort.newest()))
+        return await client.bills.list(sort=str(Sort.newest()))
 
     run(go())
     assert transport.last.query_map["sort"] == ["updateDate desc"]
@@ -244,7 +249,7 @@ def test_a_sort_value_containing_a_space_survives(client, transport):
 
 def test_aliased_parameters_use_their_wire_names(client, transport):
     async def go():
-        return await client.bills.search(
+        return await client.bills.list(
             from_date_time = "2026-01-01T00:00:00Z",
             to_date_time   = "2026-12-01T00:00:00Z",
         )
@@ -258,7 +263,7 @@ def test_aliased_parameters_use_their_wire_names(client, transport):
 
 def test_a_boolean_filter_renders_lowercase(client, transport):
     async def go():
-        return await client.members.search(current_member=True)
+        return await client.members.list(current_member=True)
 
     run(go())
     assert transport.last.query_map["currentMember"] == ["true"]
@@ -266,7 +271,7 @@ def test_a_boolean_filter_renders_lowercase(client, transport):
 
 def test_an_omitted_filter_is_not_sent(client, transport):
     async def go():
-        return await client.members.search()
+        return await client.members.list()
 
     run(go())
     assert "currentMember" not in transport.last.query_map
@@ -276,7 +281,7 @@ def test_an_omitted_filter_is_not_sent(client, transport):
 
 def test_a_list_envelope_decodes_with_its_plural_key(client):
     async def go():
-        return await client.bills.search()
+        return await client.bills.list()
 
     page = run(go())
     assert page.pagination.count == 3
@@ -286,7 +291,7 @@ def test_a_list_envelope_decodes_with_its_plural_key(client):
 
 def test_the_request_echo_is_decoded(client):
     async def go():
-        return await client.bills.search()
+        return await client.bills.list()
 
     page = run(go())
     assert page.request is not None
@@ -295,7 +300,7 @@ def test_the_request_echo_is_decoded(client):
 
 def test_camel_case_fields_arrive_under_snake_case_names(client):
     async def go():
-        return await client.bills.search()
+        return await client.bills.list()
 
     bill = run(go()).items[0]
     assert bill.origin_chamber             == "House"
@@ -305,7 +310,7 @@ def test_camel_case_fields_arrive_under_snake_case_names(client):
 
 def test_an_uppercase_bill_type_coerces_to_the_enum(client):
     async def go():
-        return await client.bills.search()
+        return await client.bills.list()
 
     bill = run(go()).items[0]
     assert bill.type is BillType.HR
@@ -346,7 +351,7 @@ def test_cosponsors_carry_their_extra_withdrawn_count(client):
 def test_member_terms_read_from_either_shape(client):
     """A list nests terms under ``item``; a detail returns a flat list."""
     async def go():
-        listed   = await client.members.search()
+        listed   = await client.members.list()
         detailed = await client.members.item.retrieve("S001176")
         return listed.items[0], detailed.member
 
@@ -384,7 +389,7 @@ def test_sessions_decode_on_a_congress(client):
 
 def test_the_key_is_sent_as_a_header(client, transport):
     async def go():
-        return await client.bills.search()
+        return await client.bills.list()
 
     run(go())
     assert transport.last.headers["X-Api-Key"] == "test-key"
@@ -405,7 +410,7 @@ def test_a_403_is_an_authentication_failure_not_a_forbidden_one(transport):
     client = AsyncCongress(api_key="wrong", transport=transport)
 
     async def go():
-        return await client.bills.search()
+        return await client.bills.list()
 
     with pytest.raises(ApiKeyError) as caught:
         run(go())
@@ -422,7 +427,7 @@ def test_a_missing_key_is_told_apart_by_its_code(transport):
     client = AsyncCongress(api_key="x", transport=transport)
 
     async def go():
-        return await client.bills.search()
+        return await client.bills.list()
 
     with pytest.raises(ApiKeyError) as caught:
         run(go())
@@ -455,7 +460,7 @@ def test_a_rate_limit_error_reports_no_retry_after(transport):
     client = AsyncCongress(api_key="k", transport=transport)
 
     async def go():
-        return await client.bills.search()
+        return await client.bills.list()
 
     with pytest.raises(RateLimitedError) as caught:
         run(go())
@@ -499,7 +504,7 @@ def test_the_observer_reads_the_allowance_headers(transport):
     )
 
     async def go():
-        return await client.bills.search()
+        return await client.bills.list()
 
     run(go())
     assert tracker.responses          == 1
@@ -530,7 +535,7 @@ def test_the_observer_sees_a_rejected_response_too(transport):
     )
 
     async def go():
-        return await client.bills.search()
+        return await client.bills.list()
 
     with pytest.raises(RateLimitedError):
         run(go())
@@ -568,8 +573,8 @@ def test_the_tracker_keeps_the_last_known_reading(transport):
     )
 
     async def go():
-        await client.bills.search()
-        return await client.bills.search()
+        await client.bills.list()
+        return await client.bills.list()
 
     run(go())
     assert tracker.responses == 2
@@ -580,7 +585,7 @@ def test_the_tracker_keeps_the_last_known_reading(transport):
 
 def test_the_next_link_is_a_full_url(client):
     async def go():
-        return await client.bills.search()
+        return await client.bills.list()
 
     page = run(go())
     assert page.has_more is True
@@ -640,7 +645,7 @@ def test_walking_pages_stops_when_the_next_link_does(transport):
     client = AsyncCongress(api_key="k", transport=transport)
 
     async def go():
-        first = await client.bills.search(limit=1)
+        first = await client.bills.list(limit=1)
         # The next link points back at /v3/bill, which now answers with
         # the final page, so the walk terminates after two.
         transport.add(Route.json("GET", f"{V3}/bill", fx.BILL_PAGE_2))
@@ -656,7 +661,7 @@ def test_collect_flattens_every_page(transport):
     client = AsyncCongress(api_key="k", transport=transport)
 
     async def go():
-        first = await client.bills.search(limit=1)
+        first = await client.bills.list(limit=1)
         transport.add(Route.json("GET", f"{V3}/bill", fx.BILL_PAGE_2))
         return await collect(client, first, BillPage)
 
@@ -670,12 +675,12 @@ def test_a_runaway_traversal_is_stopped(transport):
     client = AsyncCongress(api_key="k", transport=transport)
 
     async def go():
-        first = await client.bills.search(limit=1)
+        first = await client.bills.list(limit=1)
         return [
             page async for page in walk_pages(client, first, BillPage, limit=3)
         ]
 
-    with pytest.raises(PaginationError, match="stopped after 3"):
+    with pytest.raises(PaginationError, match="already visited"):
         run(go())
 
 
@@ -715,8 +720,35 @@ def test_amendment_types_resolve(client, transport):
 
 def test_congresses_page_decodes(client):
     async def go():
-        return await client.congresses.search()
+        return await client.congresses.list()
 
     page = run(go())
     assert isinstance(page, CongressPage)
     assert page.items[0].name == "119th Congress"
+
+
+# ── Composition ──────────────────────────────────────────────────────────────
+
+def test_one_api_is_reached_through_three_mounts(transport):
+    """A fixed mount, a bound context and a full call agree on the path."""
+    path = f"{V3}/bill/119/hr/1/actions"
+    transport.add(Route.json("GET", path, {
+        "actions": [], "pagination": {"count": 0},
+    }))
+    transport.add(Route.json("GET", f"{V3}/bill/119/hr", fx.BILL_PAGE_1))
+    client = AsyncCongress(api_key="k", transport=transport)
+
+    async def go():
+        bound = client.bills.bind(congress=119, bill_type="hr", bill_number=1)
+        await bound.actions.list()
+        await client.house_bills.bind(bill_number=1).actions.list()
+        await client.house_bills.list()
+
+    asyncio.run(go())
+    assert transport.paths() == [path, path, f"{V3}/bill/119/hr"]
+
+
+def test_a_fixed_mount_cannot_be_rebound(transport):
+    client = AsyncCongress(api_key="k", transport=transport)
+    with pytest.raises(DefinitionError):
+        client.house_bills.bind(congress=118)

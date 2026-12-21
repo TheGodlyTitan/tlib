@@ -10,15 +10,16 @@ carries one such manifest.
 """
 from __future__ import annotations
 from typing import TYPE_CHECKING
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from urllib.parse import parse_qsl, urlsplit
 import json
 
 from .errors import ConfigurationError
 from .response import Response
+from .streaming import AsyncStream, Stream
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping, Sequence
+    from collections.abc import AsyncIterator, Callable, Mapping, Sequence
     from pathlib import Path as FilePath
     from typing import Any
 
@@ -29,10 +30,16 @@ __all__ = (
     "AsyncMockTransport",
     "MockTransport",
     "from_manifest",
+    "CHUNK_SIZE",
     "MockRouter",
+    "chunk_body",
     "RecordedCall",
     "Route",
 )
+
+
+CHUNK_SIZE = 1024
+"""Bytes per chunk of a mocked stream."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -53,6 +60,8 @@ class RecordedCall:
     query:   tuple[tuple[str, str], ...]
     headers: Mapping[str, str]
     content: bytes | None
+    files:   Mapping[str, Any] | None = None
+    timeout: float | None             = None
 
     @property
     def query_map(self) -> dict[str, list[str]]:
@@ -98,10 +107,11 @@ class Route:
     @classmethod
     def json(
         cls,
-        method: str,
-        path:   str,
-        body:   Any,
-        status: int = 200,
+        method:  str,
+        path:    str,
+        body:    Any,
+        status:  int                      = 200,
+        headers: Mapping[str, str] | None = None,
     ) -> Route:
         """Return a route answering with `body` serialised as JSON."""
         return cls(
@@ -109,7 +119,7 @@ class Route:
             path    = path,
             status  = status,
             content = json.dumps(body).encode("utf-8"),
-            headers = {"content-type": "application/json"},
+            headers = {"content-type": "application/json", **(headers or {})},
         )
 
 
@@ -141,13 +151,42 @@ class MockRouter:
             route.key: route for route in routes
         }
         self.fallback = fallback
-        self.calls: list[RecordedCall] = []
+        self.calls:   list[RecordedCall]                = []
+        self.streams: list[Stream | AsyncStream]        = []
+        self.queues:  dict[tuple[str, str], list[Any]]  = {}
 
     # ── Routing ──────────────────────────────────────────────────────────────
 
     def add(self, route: Route) -> None:
         """Register one route, replacing any with the same method and path."""
         self.routes[route.key] = route
+
+    def script(self, *answers: Route | Exception) -> None:
+        """Queue answers to give in turn, before the plain route.
+
+        Each `Route` answers one request to its own method and path. An
+        exception is raised in place of an answer, for the method and
+        path of the route after it, which is how a dropped connection
+        followed by a recovery is written.
+
+        Raises
+        ------
+        `ConfigurationError`
+            If no route follows an exception to say what it applies to.
+        """
+        pending: list[Exception] = []
+        for answer in answers:
+            if isinstance(answer, Exception):
+                pending.append(answer)
+                continue
+            queue = self.queues.setdefault(answer.key, [])
+            queue.extend((*pending, answer))
+            pending = []
+        if pending:
+            raise ConfigurationError(
+                "script() ends with an exception; end it with the Route "
+                "that says which request it answers",
+            )
 
     def record(self, request: Request) -> RecordedCall:
         """Append `request` to `calls` and return the recorded form.
@@ -166,6 +205,8 @@ class MockRouter:
             query   = (*inline, *request.params),
             headers = dict(request.headers),
             content = request.content,
+            files   = request.files,
+            timeout = request.timeout,
         )
         self.calls.append(call)
         return call
@@ -182,7 +223,11 @@ class MockRouter:
             test expected.
         """
         call  = self.record(request)
-        route = self.routes.get((request.method.upper(), call.path))
+        key   = (request.method.upper(), call.path)
+        queue = self.queues.get(key)
+        route = queue.pop(0) if queue else self.routes.get(key)
+        if isinstance(route, Exception):
+            raise route
 
         if route is None:
             if self.fallback is not None:
@@ -248,6 +293,21 @@ class MockTransport(MockRouter):
         """Return the canned response for `request`."""
         return self.resolve(request)
 
+    def stream(self, request: Request) -> Stream:
+        """Return the canned response as an open stream.
+
+        Every one is kept in `streams`, so a test can assert it was
+        closed.
+        """
+        full   = self.resolve(request)
+        opened = Stream(
+            replace(full, content=b""),
+            iter(chunk_body(full.content)),
+            lambda: None,
+        )
+        self.streams.append(opened)
+        return opened
+
     def close(self) -> None:
         """Do nothing; a mock transport holds no connections."""
 
@@ -274,8 +334,35 @@ class AsyncMockTransport(MockRouter):
         """Return the canned response for `request`."""
         return self.resolve(request)
 
+    async def stream(self, request: Request) -> AsyncStream:
+        """Return the canned response as an open stream.
+
+        Every one is kept in `streams`, so a test can assert it was
+        closed.
+        """
+        full = self.resolve(request)
+
+        async def chunks() -> AsyncIterator[bytes]:
+            for chunk in chunk_body(full.content):
+                yield chunk
+
+        async def closer() -> None:
+            return None
+
+        opened = AsyncStream(replace(full, content=b""), chunks(), closer)
+        self.streams.append(opened)
+        return opened
+
     async def close(self) -> None:
         """Do nothing; a mock transport holds no connections."""
+
+
+def chunk_body(content: bytes) -> list[bytes]:
+    """Return `content` cut into pieces of `CHUNK_SIZE`."""
+    return [
+        content[start:start + CHUNK_SIZE]
+        for start in range(0, len(content), CHUNK_SIZE)
+    ]
 
 
 def from_manifest(

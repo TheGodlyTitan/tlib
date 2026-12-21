@@ -1,0 +1,7 @@
+{
+  "error": {
+    "message": "Invalid integer: ten",
+    "param": "amount",
+    "type": "invalid_request_error"
+  }
+}

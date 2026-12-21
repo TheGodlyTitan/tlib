@@ -1,0 +1,11 @@
+{
+  "count": 1351,
+  "next": null,
+  "previous": "https://pokeapi.co/api/v2/pokemon?offset=0&limit=2",
+  "results": [
+    {
+      "name": "venusaur",
+      "url": "https://pokeapi.co/api/v2/pokemon/3/"
+    }
+  ]
+}

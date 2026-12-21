@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 import re
 
 from .errors import DefinitionError, RequestValidationError
+from .params import query_scalar
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Iterator
@@ -51,14 +52,10 @@ def encode_segment(value: object) -> str:
     """Return `value` percent-encoded as exactly one path segment.
 
     Reserved characters outside `SEGMENT_SAFE` are encoded, ``/``
-    included. Booleans render lowercase to match the usual API
-    convention rather than Python's `str` of them.
+    included. The text itself is what `query_scalar` gives, so a value
+    reads the same in a path as in a query.
     """
-    if value is True:
-        return "true"
-    if value is False:
-        return "false"
-    return quote(str(value), safe=SEGMENT_SAFE)
+    return quote(query_scalar(value), safe=SEGMENT_SAFE)
 
 
 @dataclass(frozen=True, slots=True)

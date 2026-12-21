@@ -9,6 +9,9 @@ from .collection import Collection
 class Users(Collection):
     PATH = "/users"
 
+    @operation(OpMethod.GET, "/")
+    def list(self) -> List[dict[str, Any]]: ...
+
     @operation(OpMethod.GET, "/{user_id}/posts")
     def posts(self, user_id: int) -> List[dict[str, Any]]: ...
 

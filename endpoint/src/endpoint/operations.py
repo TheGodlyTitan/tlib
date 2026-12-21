@@ -19,26 +19,36 @@ are declared separately. ``docs/execution.md`` records what that costs
 and how a generated twin avoids writing it twice.
 """
 from __future__ import annotations
-from typing import TYPE_CHECKING, Concatenate, overload, cast
+from typing import TYPE_CHECKING, Concatenate, Protocol, overload, cast
 from functools import update_wrapper
 
 from .errors import DefinitionError
-from .runtime import AsyncComponent, BaseComponent, SyncComponent
+from .runtime import (
+    AsyncComponent,
+    BaseComponent,
+    SyncComponent,
+    Declaration,
+)
 from .request import OpMethod
 from .binding import plan_binding, type_hints
 from .paths import PathTemplate
-from .pipeline import process_response, build_request, RequestPlan
+from .pipeline import process_response, plan_call, RequestPlan
+from .execution import run_async, run_sync
+from .streaming import AsyncStream, Stream
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Coroutine
     from typing import Any
 
-    from .errors import HTTPStatusError
+    from .errors import ErrorRule
+    from .execution import Call, Reply
+    from .runtime import Runtime
 
 
 __all__ = (
     "AsyncOperation",
     "async_operation",
+    "AsyncDeclarator",
     "BaseOperation",
     "Operation",
     "namespace",
@@ -48,7 +58,7 @@ __all__ = (
 )
 
 
-class BaseOperation[OwnerT: BaseComponent, **P, T]:
+class BaseOperation[OwnerT: BaseComponent, **P, T](Declaration):
     """One declared API call, shared by both execution modes.
 
     Holds the declaration and resolves it to a `RequestPlan` the first
@@ -64,7 +74,7 @@ class BaseOperation[OwnerT: BaseComponent, **P, T]:
         fn:         Callable[Concatenate[OwnerT, P], T],
         response:   Any,
         status:     int | None,
-        errors:     Mapping[int, type[HTTPStatusError]],
+        errors:     Mapping[int, ErrorRule],
         auth:       bool | None,
         media_type: str | None,
         retry:      bool | None,
@@ -79,7 +89,6 @@ class BaseOperation[OwnerT: BaseComponent, **P, T]:
         self.media_type = media_type
         self.retry      = retry
         self.name       = fn.__name__
-        self.plans: dict[str, RequestPlan] = {}
 
         # Copied rather than via update_wrapper, which types its target as
         # a callable and a descriptor is not one.
@@ -100,27 +109,49 @@ class BaseOperation[OwnerT: BaseComponent, **P, T]:
         on the first call.
         """
 
+    def placeholders(self, seen: frozenset[type]) -> frozenset[str]:
+        """Return the path parameters this operation's own path names."""
+        return self.declared.params
+
     def resolve_response(self) -> Any:
         """Return the response model this operation decodes into.
 
         An explicit `response=` wins; otherwise the declaration's return
         annotation is used, and `None` falls back to the component's
         `MODEL`.
+
+        Raises
+        ------
+        `DefinitionError`
+            If the return annotation cannot be resolved at runtime, which
+            would otherwise discard the body in silence.
         """
         if self.response is not None:
             return self.response
 
-        hints = type_hints(self.fn)
+        hints   = type_hints(self.fn)
+        written = self.fn.__annotations__.get("return")
+        if written is not None and "return" not in hints:
+            raise DefinitionError(
+                f"{self.fn.__qualname__!r} returns {written!r}, which cannot "
+                f"be resolved at runtime; import it outside TYPE_CHECKING",
+            )
         return hints.get("return")
 
     def plan_for(self, component: BaseComponent) -> RequestPlan:
         """Return the resolved plan for this operation under `component`.
 
-        Cached per mount path, since one operation reached through one
-        mount always resolves to the same plan.
+        Cached on the client's runtime, per mount path and per chain of
+        components above it, since each contributes to the plan.
+
+        Raises
+        ------
+        `DefinitionError`
+            If the declaration names the other mode's stream type.
         """
-        prefix = component.prefix.template
-        cached = self.plans.get(prefix)
+        runtime = component.require_runtime()
+        key     = (self, component.prefix.template, component.lineage)
+        cached  = runtime.plans.get(key)
         if cached is not None:
             return cached
 
@@ -128,17 +159,20 @@ class BaseOperation[OwnerT: BaseComponent, **P, T]:
         declared = self.resolve_response()
         model    = declared if declared is not None else type(component).MODEL
 
-        # Most specific last: the client's map is the base, a component
-        # overrides it, and this operation overrides both.
-        errors = dict(component.require_runtime().errors)
-        errors.update(component.error_map())
+        is_async = isinstance(component, AsyncComponent)
+        if model is (Stream if is_async else AsyncStream):
+            expected = "AsyncStream" if is_async else "Stream"
+            raise DefinitionError(
+                f"{self.fn.__qualname__!r} returns {model.__name__}, which "
+                f"belongs to the other execution mode; use {expected}",
+            )
+
+        # Most specific last: the client's map is the base, each component
+        # overrides the one above it, and this operation overrides all.
+        errors = component.merged_errors()
         errors.update(self.errors)
 
-        auth = self.auth
-        if auth is None:
-            auth = type(component).AUTH
-        if auth is None:
-            auth = True
+        auth = component.sends_auth() if self.auth is None else self.auth
 
         plan = RequestPlan(
             method     = self.method,
@@ -147,11 +181,27 @@ class BaseOperation[OwnerT: BaseComponent, **P, T]:
             response   = model,
             status     = self.status,
             errors     = errors,
-            auth       = bool(auth),
+            auth       = auth,
             media_type = self.media_type,
+            retry      = self.retry,
+            host       = component.declared_host(),
         )
-        self.plans[prefix] = plan
+        runtime.plans[key] = plan
         return plan
+
+    def prepare(
+        self,
+        component: BaseComponent,
+        args:      tuple[object, ...],
+        kwargs:    Mapping[str, object],
+    ) -> tuple[RequestPlan, Runtime, Call]:
+        """Return everything one call needs before anything is sent."""
+        plan    = self.plan_for(component)
+        runtime = component.require_runtime()
+        call    = plan_call(
+            plan, runtime, component.bound, component.fixed, args, kwargs,
+        )
+        return plan, runtime, call
 
     def __repr__(self) -> str:
         return f"<{type(self).__name__} {self.method} {self.declared}>"
@@ -186,11 +236,9 @@ class Operation[OwnerT: SyncComponent, **P, T](BaseOperation[OwnerT, P, T]):
             return self
 
         def call(*args: P.args, **kwargs: P.kwargs) -> T:
-            plan     = self.plan_for(obj)
-            runtime  = obj.require_runtime()
-            request  = build_request(plan, runtime, obj.bound, args, kwargs)
-            response = runtime.transport.send(request)
-            return process_response(plan, runtime, response)  # type: ignore[no-any-return]
+            plan, runtime, sent = self.prepare(obj, args, kwargs)
+            reply: Reply = run_sync(runtime, sent)
+            return process_response(plan, runtime, reply)  # type: ignore[no-any-return]
 
         update_wrapper(call, self.fn)
         return call
@@ -226,24 +274,22 @@ class AsyncOperation[OwnerT: AsyncComponent, **P, T](BaseOperation[OwnerT, P, T]
             return self
 
         async def call(*args: P.args, **kwargs: P.kwargs) -> T:
-            plan     = self.plan_for(obj)
-            runtime  = obj.require_runtime()
-            request  = build_request(plan, runtime, obj.bound, args, kwargs)
-            response = await runtime.transport.send(request)
-            return process_response(plan, runtime, response)  # type: ignore[no-any-return]
+            plan, runtime, sent = self.prepare(obj, args, kwargs)
+            reply: Reply = await run_async(runtime, sent)
+            return process_response(plan, runtime, reply)  # type: ignore[no-any-return]
 
         update_wrapper(call, self.fn)
         return call
 
 
-class Mount[CompT: BaseComponent]:
+class Mount[CompT: BaseComponent](Declaration):
     """One child component declared on a client, namespace or resource.
 
     Resolves its child's mount path by joining the declared path beneath
     its parent's, then hands the child the parent's runtime and bound
-    values. Static bindings supplied at declaration time are merged
-    under anything the caller binds later, so a declared value cannot be
-    silently replaced.
+    values. A static binding supplied at declaration time is fixed: a
+    later `bind` or argument naming a different value is rejected rather
+    than silently replacing it.
 
     Attributes
     ----------
@@ -280,7 +326,8 @@ class Mount[CompT: BaseComponent]:
         Raises
         ------
         `DefinitionError`
-            If the return annotation is missing or is not a component.
+            If the return annotation is missing, cannot be resolved, or is
+            not a component.
         """
         if self.child is not None:
             return self.child
@@ -288,6 +335,13 @@ class Mount[CompT: BaseComponent]:
         hints      = type_hints(self.fn)
         annotation = hints.get("return")
 
+        written = self.fn.__annotations__.get("return")
+        if annotation is None and written is not None:
+            raise DefinitionError(
+                f"@{self.kind} {self.name!r} returns {written!r}, which cannot "
+                f"be resolved at runtime; declare the component at module "
+                f"level and import it outside TYPE_CHECKING",
+            )
         if annotation is None:
             raise DefinitionError(
                 f"@{self.kind} {self.name!r} has no return annotation; it "
@@ -311,6 +365,11 @@ class Mount[CompT: BaseComponent]:
             return PathTemplate.parse(self.declared)
         return child.path_template()
 
+    def placeholders(self, seen: frozenset[type]) -> frozenset[str]:
+        """Return the path parameters of this mount and all beneath it."""
+        child = self.resolve_child()
+        return self.template().params | child.declared_params(seen)
+
     @overload
     def __get__(self, obj: None, owner: type[Any]) -> Mount[CompT]: ...
     @overload
@@ -332,10 +391,14 @@ class Mount[CompT: BaseComponent]:
             runtime = obj.require_runtime()
             parent  = PathTemplate.parse("/")
             bound: dict[str, object] = dict(obj.bound)
+            fixed:   frozenset[str]                  = frozenset()
+            lineage: tuple[type[BaseComponent], ...] = ()
         elif isinstance(obj, BaseComponent):
             runtime = obj.require_runtime()
             parent  = obj.prefix
             bound   = dict(obj.bound)
+            fixed   = obj.fixed
+            lineage = obj.lineage
         else:
             raise DefinitionError(
                 f"@{self.kind} {self.name!r} is declared on "
@@ -343,11 +406,21 @@ class Mount[CompT: BaseComponent]:
                 f"component",
             )
 
+        prefix  = parent.join(self.template())
+        unknown = self.statics.keys() - prefix.params
+        if unknown and (unknown := unknown - child.declared_params()):
+            raise DefinitionError(
+                f"@{self.kind} {self.name!r} fixes {sorted(unknown)}, which "
+                f"no path beneath it names",
+            )
+
         instance = child()
         instance.attach(
             runtime = runtime,
-            prefix  = parent.join(self.template()),
-            bound   = {**self.statics, **bound},
+            prefix  = prefix,
+            bound   = {**bound, **self.statics},
+            fixed   = fixed | self.statics.keys(),
+            lineage = lineage,
         )
         return instance
 
@@ -392,7 +465,7 @@ def operation[OwnerT: SyncComponent, **P, T](
     path:       str                                     = "/",
     response:   Any                                     = None,
     status:     int | None                              = None,
-    errors:     Mapping[int, type[HTTPStatusError]]     = {},
+    errors:     Mapping[int, ErrorRule]                 = {},
     auth:       bool | None                             = None,
     media_type: str | None                              = None,
     retry:      bool | None                             = None,
@@ -425,11 +498,12 @@ def operation[OwnerT: SyncComponent, **P, T](
         Whether to send credentials. `None` inherits the component's
         `AUTH`, and a component declaring none sends them.
     media_type
-        The expected response media type, for an operation returning
-        something other than JSON.
+        The response media type to ask for, sent as ``Accept``. A body
+        labelled as another type raises `ResponseDecodingError`.
     retry
-        Whether a retry policy may repeat this call. `None` defers to
-        the method's idempotency.
+        Whether the client's retry policy may repeat this call. `None`
+        allows it for an idempotent method, or any method carrying an
+        idempotency key.
 
     Examples
     --------
@@ -458,23 +532,44 @@ def operation[OwnerT: SyncComponent, **P, T](
     return decorate
 
 
-def async_operation[OwnerT: AsyncComponent, **P, T](
+class AsyncDeclarator(Protocol):
+    """Types the decorator `async_operation` returns.
+
+    A declaration may be written ``def`` or ``async def``. Both give an
+    operation awaited once, so the coroutine an ``async def`` adds is
+    unwrapped here.
+    """
+
+    @overload
+    def __call__[OwnerT: AsyncComponent, **P, T](
+        self,
+        fn: Callable[Concatenate[OwnerT, P], Coroutine[Any, Any, T]],
+        /,
+    ) -> AsyncOperation[OwnerT, P, T]: ...
+
+    @overload
+    def __call__[OwnerT: AsyncComponent, **P, T](
+        self,
+        fn: Callable[Concatenate[OwnerT, P], T],
+        /,
+    ) -> AsyncOperation[OwnerT, P, T]: ...
+
+
+def async_operation(
     method:     str | OpMethod,
     path:       str                                     = "/",
     response:   Any                                     = None,
     status:     int | None                              = None,
-    errors:     Mapping[int, type[HTTPStatusError]]     = {},
+    errors:     Mapping[int, ErrorRule]                 = {},
     auth:       bool | None                             = None,
     media_type: str | None                              = None,
     retry:      bool | None                             = None,
-) -> Callable[
-    [Callable[Concatenate[OwnerT, P], T]],
-    AsyncOperation[OwnerT, P, T],
-]:
+) -> AsyncDeclarator:
     """Declare one awaited API call on an async namespace or resource.
 
     Takes the same arguments as `operation` and differs only in that the
-    call it produces must be awaited.
+    call it produces must be awaited. The declaration may be written
+    ``def`` or ``async def``.
 
     Examples
     --------
@@ -486,9 +581,7 @@ def async_operation[OwnerT: AsyncComponent, **P, T](
             @async_operation(OpMethod.GET, "/{server_id}")
             def retrieve(self, server_id: str) -> Server: ...
     """
-    def decorate(
-        fn: Callable[Concatenate[OwnerT, P], T],
-    ) -> AsyncOperation[OwnerT, P, T]:
+    def decorate(fn: Callable[..., Any]) -> AsyncOperation[Any, ..., Any]:
         return AsyncOperation(
             method     = method,
             path       = path,
@@ -500,7 +593,7 @@ def async_operation[OwnerT: AsyncComponent, **P, T](
             media_type = media_type,
             retry      = retry,
         )
-    return decorate
+    return cast("AsyncDeclarator", decorate)
 
 
 def namespace[CompT: BaseComponent](

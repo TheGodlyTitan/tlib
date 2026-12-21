@@ -8,6 +8,7 @@ restatement of them.
 from __future__ import annotations
 from pathlib import Path as FilePath
 import asyncio
+import json
 
 import pytest
 
@@ -467,3 +468,36 @@ def test_closing_twice_is_safe():
     client.close()
     client.close()
     assert client.closed is True
+
+
+def test_a_world_is_streamed_without_being_held(client, transport):
+    worlds = client.servers.worlds
+
+    async def go():
+        held = await worlds.download("srv_001", "wld_001")
+        async with await worlds.export("srv_001", "wld_001") as stream:
+            return held, b"".join([chunk async for chunk in stream])
+
+    held, streamed = asyncio.run(go())
+    assert streamed == held
+    assert transport.streams[-1].closed
+
+
+def test_server_pages_follow_the_cursor():
+    responses = PACKAGE / "mock_data" / "responses"
+    pages = [
+        json.loads((responses / f"{name}.json").read_text(encoding="utf-8"))
+        for name in ("list_servers", "list_servers_page_2")
+    ]
+    transport = AsyncMockTransport()
+    transport.script(*(
+        Route.json("GET", "/v1/servers", page) for page in pages
+    ))
+    api = AsyncMinecraft(transport=transport)
+
+    async def go():
+        return [page async for page in api.servers.pages(limit=1)]
+
+    assert len(asyncio.run(go())) == 2
+    cursor = pages[0]["pagination"]["next_cursor"]
+    assert ("cursor", cursor) in transport.last.query

@@ -12,18 +12,23 @@ limit: Annotated[int, Query()] = 20
 """
 from __future__ import annotations
 from typing import TYPE_CHECKING
-from dataclasses import dataclass
-from enum import StrEnum
+from dataclasses import dataclass, field
+from datetime import date, time
+from enum import StrEnum, Enum
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Callable, Sequence
+    from typing import Any
 
 
 __all__ = (
     "encode_collection",
+    "flatten_pairs",
     "query_scalar",
     "encode_query",
+    "bare_media",
     "QueryStyle",
+    "JSON_MEDIA",
     "Location",
     "Header",
     "Query",
@@ -31,6 +36,10 @@ __all__ = (
     "Path",
     "Body",
 )
+
+
+JSON_MEDIA = "application/json"
+"""The media type a body is sent as unless its marker says otherwise."""
 
 
 class Location(StrEnum):
@@ -66,9 +75,14 @@ class Param:
     alias : `str` | `None`
         The wire name, where it differs from the Python parameter name.
         `None` uses the parameter name unchanged.
+    encoder : `Callable[[Any], str]` | `None`
+        Renders one value as text, where the default rendering is not
+        what the API reads. Applied to each item of a collection.
+        Ignored for a body, which a codec encodes.
     """
 
-    alias: str | None = None
+    alias:   str | None                  = None
+    encoder: Callable[[Any], str] | None = field(default=None, kw_only=True)
 
     @property
     def location(self) -> Location:
@@ -83,6 +97,12 @@ class Param:
     def wire_name(self, python_name: str) -> str:
         """Return the name to send `python_name` under."""
         return self.alias or python_name
+
+    def render(self, value: object) -> str:
+        """Return one scalar as the text this marker sends."""
+        if self.encoder is not None:
+            return self.encoder(value)
+        return query_scalar(value)
 
 
 @dataclass(frozen=True, slots=True)
@@ -105,10 +125,14 @@ class Query(Param):
     send_none : `bool`
         Whether a `None` value is sent as an empty parameter. False omits
         the parameter entirely, which is what most APIs expect.
+    spread : `bool`
+        Whether the value is a model or mapping whose fields are each a
+        query parameter of their own. Fields left `None` are omitted.
     """
 
     style:     QueryStyle = QueryStyle.REPEAT
     send_none: bool       = False
+    spread:    bool       = False
 
     @property
     def location(self) -> Location:
@@ -136,25 +160,38 @@ class Body(Param):
     ----------
     media_type : `str`
         The ``Content-Type`` to send. The default encodes the value as
-        JSON; ``multipart/form-data`` sends it as files.
+        JSON; ``multipart/form-data`` sends it as files; any type with a
+        registered codec goes through that. A `bytes` value is sent as
+        it is under every type but multipart.
     """
 
-    media_type: str = "application/json"
+    media_type: str = JSON_MEDIA
 
     @property
     def location(self) -> Location:
         return Location.BODY
 
 
+def bare_media(label: str) -> str:
+    """Return a media type in lowercase, without its parameters."""
+    return label.split(";")[0].strip().lower()
+
+
 def encode_query(
-    name:  str,
-    value: object,
-    style: QueryStyle,
+    name:   str,
+    value:  object,
+    style:  QueryStyle,
+    render: Callable[[object], str] | None = None,
 ) -> list[tuple[str, str]]:
     """Return `value` as query pairs, in the convention `style` names.
 
     A collection renders per `style`; a scalar renders as one pair
-    regardless of it. Booleans render lowercase.
+    regardless of it. A mapping renders as ``name[key]`` pairs.
+
+    Parameters
+    ----------
+    render
+        Renders one scalar as text. `None` uses `query_scalar`.
 
     Returns
     -------
@@ -162,11 +199,39 @@ def encode_query(
         One pair per emitted parameter. Empty if `value` is an empty
         collection, since no API reads an empty repeat as a value.
     """
+    text = render or query_scalar
     if isinstance(value, (list, tuple, set, frozenset)):
-        items = [query_scalar(item) for item in value]
+        items = [text(item) for item in value]
         return encode_collection(name, items, style)
 
-    return [(name, query_scalar(value))]
+    if isinstance(value, dict):
+        return flatten_pairs(name, value, text)
+
+    return [(name, text(value))]
+
+
+def flatten_pairs(
+    name:   str,
+    value:  object,
+    render: Callable[[object], str] | None = None,
+) -> list[tuple[str, str]]:
+    """Return a nested value as pairs, nesting written in brackets.
+
+    ``{"a": {"b": [1]}}`` under ``x`` gives ``x[a][b][0]=1``. `None`
+    renders as empty text, which form APIs read as clearing a field.
+    """
+    if isinstance(value, dict):
+        children = [(f"{name}[{key}]", item) for key, item in value.items()]
+    elif isinstance(value, (list, tuple)):
+        children = [(f"{name}[{at}]", item) for at, item in enumerate(value)]
+    else:
+        text = "" if value is None else (render or query_scalar)(value)
+        return [(name, text)]
+
+    return [
+        pair for key, item in children
+        for pair in flatten_pairs(key, item, render)
+    ]
 
 
 def encode_collection(
@@ -197,9 +262,17 @@ def encode_collection(
 
 
 def query_scalar(value: object) -> str:
-    """Return one scalar as its query-string text."""
+    """Return one scalar as its query-string text.
+
+    Booleans render lowercase, an `Enum` member as its value, and a date
+    or time in ISO 8601.
+    """
+    if isinstance(value, Enum):
+        value = value.value
     if value is True:
         return "true"
     if value is False:
         return "false"
+    if isinstance(value, (date, time)):
+        return value.isoformat()
     return str(value)

@@ -1,0 +1,19 @@
+[
+  {
+    "id": 485503277,
+    "tag_name": "v2.108.0",
+    "name": "GitHub CLI 2.108.0",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2026-12-16T21:45:37Z",
+    "assets": [
+      {
+        "id": 892606150,
+        "name": "gh_2.108.0_checksums.txt",
+        "size": 1971,
+        "content_type": "text/plain; charset=utf-8",
+        "browser_download_url": "https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_checksums.txt"
+      }
+    ]
+  }
+]

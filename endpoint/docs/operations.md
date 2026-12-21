@@ -22,8 +22,8 @@ class Servers(Namespace[Server]):
 | `status` | The single status treated as success. `None` accepts any 2xx |
 | `errors` | Status-to-exception overrides for this operation alone |
 | `auth` | Whether to send credentials. `None` inherits the component's `AUTH` |
-| `media_type` | Expected response media type, for a non-JSON body |
-| `retry` | Whether a retry policy may repeat the call. Not yet consumed |
+| `media_type` | The response format to ask for and require. Sent as `Accept`; a response labelled otherwise raises `ResponseDecodingError` |
+| `retry` | Whether a retry policy may repeat the call. `None` allows it for idempotent methods. See [Reliability](guides/reliability.md) |
 
 A custom method is a plain string; nothing in the framework assumes a
 method implies CRUD behaviour.
@@ -43,9 +43,8 @@ Two rules, and the explicit one always wins.
 | Is named `body` | The request body |
 | Anything else | A query parameter |
 
-Inference is the convenience; a marker is the contract. Every example in
-this document writes markers, so the inference rules never carry weight an
-SDK cannot see on the page.
+Inference is the convenience; a marker is the contract. Write markers in
+an SDK others will read, so nobody has to know the inference rules.
 
 The resolved path is the component's mount path joined with the
 operation's, so a parameter filling a parent's placeholder is recognised:
@@ -73,9 +72,25 @@ from endpoint import Query, Path, Header, Body, QueryStyle
 | Marker | Argument | Notes |
 |---|---|---|
 | `Path(alias=...)` | A path placeholder | Must name a placeholder the path declares, or `DefinitionError` |
-| `Query(alias=..., style=..., send_none=...)` | A query parameter | `None` is omitted unless `send_none` |
+| `Query(alias=..., style=..., send_none=..., spread=...)` | A query parameter | `None` is omitted unless `send_none`. `spread` sends each field of a model or mapping as its own parameter |
 | `Header(alias=...)` | A request header | Underscores become hyphens: `if_match` sends `if-match` |
-| `Body(media_type=...)` | The request body | `multipart/form-data` sends files instead of JSON |
+| `Body(media_type=...)` | The request body | JSON by default; any type with a codec, such as `FORM_MEDIA`; `multipart/form-data` sends files and fields |
+
+`Path`, `Query` and `Header` also take `encoder=`, a function from one
+value to its text, for an API that reads a value differently:
+
+```python
+latitude: Annotated[float, Query(encoder=lambda v: f"{v:.4f}")]
+```
+
+In a multipart body, `bytes`, open files and `(name, content)` tuples are
+files. Strings and numbers are plain fields.
+
+### Per-call options
+
+An operation that declares `options: RequestOptions | None = None` lets a
+caller set a timeout, deadline, idempotency key or extra headers for one
+call. The parameter is recognised by its type.
 
 ### Query styles
 
@@ -91,7 +106,8 @@ API expecting `?id=1,2` reads `?id=1&id=2` as a single value of `1`.
 | `INDEXED` | `?id[0]=1&id[1]=2` |
 
 An empty collection emits nothing, since no API reads an empty repeat as a
-value. Booleans render `true` and `false`, not Python's `True`/`False`.
+value. Booleans render `true` and `false`, enum members as their value,
+and dates in ISO 8601. A mapping renders as `name[key]=value`.
 
 ## Response models
 
@@ -101,7 +117,7 @@ Resolved most specific first:
 2. The declaration's return annotation.
 3. The component's `MODEL`.
 
-Four annotations are handled by the framework rather than the adapter:
+These annotations are handled by the framework rather than the adapter:
 
 | Return annotation | Result |
 |---|---|
@@ -109,8 +125,12 @@ Four annotations are handled by the framework rather than the adapter:
 | `bytes` | The raw body |
 | `str` | The decoded text |
 | `Response` | The response object itself, headers included |
+| `Result[Model]` | The decoded model as `value`, and its `response` |
+| `Stream`, `AsyncStream` | The body unread, to iterate and close |
 
-Anything else goes to the client's adapter. An empty body returns `None`
+Anything else goes to the client's adapter, through a codec where the
+body is not JSON. The default adapter builds dataclasses and `TypedDict` types; see
+[Models and formats](guides/models.md). An empty body returns `None`
 whatever the declared model.
 
 ### Envelopes stay the SDK's business
@@ -128,8 +148,9 @@ Endpoint imposes no envelope shape and extracts no field. A generic
 
 ## Errors
 
-Resolution runs most specific first: the operation's own `errors`, then
-the component's `ERRORS` walked down the MRO, then the framework defaults.
+Resolution runs most specific first: the operation's own `errors`, the
+nearest component's `ERRORS`, its parents', the client's, then the
+framework defaults.
 
 ```python
 class Servers(Namespace[Server]):
@@ -151,7 +172,8 @@ of the API can still catch it:
 class ServerNotFoundError(NotFoundError): ...
 ```
 
-`errors.md` holds the hierarchy.
+[Errors](guides/errors.md) holds the hierarchy, and shows how one status
+can select between exceptions.
 
 ## Failing before the network
 
@@ -170,7 +192,13 @@ await client.servers.worlds.retrieve("srv_001")
 # -- and transport.calls is still empty
 ```
 
-## Imperative escape hatch
+## Imperative calls
+
+`client.request(method, path, model, ...)` sends a call nothing declares,
+and a component's own `request` does the same beneath its path. Both get
+the client's retries, errors and codecs.
+
+## Operations with logic
 
 A declaration covers the ordinary case. Where an operation needs real
 logic -- reading one resource to decide whether to act on another -- write

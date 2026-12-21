@@ -1,35 +1,35 @@
-"""JSONPlaceholder posts declarations."""
-from typing import Annotated, Any, List
+"""JSONPlaceholder posts declarations, modelled with dataclasses."""
+from typing import Annotated, List
 
-from endpoint import Body, Namespace, OpMethod, Query, operation
+from endpoint import Namespace, OpMethod, Query, operation
+
+from .models import Comment, CreatePost, Post, UpdatePost
 
 
-class Posts(Namespace[dict[str, Any]]):
+class Posts(Namespace[Post]):
+    """Posts, and the comments beneath one."""
+
     PATH = "/posts"
 
     @operation(OpMethod.GET, "/")
     def list(
         self, user_id: Annotated[int | None, Query(alias="userId")] = None,
-    ) -> List[dict[str, Any]]: ...
+    ) -> List[Post]: ...
 
     @operation(OpMethod.GET, "/{post_id}")
-    def retrieve(self, post_id: int) -> dict[str, Any]: ...
+    def retrieve(self, post_id: int) -> Post: ...
 
     @operation(OpMethod.GET, "/{post_id}/comments")
-    def comments(self, post_id: int) -> List[dict[str, Any]]: ...
+    def comments(self, post_id: int) -> List[Comment]: ...
 
     @operation(OpMethod.POST, "/", status=201)
-    def create(self, body: Annotated[dict[str, Any], Body()]) -> dict[str, Any]: ...
+    def create(self, body: CreatePost) -> Post: ...
 
     @operation(OpMethod.PUT, "/{post_id}")
-    def update(
-        self, post_id: int, body: Annotated[dict[str, Any], Body()],
-    ) -> dict[str, Any]: ...
+    def replace(self, post_id: int, body: CreatePost) -> Post: ...
 
     @operation(OpMethod.PATCH, "/{post_id}")
-    def patch(
-        self, post_id: int, body: Annotated[dict[str, Any], Body()],
-    ) -> dict[str, Any]: ...
+    def update(self, post_id: int, body: UpdatePost) -> Post: ...
 
     @operation(OpMethod.DELETE, "/{post_id}")
-    def delete(self, post_id: int) -> dict[str, Any]: ...
+    def delete(self, post_id: int) -> None: ...
