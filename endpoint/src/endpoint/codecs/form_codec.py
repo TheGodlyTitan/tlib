@@ -1,0 +1,46 @@
+from __future__ import annotations
+from typing import TYPE_CHECKING
+from urllib.parse import parse_qsl, urlencode
+
+from endpoint.errors import RequestEncodingError
+from endpoint.messages import flatten_pairs
+
+from .text import decode_text
+
+if TYPE_CHECKING:
+    from typing import Any
+
+
+__all__ = (
+    "FORM_MEDIA",
+    "FormCodec",
+)
+
+
+FORM_MEDIA = "application/x-www-form-urlencoded"
+"""The media type of a form-encoded body."""
+
+
+class FormCodec:
+    """Reads and writes ``application/x-www-form-urlencoded``.
+
+    A nested mapping becomes ``parent[key]`` and a list becomes
+    ``parent[0]``, which is the convention Stripe, PHP and Rails share.
+    """
+
+    def decode(self, content: bytes, charset: str | None = None) -> Any:
+        """Return the pairs as a mapping; a repeated key keeps its last."""
+        text = decode_text(content, charset)
+        return dict(parse_qsl(text, keep_blank_values=True))
+
+    def encode(self, value: Any) -> bytes:
+        """Return one mapping as form pairs, nesting written in brackets."""
+        if not isinstance(value, dict):
+            raise RequestEncodingError(
+                f"a form body must be a mapping, got {type(value).__name__}",
+            )
+        pairs = [
+            pair for name, item in value.items()
+            for pair in flatten_pairs(name, item)
+        ]
+        return urlencode(pairs).encode("ascii")
