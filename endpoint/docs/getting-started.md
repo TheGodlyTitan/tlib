@@ -11,7 +11,7 @@ Endpoint is not published yet. From a clone of the workspace:
 pip install -e "./endpoint[pydantic]"
 ```
 
-It needs Python 3.12 or later. `httpx` is the only required dependency;
+It needs Python 3.12 or later. `httpx2` is the only required dependency;
 `pydantic` and `msgspec` are optional extras.
 
 ## Your first client

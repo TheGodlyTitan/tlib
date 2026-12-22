@@ -1,6 +1,7 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
 
+from endpoint.errors import ConfigurationError
 from endpoint.messages import Stream
 
 from .httpx_messages import (
@@ -14,7 +15,7 @@ if TYPE_CHECKING:
     from collections.abc import Iterator
     from types import TracebackType
     from typing import Any
-    import httpx
+    import httpx2
     from endpoint.messages import (
         Response,
         Request,
@@ -27,7 +28,7 @@ __all__ = (
 
 
 class HTTPXTransport:
-    """Sends requests through a blocking ``httpx.Client``.
+    """Sends requests through a blocking ``httpx2.Client``.
 
     Parameters
     ----------
@@ -35,18 +36,29 @@ class HTTPXTransport:
         An externally managed client to use instead of a new one. The
         transport does not close a client it was given, since whoever
         created it owns its lifetime.
+
+    Raises
+    ------
+    `ConfigurationError`
+        If `client` is not an ``httpx2.Client``.
     """
 
     def __init__(
         self,
-        client:  httpx.Client | None = None,
-        timeout: float               = 30.0,
+        client:  httpx2.Client | None = None,
+        timeout: float                = 30.0,
         **options: Any,
     ) -> None:
-        import httpx
+        import httpx2
 
+        if client is not None and not isinstance(client, httpx2.Client):
+            kind = type(client)
+            raise ConfigurationError(
+                f"{kind.__module__}.{kind.__qualname__} is not an "
+                f"httpx2.Client; its errors and log would bypass Endpoint",
+            )
         self.owns_client = client is None
-        self.client      = client or httpx.Client(timeout=timeout, **options)
+        self.client      = client or httpx2.Client(timeout=timeout, **options)
 
     def send(self, request: Request) -> Response:
         """Return the response to `request`."""

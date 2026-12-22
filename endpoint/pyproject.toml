@@ -13,7 +13,7 @@ keywords = [
   "client",
   "sdk",
   "http",
-  "httpx",
+  "httpx2",
   "rest",
 ]
 classifiers = [
@@ -33,9 +33,7 @@ classifiers = [
 # One runtime dependency, and it is the transport. A model library is the
 # SDK's choice, so pydantic and msgspec are extras rather than requirements.
 dependencies = [
-  "httpx>=0.24.0; python_version < '3.14'",
-  # Older releases need an httpcore that cannot be imported on 3.14.
-  "httpx>=0.26.0; python_version >= '3.14'",
+  "httpx2>=2.0.0",
 ]
 
 [project.optional-dependencies]

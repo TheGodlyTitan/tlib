@@ -39,9 +39,15 @@ share a session, pass one in; Endpoint never closes a session it did not
 create:
 
 ```python
-session = httpx.Client(proxy="http://proxy.internal")
+session = httpx2.Client(proxy="http://proxy.internal")
 api     = Blog(transport=HTTPXTransport(session))
 ```
+
+The session must come from `httpx2`. One from `httpx` raises
+`ConfigurationError`, because its errors and its log would bypass Endpoint.
+
+Certificates are checked against the operating system's list. Where it has
+none, as in a minimal container, set `SSL_CERT_FILE` or `SSL_CERT_DIR`.
 
 ## Calls nothing declares
 

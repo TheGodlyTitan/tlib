@@ -43,7 +43,7 @@ the operation is first used.
 
 | Instead | When |
 |---|---|
-| Raw `httpx` | A handful of endpoints. Endpoint earns nothing below that |
+| Raw `httpx2` | A handful of endpoints. Endpoint earns nothing below that |
 | `openapi-python-client`, Stainless, Speakeasy | The API publishes a usable OpenAPI spec. Generate it |
 | `hishel` | You want RFC 9111 HTTP caching |
 
@@ -71,7 +71,7 @@ and an SDK you want to keep authoring yourself.**
 - **A mock transport** — fixture-driven, request-recording, and able to
   script failures.
 
-One runtime dependency: `httpx`.
+One runtime dependency: `httpx2`.
 
 ## Install
 

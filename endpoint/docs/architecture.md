@@ -80,7 +80,7 @@ A package's `__init__.py` lists what other packages may use. SDKs import
 from `endpoint` and `endpoint.testing` alone.
 
 Model libraries are imported only inside the adapter that needs them, and
-`httpx` only inside a transport.
+`httpx2` only inside a transport.
 
 ## Known limitations
 
@@ -91,5 +91,5 @@ Model libraries are imported only inside the adapter that needs them, and
 | XML cannot be encoded | Pass the body as bytes |
 | `CSVCodec` returns text | Convert columns in the SDK |
 | Caching is revalidation only | Every call still sends a request; use `hishel` for RFC 9111 |
-| Multipart bodies are built in memory | Very large uploads need a presigned URL and `httpx` |
+| Multipart bodies are built in memory | Very large uploads need a presigned URL and `httpx2` |
 | No proactive throttling | `RateLimitTracker` reports a budget and does not enforce it |

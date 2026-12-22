@@ -20,12 +20,11 @@ From 1.0, a removal is first deprecated for one minor release, with a
 | | Supported | Tested on 2026-12-21 |
 |---|---|---|
 | Python | 3.12 and later | 3.12.10, 3.14.7 |
-| `httpx` | 0.24 and later; 0.26 on Python 3.14 | 0.24.0, 0.26.0, 0.29.0 |
+| `httpx2` | 2.0.0 and later | 2.0.0, 2.18.1 |
 | `pydantic` | 2.4.2 and later | 2.4.2, 2.10.0, 2.14.4 |
 | `msgspec` | 0.18.4 and later | 0.18.4, 0.22.0, 0.23.0 |
 
-`httpx` 0.24 and 0.25 need an `httpcore` that cannot be imported on Python
-3.14. The Congress example needs `pydantic` 2.10 for its `type` aliases
+The Congress example needs `pydantic` 2.10 for its `type` aliases
 and the Stripe example `msgspec` 0.22 for its generic struct; the `dev`
 extra asks for those. A Python version is dropped only in a minor release, after its own
 end of life.

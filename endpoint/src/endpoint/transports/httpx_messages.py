@@ -14,7 +14,7 @@ from endpoint.messages import Response
 if TYPE_CHECKING:
     from collections.abc import Iterator
     from typing import Any
-    import httpx
+    import httpx2
     from endpoint.messages import Request
 
 
@@ -27,7 +27,7 @@ __all__ = (
 )
 
 
-def build_response(raw: httpx.Response, request: Request) -> Response:
+def build_response(raw: httpx2.Response, request: Request) -> Response:
     """Return one framework response built from an HTTPX response."""
     return Response(
         status_code = raw.status_code,
@@ -39,7 +39,7 @@ def build_response(raw: httpx.Response, request: Request) -> Response:
     )
 
 
-def build_head(raw: httpx.Response, request: Request) -> Response:
+def build_head(raw: httpx2.Response, request: Request) -> Response:
     """Return the framework response of a stream, its body unread."""
     return Response(
         status_code = raw.status_code,
@@ -62,15 +62,15 @@ def translate_errors(request: Request) -> Iterator[None]:
     `RequestValidationError`
         If the URL cannot be sent at all.
     """
-    import httpx
+    import httpx2
 
     try:
         yield
-    except httpx.TimeoutException as exc:
+    except httpx2.TimeoutException as exc:
         raise EndpointTimeoutError(f"{request} timed out") from exc
-    except httpx.HTTPError as exc:
+    except httpx2.HTTPError as exc:
         raise TransportError(f"{request} failed: {exc}") from exc
-    except httpx.InvalidURL as exc:
+    except httpx2.InvalidURL as exc:
         raise RequestValidationError(f"{request} is not sendable: {exc}") from exc
 
 

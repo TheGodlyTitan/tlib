@@ -58,7 +58,7 @@ stored body. A stored body is never used without asking the API.
 Entries are kept apart by every header and parameter sent, credentials
 included, so clients for different users may share a store. A header that
 changes on each call, such as a trace ID, prevents any reuse. Endpoint
-cannot see credentials set on an `httpx` session you pass in: give each
+cannot see credentials set on an `httpx2` session you pass in: give each
 such client its own store.
 
 ## Streams

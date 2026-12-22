@@ -9,8 +9,8 @@ Declarations are shared; execution is split.
 Declaration (one set of rules, mode-free)
     paths · parameter binding · error maps · response models
         │
-        ├── Client      ──> SyncTransport  ──> httpx.Client
-        └── AsyncClient ──> AsyncTransport ──> httpx.AsyncClient
+        ├── Client      ──> SyncTransport  ──> httpx2.Client
+        └── AsyncClient ──> AsyncTransport ──> httpx2.AsyncClient
 ```
 
 Everything else is mode-free and written once, retries, redirects,

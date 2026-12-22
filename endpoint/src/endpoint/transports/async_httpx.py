@@ -1,6 +1,7 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
 
+from endpoint.errors import ConfigurationError
 from endpoint.messages import AsyncStream
 
 from .httpx_messages import (
@@ -14,7 +15,7 @@ if TYPE_CHECKING:
     from collections.abc import AsyncIterator
     from types import TracebackType
     from typing import Any
-    import httpx
+    import httpx2
     from endpoint.messages import (
         Response,
         Request,
@@ -27,25 +28,36 @@ __all__ = (
 
 
 class AsyncHTTPXTransport:
-    """Sends requests through an ``httpx.AsyncClient``.
+    """Sends requests through an ``httpx2.AsyncClient``.
 
     Parameters
     ----------
     client
         An externally managed client to use instead of a new one. The
         transport does not close a client it was given.
+
+    Raises
+    ------
+    `ConfigurationError`
+        If `client` is not an ``httpx2.AsyncClient``.
     """
 
     def __init__(
         self,
-        client:  httpx.AsyncClient | None = None,
-        timeout: float                    = 30.0,
+        client:  httpx2.AsyncClient | None = None,
+        timeout: float                     = 30.0,
         **options: Any,
     ) -> None:
-        import httpx
+        import httpx2
 
+        if client is not None and not isinstance(client, httpx2.AsyncClient):
+            kind = type(client)
+            raise ConfigurationError(
+                f"{kind.__module__}.{kind.__qualname__} is not an "
+                f"httpx2.AsyncClient; its errors and log would bypass Endpoint",
+            )
         self.owns_client = client is None
-        self.client      = client or httpx.AsyncClient(
+        self.client      = client or httpx2.AsyncClient(
             timeout = timeout,
             **options,
         )

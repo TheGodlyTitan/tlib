@@ -9,7 +9,7 @@ returning a `Stream` or `AsyncStream`. It is optional, and only an
 operation returning a stream asks for it.
 
 Two protocols rather than one, because a blocking call and an awaitable
-call are not interchangeable. `httpx` supplies both clients, so both
+call are not interchangeable. `httpx2` supplies both clients, so both
 implementations are thin.
 """
 from .transport import SyncTransport

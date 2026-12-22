@@ -186,13 +186,12 @@ jobs:
           # Congress and one Stripe test need newer model libraries than the
           # framework does.
           - python-version: "3.12"
-            pins: "httpx==0.24.0 pydantic==2.4.2 msgspec==0.18.4"
+            pins: "httpx2==2.0.0 pydantic==2.4.2 msgspec==0.18.4"
             skip: >-
               --ignore=tests/test_congress.py
               --deselect=tests/test_stripe.py::test_pages_continue_from_the_last_customer
-          # httpx 0.24 and 0.25 cannot be imported on 3.14.
           - python-version: "3.14"
-            pins: "httpx==0.26.0 pydantic msgspec"
+            pins: "httpx2==2.0.0 pydantic msgspec"
             skip: ""
     steps:
       - uses: actions/checkout@v4

@@ -21,6 +21,13 @@ Not published. Changes since the first pre-alpha state:
 - An argument replaces a client default query parameter of the same name
   instead of being sent beside it.
 - A string or number in a multipart body is sent as a field, not a file.
+- `httpx2` replaces `httpx`, which is no longer installed. A session passed to
+  `HTTPXTransport` or `AsyncHTTPXTransport`, or a `MockTransport` used in tests,
+  must come from `httpx2`. `Response.raw` is an `httpx2` response, the request
+  log is named `httpx2`, and certificates are checked against the operating
+  system's list instead of `certifi`'s.
+- `HTTPXTransport` and `AsyncHTTPXTransport` raise `ConfigurationError` for a
+  client that is not `httpx2`'s own. Its log could show a query API key.
 - `Client.follow_request` is removed. Use `follow` or `request`.
 
 ### Added
@@ -46,7 +53,6 @@ Not published. Changes since the first pre-alpha state:
 - A malformed Pydantic `Json` field raises `ResponseValidationError`.
 - A client in a `with` block keeps its own type.
 - `async def` declarations type as one coroutine, not two.
-- Query values holding a percent sequence arrive intact on every supported
-  `httpx`.
+- Query values holding a percent sequence arrive intact.
 - Two clients no longer share cached plans, and with them error maps.
 - Headers differing only by case are no longer sent twice.

@@ -102,9 +102,9 @@ parameters, errors and examples: `python -m pydoc endpoint.RetryPolicy`.
 
 | Name | Purpose |
 |---|---|
-| `AsyncHTTPXTransport` | Sends requests through an `httpx.AsyncClient`. |
+| `AsyncHTTPXTransport` | Sends requests through an `httpx2.AsyncClient`. |
 | `AsyncTransport` | Sends a request and awaits the response. |
-| `HTTPXTransport` | Sends requests through a blocking `httpx.Client`. |
+| `HTTPXTransport` | Sends requests through a blocking `httpx2.Client`. |
 | `SyncTransport` | Sends a request and blocks until the response arrives. |
 
 ## Errors

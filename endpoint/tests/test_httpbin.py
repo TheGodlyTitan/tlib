@@ -11,7 +11,7 @@ from typing import Any
 import asyncio
 import time
 
-import httpx
+import httpx2
 import pytest
 
 from endpoint import (
@@ -137,7 +137,7 @@ def test_a_malformed_body_is_a_decoding_error(drive):
 def test_a_connection_lost_midway_is_a_transport_error(drive, path):
     with pytest.raises(TransportError) as caught:
         drive(lambda api: api.request("GET", path, bytes))
-    assert isinstance(caught.value.__cause__, httpx.HTTPError)
+    assert isinstance(caught.value.__cause__, httpx2.HTTPError)
 
 
 def test_a_refused_connection_is_a_transport_error(drive):
@@ -245,8 +245,8 @@ def test_a_cached_body_is_revalidated(server):
 
 
 def test_a_stream_read_partly_releases_its_connection(server):
-    limits    = httpx.Limits(max_connections=1)
-    transport = HTTPXTransport(httpx.Client(limits=limits, timeout=2.0))
+    limits    = httpx2.Limits(max_connections=1)
+    transport = HTTPXTransport(httpx2.Client(limits=limits, timeout=2.0))
     with HTTPBin(host=server.url, transport=transport) as api:
         for _ in range(3):
             with api.bodies.stream(500_000) as stream:
@@ -256,8 +256,8 @@ def test_a_stream_read_partly_releases_its_connection(server):
 
 def test_an_awaited_stream_releases_its_connection(server):
     async def go() -> None:
-        limits    = httpx.Limits(max_connections=1)
-        session   = httpx.AsyncClient(limits=limits, timeout=2.0)
+        limits    = httpx2.Limits(max_connections=1)
+        session   = httpx2.AsyncClient(limits=limits, timeout=2.0)
         transport = AsyncHTTPXTransport(session)
         async with AsyncHTTPBin(host=server.url, transport=transport) as api:
             for _ in range(3):
@@ -273,8 +273,8 @@ def test_an_awaited_stream_releases_its_connection(server):
 
 def test_cancelling_a_call_releases_its_connection(server):
     async def go() -> None:
-        limits  = httpx.Limits(max_connections=1)
-        session = httpx.AsyncClient(limits=limits, timeout=2.0)
+        limits  = httpx2.Limits(max_connections=1)
+        session = httpx2.AsyncClient(limits=limits, timeout=2.0)
         async with AsyncHTTPBin(
             host=server.url, transport=AsyncHTTPXTransport(session),
         ) as api:
@@ -297,7 +297,7 @@ def test_one_connection_serves_many_calls(server):
 
 
 def test_a_borrowed_session_is_left_open(server):
-    session = httpx.Client()
+    session = httpx2.Client()
     HTTPBin(host=server.url, transport=HTTPXTransport(session)).close()
     assert not session.is_closed
     session.close()
