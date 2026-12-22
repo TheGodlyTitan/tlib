@@ -6,6 +6,13 @@ Not published. Changes since the first pre-alpha state:
 
 ### Changed, and may break existing code
 
+- `PydanticAdapter()` and `MsgspecAdapter()` raise `ConfigurationError` where
+  their library is missing, naming the extra to install. `PydanticAdapter`
+  raised `ModuleNotFoundError`, and `MsgspecAdapter` did so at its first use.
+- The `repr` of a `Response` leaves out its headers and body, and that of a
+  `Runtime` its host, headers and parameters.
+- `request("get", ...)` sends and records `GET`. HTTPX already sent it so, but
+  Endpoint did not cache it or follow its redirects.
 - A client that names no `ADAPTER` uses `StdlibAdapter`, so annotations are
   honoured. It returned dictionaries before; set `ADAPTER = DictAdapter` to
   keep that.
@@ -94,6 +101,24 @@ Not published. Changes since the first pre-alpha state:
 
 ### Fixed
 
+- A path value of `.` or `..` is percent-encoded. HTTPX resolved it, so
+  `remove("..")` was sent to another path.
+- An error about a header that cannot be sent no longer shows the header's
+  value, which may be a token with a stray line break.
+- A stream is closed when a hook, an error rule or a retry policy raises. Its
+  connection was never released.
+- `SQLiteCache` can be shared by threads, as `MemoryCache` can. It failed, or
+  read another thread's row.
+- A damaged cache entry costs a request. Its body could be read as empty.
+- A redirect to a malformed URL is not followed, and a malformed `Link` is left
+  out. `follow` refuses one with `RequestValidationError`. Each raised
+  `ValueError`.
+- More failures raise an `EndpointError`: a body nested too deeply, a value a
+  dataclass's `__post_init__` refuses, an unhashable item of a set, reading a
+  closed stream, CSV rows that are not mappings, a header outside ASCII, and
+  text UTF-8 cannot hold.
+- `RetryPolicy` no longer overflows after 1,024 attempts.
+- The sdist no longer holds tests without the files they need.
 - `HTTPXTransport` and `AsyncHTTPXTransport` accept a response HTTPX never
   timed, as its own `MockTransport` may give. They raised `RuntimeError`.
 - `StdlibAdapter` and `AdapterRegistry` keep the arguments of a generic `type`

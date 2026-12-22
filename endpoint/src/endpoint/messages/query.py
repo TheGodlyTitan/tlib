@@ -112,7 +112,8 @@ def encode_collection(
                 for index, item in enumerate(items)
             ]
 
-    raise AssertionError(f"unhandled query style {style!r}")
+    # No cover: every member of the enum has its case above.
+    raise AssertionError(f"unhandled {style!r}")  # pragma: no cover
 
 
 def query_scalar(value: object) -> str:

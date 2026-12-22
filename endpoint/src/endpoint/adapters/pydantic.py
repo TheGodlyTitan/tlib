@@ -8,6 +8,7 @@ from endpoint.errors import (
     RequestEncodingError,
 )
 
+from .libraries import require_library
 from .dumping import plain_value
 from .parsing import parse_json
 
@@ -33,6 +34,7 @@ class PydanticAdapter:
     """
 
     def __init__(self) -> None:
+        require_library("pydantic")
         from pydantic import TypeAdapter
 
         self.type_adapter = TypeAdapter

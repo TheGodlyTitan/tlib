@@ -95,14 +95,22 @@ class Runtime:
     called : `set[Any]`
         The key of every operation a request was built for, kept so
         `endpoint.testing` can name the ones nothing called.
+
+    Notes
+    -----
+    `base_url`, `headers` and `query_params` are left out of the `repr`,
+    since each may hold a credential.
     """
 
     transport:    Any
-    base_url:     str
+    base_url:     str                          = field(repr=False)
     adapter:      ResponseAdapter
     auth:         Auth | None                  = None
-    headers:      Mapping[str, str]            = field(default_factory=dict)
-    query_params: tuple[tuple[str, str], ...]  = ()
+    headers:      Mapping[str, str]            = field(
+        default_factory = dict,
+        repr            = False,
+    )
+    query_params: tuple[tuple[str, str], ...]  = field(default=(), repr=False)
     timeout:      float | None                 = None
     cache:        Cache | AsyncCache | None    = None
     on_response:  ResponseObserver | None      = None

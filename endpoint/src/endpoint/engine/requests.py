@@ -154,7 +154,7 @@ def direct_call(
     is_own = runtime.is_own_origin(url)
     call   = build_call(
         runtime,
-        str(method),
+        method.upper(),
         url,
         query     = query,
         headers   = headers or {},

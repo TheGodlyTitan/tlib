@@ -1,5 +1,8 @@
 from __future__ import annotations
 from typing import get_args, Any
+from importlib import import_module
+
+from endpoint.errors import ConfigurationError
 
 from .fields import open_alias
 
@@ -9,6 +12,7 @@ __all__ = (
     "OWNING_ADAPTERS",
     "model_libraries",
     "value_libraries",
+    "require_library",
     "adapter_advice",
 )
 
@@ -21,6 +25,23 @@ OWNING_ADAPTERS: dict[str, str] = {
 
 MODEL_LIBRARIES: frozenset[str] = frozenset(OWNING_ADAPTERS)
 """Packages whose types only their own adapter can build."""
+
+
+def require_library(name: str) -> None:
+    """Raise if an adapter's model library cannot be imported.
+
+    Raises
+    ------
+    `ConfigurationError`
+        If it is not installed, naming the extra that installs it.
+    """
+    try:
+        import_module(name)
+    except ImportError as exc:
+        raise ConfigurationError(
+            f"{OWNING_ADAPTERS[name]} needs {name}, which is not installed; "
+            f"install endpoint[{name}]",
+        ) from exc
 
 
 def adapter_advice(kind: type) -> str | None:

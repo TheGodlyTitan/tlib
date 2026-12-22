@@ -1,5 +1,6 @@
 from __future__ import annotations
 from typing import Final
+from threading import Lock
 import sqlite3
 import time
 
@@ -15,6 +16,7 @@ class SQLiteCache:
     """Holds entries in a SQLite table that survives a restart.
 
     Uses the standard library's ``sqlite3``, so it adds no dependency.
+    Threads may share one store.
 
     Notes
     -----
@@ -37,15 +39,17 @@ class SQLiteCache:
     ) -> None:
         self.default_ttl = default_ttl
         self.connection  = sqlite3.connect(path, check_same_thread=False)
+        self._lock       = Lock()
         self.connection.execute(self.SCHEMA)
         self.connection.commit()
 
     def get(self, key: str) -> bytes | None:
         """Return the stored bytes, or `None` if absent or expired."""
-        row = self.connection.execute(
-            "SELECT value, expires_at FROM response_cache WHERE key = ?",
-            (key,),
-        ).fetchone()
+        with self._lock:
+            row = self.connection.execute(
+                "SELECT value, expires_at FROM response_cache WHERE key = ?",
+                (key,),
+            ).fetchone()
 
         if row is None:
             return None
@@ -60,25 +64,28 @@ class SQLiteCache:
         """Store `value` under `key` for `ttl` seconds."""
         seconds    = self.default_ttl if ttl is None else ttl
         expires_at = time.time() + seconds if seconds else None
-        self.connection.execute(
-            "INSERT OR REPLACE INTO response_cache (key, value, expires_at) "
-            "VALUES (?, ?, ?)",
-            (key, value, expires_at),
-        )
-        self.connection.commit()
+        with self._lock:
+            self.connection.execute(
+                "INSERT OR REPLACE INTO response_cache "
+                "(key, value, expires_at) VALUES (?, ?, ?)",
+                (key, value, expires_at),
+            )
+            self.connection.commit()
 
     def delete(self, key: str) -> None:
         """Remove `key`, whether or not it was present."""
-        self.connection.execute(
-            "DELETE FROM response_cache WHERE key = ?",
-            (key,),
-        )
-        self.connection.commit()
+        with self._lock:
+            self.connection.execute(
+                "DELETE FROM response_cache WHERE key = ?",
+                (key,),
+            )
+            self.connection.commit()
 
     def clear(self) -> None:
         """Remove every entry."""
-        self.connection.execute("DELETE FROM response_cache")
-        self.connection.commit()
+        with self._lock:
+            self.connection.execute("DELETE FROM response_cache")
+            self.connection.commit()
 
     def close(self) -> None:
         """Close the underlying database connection."""

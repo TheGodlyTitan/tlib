@@ -31,7 +31,7 @@ class MemoryCache:
 
         value, expires_at = entry
         if expires_at is not None and time.monotonic() > expires_at:
-            del self.store[key]
+            self.store.pop(key, None)
             return None
         return value
 

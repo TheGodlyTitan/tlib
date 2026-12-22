@@ -114,13 +114,16 @@ def redirect_request(request: Request, response: Response) -> Request | None:
 
     GET and HEAD follow every redirect status. Any other method follows
     303 alone, as a GET, because the rest would send a mutation to an
-    address its caller never named.
+    address its caller never named. A malformed address is not followed.
     """
     location = response.headers.get("location")
     if location is None or response.status_code not in REDIRECT_STATUSES:
         return None
 
-    url = urljoin(request.url, location)
+    try:
+        url = urljoin(request.url, location)
+    except ValueError:
+        return None
     if not url.lower().startswith(("http://", "https://")):
         return None
     if request.method in (OpMethod.GET, OpMethod.HEAD):

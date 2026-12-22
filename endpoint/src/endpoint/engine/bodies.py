@@ -4,6 +4,7 @@ from datetime import date, time
 from enum import Enum
 import json
 
+from endpoint.errors import RequestEncodingError
 from endpoint.messages import (
     query_scalar,
     bare_media,
@@ -31,6 +32,11 @@ def encode_body(
     """Return one body as its bytes or its multipart parts.
 
     Exactly one is set, and neither is where `value` is `None`.
+
+    Raises
+    ------
+    `RequestEncodingError`
+        If the body cannot be written in its format.
     """
     if value is None:
         return None, None
@@ -40,13 +46,18 @@ def encode_body(
         return None, {name: encode_part(part) for name, part in parts.items()}
     if isinstance(value, bytes):
         return value, None
-    if isinstance(value, str) and media.startswith("text/"):
-        return value.encode("utf-8"), None
 
     codec = find_codec(runtime.codecs, media)
-    if codec is None:
-        return runtime.adapter.encode(value), None
-    return codec.encode(to_builtins(runtime, value)), None
+    try:
+        if isinstance(value, str) and media.startswith("text/"):
+            return value.encode("utf-8"), None
+        if codec is None:
+            return runtime.adapter.encode(value), None
+        return codec.encode(to_builtins(runtime, value)), None
+    except UnicodeEncodeError as exc:
+        raise RequestEncodingError(
+            f"the body cannot be written as {exc.encoding}: {exc.reason}",
+        ) from exc
 
 
 def encode_part(part: Any) -> Any:

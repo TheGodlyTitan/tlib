@@ -58,11 +58,16 @@ class Response:
     elapsed : `float` | `None`
         Seconds the request took. `None` where the transport reports no
         timing.
+
+    Notes
+    -----
+    Headers and body are left out of the `repr`, since each may hold a
+    credential.
     """
 
     status_code: int
-    headers:     Mapping[str, str]  = field(default_factory=dict)
-    content:     bytes              = b""
+    headers:     Mapping[str, str]  = field(default_factory=dict, repr=False)
+    content:     bytes              = field(default=b"", repr=False)
     request:     Request | None     = None
     raw:         Any                = None
     elapsed:     float | None       = None
@@ -135,14 +140,19 @@ class Response:
     def links(self) -> dict[str, str]:
         """Return the ``Link`` header's URLs, keyed by relation.
 
-        A relative URL is resolved against the request's own.
+        A relative URL is resolved against the request's own, and one that
+        is not a URL is left out.
         """
         base  = self.request.url if self.request is not None else ""
         found: dict[str, str] = {}
         for match in LINK_PATTERN.finditer(self.headers.get("link", "")):
             url, quoted, bare = match.groups()
+            try:
+                resolved = urljoin(base, url)
+            except ValueError:
+                continue
             for relation in (quoted or bare or "").split():
-                found.setdefault(relation, urljoin(base, url))
+                found.setdefault(relation, resolved)
         return found
 
     def text(self, encoding: str | None = None) -> str:
@@ -186,7 +196,7 @@ class Response:
 
         try:
             return json.loads(self.content)
-        except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        except (ValueError, RecursionError) as exc:
             raise ResponseDecodingError(
                 f"response body is not valid JSON: {exc}",
             ) from exc

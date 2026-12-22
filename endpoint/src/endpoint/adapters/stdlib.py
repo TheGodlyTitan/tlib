@@ -48,6 +48,10 @@ class StdlibAdapter:
             raise ResponseValidationError(
                 f"response does not satisfy {target!r}: {exc}",
             ) from exc
+        except RecursionError as exc:
+            raise ResponseValidationError(
+                f"response nests too deeply for {target!r}",
+            ) from exc
 
     def encode(self, value: Any) -> bytes:
         """Return `value` serialised as JSON, by alias where one is set."""

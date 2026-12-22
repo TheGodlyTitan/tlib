@@ -23,7 +23,7 @@ def parse_json(content: bytes) -> Any:
     """
     try:
         return json.loads(content)
-    except ValueError as exc:
+    except (ValueError, RecursionError) as exc:
         raise ResponseDecodingError(
             f"response body is not valid JSON: {exc}",
         ) from exc

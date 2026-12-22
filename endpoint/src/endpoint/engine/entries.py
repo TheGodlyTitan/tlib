@@ -37,7 +37,7 @@ def read_entry(stored: bytes | None) -> Response | None:
         response = Response(
             status_code = 200,
             headers     = dict(entry["headers"]),
-            content     = b64decode(entry["content"]),
+            content     = b64decode(entry["content"], validate=True),
         )
     except (ValueError, KeyError, TypeError):
         return None

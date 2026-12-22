@@ -26,14 +26,14 @@ class CSVCodec:
 
     def encode(self, value: Any) -> bytes:
         """Return a list of mappings as CSV, headed by the first one's keys."""
-        rows = list(value)
-        if not rows:
-            return b""
         buffer = io.StringIO(newline="")
-        writer = csv.DictWriter(buffer, fieldnames=list(rows[0]))
         try:
+            rows = list(value)
+            if not rows:
+                return b""
+            writer = csv.DictWriter(buffer, fieldnames=list(rows[0]))
             writer.writeheader()
             writer.writerows(rows)
-        except (AttributeError, ValueError) as exc:
+        except (AttributeError, TypeError, ValueError) as exc:
             raise RequestEncodingError(f"cannot write CSV: {exc}") from exc
         return buffer.getvalue().encode("utf-8")

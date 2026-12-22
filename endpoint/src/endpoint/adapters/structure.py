@@ -115,7 +115,8 @@ def build_dataclass(value: Any, target: Any, kind: type, at: str) -> Any:
     Raises
     ------
     `Mismatch`
-        If a field with no default is absent.
+        If a field with no default is absent, or ``__post_init__`` raises
+        `ValueError`.
 
     Notes
     -----
@@ -140,7 +141,10 @@ def build_dataclass(value: Any, target: Any, kind: type, at: str) -> Any:
     if missing:
         listed = ", ".join(missing)
         raise Mismatch(f"{at}: {kind.__name__} is missing {listed}")
-    made = kind(**built)
+    try:
+        made = kind(**built)
+    except ValueError as exc:
+        raise Mismatch(f"{at}: {kind.__name__} refused it: {exc}") from exc
     if target is not kind:
         with suppress(AttributeError):
             object.__setattr__(made, "__orig_class__", target)
@@ -201,7 +205,12 @@ def build_items(
         build_value(item, member, f"{at}[{index}]")
         for index, item in enumerate(value)
     ]
-    return kind(built) if kind in (tuple, set, frozenset) else built
+    if kind not in (tuple, set, frozenset):
+        return built
+    try:
+        return kind(built)
+    except TypeError as exc:
+        raise Mismatch(f"{at}: {exc}") from exc
 
 
 def build_mapping(value: Any, members: tuple[Any, ...], at: str) -> Any:

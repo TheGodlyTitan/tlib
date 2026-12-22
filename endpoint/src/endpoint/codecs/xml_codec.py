@@ -49,11 +49,13 @@ class XMLCodec:
         )
         try:
             root = ElementTree.fromstring(content, parser=parser)
-        except (ElementTree.ParseError, LookupError, ValueError) as exc:
+            return self.read_element(root)
+        except (
+            ElementTree.ParseError, LookupError, ValueError, RecursionError,
+        ) as exc:
             raise ResponseDecodingError(
                 f"response body is not valid XML: {exc}",
             ) from exc
-        return self.read_element(root)
 
     def read_element(self, element: ElementTree.Element) -> Any:
         """Return one element as text or a mapping, children included."""

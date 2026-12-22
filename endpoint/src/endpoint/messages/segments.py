@@ -33,8 +33,24 @@ def encode_segment(value: object) -> str:
     Reserved characters outside `SEGMENT_SAFE` are encoded, ``/``
     included. The text itself is what `query_scalar` gives, so a value
     reads the same in a path as in a query.
+
+    A lone ``.`` or ``..`` is encoded too, or an HTTP client would resolve
+    it and send the request to another path.
+
+    Raises
+    ------
+    `RequestValidationError`
+        If the text cannot be written as UTF-8.
     """
-    return quote(query_scalar(value), safe=SEGMENT_SAFE)
+    text = query_scalar(value)
+    if text in (".", ".."):
+        return text.replace(".", "%2E")
+    try:
+        return quote(text, safe=SEGMENT_SAFE)
+    except UnicodeEncodeError as exc:
+        raise RequestValidationError(
+            f"a path value cannot be written as UTF-8: {exc.reason}",
+        ) from exc
 
 
 def check_fixed(name: str, declared: object, supplied: object) -> None:

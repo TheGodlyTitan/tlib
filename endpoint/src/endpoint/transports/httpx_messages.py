@@ -73,7 +73,12 @@ def translate_errors(request: Request) -> Iterator[None]:
     `TransportError`
         If the request failed in any other way.
     `RequestValidationError`
-        If the URL cannot be sent at all.
+        If the URL or a header cannot be sent at all.
+
+    Notes
+    -----
+    HTTPX quotes a header it refuses, value included, so neither its text
+    nor its exception is passed on for those.
     """
     import httpx2
 
@@ -81,7 +86,17 @@ def translate_errors(request: Request) -> Iterator[None]:
         yield
     except httpx2.TimeoutException as exc:
         raise EndpointTimeoutError(f"{request} timed out") from exc
-    except httpx2.HTTPError as exc:
+    except httpx2.LocalProtocolError:
+        raise TransportError(
+            f"{request} failed: it is not valid HTTP; check for a line break "
+            f"in a header, or a body of another length than declared",
+        ) from None
+    except UnicodeEncodeError:
+        raise RequestValidationError(
+            f"{request} is not sendable: a header may hold ASCII only, and a "
+            f"query text that UTF-8 can write",
+        ) from None
+    except (httpx2.HTTPError, httpx2.StreamError) as exc:
         raise TransportError(f"{request} failed: {exc}") from exc
     except httpx2.InvalidURL as exc:
         raise RequestValidationError(f"{request} is not sendable: {exc}") from exc

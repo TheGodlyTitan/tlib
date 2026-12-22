@@ -2,6 +2,8 @@ from __future__ import annotations
 from urllib.parse import urlsplit
 import re
 
+from endpoint.errors import RequestValidationError
+
 
 __all__ = (
     "CREDENTIAL_HEADERS",
@@ -59,8 +61,19 @@ def origin_of(url: str) -> tuple[str, str, int | None]:
     ``https://api.example.com:443`` give the same triple. A port that is
     not a number gives `None`, which compares equal only to another
     unparseable port on the same host.
+
+    Raises
+    ------
+    `RequestValidationError`
+        If `url` is not a URL at all, such as one with a broken IPv6 host.
     """
-    split  = urlsplit(url)
+    try:
+        split = urlsplit(url)
+    except ValueError:
+        # Python's own text may quote the address, password included.
+        raise RequestValidationError(
+            f"{hide_credentials(url)} is not a valid URL",
+        ) from None
     scheme = split.scheme.lower()
     host   = (split.hostname or "").lower()
 
