@@ -139,6 +139,32 @@ def test_a_status_declared_a_rate_limit_is_repeated(mode, clock, status):
     assert len(transport.calls) == 2
 
 
+@pytest.mark.parametrize("wrong", [-1.0, float("nan"), float("inf"), float("-inf")])
+@pytest.mark.parametrize("setting", ["base_delay", "max_delay"])
+def test_a_policy_refuses_a_wait_nobody_can_make(setting, wrong):
+    with pytest.raises(ConfigurationError, match=setting):
+        RetryPolicy(**{setting: wrong})
+
+
+def test_a_policy_may_wait_for_no_time_at_all(mode, clock):
+    policy  = RetryPolicy(base_delay=0, max_delay=0)
+    library = mode.library(mode.mock(BUSY, OK), {"retry": policy})
+    assert mode.run(lambda: library.books.get(1)) == Book(1)
+    assert clock.waits == [0]
+
+
+@pytest.mark.parametrize("reset, waits", [(-5.0, [0.0]), (float("nan"), [])])
+def test_a_reset_already_past_means_no_wait(mode, clock, reset, waits):
+    policy  = RetryPolicy(reset_after=lambda response: reset)
+    library = mode.library(mode.mock(BUSY, OK), {"retry": policy})
+    if waits:
+        assert mode.run(lambda: library.books.get(1)) == Book(1)
+    else:
+        with pytest.raises(InternalServerError):
+            mode.run(lambda: library.books.get(1))
+    assert clock.waits == waits
+
+
 def test_a_policy_needs_an_attempt():
     assert RetryPolicy(max_attempts=1).next_delay(1, None) is None
     with pytest.raises(ConfigurationError, match="at least one attempt"):

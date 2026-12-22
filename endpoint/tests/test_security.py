@@ -2,13 +2,13 @@
 from __future__ import annotations
 from dataclasses import FrozenInstanceError
 from traceback import format_exception
+import asyncio
 
 import pytest
 
 from endpoint import (
     RequestValidationError,
     HTTPStatusError,
-    EndpointError,
     RetryPolicy,
     ApiKeyAuth,
     BearerAuth,
@@ -34,14 +34,27 @@ def server():
 
 # ── Paths ────────────────────────────────────────────────────────────────────
 
-@pytest.mark.parametrize("value", [".", ".."])
-def test_a_dot_segment_never_climbs_out_of_its_path(server, value):
-    """An HTTP client resolves a literal one, which reaches another path."""
-    server.requests.clear()
-    with Library(host=server.url) as library, pytest.raises(HTTPStatusError):
-        library.books.remove(value)
-    encoded = value.replace(".", "%2E")
-    assert server.requests == [("DELETE", f"/books/{encoded}")]
+@pytest.mark.parametrize("value", [
+    "", ".", "..", "../admin", "a/../b", "a/.", "/a", "a/", "a//b",
+])
+def test_a_path_value_that_names_nothing_is_refused(mode, value):
+    """``remove("")`` would send ``DELETE /books/``, perhaps every book."""
+    transport = mode.mock()
+    library   = mode.library(transport)
+    with pytest.raises(RequestValidationError, match="path value"):
+        mode.run(lambda: library.books.remove(value))
+    with pytest.raises(RequestValidationError, match="path value"):
+        mode.run(lambda: library.request("GET", "/books/{id}", dict, {"id": value}))
+    assert transport.calls == []
+
+
+@pytest.mark.parametrize("value, sent", [
+    ("...", "..."), (".a", ".a"), ("a..b", "a..b"), ("a/b", "a%2Fb"), (0, "0"),
+])
+def test_a_path_value_that_only_looks_like_one_is_sent(mode, value, sent):
+    transport = mode.mock(Route("DELETE", f"/books/{sent}", 204))
+    mode.run(lambda: mode.library(transport).books.remove(value))
+    assert transport.last.path == f"/books/{sent}"
 
 
 def test_a_url_an_api_supplied_is_not_joined_to_the_host():
@@ -63,13 +76,25 @@ def test_a_fixed_path_value_may_be_repeated_but_not_changed():
 # ── Headers ──────────────────────────────────────────────────────────────────
 
 @pytest.mark.parametrize("break_", ["\n", "\r\nX-Evil: 1", "\0"])
-def test_a_header_cannot_be_split_and_its_value_is_not_shown(server, break_):
+def test_a_header_that_cannot_be_sent_is_refused_and_not_repeated(
+    mode, server, clock, break_,
+):
     server.requests.clear()
-    auth = BearerAuth(SECRET + break_)
-    with Library(host=server.url, auth=auth) as library:
-        with pytest.raises(EndpointError) as caught:
-            library.books.get(1)
-    assert server.requests == []
+    auth   = BearerAuth(SECRET + break_)
+    policy = RetryPolicy(max_attempts=2, base_delay=1.0)
+    kind   = type("Wire", (mode.client,), {})
+
+    async def go():
+        async with kind(host=server.url, auth=auth, retry=policy) as library:
+            await library.books.get(1)
+
+    with pytest.raises(RequestValidationError) as caught:
+        if mode is BLOCKING:
+            with kind(host=server.url, auth=auth, retry=policy) as library:
+                library.books.get(1)
+        else:
+            asyncio.run(go())
+    assert (server.requests, clock.waits) == ([], [])
     assert SECRET not in "".join(format_exception(caught.value))
 
 

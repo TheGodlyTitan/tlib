@@ -83,6 +83,10 @@ api     = Blog(token, transport=HTTPXTransport(session))
 The session must come from `httpx2`. One from `httpx` raises
 `ConfigurationError`, because its errors and its log would bypass Endpoint.
 
+Endpoint keeps no cookie a server sets. For an API that logs in with one, pass
+your own `httpx2.Client`, which keeps them. Its pages are then not cached; see
+[Conditional requests](reliability.md#conditional-requests).
+
 Certificates are checked against the operating system's list. Where it has
 none, as in a minimal container, set `SSL_CERT_FILE` or `SSL_CERT_DIR`.
 

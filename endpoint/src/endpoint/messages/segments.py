@@ -26,6 +26,9 @@ colon produces a path the API does not recognise.
 segment rather than widening the path it is substituted into.
 """
 
+UNSAFE_PARTS = frozenset({"", ".", ".."})
+"""Segments that name no resource, or climb to another path."""
+
 
 def encode_segment(value: object) -> str:
     """Return `value` percent-encoded as exactly one path segment.
@@ -34,17 +37,19 @@ def encode_segment(value: object) -> str:
     included. The text itself is what `query_scalar` gives, so a value
     reads the same in a path as in a query.
 
-    A lone ``.`` or ``..`` is encoded too, or an HTTP client would resolve
-    it and send the request to another path.
-
     Raises
     ------
     `RequestValidationError`
-        If the text cannot be written as UTF-8.
+        If the text cannot be written as UTF-8, or if it is empty, ``.`` or
+        ``..``, or has such a part between slashes. A server that decodes
+        the path would read one as another path.
     """
     text = query_scalar(value)
-    if text in (".", ".."):
-        return text.replace(".", "%2E")
+    if not UNSAFE_PARTS.isdisjoint(text.split("/")):
+        raise RequestValidationError(
+            f"{text!r} is not a path value: it is empty, '.' or '..', or has "
+            f"such a part between slashes",
+        )
     try:
         return quote(text, safe=SEGMENT_SAFE)
     except UnicodeEncodeError as exc:

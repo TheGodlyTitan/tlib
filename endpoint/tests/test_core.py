@@ -23,6 +23,7 @@ from endpoint import (
     InternalServerError,
     HTTPStatusError,
     NotFoundError,
+    RateLimitError,
     BearerAuth,
     ApiKeyAuth,
     BasicAuth,
@@ -283,6 +284,13 @@ def test_an_unmapped_5xx_falls_back_to_internal_server_error():
 
 def test_an_unmapped_status_falls_back_to_the_base():
     assert status_error(418) is HTTPStatusError
+
+
+def test_a_status_an_override_leaves_out_keeps_its_own_class():
+    overrides = {403: RateLimitError}
+    assert status_error(403, overrides) is RateLimitError
+    assert status_error(429, overrides) is RateLimitError
+    assert status_error(503, overrides) is InternalServerError
 
 
 def test_an_override_wins_over_the_default():

@@ -8,6 +8,7 @@ from .log_filter import (
     hide_queries,
     watch_log,
 )
+from .sent_cookies import fixed_jar
 from .httpx_messages import (
     translate_errors,
     build_response,
@@ -40,6 +41,10 @@ class AsyncHTTPXTransport:
         An externally managed client to use instead of a new one. The
         transport does not close a client it was given.
 
+    options
+        Passed to the new client. ``cookies`` are sent with every request,
+        and no cookie a server sets is kept: pass a `client` to keep them.
+
     Raises
     ------
     `ConfigurationError`
@@ -60,6 +65,8 @@ class AsyncHTTPXTransport:
                 f"{kind.__module__}.{kind.__qualname__} is not an "
                 f"httpx2.AsyncClient; its errors and log would bypass Endpoint",
             )
+        if client is None:
+            options["cookies"] = fixed_jar(options.get("cookies"))
         watch_log()
         self.owns_client = client is None
         self.client      = client or httpx2.AsyncClient(
@@ -70,14 +77,21 @@ class AsyncHTTPXTransport:
     async def send(self, request: Request) -> Response:
         """Return the response to `request`."""
         with translate_errors(request), hide_queries():
-            raw = await self.client.request(**send_kwargs(request))
+            raw = await self.client.request(
+                **send_kwargs(request),
+                follow_redirects = False,
+            )
         return build_response(raw, request)
 
     async def stream(self, request: Request) -> AsyncStream:
         """Return the response to `request` with its body unread."""
         with translate_errors(request), hide_queries():
             built = self.client.build_request(**send_kwargs(request))
-            raw   = await self.client.send(built, stream=True)
+            raw   = await self.client.send(
+                built,
+                stream           = True,
+                follow_redirects = False,
+            )
 
         async def chunks() -> AsyncIterator[bytes]:
             with translate_errors(request):

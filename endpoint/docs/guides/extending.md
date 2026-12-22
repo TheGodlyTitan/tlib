@@ -19,7 +19,9 @@ nothing to register or inherit.
 `EndpointTimeoutError` or `TransportError` and keep the original as
 `__cause__`, unless its text shows a header's value. In async mode `send` is a
 coroutine function. A `Stream` passes its closer and must release the
-connection when that runs.
+connection when that runs. If it adds a cookie the `Request` does not name,
+return a `Response` with `cacheable=False`, or the cache may give one user's
+page to another.
 
 **Adapter.** Raise `ResponseDecodingError` for bytes that do not parse and
 `ResponseValidationError` for values that do not fit. Never read headers.

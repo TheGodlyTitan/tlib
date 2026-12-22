@@ -27,7 +27,10 @@ from .origins import (
     hide_credentials,
     same_origin,
 )
-from .headers import merge_headers
+from .headers import (
+    merge_headers,
+    Headers,
+)
 from .request import Request
 from .options import RequestOptions
 from .response import (
@@ -59,6 +62,7 @@ __all__ = (
     "bare_media",
     "OpMethod",
     "Response",
+    "Headers",
     "Request",
     "Result",
     "Stream",

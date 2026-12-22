@@ -131,7 +131,8 @@ class PathTemplate:
         Raises
         ------
         `RequestValidationError`
-            If a placeholder has no value, or its value is `None`.
+            If a placeholder has no value, or its value is `None`, or
+            `encode_segment` refuses it.
         """
         missing = sorted(
             name for name in self.params

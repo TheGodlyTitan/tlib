@@ -2,6 +2,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from dataclasses import dataclass
 from random import uniform
+from math import isfinite
 
 from endpoint.errors import (
     ConfigurationError,
@@ -46,6 +47,12 @@ class RetryPolicy:
         where a response does not say, such as `RateLimitReset`. Asked
         only where there is no ``Retry-After``, and limited by
         `max_delay` in the same way. `None` never asks.
+
+    Raises
+    ------
+    `ConfigurationError`
+        If `max_attempts` is below one, or a delay is negative, infinite or
+        not a number.
     """
 
     max_attempts: int                = 3
@@ -58,6 +65,13 @@ class RetryPolicy:
     def __post_init__(self) -> None:
         if self.max_attempts < 1:
             raise ConfigurationError("RetryPolicy needs at least one attempt")
+        for name in ("base_delay", "max_delay"):
+            wait = getattr(self, name)
+            if not isfinite(wait) or wait < 0:
+                raise ConfigurationError(
+                    f"RetryPolicy {name} is {wait}; it must be zero or more "
+                    f"seconds, and finite",
+                )
 
     def should_retry(self, response: Response) -> bool:
         """Return whether this response is worth another attempt.
@@ -107,7 +121,7 @@ class RetryPolicy:
             if requested is None and self.reset_after is not None:
                 requested = self.reset_after(response)
         if requested is not None:
-            return requested if requested <= self.max_delay else None
+            return max(0.0, requested) if requested <= self.max_delay else None
 
         # Capped, since a float cannot hold 2 ** 1024.
         doubled = 2 ** min(attempt - 1, 1000)

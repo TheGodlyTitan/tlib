@@ -58,6 +58,10 @@ class Response:
     elapsed : `float` | `None`
         Seconds the request took. `None` where the transport reports no
         timing.
+    cacheable : `bool`
+        Whether a cache may keep this response. A transport sets False where
+        it sent a cookie the request does not name, since the cache key
+        cannot tell two such callers apart.
 
     Notes
     -----
@@ -71,6 +75,7 @@ class Response:
     request:     Request | None     = None
     raw:         Any                = None
     elapsed:     float | None       = None
+    cacheable:   bool               = True
 
     # Set by the engine on a rejected response, which knows the codecs.
     _decode: Callable[[Response], Any] | None = field(

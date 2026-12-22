@@ -57,8 +57,25 @@ Not published. Changes since the first pre-alpha state:
 - A component mounted where calls run in the other mode raises
   `DefinitionError`. It failed inside the call before.
 
+- Endpoint's own transports keep no cookies. HTTPX kept every one a server set,
+  and the cache key did not include them, so two logins sharing a store could
+  read each other's pages. To keep cookies, pass your own `httpx2` client.
+- A response to a request that carried a cookie Endpoint did not choose is not
+  cached, and no stored body answers it.
+- Endpoint's requests ignore `follow_redirects` on an `httpx2` client. HTTPX
+  carried `X-Api-Key` to another origin. Set `MAX_REDIRECTS` instead.
+- A path value that is empty, `.` or `..`, or has such a part between slashes,
+  raises `RequestValidationError`. `remove("")` was sent to the collection. A
+  URL used as an identifier is refused too, for its `//`.
+- A header that is not valid HTTP raises `RequestValidationError`, and is not
+  retried. It raised `TransportError`.
+- `RetryPolicy` refuses a negative, infinite or NaN `base_delay` or `max_delay`
+  with `ConfigurationError`.
+
 ### Added
 
+- `Response.cacheable`, which a transport sets False to keep a response out of
+  the cache.
 - `@operation.get("/path")`, and `post`, `put`, `patch` and `delete`. Each is
   `@operation` with its method filled in.
 - `formats=` on an operation, and `.using(...)`: one declaration answers in
@@ -101,8 +118,10 @@ Not published. Changes since the first pre-alpha state:
 
 ### Fixed
 
-- A path value of `.` or `..` is percent-encoded. HTTPX resolved it, so
-  `remove("..")` was sent to another path.
+- A path value of `..` was resolved by HTTPX, so `remove("..")` was sent to
+  another path. It is refused now, as above.
+- A `reset_after` function returning a negative number means no wait. The
+  blocking client raised `ValueError`.
 - An error about a header that cannot be sent no longer shows the header's
   value, which may be a token with a stray line break.
 - A stream is closed when a hook, an error rule or a retry policy raises. Its

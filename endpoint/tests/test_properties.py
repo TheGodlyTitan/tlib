@@ -29,15 +29,18 @@ HOST = "https://library.test"
 
 # ── Paths ────────────────────────────────────────────────────────────────────
 
-@given(TEXT.filter(bool))
+@given(TEXT)
 @example("..")
-@example(".")
-@example("../../admin")
+@example("a/../b")
 @example("a/b?c#d%2F")
-def test_any_text_is_one_segment_and_reads_back(value):
+def test_any_text_is_one_segment_that_reads_back_or_is_refused(value):
     """Checked on the URL HTTPX would send, which it normalises itself."""
-    path = PathTemplate.parse("/books/{id}/text").render({"id": value})
-    sent = httpx2.URL(HOST + path).raw_path.decode("ascii")
+    template = PathTemplate.parse("/books/{id}/text")
+    if {"", ".", ".."} & set(value.split("/")):
+        with pytest.raises(RequestValidationError):
+            template.render({"id": value})
+        return
+    sent = httpx2.URL(HOST + template.render({"id": value})).raw_path.decode("ascii")
     _, books, segment, text = sent.split("/")
     assert (books, unquote(segment), text) == ("books", value, "text")
 

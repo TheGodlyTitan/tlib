@@ -226,7 +226,7 @@ mis-encoded one costs more.
 | Raised | When |
 |---|---|
 | `DefinitionError` | At class definition: a malformed path, a mode mismatch, a `Path` marker naming no placeholder, two bodies, `*args` |
-| `RequestValidationError` | At call time, before sending: a missing required argument, an unknown keyword, one argument supplied twice, an unfilled placeholder |
+| `RequestValidationError` | At call time, before sending: a missing required argument, an unknown keyword, one argument supplied twice, an unfilled placeholder, a path value that is empty, `.` or `..` |
 
 ```python
 await client.servers.worlds.retrieve("srv_001")

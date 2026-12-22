@@ -2,6 +2,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from dataclasses import replace
 from functools import partial
+import time
 
 from endpoint.messages import OpMethod
 from endpoint.cache import request_key
@@ -38,6 +39,12 @@ def exchange(
     itself: the stored validator is sent, and the stored body is used
     only when the API replies 304. A caller sending its own
     ``If-None-Match`` bypasses the cache and sees the 304.
+
+    Notes
+    -----
+    A response that is not `cacheable` depends on a cookie the key leaves
+    out. It is never stored, and a 304 like that may mean another user's
+    body, so the request is made again without the validator.
     """
     request = call.request
     cache   = runtime.cache
@@ -51,8 +58,9 @@ def exchange(
     signed = request
     if call.signed and runtime.auth is not None:
         signed = runtime.auth.apply(request)
-    key   = request_key(signed)
-    saved = read_entry((yield partial(cache.get, key)))
+    key     = request_key(signed)
+    saved   = read_entry((yield partial(cache.get, key)))
+    started = time.monotonic()
     if saved is not None:
         validated = request.with_headers({"If-None-Match": saved.etag or ""})
         call      = replace(call, request=validated)
@@ -61,12 +69,18 @@ def exchange(
     head  = head_of(reply)
 
     if saved is not None and head.status_code == 304:
+        if not head.cacheable:
+            left = call.deadline
+            if left is not None:
+                left -= time.monotonic() - started
+            fresh = replace(call, request=request, deadline=left)
+            return (yield from open_attempts(runtime, fresh, sleep))
         return replace(
             saved,
             headers = {**saved.headers, **head.headers},
             request = head.request,
             elapsed = head.elapsed,
         )
-    if head.status_code == 200 and head.etag:
+    if head.status_code == 200 and head.etag and head.cacheable:
         yield partial(cache.set, key, write_entry(head))
     return reply

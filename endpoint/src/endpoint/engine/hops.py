@@ -14,6 +14,7 @@ from endpoint.messages import (
     AsyncStream,
     same_origin,
     OpMethod,
+    Response,
     Stream,
 )
 
@@ -22,10 +23,7 @@ from .reply import head_of
 from .call import strip_credentials
 
 if TYPE_CHECKING:
-    from endpoint.messages import (
-        Response,
-        Request,
-    )
+    from endpoint.messages import Request
     from .steps import Steps
     from .reply import Reply
     from .call import Call
@@ -53,7 +51,8 @@ def follow_hops(
 
     Credentials go to the origin the call was addressed to. The first
     hop off it drops them for the rest of the chain, a later hop back
-    included, since by then another host has chosen the URL.
+    included, since by then another host has chosen the URL. The reply is
+    cacheable only if every hop's was.
 
     Raises
     ------
@@ -74,6 +73,7 @@ def follow_hops(
         )
 
     remaining = runtime.max_redirects
+    cacheable = True
     while True:
         outgoing = limit_timeout(request, expires)
         if runtime.on_request is not None:
@@ -96,8 +96,11 @@ def follow_hops(
         if runtime.on_response is not None:
             runtime.on_response(head)
 
+        cacheable = cacheable and head.cacheable
         following = redirect_request(request, head) if remaining else None
         if following is None:
+            if isinstance(reply, Response) and not cacheable:
+                return replace(reply, cacheable=False)
             return reply  # type: ignore[no-any-return]
 
         if isinstance(reply, (Stream, AsyncStream)):

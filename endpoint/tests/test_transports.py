@@ -307,10 +307,16 @@ def test_an_awaited_transport_closes_only_the_client_it_made():
     asyncio.run(go())
 
 
-def test_a_transport_waits_half_a_minute_unless_told():
-    with HTTPXTransport() as slow, HTTPXTransport(timeout=2.0) as quick:
-        assert slow.client.timeout == httpx2.Timeout(30.0)
-        assert quick.client.timeout == httpx2.Timeout(2.0)
+@pytest.mark.parametrize("kind", [HTTPXTransport, AsyncHTTPXTransport])
+def test_a_transport_waits_half_a_minute_unless_told(kind):
+    async def go():
+        for options, seconds in (({}, 30.0), ({"timeout": 5.0}, 5.0)):
+            transport = kind(**options)
+            assert transport.client.timeout == httpx2.Timeout(seconds)
+            closed = transport.close()
+            if closed is not None:
+                await closed
+    asyncio.run(go())
 
 
 def test_a_requests_own_timeout_replaces_the_clients():

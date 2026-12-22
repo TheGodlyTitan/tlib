@@ -9,7 +9,7 @@ from endpoint.errors import (
     EndpointTimeoutError,
     TransportError,
 )
-from endpoint.messages import Response
+from endpoint.messages import Headers, Response
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -21,6 +21,7 @@ if TYPE_CHECKING:
 __all__ = (
     "translate_errors",
     "build_response",
+    "adds_cookie",
     "complete_url",
     "read_elapsed",
     "send_kwargs",
@@ -37,7 +38,18 @@ def build_response(raw: httpx2.Response, request: Request) -> Response:
         request     = request,
         raw         = raw,
         elapsed     = read_elapsed(raw),
+        cacheable   = not adds_cookie(raw, request),
     )
+
+
+def adds_cookie(raw: httpx2.Response, request: Request) -> bool:
+    """Return whether HTTPX sent a cookie `request` does not name.
+
+    Read from what was sent, so it covers a cookie the client kept, one set
+    on it as a header, and one an event hook added.
+    """
+    own = Headers(request.headers).get("cookie")
+    return raw.request.headers.get("cookie", own) != own
 
 
 def read_elapsed(raw: httpx2.Response) -> float | None:
@@ -86,11 +98,14 @@ def translate_errors(request: Request) -> Iterator[None]:
         yield
     except httpx2.TimeoutException as exc:
         raise EndpointTimeoutError(f"{request} timed out") from exc
-    except httpx2.LocalProtocolError:
-        raise TransportError(
-            f"{request} failed: it is not valid HTTP; check for a line break "
-            f"in a header, or a body of another length than declared",
-        ) from None
+    except httpx2.LocalProtocolError as exc:
+        # HTTP/2 also raises this for a connection that ended, which may pass.
+        if "header" in str(exc).lower():
+            raise RequestValidationError(
+                f"{request} is not sendable: a header is not valid HTTP; "
+                f"check for a line break in its value",
+            ) from None
+        raise TransportError(f"{request} failed: it is not valid HTTP") from None
     except UnicodeEncodeError:
         raise RequestValidationError(
             f"{request} is not sendable: a header may hold ASCII only, and a "

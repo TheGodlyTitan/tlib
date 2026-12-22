@@ -363,7 +363,8 @@ class endpoint.Resource(SyncComponent, Generic)(runtime: Runtime | None = None, 
     endpoint.Resource.sends_auth(self) -> bool
     endpoint.Resource.unbound
     endpoint.Resource.url_for(self, path: str, values: Mapping[str, object]) -> str
-class endpoint.Response(object)(status_code: int, headers: Mapping[str, str] = ..., content: bytes = b, request: Request | None = None, raw: Any = None, elapsed: float | None = None, _decode: Callable[[Response], Any] | None = None) -> None
+class endpoint.Response(object)(status_code: int, headers: Mapping[str, str] = ..., content: bytes = b, request: Request | None = None, raw: Any = None, elapsed: float | None = None, cacheable: bool = True, _decode: Callable[[Response], Any] | None = None) -> None
+    endpoint.Response.cacheable
     endpoint.Response.charset
     endpoint.Response.content
     endpoint.Response.elapsed
