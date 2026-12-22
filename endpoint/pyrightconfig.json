@@ -1,7 +1,7 @@
 {
-  "include": ["src", "examples", "typecheck.py"],
-  "exclude": ["**/node_modules", "**/__pycache__", "**/.*", "examples/*/tests/test_*.py"],
-  "extraPaths": ["src", "examples"],
+  "include": ["src", "examples", "tests/typing", "typecheck.py"],
+  "exclude": ["**/node_modules", "**/__pycache__", "**/.*", "examples/*/tests/test_*.py", "examples/*/tests/live"],
+  "extraPaths": ["src", "examples", "tests/typing"],
   "typeCheckingMode": "standard",
   "pythonVersion": "3.12",
   "reportMissingImports": false,

@@ -1,0 +1,3 @@
+# Setuptools adds test_*.py without the helpers they import, so an sdist held
+# tests that could not run.
+prune tests

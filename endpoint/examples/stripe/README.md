@@ -90,7 +90,7 @@ From `endpoint/`:
 
 ```bash
 pytest examples/stripe/tests              # no network
-pytest live/test_stripe_live.py           # needs STRIPE_API_KEY, a test-mode key
+pytest examples/stripe/tests/live         # needs STRIPE_API_KEY, a test-mode key
 ```
 
 The live checks delete the customers they create.

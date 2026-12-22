@@ -107,7 +107,8 @@ class PokeAPI(Client):
         model: type[T] = type_argument(reference, Reference)
         return self.follow(reference.url, model)
 
-api.resolve(pikachu.species)            # Species
+poke = PokeAPI()
+poke.resolve(pikachu.species)           # Species
 ```
 
 `follow` needs a whole URL, so join a relative one to its base first. A msgspec

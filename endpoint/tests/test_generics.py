@@ -9,7 +9,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
-from typing import Annotated, Any, Generic, TypeVar
+from typing import Annotated, Any, Generic, Literal, TypeVar
 import sys
 
 import msgspec
@@ -408,3 +408,46 @@ def test_an_unresolvable_name_does_not_blame_a_marker_that_resolves():
     )
     hints = type_hints(source.go)
     assert set(hints) == {"new"}
+
+
+class Choosing[KindT](Namespace[KindT]):
+    @operation("GET", "/records/1")
+    def pick(self) -> Annotated[KindT | Literal["none"], "a note"]: ...
+
+
+class Chosen(Choosing[Plain]):
+    pass
+
+
+class Choices(Client):
+    HOST = "https://api.test"
+
+    @namespace()
+    def chosen(self) -> Chosen: ...
+
+
+def test_a_parameter_beside_a_literal_is_filled():
+    api = Choices(transport=MockTransport(ROUTES))
+    assert type(api.chosen.pick()) is Plain
+
+
+@pytest.mark.skipif(
+    sys.version_info < (3, 13), reason="Python 3.13 added parameter defaults",
+)
+def test_a_parameter_nothing_fills_uses_its_default():
+    Default = TypeVar("Default", default=Plain)
+
+    class Open(Namespace[Default], Generic[Default]):
+        @operation("GET", "/records/1")
+        def one(self) -> Default: ...
+
+    class Settled(Open):
+        pass
+
+    class Api(Client):
+        HOST = "https://api.test"
+
+        @namespace()
+        def settled(self) -> Settled: ...
+
+    assert type(Api(transport=MockTransport(ROUTES)).settled.one()) is Plain

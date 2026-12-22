@@ -44,7 +44,6 @@ from endpoint import (
     Stream,
     Body,
 )
-from endpoint.engine import attempts, drivers, hops
 from endpoint.testing import AsyncMockTransport, MockTransport, Route
 
 
@@ -188,29 +187,6 @@ def call(request):
 
         return asyncio.run(go()), transport
     return runner
-
-
-@pytest.fixture
-def clock(monkeypatch):
-    """Replace the engine's clock and sleep, returning the waits made."""
-    waits: list[float] = []
-
-    class Clock:
-        now = 1000.0
-
-        @classmethod
-        def monotonic(cls):
-            return cls.now
-
-        @classmethod
-        def sleep(cls, seconds):
-            waits.append(seconds)
-            cls.now += seconds
-
-    for module in (attempts, drivers, hops):
-        monkeypatch.setattr(module, "time", Clock)
-    Clock.waits = waits
-    return Clock
 
 
 def get_one(client):

@@ -74,20 +74,20 @@ Each example keeps its tests beside it, in `examples/<name>/tests/`, and a plain
 python -m pytest examples/github/tests
 ```
 
-The `httpbin` example's tests are `tests/test_httpbin.py`, because they check
-Endpoint's own transports.
+Endpoint's own tests, in `tests/`, use no example.
 
 ## Live services
 
-`live/` runs the Congress, FRED and Stripe examples against the real APIs.
-Neither a plain `pytest` nor CI collects it. Name the directory to run it:
+The Congress, FRED and Stripe examples each have a `tests/live/` that calls the
+real API. Neither a plain `pytest` nor CI collects them. Name one to run it:
 
 ```bash
-python -m pytest live
-python -m pytest live/test_fred_live.py
+python -m pytest examples/congress/tests/live
+python -m pytest examples/fred/tests/live
+python -m pytest examples/stripe/tests/live
 ```
 
-It reads `CONGRESS_API_KEY`, `FRED_API_KEY` and `STRIPE_API_KEY` from the
+They read `CONGRESS_API_KEY`, `FRED_API_KEY` and `STRIPE_API_KEY` from the
 environment, then from the workspace's `.env`. A test whose key is missing is
 skipped, and so is Stripe where the key is not a test-mode one. Keys are removed
 from failure reports. Congress and FRED are only read, and the customers
@@ -96,5 +96,5 @@ created in Stripe are deleted.
 ## Real HTTP
 
 `tests/loopback.py` serves the parts of httpbin the contract tests need on
-a loopback port. `tests/test_httpbin.py` runs each contract in both modes.
+a loopback port. `tests/test_transports.py` runs each contract in both modes.
 Start there when writing a new transport.

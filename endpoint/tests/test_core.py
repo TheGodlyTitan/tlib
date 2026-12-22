@@ -1,7 +1,7 @@
 """Covers the framework's own units, independent of any API.
 
 Paths, parameter encoding, signature binding, the error map, the mount
-rule and the cache. Each exercises a rule the reference clients depend on
+rule. Each exercises a rule the reference clients depend on
 but do not isolate.
 """
 from __future__ import annotations
@@ -23,7 +23,6 @@ from endpoint import (
     InternalServerError,
     HTTPStatusError,
     NotFoundError,
-    MemoryCache,
     BearerAuth,
     ApiKeyAuth,
     BasicAuth,
@@ -52,7 +51,6 @@ from endpoint.messages import (
     encode_query,
     same_origin,
 )
-from endpoint.cache import request_key
 from endpoint.binding import plan_binding
 from endpoint.operations import OperationOptions
 from endpoint.testing import AsyncMockTransport, MockTransport
@@ -530,61 +528,6 @@ def test_an_empty_token_is_rejected():
 ])
 def test_origin_comparison(first, second, expected):
     assert same_origin(first, second) is expected
-
-
-# ── Cache ────────────────────────────────────────────────────────────────────
-
-def test_cache_round_trip():
-    cache = MemoryCache()
-    cache.set("k", b"v")
-    assert cache.get("k") == b"v"
-
-
-def test_a_missing_key_is_none():
-    assert MemoryCache().get("absent") is None
-
-
-def test_an_expired_entry_is_dropped():
-    cache = MemoryCache(default_ttl=0)
-    cache.set("k", b"v", ttl=-1)
-    assert cache.get("k") is None
-    assert len(cache) == 0
-
-
-def test_clear_empties_the_store():
-    cache = MemoryCache()
-    cache.set("a", b"1")
-    cache.set("b", b"2")
-    cache.clear()
-    assert len(cache) == 0
-
-
-def test_request_key_ignores_parameter_order():
-    url    = "https://x.test/"
-    first  = Request(method="GET", url=url, params=(("a", "1"), ("b", "2")))
-    second = Request(method="GET", url=url, params=(("b", "2"), ("a", "1")))
-    assert request_key(first) == request_key(second)
-
-
-def test_request_key_separates_credentials_without_showing_them():
-    plain = Request(method="GET", url="https://x.test/")
-    lower = plain.with_headers({"authorization": "Bearer ada"})
-    ada   = plain.with_headers({"Authorization": "Bearer ada"})
-    bob   = plain.with_headers({"Authorization": "Bearer bob"})
-    assert len({request_key(plain), request_key(ada), request_key(bob)}) == 3
-    assert "ada" not in request_key(ada)
-    assert request_key(lower) == request_key(ada)
-
-
-@pytest.mark.parametrize("first, second", [
-    ((("x", "1&y=2"),), (("x", "1"), ("y", "2"))),
-    ((("x", "1"), ("x", "2")), (("x", "2"), ("x", "1"))),
-])
-def test_request_key_separates_different_queries(first, second):
-    url = "https://x.test/"
-    assert request_key(Request("GET", url, first)) != request_key(
-        Request("GET", url, second),
-    )
 
 
 # ── Request And Response ─────────────────────────────────────────────────────

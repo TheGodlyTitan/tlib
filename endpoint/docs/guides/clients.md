@@ -77,7 +77,7 @@ create:
 
 ```python
 session = httpx2.Client(proxy="http://proxy.internal")
-api     = Blog(transport=HTTPXTransport(session))
+api     = Blog(token, transport=HTTPXTransport(session))
 ```
 
 The session must come from `httpx2`. One from `httpx` raises

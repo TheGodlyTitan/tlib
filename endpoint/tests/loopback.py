@@ -146,6 +146,7 @@ class Handler(BaseHTTPRequestHandler):
             case "elsewhere", []:
                 self.reply(302, Location=f"{self.server.other}/get")
             case "delay", [seconds]:
+                self.server.waiting.set()
                 self.server.released.wait(float(seconds))
                 self.reply_json(self.echo(body))
             case "bytes", [size]:
@@ -167,6 +168,15 @@ class Handler(BaseHTTPRequestHandler):
                 self.wfile.write(b"short")
                 self.close_connection = True
             case "dropped", []:
+                self.close_connection = True
+            case "garbage", []:
+                self.wfile.write(b"this is not HTTP\r\n\r\n")
+                self.close_connection = True
+            case "cut-chunk", []:
+                self.send_response(200)
+                self.send_header("Transfer-Encoding", "chunked")
+                self.end_headers()
+                self.wfile.write(b"5\r\nhello\r\nnot-a-size\r\n")
                 self.close_connection = True
             case "flaky", [key]:
                 self.server.failures[key] = self.server.failures.get(key, 0) + 1
@@ -210,15 +220,20 @@ class LoopbackServer(ThreadingHTTPServer):
         Connections accepted so far.
     released : `Event`
         Set to end every ``/delay`` early, which closing does.
+    waiting : `Event`
+        Set once a ``/delay`` has arrived, so a test need not guess when.
     """
 
     daemon_threads = True
+    # Room for a test that opens many connections at once; the default is 5.
+    request_queue_size = 128
 
     def __init__(self) -> None:
         super().__init__(("127.0.0.1", 0), Handler)
         self.other       = ""
         self.connections = 0
         self.released    = Event()
+        self.waiting     = Event()
         self.requests: list[tuple[str, str]] = []
         self.failures: dict[str, int]        = {}
         self.thread = Thread(target=self.serve_forever, daemon=True)

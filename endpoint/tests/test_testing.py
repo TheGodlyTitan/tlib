@@ -1,0 +1,123 @@
+"""Covers `endpoint.testing`, which an SDK's own tests rely on."""
+from __future__ import annotations
+import json
+
+import pytest
+
+from endpoint import ConfigurationError, Response
+from endpoint.testing import (
+    AsyncMockTransport,
+    MockTransport,
+    from_manifest,
+    chunk_body,
+    Route,
+)
+
+
+# ── Mock Transports ──────────────────────────────────────────────────────────
+
+def test_an_unmatched_request_names_the_routes_there_are(mode):
+    with pytest.raises(ConfigurationError, match="registered routes:\n  none"):
+        library = mode.library(mode.mock())
+        mode.run(lambda: library.books.get(1))
+
+    transport = mode.mock(routes=[Route("GET", "/books/2")])
+    library   = mode.library(transport)
+    with pytest.raises(ConfigurationError, match="GET /books/2"):
+        mode.run(lambda: library.books.get(1))
+
+
+def test_a_fallback_answers_what_no_route_does(mode):
+    transport = mode.transport(
+        fallback=lambda request: Response(200, {}, b'{"id": 7}'),
+    )
+    library = mode.library(transport)
+    assert mode.run(lambda: library.books.get(7)).id == 7
+    assert transport.last.path == "/books/7"
+
+
+def test_a_transport_records_each_call_until_it_is_reset(mode):
+    transport = mode.mock(routes=[Route.json("POST", "/books", {"id": 1})])
+    library   = mode.library(transport)
+    with pytest.raises(AssertionError, match="no request was sent"):
+        transport.last
+
+    mode.run(lambda: library.request(
+        "POST", "/books", dict, params={"a": [1, 2]}, body={"id": 1},
+    ))
+    call = transport.last
+    assert (str(call), call.json()) == ("POST /books", {"id": 1})
+    assert call.query_map == {"a": ["1", "2"]}
+    assert transport.paths() == ["/books"]
+
+    mode.run(lambda: library.request("POST", "/books", dict))
+    assert transport.last.json() is None
+    transport.reset()
+    assert transport.calls == []
+
+
+def test_a_route_added_later_replaces_the_one_before(mode):
+    transport = mode.mock(routes=[Route.json("GET", "/books/1", {"id": 1})])
+    transport.add(Route.json("get", "/books/1", {"id": 2}))
+    library = mode.library(transport)
+    assert mode.run(lambda: library.books.get(1)).id == 2
+
+
+@pytest.mark.parametrize("size", [0, 1, 1024, 5000])
+def test_a_body_is_cut_into_pieces_that_make_it_whole(size):
+    body   = bytes(at % 256 for at in range(size))
+    pieces = list(chunk_body(body))
+    assert b"".join(pieces) == body
+    assert all(pieces)
+
+
+# ── Manifests ────────────────────────────────────────────────────────────────
+
+@pytest.fixture
+def manifest(tmp_path):
+    (tmp_path / "data").mkdir()
+    for name in ("book.json", "cover.png", "all.zip", "notes.txt"):
+        (tmp_path / "data" / name).write_bytes(name.encode())
+    path = tmp_path / "manifest.json"
+    path.write_text(json.dumps({"operations": [
+        {"method": "GET", "example_path": "/books/1",
+         "response": {"fixture": "book.json"}},
+        {"method": "GET", "example_path": "/cover", "status": 206,
+         "response": {"fixture": "cover.png", "status": 200}},
+        {"method": "GET", "example_path": "/all",
+         "response": {"fixture": "all.zip", "status": 203}},
+        {"method": "GET", "example_path": "/notes",
+         "response": {"fixture": "notes.txt"}},
+        {"method": "DELETE", "example_path": "/books/1", "status": 204,
+         "response": None},
+    ]}), encoding="utf-8")
+    return path
+
+
+def test_a_manifest_becomes_a_transport(manifest, tmp_path):
+    transport = from_manifest(manifest, "/v1", fixture_root=tmp_path / "data")
+    assert type(transport) is MockTransport
+    found = {
+        (route.method, route.path): (
+            route.status, route.content, route.headers.get("content-type"),
+        )
+        for route in transport.routes.values()
+    }
+    assert found == {
+        ("GET", "/v1/books/1"): (200, b"book.json", "application/json"),
+        ("GET", "/v1/cover"): (206, b"cover.png", "image/png"),
+        ("GET", "/v1/all"): (203, b"all.zip", "application/zip"),
+        ("GET", "/v1/notes"): (200, b"notes.txt", "application/octet-stream"),
+        ("DELETE", "/v1/books/1"): (204, b"", None),
+    }
+
+
+def test_a_manifests_fixtures_sit_beside_it_by_default(tmp_path):
+    (tmp_path / "a.json").write_bytes(b"{}")
+    path = tmp_path / "manifest.json"
+    path.write_text(json.dumps({"operations": [
+        {"method": "GET", "example_path": "/a", "response": {"fixture": "a.json"}},
+    ]}), encoding="utf-8")
+    transport = from_manifest(path, is_async=True)
+    assert type(transport) is AsyncMockTransport
+    assert transport.routes[("GET", "/a")].content == b"{}"

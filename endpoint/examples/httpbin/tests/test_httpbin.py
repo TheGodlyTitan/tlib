@@ -283,9 +283,11 @@ def test_a_cached_body_is_revalidated(drive, server):
 
 
 def test_a_stream_read_partly_releases_its_connection(server):
-    limits    = httpx2.Limits(max_connections=1)
-    transport = HTTPXTransport(httpx2.Client(limits=limits, timeout=2.0))
-    with HTTPBin(host=server.url, transport=transport) as api:
+    limits = httpx2.Limits(max_connections=1)
+    with (
+        httpx2.Client(limits=limits, timeout=2.0) as session,
+        HTTPBin(host=server.url, transport=HTTPXTransport(session)) as api,
+    ):
         for _ in range(3):
             with api.bodies.stream(500_000) as stream:
                 assert next(iter(stream))
@@ -367,6 +369,6 @@ def test_a_borrowed_awaited_session_is_left_open(server):
 
 @pytest.mark.parametrize("name", ["github", "httpbin", "minecraft"])
 def test_a_blocking_twin_matches_its_source(name):
-    folder = Path(__file__).parents[1] / "examples" / name
+    folder = Path(__file__).parents[2] / name
     source, target = str(folder / "aio.py"), str(folder / "client.py")
     assert twin(["--check", source, target]) == 0

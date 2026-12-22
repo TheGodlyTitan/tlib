@@ -1,0 +1,522 @@
+class endpoint.AdapterRegistry(object)() -> None
+    endpoint.AdapterRegistry.adapter_for(self, target: Any) -> ResponseAdapter
+    endpoint.AdapterRegistry.convert(self, value: Any, target: Any) -> Any
+    endpoint.AdapterRegistry.decode(self, content: bytes, target: Any) -> Any
+    endpoint.AdapterRegistry.encode(self, value: Any) -> bytes
+    endpoint.AdapterRegistry.pick_adapter(self, found: frozenset[str], named: Any) -> ResponseAdapter
+    endpoint.AdapterRegistry.register(self, matches: Callable[[Any], bool], adapter: ResponseAdapter) -> None
+class endpoint.ApiKeyAuth(object)(key: str, name: str = X-Api-Key, location: str = header) -> None
+    endpoint.ApiKeyAuth.apply(self, request: Request) -> Request
+    endpoint.ApiKeyAuth.key
+    endpoint.ApiKeyAuth.location
+    endpoint.ApiKeyAuth.name
+class endpoint.AsyncCache(Protocol)(*args, **kwargs)
+    endpoint.AsyncCache.clear(self) -> None
+    endpoint.AsyncCache.delete(self, key: str) -> None
+    endpoint.AsyncCache.get(self, key: str) -> bytes | None
+    endpoint.AsyncCache.set(self, key: str, value: bytes, ttl: int | None = None) -> None
+class endpoint.AsyncClient(BaseClient)(host: str | None = None, auth: Auth | None = None, adapter: ResponseAdapter | None = None, transport: Any = None, headers: Mapping[str, str] | None = None, params: Mapping[str, str] | None = None, timeout: float | None = None, cache: Cache | AsyncCache | None = None, bound: Mapping[str, object] | None = None, on_response: ResponseObserver | None = None, on_request: RequestObserver | None = None, retry: RetryPolicy | None = None, deadline: float | None = None) -> None
+    endpoint.AsyncClient.ADAPTER
+    endpoint.AsyncClient.CODECS
+    endpoint.AsyncClient.ERRORS
+    endpoint.AsyncClient.ERROR_BASE
+    endpoint.AsyncClient.HEADERS
+    endpoint.AsyncClient.HOST
+    endpoint.AsyncClient.IDEMPOTENCY_HEADER
+    endpoint.AsyncClient.MAX_REDIRECTS
+    endpoint.AsyncClient.QUERY_PARAMS
+    endpoint.AsyncClient.check_cache(self, cache: Cache | AsyncCache | None) -> Cache | AsyncCache | None
+    endpoint.AsyncClient.check_transport(self, transport: Any) -> Any
+    endpoint.AsyncClient.close(self) -> None
+    endpoint.AsyncClient.default_adapter(self) -> ResponseAdapter
+    endpoint.AsyncClient.default_transport(self) -> Any
+    endpoint.AsyncClient.error_map(self) -> dict[int, ErrorRule]
+    endpoint.AsyncClient.error_message(body: Any) -> str | None
+    endpoint.AsyncClient.follow(self, url: str, response: type[T]) -> T
+    endpoint.AsyncClient.request(self, method: str, path: str, response: type[T], path_params: Mapping[str, object] | None = None, params: Mapping[str, object] | None = None, headers: Mapping[str, str] | None = None, body: object = None, media_type: str = application/json, options: RequestOptions | None = None) -> T
+    endpoint.AsyncClient.require_runtime(self) -> Runtime
+    endpoint.AsyncClient.url_for(self, path: str, values: Mapping[str, object]) -> str
+class endpoint.AsyncHTTPXTransport(object)(client: httpx2.AsyncClient | None = None, timeout: float = 30.0, **options: Any) -> None
+    endpoint.AsyncHTTPXTransport.close(self) -> None
+    endpoint.AsyncHTTPXTransport.send(self, request: Request) -> Response
+    endpoint.AsyncHTTPXTransport.stream(self, request: Request) -> AsyncStream
+class endpoint.AsyncNamespace(AsyncComponent, Generic)(runtime: Runtime | None = None, prefix: PathTemplate | None = None, bound: Mapping[str, object] | None = None, fixed: frozenset[str] = frozenset(), lineage: tuple[type[BaseComponent], ...] | None = None) -> None
+    endpoint.AsyncNamespace.AUTH
+    endpoint.AsyncNamespace.ERRORS
+    endpoint.AsyncNamespace.HOST
+    endpoint.AsyncNamespace.MODEL
+    endpoint.AsyncNamespace.PATH
+    endpoint.AsyncNamespace.attach(self, runtime: Runtime, prefix: PathTemplate, bound: Mapping[str, object], fixed: frozenset[str] = frozenset(), lineage: tuple[type[BaseComponent], ...] = ()) -> None
+    endpoint.AsyncNamespace.bind(self: SelfT, **params: object) -> SelfT
+    endpoint.AsyncNamespace.declared_host(self) -> str | None
+    endpoint.AsyncNamespace.declared_params(cls, seen: frozenset[type] = frozenset()) -> frozenset[str]
+    endpoint.AsyncNamespace.error_map(cls) -> dict[int, ErrorRule]
+    endpoint.AsyncNamespace.is_ready
+    endpoint.AsyncNamespace.merged_errors(self) -> dict[int, ErrorRule]
+    endpoint.AsyncNamespace.path_template(cls) -> PathTemplate
+    endpoint.AsyncNamespace.request(self, method: str, path: str, response: type[T], path_params: Mapping[str, object] | None = None, params: Mapping[str, object] | None = None, headers: Mapping[str, str] | None = None, body: object = None, media_type: str = application/json, options: RequestOptions | None = None) -> T
+    endpoint.AsyncNamespace.require_runtime(self) -> Runtime
+    endpoint.AsyncNamespace.sends_auth(self) -> bool
+    endpoint.AsyncNamespace.unbound
+    endpoint.AsyncNamespace.url_for(self, path: str, values: Mapping[str, object]) -> str
+class endpoint.AsyncPagedCall(Protocol)(*args, **kwargs)
+    endpoint.AsyncPagedCall.items(self, *args: Any, **kwargs: Any) -> AsyncIterator[Any]
+    endpoint.AsyncPagedCall.pages(self, *args: P.args, **kwargs: P.kwargs) -> AsyncIterator[T]
+    endpoint.AsyncPagedCall.using(self, form: Format[FormT]) -> Callable[P, Coroutine[Any, Any, FormT]]
+class endpoint.AsyncResource(AsyncComponent, Generic)(runtime: Runtime | None = None, prefix: PathTemplate | None = None, bound: Mapping[str, object] | None = None, fixed: frozenset[str] = frozenset(), lineage: tuple[type[BaseComponent], ...] | None = None) -> None
+    endpoint.AsyncResource.AUTH
+    endpoint.AsyncResource.ERRORS
+    endpoint.AsyncResource.HOST
+    endpoint.AsyncResource.MODEL
+    endpoint.AsyncResource.PATH
+    endpoint.AsyncResource.attach(self, runtime: Runtime, prefix: PathTemplate, bound: Mapping[str, object], fixed: frozenset[str] = frozenset(), lineage: tuple[type[BaseComponent], ...] = ()) -> None
+    endpoint.AsyncResource.bind(self: SelfT, **params: object) -> SelfT
+    endpoint.AsyncResource.declared_host(self) -> str | None
+    endpoint.AsyncResource.declared_params(cls, seen: frozenset[type] = frozenset()) -> frozenset[str]
+    endpoint.AsyncResource.error_map(cls) -> dict[int, ErrorRule]
+    endpoint.AsyncResource.is_ready
+    endpoint.AsyncResource.merged_errors(self) -> dict[int, ErrorRule]
+    endpoint.AsyncResource.path_template(cls) -> PathTemplate
+    endpoint.AsyncResource.request(self, method: str, path: str, response: type[T], path_params: Mapping[str, object] | None = None, params: Mapping[str, object] | None = None, headers: Mapping[str, str] | None = None, body: object = None, media_type: str = application/json, options: RequestOptions | None = None) -> T
+    endpoint.AsyncResource.require_runtime(self) -> Runtime
+    endpoint.AsyncResource.sends_auth(self) -> bool
+    endpoint.AsyncResource.unbound
+    endpoint.AsyncResource.url_for(self, path: str, values: Mapping[str, object]) -> str
+class endpoint.AsyncStream(object)(response: Response, chunks: AsyncIterable[bytes], closer: Callable[[], Awaitable[None]]) -> None
+    endpoint.AsyncStream.close(self) -> None
+    endpoint.AsyncStream.read(self) -> Response
+class endpoint.AsyncTransport(Protocol)(*args, **kwargs)
+    endpoint.AsyncTransport.close(self) -> None
+    endpoint.AsyncTransport.send(self, request: Request) -> Response
+class endpoint.Auth(Protocol)(*args, **kwargs)
+    endpoint.Auth.apply(self, request: Request) -> Request
+class endpoint.AuthenticationError(HTTPStatusError)(message: str, response: Response) -> None
+    endpoint.AuthenticationError.body
+    endpoint.AuthenticationError.detail
+    endpoint.AuthenticationError.status_code
+class endpoint.BadRequestError(HTTPStatusError)(message: str, response: Response) -> None
+    endpoint.BadRequestError.body
+    endpoint.BadRequestError.detail
+    endpoint.BadRequestError.status_code
+class endpoint.BasicAuth(object)(username: str, password: str) -> None
+    endpoint.BasicAuth.apply(self, request: Request) -> Request
+    endpoint.BasicAuth.password
+    endpoint.BasicAuth.username
+class endpoint.BearerAuth(object)(token: str, scheme: str = Bearer) -> None
+    endpoint.BearerAuth.apply(self, request: Request) -> Request
+    endpoint.BearerAuth.scheme
+    endpoint.BearerAuth.token
+class endpoint.Body(Param)(alias: str | None = None, media_type: str = application/json, *, encoder: Callable[[Any], str] | None = None) -> None
+    endpoint.Body.alias
+    endpoint.Body.encoder
+    endpoint.Body.location
+    endpoint.Body.media_type
+    endpoint.Body.render(self, value: object) -> str
+    endpoint.Body.wire_name(self, python_name: str) -> str
+class endpoint.CSVCodec(object)()
+    endpoint.CSVCodec.decode(self, content: bytes, charset: str | None = None) -> Any
+    endpoint.CSVCodec.encode(self, value: Any) -> bytes
+class endpoint.Cache(Protocol)(*args, **kwargs)
+    endpoint.Cache.clear(self) -> None
+    endpoint.Cache.delete(self, key: str) -> None
+    endpoint.Cache.get(self, key: str) -> bytes | None
+    endpoint.Cache.set(self, key: str, value: bytes, ttl: int | None = None) -> None
+class endpoint.Client(BaseClient)(host: str | None = None, auth: Auth | None = None, adapter: ResponseAdapter | None = None, transport: Any = None, headers: Mapping[str, str] | None = None, params: Mapping[str, str] | None = None, timeout: float | None = None, cache: Cache | AsyncCache | None = None, bound: Mapping[str, object] | None = None, on_response: ResponseObserver | None = None, on_request: RequestObserver | None = None, retry: RetryPolicy | None = None, deadline: float | None = None) -> None
+    endpoint.Client.ADAPTER
+    endpoint.Client.CODECS
+    endpoint.Client.ERRORS
+    endpoint.Client.ERROR_BASE
+    endpoint.Client.HEADERS
+    endpoint.Client.HOST
+    endpoint.Client.IDEMPOTENCY_HEADER
+    endpoint.Client.MAX_REDIRECTS
+    endpoint.Client.QUERY_PARAMS
+    endpoint.Client.check_cache(self, cache: Cache | AsyncCache | None) -> Cache | AsyncCache | None
+    endpoint.Client.check_transport(self, transport: Any) -> Any
+    endpoint.Client.close(self) -> None
+    endpoint.Client.default_adapter(self) -> ResponseAdapter
+    endpoint.Client.default_transport(self) -> Any
+    endpoint.Client.error_map(self) -> dict[int, ErrorRule]
+    endpoint.Client.error_message(body: Any) -> str | None
+    endpoint.Client.follow(self, url: str, response: type[T]) -> T
+    endpoint.Client.request(self, method: str, path: str, response: type[T], path_params: Mapping[str, object] | None = None, params: Mapping[str, object] | None = None, headers: Mapping[str, str] | None = None, body: object = None, media_type: str = application/json, options: RequestOptions | None = None) -> T
+    endpoint.Client.require_runtime(self) -> Runtime
+    endpoint.Client.url_for(self, path: str, values: Mapping[str, object]) -> str
+class endpoint.ClientOptions(dict)
+class endpoint.Codec(Protocol)(*args, **kwargs)
+    endpoint.Codec.decode(self, content: bytes, charset: str | None = None) -> Any
+    endpoint.Codec.encode(self, value: Any) -> bytes
+class endpoint.ConfigurationError(EndpointError)
+class endpoint.ConflictError(HTTPStatusError)(message: str, response: Response) -> None
+    endpoint.ConflictError.body
+    endpoint.ConflictError.detail
+    endpoint.ConflictError.status_code
+class endpoint.DeadlineExceededError(EndpointError)
+class endpoint.Declarator(Protocol)(*args, **kwargs)
+class endpoint.DefinitionError(EndpointError)
+class endpoint.DictAdapter(object)()
+    endpoint.DictAdapter.convert(self, value: Any, target: Any) -> Any
+    endpoint.DictAdapter.decode(self, content: bytes, target: Any) -> Any
+    endpoint.DictAdapter.encode(self, value: Any) -> bytes
+class endpoint.EndpointError(Exception)
+class endpoint.EndpointTimeoutError(TransportError)
+TypeAliasType endpoint.ErrorRule = ErrorRule
+str endpoint.FORM_MEDIA = 'application/x-www-form-urlencoded'
+class endpoint.ForbiddenError(HTTPStatusError)(message: str, response: Response) -> None
+    endpoint.ForbiddenError.body
+    endpoint.ForbiddenError.detail
+    endpoint.ForbiddenError.status_code
+class endpoint.FormCodec(object)()
+    endpoint.FormCodec.decode(self, content: bytes, charset: str | None = None) -> Any
+    endpoint.FormCodec.encode(self, value: Any) -> bytes
+class endpoint.Format(Generic)(accept: str, model: type[T], label: str | None = None) -> None
+    endpoint.Format.accept
+    endpoint.Format.label
+    endpoint.Format.model
+class endpoint.HTTPStatusError(EndpointError)(message: str, response: Response) -> None
+    endpoint.HTTPStatusError.body
+    endpoint.HTTPStatusError.detail
+    endpoint.HTTPStatusError.status_code
+class endpoint.HTTPXTransport(object)(client: httpx2.Client | None = None, timeout: float = 30.0, **options: Any) -> None
+    endpoint.HTTPXTransport.close(self) -> None
+    endpoint.HTTPXTransport.send(self, request: Request) -> Response
+    endpoint.HTTPXTransport.stream(self, request: Request) -> Stream
+class endpoint.Header(Param)(alias: str | None = None, *, encoder: Callable[[Any], str] | None = None) -> None
+    endpoint.Header.alias
+    endpoint.Header.encoder
+    endpoint.Header.location
+    endpoint.Header.render(self, value: object) -> str
+    endpoint.Header.wire_name(self, python_name: str) -> str
+class endpoint.InternalServerError(HTTPStatusError)(message: str, response: Response) -> None
+    endpoint.InternalServerError.body
+    endpoint.InternalServerError.detail
+    endpoint.InternalServerError.status_code
+class endpoint.Location(StrEnum)(*values)
+    endpoint.Location.BODY
+    endpoint.Location.HEADER
+    endpoint.Location.PATH
+    endpoint.Location.QUERY
+class endpoint.MemoryCache(object)(default_ttl: int = 300) -> None
+    endpoint.MemoryCache.clear(self) -> None
+    endpoint.MemoryCache.delete(self, key: str) -> None
+    endpoint.MemoryCache.get(self, key: str) -> bytes | None
+    endpoint.MemoryCache.set(self, key: str, value: bytes, ttl: int | None = None) -> None
+class endpoint.ModelConverter(Protocol)(*args, **kwargs)
+    endpoint.ModelConverter.convert(self, value: Any, target: Any) -> Any
+class endpoint.Mount(Declaration, Generic)(path: str | None, kind: str, fn: Callable[..., CompT], statics: Mapping[str, object]) -> None
+    endpoint.Mount.check_mode(self, parent: type[Any], child: type[CompT]) -> None
+    endpoint.Mount.placeholders(self, seen: frozenset[type]) -> frozenset[str]
+    endpoint.Mount.resolve_child(self) -> type[CompT]
+    endpoint.Mount.template(self) -> PathTemplate
+class endpoint.MsgspecAdapter(object)() -> None
+    endpoint.MsgspecAdapter.convert(self, value: Any, target: Any) -> Any
+    endpoint.MsgspecAdapter.decode(self, content: bytes, target: Any) -> Any
+    endpoint.MsgspecAdapter.encode(self, value: Any) -> bytes
+class endpoint.Namespace(SyncComponent, Generic)(runtime: Runtime | None = None, prefix: PathTemplate | None = None, bound: Mapping[str, object] | None = None, fixed: frozenset[str] = frozenset(), lineage: tuple[type[BaseComponent], ...] | None = None) -> None
+    endpoint.Namespace.AUTH
+    endpoint.Namespace.ERRORS
+    endpoint.Namespace.HOST
+    endpoint.Namespace.MODEL
+    endpoint.Namespace.PATH
+    endpoint.Namespace.attach(self, runtime: Runtime, prefix: PathTemplate, bound: Mapping[str, object], fixed: frozenset[str] = frozenset(), lineage: tuple[type[BaseComponent], ...] = ()) -> None
+    endpoint.Namespace.bind(self: SelfT, **params: object) -> SelfT
+    endpoint.Namespace.declared_host(self) -> str | None
+    endpoint.Namespace.declared_params(cls, seen: frozenset[type] = frozenset()) -> frozenset[str]
+    endpoint.Namespace.error_map(cls) -> dict[int, ErrorRule]
+    endpoint.Namespace.is_ready
+    endpoint.Namespace.merged_errors(self) -> dict[int, ErrorRule]
+    endpoint.Namespace.path_template(cls) -> PathTemplate
+    endpoint.Namespace.request(self, method: str, path: str, response: type[T], path_params: Mapping[str, object] | None = None, params: Mapping[str, object] | None = None, headers: Mapping[str, str] | None = None, body: object = None, media_type: str = application/json, options: RequestOptions | None = None) -> T
+    endpoint.Namespace.require_runtime(self) -> Runtime
+    endpoint.Namespace.sends_auth(self) -> bool
+    endpoint.Namespace.unbound
+    endpoint.Namespace.url_for(self, path: str, values: Mapping[str, object]) -> str
+class endpoint.NoAuth(object)() -> None
+    endpoint.NoAuth.apply(self, request: Request) -> Request
+class endpoint.NotFoundError(HTTPStatusError)(message: str, response: Response) -> None
+    endpoint.NotFoundError.body
+    endpoint.NotFoundError.detail
+    endpoint.NotFoundError.status_code
+class endpoint.NotModifiedError(HTTPStatusError)(message: str, response: Response) -> None
+    endpoint.NotModifiedError.body
+    endpoint.NotModifiedError.detail
+    endpoint.NotModifiedError.status_code
+class endpoint.OpMethod(StrEnum)(*values)
+    endpoint.OpMethod.DELETE
+    endpoint.OpMethod.GET
+    endpoint.OpMethod.HEAD
+    endpoint.OpMethod.OPTIONS
+    endpoint.OpMethod.PATCH
+    endpoint.OpMethod.POST
+    endpoint.OpMethod.PUT
+class endpoint.Operation(BaseOperation, Generic)(method: str, path: str, fn: Callable[Concatenate[OwnerT, P], T], response: Any, unwrap: Callable[[Any], Any] | None, status: int | None, errors: Mapping[int, ErrorRule], auth: bool | None, media_type: str | None, headers: Mapping[str, str], retry: bool | None, next_page: NextPage | None, page_limit: int, formats: tuple[Format[Any], ...]) -> None
+    endpoint.Operation.call_key(self, prefix: PathTemplate, lineage: tuple[type[BaseComponent], ...]) -> tuple[object, ...]
+    endpoint.Operation.fill_response(self, model: Any, component: type[Any]) -> Any
+    endpoint.Operation.in_format(self, form: Format[Any]) -> Self
+    endpoint.Operation.open_result(self, decoded: Any) -> Any
+    endpoint.Operation.page_calls(self, component: BaseComponent, args: tuple[object, ...], kwargs: Mapping[str, object]) -> Generator[tuple[RequestPlan, Runtime, Call], Any, None]
+    endpoint.Operation.placeholders(self, seen: frozenset[type]) -> frozenset[str]
+    endpoint.Operation.plan_for(self, component: BaseComponent) -> RequestPlan
+    endpoint.Operation.prepare(self, component: BaseComponent, args: tuple[object, ...], kwargs: Mapping[str, object]) -> tuple[RequestPlan, Runtime, Call]
+    endpoint.Operation.resolve_response(self) -> Any
+class endpoint.PagedCall(Protocol)(*args, **kwargs)
+    endpoint.PagedCall.items(self, *args: Any, **kwargs: Any) -> Iterator[Any]
+    endpoint.PagedCall.pages(self, *args: P.args, **kwargs: P.kwargs) -> Iterator[T]
+    endpoint.PagedCall.using(self, form: Format[FormT]) -> Callable[P, FormT]
+class endpoint.PaginationError(EndpointError)
+class endpoint.Param(object)(alias: str | None = None, *, encoder: Callable[[Any], str] | None = None) -> None
+    endpoint.Param.alias
+    endpoint.Param.encoder
+    endpoint.Param.location
+    endpoint.Param.render(self, value: object) -> str
+    endpoint.Param.wire_name(self, python_name: str) -> str
+class endpoint.Path(Param)(alias: str | None = None, *, encoder: Callable[[Any], str] | None = None) -> None
+    endpoint.Path.alias
+    endpoint.Path.encoder
+    endpoint.Path.location
+    endpoint.Path.render(self, value: object) -> str
+    endpoint.Path.wire_name(self, python_name: str) -> str
+class endpoint.PathTemplate(object)(template: str, params: frozenset[str] = ...) -> None
+    endpoint.PathTemplate.join(self, other: PathTemplate) -> PathTemplate
+    endpoint.PathTemplate.params
+    endpoint.PathTemplate.parse(cls, template: str) -> PathTemplate
+    endpoint.PathTemplate.render(self, values: Mapping[str, object]) -> str
+    endpoint.PathTemplate.template
+class endpoint.PydanticAdapter(object)() -> None
+    endpoint.PydanticAdapter.adapter_for(self, target: Any) -> Any
+    endpoint.PydanticAdapter.convert(self, value: Any, target: Any) -> Any
+    endpoint.PydanticAdapter.decode(self, content: bytes, target: Any) -> Any
+    endpoint.PydanticAdapter.dump_model(self, value: Any) -> Any
+    endpoint.PydanticAdapter.encode(self, value: Any) -> bytes
+class endpoint.Query(Param)(alias: str | None = None, style: QueryStyle = <QueryStyle.REPEAT: repeat>, send_none: bool = False, spread: bool = False, *, encoder: Callable[[Any], str] | None = None) -> None
+    endpoint.Query.alias
+    endpoint.Query.encoder
+    endpoint.Query.location
+    endpoint.Query.render(self, value: object) -> str
+    endpoint.Query.send_none
+    endpoint.Query.spread
+    endpoint.Query.style
+    endpoint.Query.wire_name(self, python_name: str) -> str
+class endpoint.QueryStyle(StrEnum)(*values)
+    endpoint.QueryStyle.BRACKET
+    endpoint.QueryStyle.COMMA
+    endpoint.QueryStyle.INDEXED
+    endpoint.QueryStyle.REPEAT
+    endpoint.QueryStyle.SPACE
+class endpoint.RateLimit(object)(limit: int | None = None, remaining: int | None = None, reset: int | None = None) -> None
+    endpoint.RateLimit.is_below(self, threshold: int) -> bool
+    endpoint.RateLimit.is_exhausted
+    endpoint.RateLimit.is_known
+    endpoint.RateLimit.limit
+    endpoint.RateLimit.read(cls, response: Response) -> RateLimit
+    endpoint.RateLimit.remaining
+    endpoint.RateLimit.reset
+    endpoint.RateLimit.used
+class endpoint.RateLimitError(HTTPStatusError)(message: str, response: Response) -> None
+    endpoint.RateLimitError.body
+    endpoint.RateLimitError.detail
+    endpoint.RateLimitError.retry_after
+    endpoint.RateLimitError.status_code
+class endpoint.RateLimitReset(object)(remaining: str = x-ratelimit-remaining, reset: str = x-ratelimit-reset, in_seconds: bool = False) -> None
+    endpoint.RateLimitReset.in_seconds
+    endpoint.RateLimitReset.remaining
+    endpoint.RateLimitReset.reset
+class endpoint.RateLimitTracker(object)() -> None
+class endpoint.Request(object)(method: str, url: str, params: tuple[tuple[str, str], ...] = (), headers: Mapping[str, str] = ..., content: bytes | None = None, files: Mapping[str, Any] | None = None, timeout: float | None = None, idempotency_key: str | None = None) -> None
+    endpoint.Request.content
+    endpoint.Request.files
+    endpoint.Request.headers
+    endpoint.Request.idempotency_key
+    endpoint.Request.is_idempotent
+    endpoint.Request.is_replayable
+    endpoint.Request.method
+    endpoint.Request.params
+    endpoint.Request.timeout
+    endpoint.Request.url
+    endpoint.Request.with_headers(self, extra: Mapping[str, str]) -> Request
+    endpoint.Request.with_params(self, extra: Sequence[tuple[str, str]]) -> Request
+class endpoint.RequestEncodingError(RequestError)
+class endpoint.RequestError(EndpointError)
+TypeAliasType endpoint.RequestObserver = RequestObserver
+class endpoint.RequestOptions(object)(timeout: float | None = None, deadline: float | None = None, idempotency_key: str | None = None, headers: Mapping[str, str] = ...) -> None
+    endpoint.RequestOptions.deadline
+    endpoint.RequestOptions.headers
+    endpoint.RequestOptions.idempotency_key
+    endpoint.RequestOptions.timeout
+class endpoint.RequestValidationError(RequestError)
+class endpoint.Resource(SyncComponent, Generic)(runtime: Runtime | None = None, prefix: PathTemplate | None = None, bound: Mapping[str, object] | None = None, fixed: frozenset[str] = frozenset(), lineage: tuple[type[BaseComponent], ...] | None = None) -> None
+    endpoint.Resource.AUTH
+    endpoint.Resource.ERRORS
+    endpoint.Resource.HOST
+    endpoint.Resource.MODEL
+    endpoint.Resource.PATH
+    endpoint.Resource.attach(self, runtime: Runtime, prefix: PathTemplate, bound: Mapping[str, object], fixed: frozenset[str] = frozenset(), lineage: tuple[type[BaseComponent], ...] = ()) -> None
+    endpoint.Resource.bind(self: SelfT, **params: object) -> SelfT
+    endpoint.Resource.declared_host(self) -> str | None
+    endpoint.Resource.declared_params(cls, seen: frozenset[type] = frozenset()) -> frozenset[str]
+    endpoint.Resource.error_map(cls) -> dict[int, ErrorRule]
+    endpoint.Resource.is_ready
+    endpoint.Resource.merged_errors(self) -> dict[int, ErrorRule]
+    endpoint.Resource.path_template(cls) -> PathTemplate
+    endpoint.Resource.request(self, method: str, path: str, response: type[T], path_params: Mapping[str, object] | None = None, params: Mapping[str, object] | None = None, headers: Mapping[str, str] | None = None, body: object = None, media_type: str = application/json, options: RequestOptions | None = None) -> T
+    endpoint.Resource.require_runtime(self) -> Runtime
+    endpoint.Resource.sends_auth(self) -> bool
+    endpoint.Resource.unbound
+    endpoint.Resource.url_for(self, path: str, values: Mapping[str, object]) -> str
+class endpoint.Response(object)(status_code: int, headers: Mapping[str, str] = ..., content: bytes = b, request: Request | None = None, raw: Any = None, elapsed: float | None = None, _decode: Callable[[Response], Any] | None = None) -> None
+    endpoint.Response.charset
+    endpoint.Response.content
+    endpoint.Response.elapsed
+    endpoint.Response.error_body
+    endpoint.Response.etag
+    endpoint.Response.headers
+    endpoint.Response.is_empty
+    endpoint.Response.is_success
+    endpoint.Response.json(self) -> Any
+    endpoint.Response.json_or_none(self) -> Any
+    endpoint.Response.links
+    endpoint.Response.media_type
+    endpoint.Response.raw
+    endpoint.Response.request
+    endpoint.Response.retry_after
+    endpoint.Response.status_code
+    endpoint.Response.text(self, encoding: str | None = None) -> str
+class endpoint.ResponseAdapter(Protocol)(*args, **kwargs)
+    endpoint.ResponseAdapter.decode(self, content: bytes, target: Any) -> Any
+    endpoint.ResponseAdapter.encode(self, value: Any) -> bytes
+class endpoint.ResponseDecodingError(ResponseError)
+class endpoint.ResponseError(EndpointError)
+TypeAliasType endpoint.ResponseObserver = ResponseObserver
+class endpoint.ResponseValidationError(ResponseError)
+class endpoint.Result(Generic)(value: T, response: Response) -> None
+    endpoint.Result.response
+    endpoint.Result.value
+class endpoint.RetryBudget(object)(capacity: float = 10.0, refill: float = 0.1) -> None
+    endpoint.RetryBudget.earn(self) -> None
+    endpoint.RetryBudget.spend(self) -> bool
+class endpoint.RetryPolicy(object)(max_attempts: int = 3, base_delay: float = 0.5, max_delay: float = 30.0, statuses: frozenset[int] = [408, 429, 500, 502, 503, 504], budget: RetryBudget | None = None, reset_after: Callable[[Response], float | None] | None = None) -> None
+    endpoint.RetryPolicy.base_delay
+    endpoint.RetryPolicy.budget
+    endpoint.RetryPolicy.max_attempts
+    endpoint.RetryPolicy.max_delay
+    endpoint.RetryPolicy.next_delay(self, attempt: int, response: Response | None) -> float | None
+    endpoint.RetryPolicy.reset_after
+    endpoint.RetryPolicy.should_retry(self, response: Response) -> bool
+    endpoint.RetryPolicy.should_retry_error(self, response: Response, error: type[HTTPStatusError]) -> bool
+    endpoint.RetryPolicy.statuses
+class endpoint.Runtime(object)(transport: Any, base_url: str, adapter: ResponseAdapter, auth: Auth | None = None, headers: Mapping[str, str] = ..., query_params: tuple[tuple[str, str], ...] = (), timeout: float | None = None, cache: Cache | AsyncCache | None = None, on_response: ResponseObserver | None = None, errors: Mapping[int, ErrorRule] = ..., error_base: type[HTTPStatusError] | None = None, on_request: RequestObserver | None = None, retry: RetryPolicy | None = None, deadline: float | None = None, max_redirects: int = 0, idempotency_header: str | None = None, codecs: Mapping[str, Codec] = ..., error_message: Callable[[Any], str | None] | None = None, plans: dict[Any, Any] = ..., called: set[Any] = ...) -> None
+    endpoint.Runtime.adapter
+    endpoint.Runtime.auth
+    endpoint.Runtime.base_url
+    endpoint.Runtime.cache
+    endpoint.Runtime.called
+    endpoint.Runtime.codecs
+    endpoint.Runtime.deadline
+    endpoint.Runtime.error_base
+    endpoint.Runtime.error_message
+    endpoint.Runtime.errors
+    endpoint.Runtime.headers
+    endpoint.Runtime.idempotency_header
+    endpoint.Runtime.is_own_origin(self, url: str) -> bool
+    endpoint.Runtime.max_redirects
+    endpoint.Runtime.on_request
+    endpoint.Runtime.on_response
+    endpoint.Runtime.plans
+    endpoint.Runtime.query_params
+    endpoint.Runtime.retry
+    endpoint.Runtime.timeout
+    endpoint.Runtime.transport
+    endpoint.Runtime.url_for(self, path: str) -> str
+class endpoint.SQLiteCache(object)(path: str = .endpoint_cache.db, default_ttl: int = 300) -> None
+    endpoint.SQLiteCache.SCHEMA
+    endpoint.SQLiteCache.clear(self) -> None
+    endpoint.SQLiteCache.close(self) -> None
+    endpoint.SQLiteCache.delete(self, key: str) -> None
+    endpoint.SQLiteCache.get(self, key: str) -> bytes | None
+    endpoint.SQLiteCache.set(self, key: str, value: bytes, ttl: int | None = None) -> None
+class endpoint.StdlibAdapter(object)()
+    endpoint.StdlibAdapter.convert(self, value: Any, target: Any) -> Any
+    endpoint.StdlibAdapter.decode(self, content: bytes, target: Any) -> Any
+    endpoint.StdlibAdapter.encode(self, value: Any) -> bytes
+class endpoint.Stream(object)(response: Response, chunks: Iterable[bytes], closer: Callable[[], None]) -> None
+    endpoint.Stream.close(self) -> None
+    endpoint.Stream.read(self) -> Response
+class endpoint.SyncTransport(Protocol)(*args, **kwargs)
+    endpoint.SyncTransport.close(self) -> None
+    endpoint.SyncTransport.send(self, request: Request) -> Response
+class endpoint.TransportError(EndpointError)
+class endpoint.UnprocessableEntityError(HTTPStatusError)(message: str, response: Response) -> None
+    endpoint.UnprocessableEntityError.body
+    endpoint.UnprocessableEntityError.detail
+    endpoint.UnprocessableEntityError.status_code
+class endpoint.XMLCodec(object)(lists: Iterable[str] = ()) -> None
+    endpoint.XMLCodec.add(self, value: dict[str, Any], name: str, item: Any) -> None
+    endpoint.XMLCodec.decode(self, content: bytes, charset: str | None = None) -> Any
+    endpoint.XMLCodec.encode(self, value: Any) -> NoReturn
+    endpoint.XMLCodec.read_element(self, element: ElementTree.Element) -> Any
+def endpoint.integer_header(response: Response, name: str) -> int | None
+def endpoint.namespace(path: str | None = None, **statics: object) -> Callable[[Callable[..., CompT]], Mount[CompT]]
+OperationDecorator endpoint.operation(method: str | OpMethod, path: str = /, response: Any = None, unwrap: Callable[[Any], Any] | None = None, status: int | None = None, errors: Mapping[int, ErrorRule] = {}, auth: bool | None = None, media_type: str | None = None, retry: bool | None = None, headers: Mapping[str, str] = {}, next_page: NextPage | None = None, page_limit: int = 1000, formats: tuple[Format[Any], ...] = ()) -> Declarator
+def endpoint.paginate(first: PageT, token: Callable[[PageT], TokenT | None], fetch: Callable[[TokenT], PageT], limit: int = 1000) -> Iterator[PageT]
+def endpoint.paginate_async(first: PageT, token: Callable[[PageT], TokenT | None], fetch: Callable[[TokenT], Awaitable[PageT]], limit: int = 1000) -> AsyncIterator[PageT]
+def endpoint.resource(path: str | None = None, **statics: object) -> Callable[[Callable[..., CompT]], Mount[CompT]]
+def endpoint.type_argument(value: object, generic: type) -> Any
+class endpoint.testing.AsyncMockTransport(MockRouter)(routes: Sequence[Route] = (), fallback: Callable[[Request], Response] | None = None) -> None
+    endpoint.testing.AsyncMockTransport.add(self, route: Route) -> None
+    endpoint.testing.AsyncMockTransport.close(self) -> None
+    endpoint.testing.AsyncMockTransport.last
+    endpoint.testing.AsyncMockTransport.paths(self) -> list[str]
+    endpoint.testing.AsyncMockTransport.record(self, request: Request) -> RecordedCall
+    endpoint.testing.AsyncMockTransport.reset(self) -> None
+    endpoint.testing.AsyncMockTransport.resolve(self, request: Request) -> Response
+    endpoint.testing.AsyncMockTransport.script(self, *answers: Route | Exception) -> None
+    endpoint.testing.AsyncMockTransport.send(self, request: Request) -> Response
+    endpoint.testing.AsyncMockTransport.stream(self, request: Request) -> AsyncStream
+int endpoint.testing.CHUNK_SIZE = 1024
+class endpoint.testing.MockRouter(object)(routes: Sequence[Route] = (), fallback: Callable[[Request], Response] | None = None) -> None
+    endpoint.testing.MockRouter.add(self, route: Route) -> None
+    endpoint.testing.MockRouter.last
+    endpoint.testing.MockRouter.paths(self) -> list[str]
+    endpoint.testing.MockRouter.record(self, request: Request) -> RecordedCall
+    endpoint.testing.MockRouter.reset(self) -> None
+    endpoint.testing.MockRouter.resolve(self, request: Request) -> Response
+    endpoint.testing.MockRouter.script(self, *answers: Route | Exception) -> None
+class endpoint.testing.MockTransport(MockRouter)(routes: Sequence[Route] = (), fallback: Callable[[Request], Response] | None = None) -> None
+    endpoint.testing.MockTransport.add(self, route: Route) -> None
+    endpoint.testing.MockTransport.close(self) -> None
+    endpoint.testing.MockTransport.last
+    endpoint.testing.MockTransport.paths(self) -> list[str]
+    endpoint.testing.MockTransport.record(self, request: Request) -> RecordedCall
+    endpoint.testing.MockTransport.reset(self) -> None
+    endpoint.testing.MockTransport.resolve(self, request: Request) -> Response
+    endpoint.testing.MockTransport.script(self, *answers: Route | Exception) -> None
+    endpoint.testing.MockTransport.send(self, request: Request) -> Response
+    endpoint.testing.MockTransport.stream(self, request: Request) -> Stream
+class endpoint.testing.OperationInfo(object)(name: str, method: str, path: str) -> None
+    endpoint.testing.OperationInfo.method
+    endpoint.testing.OperationInfo.name
+    endpoint.testing.OperationInfo.path
+class endpoint.testing.RecordedCall(object)(method: str, url: str, path: str, query: tuple[tuple[str, str], ...], headers: Mapping[str, str], content: bytes | None, files: Mapping[str, Any] | None = None, timeout: float | None = None) -> None
+    endpoint.testing.RecordedCall.content
+    endpoint.testing.RecordedCall.files
+    endpoint.testing.RecordedCall.headers
+    endpoint.testing.RecordedCall.json(self) -> Any
+    endpoint.testing.RecordedCall.method
+    endpoint.testing.RecordedCall.path
+    endpoint.testing.RecordedCall.query
+    endpoint.testing.RecordedCall.query_map
+    endpoint.testing.RecordedCall.timeout
+    endpoint.testing.RecordedCall.url
+class endpoint.testing.Route(object)(method: str, path: str, status: int = 200, content: bytes = b, headers: Mapping[str, str] = ...) -> None
+    endpoint.testing.Route.content
+    endpoint.testing.Route.headers
+    endpoint.testing.Route.json(cls, method: str, path: str, body: Any, status: int = 200, headers: Mapping[str, str] | None = None) -> Route
+    endpoint.testing.Route.key
+    endpoint.testing.Route.method
+    endpoint.testing.Route.path
+    endpoint.testing.Route.status
+def endpoint.testing.check_operations(client: BaseClient) -> None
+def endpoint.testing.chunk_body(content: bytes) -> list[bytes]
+def endpoint.testing.from_manifest(manifest: FilePath, base_path: str = , is_async: bool = False, fixture_root: FilePath | None = None) -> MockRouter
+def endpoint.testing.list_operations(client: BaseClient | type[BaseClient]) -> list[OperationInfo]
+def endpoint.testing.uncalled_operations(client: BaseClient, *others: BaseClient) -> list[OperationInfo]

@@ -1,0 +1,111 @@
+"""Covers the public request and response types, read directly."""
+from __future__ import annotations
+
+import pytest
+
+from endpoint import (
+    ResponseDecodingError,
+    HTTPStatusError,
+    PathTemplate,
+    OpMethod,
+    Response,
+    Request,
+)
+from endpoint.messages import same_origin
+from endpoint.messages.origins import origin_of
+
+
+@pytest.mark.parametrize("status, success", [
+    (199, False), (200, True), (299, True), (300, False), (500, False),
+])
+def test_success_is_the_2xx_range(status, success):
+    assert Response(status).is_success is success
+
+
+def test_a_response_has_defaults_that_read_as_nothing():
+    empty = Response(200)
+    assert (empty.headers, empty.content, empty.request) == ({}, b"", None)
+    assert (empty.raw, empty.elapsed, empty.etag) == (None, None, None)
+    assert (empty.media_type, empty.charset, empty.links) == (None, None, {})
+    assert (empty.retry_after, empty.json(), empty.text()) == (None, None, "")
+    assert str(empty) == "<Response 200 0b>"
+
+
+@pytest.mark.parametrize("header, charset", [
+    ("text/plain", None),
+    ("text/plain; charset=latin-1", "latin-1"),
+    ('text/plain; version=1; CHARSET="utf-16"', "utf-16"),
+    ("text/plain; charset=", None),
+])
+def test_the_charset_is_read_from_the_content_type(header, charset):
+    assert Response(200, {"Content-Type": header}).charset == charset
+
+
+def test_text_uses_the_given_charset_then_the_named_one_then_utf_8():
+    named = Response(200, {"Content-Type": "text/plain; charset=latin-1"}, b"\xe9")
+    assert named.text() == "é"
+    assert named.text("cp1251") == "й"
+    for wrong in ("utf-8", "no-such-charset"):
+        with pytest.raises(ResponseDecodingError, match=wrong):
+            named.text(wrong)
+    assert Response(200, {}, "é".encode()).text() == "é"
+
+
+def test_an_error_body_is_read_as_json_or_not_at_all():
+    assert Response(400, {}, b'{"a": 1}').error_body == {"a": 1}
+    assert Response(400, {}, b"<html>").error_body is None
+
+
+def test_headers_are_one_lowercase_mapping():
+    headers = Response(200, {"X-One": "1", "X-Two": "2"}).headers
+    assert (len(headers), list(headers)) == (2, ["x-one", "x-two"])
+    assert headers["X-ONE"] == "1"
+    assert repr(headers) == "{'x-one': '1', 'x-two': '2'}"
+
+
+def test_an_error_keeps_the_response_it_came_with():
+    error = HTTPStatusError("refused", Response(418, {}, b'{"why": "tea"}'))
+    assert (error.status_code, error.body) == (418, {"why": "tea"})
+    assert (error.detail, str(error)) == (None, "refused")
+
+
+def test_every_method_is_its_own_text():
+    methods = {"GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"}
+    assert {str(method) for method in OpMethod} == methods
+
+
+@pytest.mark.parametrize("method, safe", [
+    ("GET", True), ("head", True), ("PUT", True), ("DELETE", True),
+    ("OPTIONS", True), ("POST", False), ("PATCH", False), ("REPORT", False),
+])
+def test_only_some_methods_may_be_repeated(method, safe):
+    assert Request(method, "https://a.test").is_idempotent is safe
+
+
+def test_a_template_lists_its_placeholders_in_order():
+    template = PathTemplate.parse("/b/{second}/a/{first}")
+    assert list(template) == ["second", "first"]
+    assert str(template) == "/b/{second}/a/{first}"
+
+
+# ── Origins ──────────────────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("url, origin", [
+    ("https://A.test/x", ("https", "a.test", 443)),
+    ("HTTP://a.test", ("http", "a.test", 80)),
+    ("https://a.test:8443?q", ("https", "a.test", 8443)),
+    ("https://user:pw@a.test", ("https", "a.test", 443)),
+    ("https://a.test:port", ("https", "a.test", None)),
+    ("ftp://a.test", ("ftp", "a.test", None)),
+    ("/relative", ("", "", None)),
+])
+def test_an_origin_is_a_scheme_a_host_and_a_port(url, origin):
+    assert origin_of(url) == origin
+
+
+@pytest.mark.parametrize("other", [
+    "http://a.test", "https://a.test:8443", "https://b.test", "https://a.test.b",
+    "https://a.test@b.test", "//a.test", "https://a.test:port",
+])
+def test_any_other_scheme_host_or_port_is_another_origin(other):
+    assert not same_origin("https://a.test", other)

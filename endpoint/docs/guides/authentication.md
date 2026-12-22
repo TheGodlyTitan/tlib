@@ -33,8 +33,9 @@ credentials.
 - Credentials go to the client's own origin and to a `HOST` a component
   declares. A redirect or link to any other origin is sent without them.
 - They stay off for the rest of a redirect chain, even if it returns.
-- `Request` hides headers, parameters and body in its `repr`, and auth
-  objects mask their secrets.
+- `Request`, `Response` and `Runtime` hide headers, parameters and body in
+  their `repr`, and auth objects mask their secrets.
+- An error about a header that cannot be sent does not show its value.
 - Endpoint's log, and `httpx2`'s request log for Endpoint's calls, carry no
   queries or headers.
 

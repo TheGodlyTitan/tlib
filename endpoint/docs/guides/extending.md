@@ -17,7 +17,7 @@ nothing to register or inherit.
 
 **Transport.** Make one exchange: no retries, no redirects. Raise
 `EndpointTimeoutError` or `TransportError` and keep the original as
-`__cause__`. In async mode `send` is a
+`__cause__`, unless its text shows a header's value. In async mode `send` is a
 coroutine function. A `Stream` passes its closer and must release the
 connection when that runs.
 

@@ -1,0 +1,227 @@
+"""Covers the contract every adapter keeps, and what each does alone."""
+from __future__ import annotations
+from dataclasses import dataclass, field
+from datetime import date
+from decimal import Decimal
+from enum import Enum
+from typing import Annotated, Any, Literal, NewType
+import sys
+
+import msgspec
+import pydantic
+import pytest
+
+from endpoint import (
+    ResponseValidationError,
+    ResponseDecodingError,
+    RequestEncodingError,
+    ConfigurationError,
+    AdapterRegistry,
+    DefinitionError,
+    MsgspecAdapter,
+    PydanticAdapter,
+    StdlibAdapter,
+    DictAdapter,
+)
+
+
+ADAPTERS = (
+    DictAdapter, StdlibAdapter, PydanticAdapter, MsgspecAdapter, AdapterRegistry,
+)
+each_adapter = pytest.mark.parametrize("kind", ADAPTERS)
+
+
+# ── Every Adapter ────────────────────────────────────────────────────────────
+
+@each_adapter
+def test_an_empty_body_is_none(kind):
+    assert kind().decode(b"", dict) is None
+
+
+@each_adapter
+def test_no_declared_type_gives_the_parsed_value(kind):
+    assert kind().decode(b'{"a": [1, null]}', None) == {"a": [1, None]}
+
+
+@each_adapter
+def test_bytes_that_are_not_json_are_a_decoding_error(kind):
+    for target in (None, dict):
+        with pytest.raises(ResponseDecodingError):
+            kind().decode(b"{cut", target)
+
+
+@each_adapter
+def test_bytes_are_sent_as_they_are(kind):
+    assert kind().encode(b"\x00raw") == b"\x00raw"
+
+
+@each_adapter
+def test_plain_values_become_json(kind):
+    sent = kind().encode({"a": [1, "é", None, True]})
+    assert DictAdapter().decode(sent, None) == {"a": [1, "é", None, True]}
+
+
+@each_adapter
+def test_a_value_json_cannot_hold_is_an_encoding_error(kind):
+    with pytest.raises(RequestEncodingError):
+        kind().encode({"a": object()})
+
+
+@pytest.mark.parametrize("kind", [
+    DictAdapter, StdlibAdapter, PydanticAdapter, MsgspecAdapter,
+])
+def test_a_value_holding_itself_is_an_encoding_error(kind):
+    circle: list[Any] = []
+    circle.append(circle)
+    with pytest.raises(RequestEncodingError):
+        kind().encode(circle)
+
+
+def test_a_dict_adapter_converts_nothing():
+    value = {"a": 1}
+    assert DictAdapter().convert(value, int) is value
+
+
+# ── Optional Libraries ───────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("kind, library", [
+    (PydanticAdapter, "pydantic"), (MsgspecAdapter, "msgspec"),
+])
+def test_a_missing_library_says_what_to_install(monkeypatch, kind, library):
+    monkeypatch.setitem(sys.modules, library, None)
+    with pytest.raises(ConfigurationError) as caught:
+        kind()
+    assert f"endpoint[{library}]" in str(caught.value)
+    assert isinstance(caught.value.__cause__, ImportError)
+
+
+@pytest.mark.parametrize("library", ["pydantic", "msgspec"])
+def test_a_registry_needs_neither_library_until_a_model_does(monkeypatch, library):
+    monkeypatch.setitem(sys.modules, library, None)
+    assert AdapterRegistry().decode(b"[1]", list[int]) == [1]
+
+
+# ── Standard Library ─────────────────────────────────────────────────────────
+
+class Size(Enum):
+    SMALL = "s"
+
+
+@dataclass
+class Crate:
+    size:   Size
+    packed: date
+    price:  Decimal                 = Decimal(0)
+    tags:   frozenset[str]          = frozenset()
+    state:  Literal["open", "shut"] = "open"
+    label:  str                     = field(default="made", init=False)
+
+
+CRATE = Crate(Size.SMALL, date(2026, 1, 2), Decimal("1.10"), frozenset({"a"}))
+
+
+def test_a_dataclass_survives_a_round_trip():
+    adapter = StdlibAdapter()
+    assert adapter.decode(adapter.encode(CRATE), Crate) == CRATE
+
+
+def test_a_field_the_constructor_does_not_take_is_not_read():
+    body  = b'{"size": "s", "packed": "2026-01-02", "label": "sent"}'
+    crate = StdlibAdapter().decode(body, Crate)
+    assert crate.label == "made"
+
+
+@pytest.mark.parametrize("value, target, message", [
+    ("up", Literal["open"], "is not one of"),
+    (1, None.__class__, "expected null"),
+    ("x", list[int], "expected a list"),
+    ([1], tuple[int, int], "expected 2 item"),
+    ([1], dict[str, int], "expected an object"),
+    ("x", Size, "not a valid Size"),
+    ("x", date, "Invalid isoformat"),
+    ("x", Decimal, r"\$"),
+    ("x", complex, "cannot build complex"),
+])
+def test_a_value_of_another_shape_is_named(value, target, message):
+    with pytest.raises(ResponseValidationError, match=message):
+        StdlibAdapter().convert(value, target)
+
+
+@pytest.mark.parametrize("value, target, expected", [
+    ("open", Literal["open"], "open"),
+    (None, None.__class__, None),
+    ([1, "a"], tuple[int, str], (1, "a")),
+    ([1, 2], tuple[int, ...], (1, 2)),
+    ([1, 1], set[int], {1}),
+    (7, NewType("Number", int), 7),
+    (date(2026, 1, 2), date, date(2026, 1, 2)),
+    ("2026-01-02", Annotated[date, "sent"], date(2026, 1, 2)),
+])
+def test_a_value_is_built_into_its_type(value, target, expected):
+    assert StdlibAdapter().convert(value, target) == expected
+
+
+@dataclass
+class Unresolvable:
+    other: Missing  # noqa: F821 -- the missing name is the test
+
+
+def test_an_annotation_that_names_nothing_is_a_definition_error():
+    with pytest.raises(DefinitionError, match="Unresolvable"):
+        StdlibAdapter().decode(b'{"other": 1}', Unresolvable)
+
+
+@dataclass
+class Nested:
+    inside: Nested | None = None
+
+
+def test_a_body_nested_deeper_than_its_type_can_follow_is_refused():
+    body = b'{"inside": ' * 900 + b"null" + b"}" * 900
+    with pytest.raises((ResponseValidationError, ResponseDecodingError)):
+        StdlibAdapter().decode(body, Nested)
+
+
+# ── Pydantic And The Registry ────────────────────────────────────────────────
+
+class Card(pydantic.BaseModel):
+    id: int
+
+
+class Coin(msgspec.Struct):
+    id: int
+
+
+def test_an_unhashable_type_is_still_validated():
+    limited = Annotated[int, pydantic.Field(json_schema_extra={"a": []}), []]
+    assert PydanticAdapter().decode(b"3", limited) == 3
+
+
+def test_one_registry_builds_and_writes_each_librarys_models():
+    adapter = AdapterRegistry()
+    for kind in (Card, Coin):
+        built = adapter.decode(b'{"id": 1}', kind)
+        assert type(built) is kind
+        assert adapter.convert({"id": 1}, kind) == built
+        assert DictAdapter().decode(adapter.encode(built), None) == {"id": 1}
+
+
+class Fixed:
+    """An adapter for one type, which cannot build from plain values."""
+
+    def decode(self, content, target):
+        return "decoded"
+
+    def encode(self, value):
+        return b"encoded"
+
+
+def test_a_registered_adapter_serves_only_the_types_it_matches():
+    adapter = AdapterRegistry()
+    adapter.register(lambda kind: kind is complex, Fixed())
+    assert adapter.decode(b"1", complex) == "decoded"
+    assert adapter.encode(1j) == b"encoded"
+    assert adapter.decode(b"1", int) == 1
+    assert adapter.encode(1) == b"1"
+    with pytest.raises(DefinitionError, match="Fixed has no convert"):
+        adapter.convert("1", complex)

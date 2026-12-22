@@ -42,8 +42,13 @@ msgspec  = ["msgspec>=0.18.4"]
 dev = [
   "pytest>=8.0",
   "pytest-cov>=5.0",
+  "pytest-randomly>=3.15",
+  "hypothesis>=6.100",
   "ruff>=0.14",
   "mypy>=1.13",
+  "pyright>=1.1.400",
+  "build>=1.2",
+  "twine>=6.1",
   # Higher than the extras: the examples use `type` aliases and generic
   # structs, which older releases of these cannot read.
   "pydantic>=2.10",
@@ -93,12 +98,13 @@ files = [
   "examples/pokemon",
   "examples/scrydex",
   "examples/stripe",
+  "tests/typing",
 ]
 python_version = "3.12"
 strict = true
-mypy_path = "src:examples"
+mypy_path = "src:examples:tests/typing"
 # Tests are not annotated; the fixtures beside them are.
-exclude = ["examples/[^/]+/tests/test_"]
+exclude = ["examples/[^/]+/tests/(test_|live/)"]
 # A declaration body is `...` by design: the decorator reads the signature
 # and never calls the function, so a missing return is the intended shape.
 disable_error_code = ["empty-body"]
@@ -111,19 +117,30 @@ ignore_missing_imports = true
 testpaths = ["tests", "examples"]
 # `tests` holds the helpers that more than one example shares.
 pythonpath = ["src", "examples", "tests"]
-# The defaults, and `live`: it reaches real services, so it runs only when it
-# is named.
+# The defaults, and each example's `tests/live`: it reaches real services, so
+# it runs only when it is named.
 norecursedirs = [
   "*.egg", ".*", "_darcs", "build", "CVS", "dist", "node_modules", "venv",
   "{arch}", "live",
 ]
+filterwarnings = ["error"]
 
 [tool.coverage.run]
 source = ["src/endpoint"]
 branch = true
 
+# Each is imported only under TYPE_CHECKING, so none of its lines can run.
+omit = [
+  "src/endpoint/engine/steps.py",
+  "src/endpoint/operations/item_page.py",
+]
+
 [tool.coverage.report]
 exclude_also = [
+  # Read by type checkers and never run.
   "if TYPE_CHECKING:",
+  # A protocol method's or an overload's body, which nothing calls.
   "\\.\\.\\.$",
+  # A hook every concrete subclass replaces.
+  "raise NotImplementedError$",
 ]

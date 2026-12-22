@@ -119,7 +119,7 @@ From `endpoint/`:
 
 ```bash
 pytest examples/congress/tests            # no network
-pytest live/test_congress_live.py         # needs CONGRESS_API_KEY
+pytest examples/congress/tests/live       # needs CONGRESS_API_KEY
 ```
 
 The fixtures are written by hand from the API's published examples. A field the API

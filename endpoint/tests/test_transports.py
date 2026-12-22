@@ -1,0 +1,340 @@
+"""Covers both HTTPX transports over a loopback socket.
+
+A timeout has to be real to be tested at this level, so those tests wait a
+twentieth of a second. Every other wait is for an event.
+"""
+from __future__ import annotations
+from concurrent.futures import ThreadPoolExecutor
+import asyncio
+import logging
+
+import httpx2
+import pytest
+
+from endpoint import (
+    RequestValidationError,
+    ResponseDecodingError,
+    EndpointTimeoutError,
+    DeadlineExceededError,
+    AsyncHTTPXTransport,
+    HTTPStatusError,
+    RequestOptions,
+    HTTPXTransport,
+    TransportError,
+    RetryPolicy,
+    MemoryCache,
+    ApiKeyAuth,
+    BearerAuth,
+    BasicAuth,
+    Response,
+    Request,
+)
+from endpoint.transports.httpx_messages import read_elapsed
+
+from library import AWAITED, BLOCKING
+from loopback import LoopbackServer
+
+
+@pytest.fixture(scope="module")
+def server():
+    with LoopbackServer() as first, LoopbackServer() as second:
+        first.other = second.url
+        yield first
+
+
+@pytest.fixture
+def send(mode, server):
+    """Return a runner sending one undeclared request in either mode."""
+    def run(method, path, response=dict, settings=None, attributes=None, **options):
+        kind    = type("Wire", (mode.client,), attributes or {})
+        library = {"host": server.url, "timeout": 5.0, **(settings or {})}
+        if mode is BLOCKING:
+            with kind(**library) as api:
+                return api.request(method, path, response, **options)
+
+        async def go():
+            async with kind(**library) as api:
+                return await api.request(method, path, response, **options)
+        return asyncio.run(go())
+    return run
+
+
+# ── What is sent ─────────────────────────────────────────────────────────────
+
+def test_text_survives_the_wire_unchanged(send):
+    text = "a&b=c d+é/%20?#"
+    echo = send("GET", "/get", params={"text": text, "tag": ["x", "y z"]})
+    assert echo["args"] == {"text": text, "tag": ["x", "y z"]}
+
+
+def test_a_query_joins_one_already_in_the_url(send, server):
+    url  = f"{server.url}/get?a=1#part"
+    echo = send("GET", url, params={"b": "2"})
+    assert echo["args"] == {"a": "1", "b": "2"}
+
+
+@pytest.mark.parametrize("body, media, field, expected", [
+    ({"a": [1, None]}, "application/json", "json", {"a": [1, None]}),
+    ({"a": {"b": "é & c"}}, "application/x-www-form-urlencoded", "form",
+     {"a[b]": "é & c"}),
+    ({"file": ("a.txt", b"contents", "text/plain")}, "multipart/form-data",
+     "files", {"file": "contents"}),
+    ("plain", "text/plain", "data", "plain"),
+    (b"bytes", "application/octet-stream", "data", "bytes"),
+])
+def test_each_body_form_arrives(send, body, media, field, expected):
+    echo = send("POST", "/post", body=body, media_type=media)
+    assert echo[field] == expected
+    assert echo["headers"]["Content-Type"].startswith(media)
+
+
+@pytest.mark.parametrize("auth, path", [
+    (BasicAuth("u", "p"), "/basic-auth/u/p"), (BearerAuth("t"), "/bearer"),
+])
+def test_credentials_are_accepted_by_a_server_that_checks(send, auth, path):
+    assert send("GET", path, settings={"auth": auth})["authenticated"]
+
+
+# ── What comes back ──────────────────────────────────────────────────────────
+
+def test_a_response_is_read_whole(send):
+    response = send("GET", "/gzip", Response)
+    assert response.json() == {"gzipped": True}
+    assert response.elapsed > 0
+    assert isinstance(response.raw, httpx2.Response)
+    assert response.request.method == "GET"
+
+
+def test_a_head_and_an_empty_answer_have_no_body(send):
+    assert send("HEAD", "/get", Response).content == b""
+    assert send("GET", "/status/204") is None
+
+
+def test_a_body_that_is_not_what_it_says_is_a_decoding_error(send):
+    with pytest.raises(ResponseDecodingError):
+        send("GET", "/malformed")
+
+
+# ── Failures ─────────────────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("path", [
+    "/truncated", "/dropped", "/garbage", "/cut-chunk", "http://127.0.0.1:9/",
+])
+@pytest.mark.parametrize("streamed", [False, True], ids=["whole", "stream"])
+def test_a_broken_exchange_is_a_transport_error(mode, server, path, streamed):
+    async def go():
+        async with AWAITED.client(host=server.url, timeout=5.0) as library:
+            if not streamed:
+                return await library.request("GET", path, bytes)
+            return await (await library.request("GET", path, mode.stream)).read()
+
+    with pytest.raises(TransportError) as caught:
+        if mode is AWAITED:
+            asyncio.run(go())
+        with BLOCKING.client(host=server.url, timeout=5.0) as library:
+            if streamed:
+                library.request("GET", path, mode.stream).read()
+            library.request("GET", path, bytes)
+    assert isinstance(caught.value.__cause__, httpx2.HTTPError)
+
+
+def test_a_slow_answer_times_out_and_is_repeated(send, server):
+    server.requests.clear()
+    with pytest.raises(EndpointTimeoutError) as caught:
+        send(
+            "GET", "/delay/9",
+            settings = {"retry": RetryPolicy(max_attempts=2, base_delay=0.0)},
+            options  = RequestOptions(timeout=0.05),
+        )
+    assert "timed out" in str(caught.value)
+    assert len(server.requests) == 2
+
+
+def test_a_deadline_ends_a_call_the_timeout_would_allow(send):
+    with pytest.raises(DeadlineExceededError):
+        send("GET", "/delay/9", options=RequestOptions(deadline=0.05))
+
+
+# ── Redirects ────────────────────────────────────────────────────────────────
+
+FOLLOWING = {"MAX_REDIRECTS": 3}
+
+
+def test_redirects_are_followed_to_the_limit(send):
+    echo = send("GET", "/redirect/3", attributes=FOLLOWING)
+    assert echo["url"].endswith("/get")
+    with pytest.raises(HTTPStatusError) as caught:
+        send("GET", "/redirect/4", attributes=FOLLOWING)
+    assert caught.value.status_code == 302
+
+
+@pytest.mark.parametrize("auth", [
+    BasicAuth("u", "s3cr3t"), BearerAuth("s3cr3t"),
+    ApiKeyAuth("s3cr3t", "X-Own-Key"), ApiKeyAuth("s3cr3t", "key", "query"),
+])
+def test_no_credential_reaches_another_origin(send, auth):
+    settings = {"auth": auth, "headers": {"Cookie": "s3cr3t"}}
+    echo     = send(
+        "GET", "/elsewhere", settings=settings, attributes=FOLLOWING,
+    )
+    sent = {name.lower() for name in echo["headers"]}
+    assert "s3cr3t" not in str(echo)
+    assert sent.isdisjoint({"authorization", "cookie", "x-own-key"})
+
+
+# ── Logs ─────────────────────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("path", ["/get", "/status/404", "/dropped"])
+def test_no_log_shows_a_query_or_a_password(send, server, caplog, path):
+    with caplog.at_level(logging.DEBUG, logger="httpx2"):
+        with caplog.at_level(logging.DEBUG, logger="endpoint"):
+            try:
+                send(
+                    "GET", path,
+                    params   = {"private": "s3cr3t"},
+                    settings = {
+                        "auth": ApiKeyAuth("s3cr3t", "key", "query"),
+                        "host": server.url.replace("//", "//me:s3cr3t@"),
+                    },
+                )
+            except (HTTPStatusError, TransportError) as exc:
+                assert "s3cr3t" not in str(exc)
+    assert caplog.records
+    assert "s3cr3t" not in caplog.text
+
+
+def test_an_applications_own_use_of_httpx_is_logged_as_before(send, server, caplog):
+    with caplog.at_level(logging.INFO, logger="httpx2"):
+        send("GET", "/get", params={"text": "hidden"})
+        httpx2.get(f"{server.url}/get?text=shown")
+    assert "text=shown" in caplog.text
+    assert "hidden" not in caplog.text
+
+
+# ── Caching ──────────────────────────────────────────────────────────────────
+
+def test_a_cached_body_is_revalidated(send, server):
+    server.requests.clear()
+    cache = MemoryCache()
+    for _ in range(2):
+        body = send("GET", "/cache", settings={"cache": cache})
+        assert body == {"cached": True}
+    assert len(server.requests) == 2
+
+
+# ── Connections ──────────────────────────────────────────────────────────────
+
+ONE = httpx2.Limits(max_connections=1)
+
+
+def test_a_stream_left_early_releases_its_connection(server):
+    transport = HTTPXTransport(limits=ONE, timeout=2.0)
+    with BLOCKING.client(host=server.url, transport=transport) as api:
+        for _ in range(3):
+            with api.request("GET", "/bytes/500000", BLOCKING.stream) as stream:
+                assert next(iter(stream))
+        assert api.request("GET", "/get", dict)["method"] == "GET"
+
+
+def test_an_awaited_stream_left_early_releases_its_connection(server):
+    async def go():
+        transport = AsyncHTTPXTransport(limits=ONE, timeout=2.0)
+        async with AWAITED.client(host=server.url, transport=transport) as api:
+            for _ in range(3):
+                opened = await api.request("GET", "/bytes/500000", AWAITED.stream)
+                async with opened as stream:
+                    async for chunk in stream:
+                        assert chunk
+                        break
+            return await api.request("GET", "/get", dict)
+    assert asyncio.run(go())["method"] == "GET"
+
+
+def test_cancelling_a_call_releases_its_connection(server):
+    async def go():
+        transport = AsyncHTTPXTransport(limits=ONE, timeout=2.0)
+        async with AWAITED.client(host=server.url, transport=transport) as api:
+            server.waiting.clear()
+            task = asyncio.create_task(api.request("GET", "/delay/9", dict))
+            await asyncio.to_thread(server.waiting.wait, 5)
+            task.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await task
+            return await api.request("GET", "/get", dict)
+    assert asyncio.run(go())["method"] == "GET"
+
+
+def test_threads_sharing_a_client_each_get_their_own_answer(server):
+    with BLOCKING.client(host=server.url, auth=BearerAuth("t")) as api:
+        def ask(number):
+            return api.request("GET", "/get", dict, params={"n": number})["args"]
+        with ThreadPoolExecutor(8) as pool:
+            answers = list(pool.map(ask, range(40)))
+    assert answers == [{"n": str(number)} for number in range(40)]
+
+
+def test_tasks_sharing_a_client_each_get_their_own_answer(server):
+    async def go():
+        async with AWAITED.client(host=server.url) as api:
+            return await asyncio.gather(*(
+                api.request("GET", "/get", dict, params={"n": number})
+                for number in range(40)
+            ))
+    answers = [echo["args"] for echo in asyncio.run(go())]
+    assert answers == [{"n": str(number)} for number in range(40)]
+
+
+# ── Lifetime ─────────────────────────────────────────────────────────────────
+
+def test_a_transport_closes_only_the_client_it_made():
+    borrowed = httpx2.Client()
+    with HTTPXTransport(borrowed) as lent, HTTPXTransport() as own:
+        assert lent.client is borrowed
+    assert own.client.is_closed
+    assert not borrowed.is_closed
+    borrowed.close()
+
+
+def test_an_awaited_transport_closes_only_the_client_it_made():
+    async def go():
+        borrowed = httpx2.AsyncClient()
+        async with AsyncHTTPXTransport(borrowed) as lent:
+            async with AsyncHTTPXTransport() as own:
+                assert lent.client is borrowed
+        assert own.client.is_closed
+        assert not borrowed.is_closed
+        await borrowed.aclose()
+    asyncio.run(go())
+
+
+def test_a_transport_waits_half_a_minute_unless_told():
+    with HTTPXTransport() as slow, HTTPXTransport(timeout=2.0) as quick:
+        assert slow.client.timeout == httpx2.Timeout(30.0)
+        assert quick.client.timeout == httpx2.Timeout(2.0)
+
+
+def test_a_requests_own_timeout_replaces_the_clients():
+    seen    = []
+    session = httpx2.Client(
+        timeout   = 9.0,
+        transport = httpx2.MockTransport(
+            lambda request: seen.append(request.extensions["timeout"]["read"])
+            or httpx2.Response(200),
+        ),
+    )
+    with session:
+        transport = HTTPXTransport(session)
+        transport.send(Request("GET", "https://a.test/"))
+        transport.send(Request("GET", "https://a.test/", timeout=1.5))
+    assert seen == [9.0, 1.5]
+
+
+def test_a_response_with_no_time_reads_as_none():
+    """HTTPX raises for one still open."""
+    unread = httpx2.Response(200, stream=httpx2.ByteStream(b""))
+    assert read_elapsed(unread) is None
+
+
+def test_a_url_httpx_cannot_send_is_refused(send):
+    with pytest.raises(RequestValidationError, match="not sendable"):
+        send("GET", "https://library.test:port/")

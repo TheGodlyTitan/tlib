@@ -80,5 +80,5 @@ From `endpoint/`:
 
 ```bash
 pytest examples/fred/tests                # no network
-pytest live/test_fred_live.py             # needs FRED_API_KEY
+pytest examples/fred/tests/live           # needs FRED_API_KEY
 ```

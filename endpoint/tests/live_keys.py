@@ -1,11 +1,25 @@
-"""Reads the keys the live checks need, and keeps them out of reports."""
+"""Supplies the keys the live checks need, and keeps them out of reports.
+
+Shared by each ``examples/<name>/tests/live/conftest.py``. Those checks reach
+real services, so neither a plain ``pytest`` nor CI collects them.
+``docs/guides/testing.md`` says how to run them.
+"""
 from __future__ import annotations
+from typing import TYPE_CHECKING
 from pathlib import Path
 import os
 import re
 
+import pytest
+
+if TYPE_CHECKING:
+    from collections.abc import Generator
+    from pytest import TestReport
+
 
 __all__ = (
+    "pytest_runtest_makereport",
+    "key_or_skip",
     "find_key",
     "KEY_NAMES",
     "redact",
@@ -44,3 +58,24 @@ def redact(text: str) -> str:
     for value in read_keys().values():
         text = text.replace(value, "[key]")
     return re.sub(r"(api_key=)[^&\s'\"]+", r"\1[key]", text)
+
+
+def key_or_skip(name: str) -> str:
+    """Return one key, skipping the test where it is not set."""
+    key = find_key(name)
+    if key is None:
+        pytest.skip(f"{name} is not set")
+    return key
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_makereport() -> Generator[None, TestReport, TestReport]:
+    """Remove keys from a failure and from anything a test logged.
+
+    A ``conftest.py`` that imports this applies it to its own directory.
+    """
+    report = yield
+    if report.failed:
+        report.longrepr = redact(str(report.longrepr))
+    report.sections = [(name, redact(text)) for name, text in report.sections]
+    return report

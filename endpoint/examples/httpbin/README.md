@@ -74,5 +74,5 @@ A status of 400 or above raises Endpoint's exception for it, such as
 public one:
 
 ```bash
-pytest tests/test_httpbin.py              # from endpoint/
+pytest examples/httpbin/tests             # from endpoint/
 ```

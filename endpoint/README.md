@@ -141,17 +141,24 @@ modes declares its components twice, or generates the second tree with
 
 ## Verification
 
-From `endpoint/`, with `pip install -e ".[dev]"` and `pyright`:
+From `endpoint/`, with `pip install -e ".[dev]"`:
 
 ```bash
 pytest                                    # no internet required
 mypy                                      # framework strict, and examples
 pyright
-ruff check src tests examples
+ruff check src tests examples scripts
+python scripts/check_package.py           # builds, installs and uses both
+pytest tests --cov --cov-report=json      # Endpoint's own tests alone
+python scripts/check_coverage.py coverage.json
 ```
 
-`typecheck.py` is not a test module. It holds `reveal_type` assertions that
-only a type checker can verify. pyright must see the interpreter that has
+`tests/` proves the package without the examples, whose own tests sit beside
+them. A change to a public name or signature fails `test_public_interface.py`,
+which says how to record it.
+
+`typecheck.py` and `tests/typing/` are not test modules. They hold what only a
+type checker can verify, calls it must refuse included. pyright must see the interpreter that has
 `pydantic` and `msgspec` installed (`--pythonpath`).
 
 ## Documentation
