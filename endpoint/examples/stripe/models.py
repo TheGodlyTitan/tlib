@@ -65,3 +65,8 @@ class ListObject[T](Struct):
 
     data:     list[T]
     has_more: bool
+
+    @property
+    def items(self) -> list[T]:
+        """Return this page's items, for ``.items()`` to walk."""
+        return self.data

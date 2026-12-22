@@ -1,0 +1,18 @@
+{
+  "id": "me1-s1",
+  "name": "Mega Evolution Booster Pack",
+  "type": "Booster Pack",
+  "description": "Mega Evolve Your Strength to the Next Stage!\nStriving to become stronger, Pokémon of all types are putting everything on the line to become Mega Evolution Pokémon ex! Harness the strong aura of Mega Lucario ex, embrace the overflowing power of Mega Gardevoir ex, and team up with more of these powerful Pokémon that boast devastating attacks and massive HP. But consider your strategy carefully—extra power brings extra risks! Choose your Pokémon partners and prepare for the biggest battles you’ve ever seen in the Pokémon TCG: Mega Evolution expansion!\n\nEach pack contains 10 cards.",
+  "expansion": {
+    "id": "me1",
+    "name": "Mega Evolution",
+    "series": "Mega Evolution",
+    "code": "MEG",
+    "total": 188,
+    "printed_total": 132,
+    "language": "English",
+    "language_code": "EN",
+    "release_date": "2025/09/26",
+    "is_online_only": false
+  }
+}

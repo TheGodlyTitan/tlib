@@ -1,18 +1,18 @@
 """Holds the GitHub client, bound by owner and repository."""
 from __future__ import annotations
+from collections.abc import Sequence
 from typing import TYPE_CHECKING, Annotated, Any
 
 from endpoint import (
-    async_operation,
     AsyncNamespace,
-    paginate_async,
     PydanticAdapter,
     AsyncResource,
+    QueryStyle,
     AsyncClient,
     AsyncStream,
     BearerAuth,
     namespace,
-    OpMethod,
+    operation,
     resource,
     Header,
     Result,
@@ -24,6 +24,7 @@ from .errors import classify_forbidden
 from .models import (
     CreateIssue,
     PullRequest,
+    IssueState,
     Repository,
     Release,
     Asset,
@@ -31,7 +32,10 @@ from .models import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncIterator
+    from collections.abc import Mapping
+    from typing import Unpack
+
+    from endpoint import ClientOptions
 
 
 __all__ = (
@@ -44,35 +48,46 @@ __all__ = (
 )
 
 
+Labels = Annotated[Sequence[str] | None, Query(style=QueryStyle.COMMA)]
+"""Label names, sent as one comma-separated value."""
+
+
+def next_link(page: Result[Any], sent: Mapping[str, Any]) -> str | None:
+    """Return the next page's URL from the ``Link`` header, or `None`."""
+    return page.response.links.get("next")
+
+
 class AsyncIssues(AsyncResource[Issue]):
     """Issues of one repository, pull requests included."""
 
-    @async_operation(OpMethod.GET, "/")
+    @operation.get("/", next_page=next_link)
     async def list(
         self,
-        state:    Annotated[str, Query()]              = "open",
-        labels:   Annotated[str | None, Query()]       = None,
-        per_page: Annotated[int, Query()]              = 30,
-    ) -> Result[list[Issue]]: ...
+        state:    Annotated[IssueState, Query()] = "open",
+        labels:   Labels                         = None,
+        per_page: Annotated[int, Query()]        = 30,
+    ) -> Result[list[Issue]]:
+        """List issues, those carrying every one of `labels`."""
+        ...
 
-    @async_operation(OpMethod.GET, "/{number}")
+    @operation.get("/{number}")
     async def retrieve(self, number: int) -> Issue: ...
 
-    @async_operation(OpMethod.POST, "/", status=201)
+    @operation.post("/", status=201)
     async def create(self, body: CreateIssue) -> Issue: ...
 
 
 class AsyncPulls(AsyncResource[PullRequest]):
     """Pull requests of one repository."""
 
-    @async_operation(OpMethod.GET, "/")
+    @operation.get("/", next_page=next_link)
     async def list(
         self,
-        state:    Annotated[str, Query()] = "open",
-        per_page: Annotated[int, Query()] = 30,
+        state:    Annotated[IssueState, Query()] = "open",
+        per_page: Annotated[int, Query()]        = 30,
     ) -> Result[list[PullRequest]]: ...
 
-    @async_operation(OpMethod.GET, "/{number}")
+    @operation.get("/{number}")
     async def retrieve(self, number: int) -> PullRequest: ...
 
 
@@ -81,7 +96,7 @@ class AsyncUploads(AsyncResource[Asset]):
 
     HOST = "https://uploads.github.com"
 
-    @async_operation(OpMethod.POST, "/", status=201)
+    @operation.post("/", status=201)
     async def create(
         self,
         name:         Annotated[str, Query()],
@@ -95,18 +110,18 @@ class AsyncUploads(AsyncResource[Asset]):
 class AsyncReleases(AsyncResource[Release]):
     """Releases of one repository, and the files attached to them."""
 
-    @async_operation(OpMethod.GET, "/")
+    @operation.get("/", next_page=next_link)
     async def list(
         self, per_page: Annotated[int, Query()] = 30,
     ) -> Result[list[Release]]: ...
 
-    @async_operation(OpMethod.GET, "/latest")
+    @operation.get("/latest")
     async def latest(self) -> Release: ...
 
-    @async_operation(
-        OpMethod.GET,
+    @operation.get(
+        
         "/assets/{asset_id}",
-        media_type = "application/octet-stream",
+        headers = {"Accept": "application/octet-stream"},
     )
     async def download(self, asset_id: int) -> AsyncStream:
         """Return one file unread, redirected to where it is stored."""
@@ -121,7 +136,7 @@ class AsyncRepositories(AsyncNamespace[Repository]):
 
     PATH = "/repos/{owner}/{repo}"
 
-    @async_operation(OpMethod.GET, "/")
+    @operation.get("/")
     async def retrieve(self) -> Repository: ...
 
     @resource(path="/issues")
@@ -149,8 +164,7 @@ class AsyncGitHub(AsyncClient):
 
         async with AsyncGitHub() as api:
             repo = api.repositories.bind(owner="cli", repo="cli")
-            first = await repo.issues.list()
-            async for page in api.pages(first, Result[list[Issue]]):
+            async for page in repo.issues.list.pages(state="all"):
                 print(len(page.value))
     """
 
@@ -164,29 +178,17 @@ class AsyncGitHub(AsyncClient):
         "User-Agent":           "endpoint-example/0.1",
     }
 
-    def __init__(self, token: str | None = None, **settings: Any) -> None:
+    def __init__(
+        self, token: str | None = None, **options: Unpack[ClientOptions],
+    ) -> None:
         auth = BearerAuth(token) if token else None
-        super().__init__(auth=auth, **settings)
+        super().__init__(auth=auth, **options)
+
+    @staticmethod
+    def error_message(body: Any) -> str | None:
+        """Return the message the API puts on an error body."""
+        message: str = body["message"]
+        return message
 
     @namespace()
     def repositories(self) -> AsyncRepositories: ...
-
-    async def pages[PageT: Result[Any]](
-        self,
-        first: PageT,
-        shape: type[PageT],
-    ) -> AsyncIterator[PageT]:
-        """Yield one listing's pages, following its ``Link`` header.
-
-        Parameters
-        ----------
-        shape
-            The listing's own type, such as ``Result[list[Issue]]``.
-        """
-        pages = paginate_async(
-            first = first,
-            token = lambda page: page.response.links.get("next"),
-            fetch = lambda url: self.follow(url, shape),
-        )
-        async for page in pages:
-            yield page

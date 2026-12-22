@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING
 from .base import EndpointError
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from typing import Any
     from endpoint.messages import Response
 
@@ -31,6 +32,10 @@ class HTTPStatusError(EndpointError):
         The response that carried the status, with its body intact.
     """
 
+    # The engine sets this after construction, so a subclass may define an
+    # `__init__` of its own.
+    _explain: Callable[[], str | None] | None = None
+
     def __init__(self, message: str, response: Response) -> None:
         super().__init__(message)
         self.response = response
@@ -42,8 +47,28 @@ class HTTPStatusError(EndpointError):
 
     @property
     def body(self) -> Any:
-        """Return the decoded error body, or `None` if it did not decode."""
-        return self.response.json_or_none()
+        """Return the decoded error body, or `None` if it did not decode.
+
+        Read as JSON, then through the client's codecs.
+        """
+        return self.response.error_body
+
+    @property
+    def detail(self) -> str | None:
+        """Return the API's own explanation, or `None` if none was found.
+
+        The client's `error_message` says where in the body it is.
+        """
+        return self._explanation()
+
+    def _explanation(self) -> str | None:
+        return None if self._explain is None else self._explain()
+
+    def __str__(self) -> str:
+        # Not `detail`, which a subclass may build from this text.
+        message     = super().__str__()
+        explanation = self._explanation()
+        return f"{message}: {explanation}" if explanation else message
 
 
 class BadRequestError(HTTPStatusError):
@@ -81,8 +106,8 @@ class RateLimitError(HTTPStatusError):
     def retry_after(self) -> float | None:
         """Return the ``Retry-After`` delay in seconds, or `None`.
 
-        `None` where the header is absent or not a number. A date-form
-        ``Retry-After`` is not parsed.
+        `None` where the header is absent or unreadable. The header may
+        hold a number or a date.
         """
         return self.response.retry_after
 

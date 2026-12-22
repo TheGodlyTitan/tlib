@@ -33,8 +33,17 @@ credentials.
 - Credentials go to the client's own origin and to a `HOST` a component
   declares. A redirect or link to any other origin is sent without them.
 - They stay off for the rest of a redirect chain, even if it returns.
-- `Request` hides headers, parameters and body in its `repr`, auth objects
-  mask their secrets, and logs carry neither queries nor headers.
+- `Request` hides headers, parameters and body in its `repr`, and auth
+  objects mask their secrets.
+- Endpoint's log, and `httpx2`'s request log for Endpoint's calls, carry no
+  queries or headers.
+
+Two things are not covered:
+
+- `httpcore` and `hpack` at `DEBUG` can show headers and signed URLs. Leave
+  them off in production.
+- A secret in the URL path is always logged. Some APIs, such as Telegram's bot
+  API, put a token there.
 
 A custom `Auth` that sets an unusual header should know that only
 `Authorization`, `Proxy-Authorization`, `Cookie` and `X-Api-Key` are

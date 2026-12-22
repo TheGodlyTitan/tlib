@@ -1,6 +1,8 @@
 from __future__ import annotations
 from typing import get_args, Any
 
+from .fields import open_alias
+
 
 __all__ = (
     "MODEL_LIBRARIES",
@@ -38,7 +40,7 @@ def model_libraries(target: Any) -> frozenset[str]:
 
     Reads class ancestry and type arguments, so it imports nothing.
     """
-    target = getattr(target, "__value__", target)
+    target = open_alias(target)
     found  = {
         base.__module__.partition(".")[0]
         for base in getattr(target, "__mro__", ())

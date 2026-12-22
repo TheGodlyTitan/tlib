@@ -29,10 +29,69 @@ Pass `RetryPolicy(base_delay=0.0)` so the test does not wait. Opened
 streams are listed in `transport.streams`, so a test can check that each
 one was closed.
 
+## Broken declarations
+
+An operation with no response model, or one naming a type that cannot be
+resolved, raises only when it is first called. `check_operations` resolves
+every operation without sending anything:
+
+```python
+def test_every_declaration_is_sound():
+    check_operations(MyClient(transport=MockTransport([])))
+```
+
+It raises `DefinitionError` for the first broken one.
+
+## Operations nothing calls
+
+A wrong path is found only by calling it. `uncalled_operations` names each
+operation a client declares and has not called:
+
+```python
+def test_every_operation_is_called():
+    api = MyClient(transport=MockTransport(ROUTES))
+    for call in CALLS:
+        call(api)
+    assert uncalled_operations(api) == []
+```
+
+An operation counts once its request was built, whatever came back. Each mount
+of a component counts apart, and so does each of an operation's `formats`. Pass several clients to count their calls
+together. `list_operations` returns the name, method and path of every
+operation, to compare with an API's own list.
+
 ## A whole API
 
 `from_manifest` builds a transport from a JSON index of operations and
 fixtures. `examples/minecraft/mock_data` is a complete one.
+
+## The examples
+
+Each example keeps its tests beside it, in `examples/<name>/tests/`, and a plain
+`pytest` from `endpoint/` runs them all. Name the folder to run one:
+
+```bash
+python -m pytest examples/github/tests
+```
+
+The `httpbin` example's tests are `tests/test_httpbin.py`, because they check
+Endpoint's own transports.
+
+## Live services
+
+`live/` runs the Congress, FRED and Stripe examples against the real APIs.
+Neither a plain `pytest` nor CI collects it. Name the directory to run it:
+
+```bash
+python -m pytest live
+python -m pytest live/test_fred_live.py
+```
+
+It reads `CONGRESS_API_KEY`, `FRED_API_KEY` and `STRIPE_API_KEY` from the
+environment, then from the workspace's `.env`. A test whose key is missing is
+skipped, and so is Stripe where the key is not a test-mode one. Keys are removed
+from failure reports. Congress and FRED are only read, and the customers
+created in Stripe are deleted.
 
 ## Real HTTP
 

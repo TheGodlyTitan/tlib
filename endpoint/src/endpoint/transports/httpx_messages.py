@@ -22,6 +22,7 @@ __all__ = (
     "translate_errors",
     "build_response",
     "complete_url",
+    "read_elapsed",
     "send_kwargs",
     "build_head",
 )
@@ -35,8 +36,20 @@ def build_response(raw: httpx2.Response, request: Request) -> Response:
         content     = raw.content,
         request     = request,
         raw         = raw,
-        elapsed     = raw.elapsed.total_seconds() if raw.is_closed else None,
+        elapsed     = read_elapsed(raw),
     )
+
+
+def read_elapsed(raw: httpx2.Response) -> float | None:
+    """Return the seconds a response took, or `None` if HTTPX has no time.
+
+    HTTPX raises for one still open, and for one built already read, as
+    its own ``MockTransport`` may answer with.
+    """
+    try:
+        return raw.elapsed.total_seconds()
+    except RuntimeError:
+        return None
 
 
 def build_head(raw: httpx2.Response, request: Request) -> Response:

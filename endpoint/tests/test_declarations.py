@@ -16,6 +16,8 @@ from endpoint import (
     HTTPStatusError,
     RateLimitError,
     StdlibAdapter,
+    CSVCodec,
+    XMLCodec,
     NotFoundError,
     BearerAuth,
     QueryStyle,
@@ -251,6 +253,51 @@ def test_header_names_merge_without_regard_to_case(transport):
     assert transport.last.headers == {"accept": "c/d"}
 
 
+def test_a_class_header_is_replaced_in_any_case(transport):
+    class Labelled(Api):
+        HEADERS = {"User-Agent": "sdk/1", "X-Kept": "yes"}
+
+    api = Labelled(transport=transport, headers={"user-agent": "app/2"})
+    api.items.search()
+    assert transport.last.headers == {"user-agent": "app/2", "X-Kept": "yes"}
+
+
+def test_a_subclass_adds_to_what_its_parent_declares(transport):
+    """The four maps follow one rule, and the nearest class wins."""
+    class Base(Api):
+        HEADERS      = {"User-Agent": "sdk/1", "X-Kept": "yes"}
+        QUERY_PARAMS = {"locale": "en", "units": "si"}
+        CODECS       = {"text/base": CSVCodec(), "text/both": CSVCodec()}
+        ERRORS       = {404: ParentMissing, 403: AuthenticationError}
+
+    class Middle(Base):
+        HEADERS = {"user-agent": "sdk/2"}
+
+    own = XMLCodec()
+
+    class Extended(Middle):
+        HEADERS      = {"User-Agent": "sdk/3"}
+        QUERY_PARAMS = {"units": "us"}
+        CODECS       = {"text/both": own}
+        ERRORS       = {404: ClientMissing}
+
+    api = Extended(transport=transport)
+    api.items.search()
+    assert transport.last.headers == {"User-Agent": "sdk/3", "X-Kept": "yes"}
+    assert transport.last.query_map["format"] == ["json"]
+    assert transport.last.query_map["locale"] == ["en"]
+    assert transport.last.query_map["units"]  == ["us"]
+    assert api.runtime.codecs["text/base"] is Base.CODECS["text/base"]
+    assert api.runtime.codecs["text/both"] is own
+    assert api.runtime.errors == {404: ClientMissing, 403: AuthenticationError}
+
+
+def test_one_mapping_naming_a_header_twice_sends_the_last(transport):
+    twice = {"User-Agent": "sdk/1", "user-agent": "app/2"}
+    Api(transport=transport, headers=twice).items.search()
+    assert transport.last.headers == {"user-agent": "app/2"}
+
+
 # ── Scope ────────────────────────────────────────────────────────────────────
 
 class ParentMissing(NotFoundError): ...
@@ -365,6 +412,39 @@ def test_an_unresolvable_return_type_is_rejected(transport):
         Broken(transport=transport).worse
     with pytest.raises(DefinitionError, match="NeverImported"):
         Broken(transport=transport).bad.go()
+
+
+class Undeclared(Namespace[dict]):
+    @operation(OpMethod.GET, "/")
+    def go(self): ...
+
+    @operation(OpMethod.GET, "/")
+    def nothing(self) -> None: ...
+
+
+class Defaulted(Undeclared):
+    MODEL = dict[str, Any]
+
+
+class Modelled(Client):
+    HOST = "https://api.test"
+
+    @namespace()
+    def bare(self) -> Undeclared: ...
+
+    @namespace()
+    def defaulted(self) -> Defaulted: ...
+
+
+def test_an_operation_with_no_response_model_is_rejected():
+    transport = MockTransport([Route.json("GET", "/", {"a": 1})])
+    api       = Modelled(transport=transport)
+    with pytest.raises(DefinitionError, match=r"Undeclared.go'.*-> None"):
+        api.bare.go()
+    assert transport.calls == []
+    assert api.bare.nothing() is None
+    assert api.defaulted.go() == {"a": 1}
+    assert api.defaulted.nothing() is None
 
 
 # ── Bodies ───────────────────────────────────────────────────────────────────

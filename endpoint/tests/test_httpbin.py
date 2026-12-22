@@ -9,6 +9,7 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
 import asyncio
+import logging
 import time
 
 import httpx2
@@ -53,13 +54,13 @@ def server() -> Iterator[LoopbackServer]:
 def drive(request: pytest.FixtureRequest, server: LoopbackServer) -> Drive:
     """Return a runner taking a call on a client, and client settings."""
     def run(call: Callable[[Any], Any], **settings: Any) -> Any:
-        settings.setdefault("timeout", 5.0)
+        settings = {"host": server.url, "timeout": 5.0, **settings}
         if request.param == "sync":
-            with HTTPBin(host=server.url, **settings) as api:
+            with HTTPBin(**settings) as api:
                 return call(api)
 
         async def go() -> Any:
-            async with AsyncHTTPBin(host=server.url, **settings) as api:
+            async with AsyncHTTPBin(**settings) as api:
                 return await call(api)
         return asyncio.run(go())
 
@@ -114,9 +115,18 @@ def test_binary_text_xml_and_compressed_bodies(drive):
     )
     assert drive(lambda api: api.bodies.text()) == "Disallow: /deny\n"
     xml = drive(lambda api: api.bodies.xml())
+    first, second = xml.pop("slide")
     assert xml == {
-        "title": "Sample", "slide": [{"title": "One"}, {"title": "Two"}],
+        "title":  "Sample Slide Show",
+        "date":   "Date of publication",
+        "author": "Yours Truly",
     }
+    assert first == {"type": "all", "title": "Wake up to WonderWidgets!"}
+    assert second["item"] == [
+        {"em": "WonderWidgets", "text": "Why WonderWidgets are great"},
+        "",
+        {"em": "buys", "text": "Who buys WonderWidgets"},
+    ]
     result = drive(lambda api: api.bodies.gzip())
     assert result.value == {"gzipped": True}
 
@@ -180,6 +190,34 @@ def test_credentials_stop_at_another_origin(drive, auth):
     assert "secret" not in str(echo)
 
 
+@pytest.mark.parametrize("call", [
+    lambda api: api.inspect.get(text="PRIVATE"),
+    lambda api: api.bodies.stream(10),
+], ids=["whole", "stream"])
+def test_no_logger_shows_a_query_or_a_password(drive, server, caplog, call):
+    """Captured at the root, so loggers beneath HTTPX are included."""
+    with caplog.at_level(logging.DEBUG):
+        drive(
+            lambda api: call(api),
+            auth = ApiKeyAuth("SECRETKEY", "api_key", "query"),
+            host = server.url.replace("//", "//user:PASSWORD@"),
+        )
+    for secret in ("SECRETKEY", "PRIVATE", "PASSWORD"):
+        assert secret not in caplog.text
+    shown = [r.getMessage() for r in caplog.records if r.name == "httpx2"]
+    [sent] = [line for line in shown if line.startswith("HTTP Request")]
+    assert "200" in sent
+
+
+def test_another_use_of_httpx_logs_as_before(server, caplog):
+    with caplog.at_level(logging.INFO, logger="httpx2"):
+        with HTTPBin(host=server.url) as api:
+            api.inspect.get(text="hidden")
+            httpx2.get(f"{server.url}/get?text=shown")
+    assert "text=shown" in caplog.text
+    assert "hidden" not in caplog.text
+
+
 def test_authentication_challenges(drive):
     passed = drive(
         lambda api: api.behaviour.basic_auth("u", "p"),
@@ -204,7 +242,7 @@ def test_an_attempt_times_out(drive):
 
 def test_a_deadline_covers_every_attempt(drive):
     started = time.monotonic()
-    with pytest.raises((DeadlineExceededError, EndpointTimeoutError)):
+    with pytest.raises(DeadlineExceededError):
         drive(
             lambda api: api.behaviour.delay(3),
             deadline = 0.3,
@@ -235,12 +273,12 @@ def test_a_mutation_is_not_retried(drive, server, request):
 
 # ── Connections ──────────────────────────────────────────────────────────────
 
-def test_a_cached_body_is_revalidated(server):
+def test_a_cached_body_is_revalidated(drive, server):
     before = server.requests.count(("GET", "/cache"))
-    with HTTPBin(host=server.url, cache=MemoryCache()) as api:
-        first  = api.request("GET", "/cache", dict)
-        second = api.request("GET", "/cache", dict)
-    assert first == second == {"cached": True}
+    cache  = MemoryCache()
+    for _ in range(2):
+        body = drive(lambda api: api.request("GET", "/cache", dict), cache=cache)
+        assert body == {"cached": True}
     assert server.requests.count(("GET", "/cache")) - before == 2
 
 
@@ -296,6 +334,17 @@ def test_one_connection_serves_many_calls(server):
     assert server.connections - before == 1
 
 
+def test_one_connection_serves_many_awaited_calls(server):
+    async def go() -> None:
+        async with AsyncHTTPBin(host=server.url) as api:
+            for _ in range(5):
+                await api.inspect.get()
+
+    before = server.connections
+    asyncio.run(go())
+    assert server.connections - before == 1
+
+
 def test_a_borrowed_session_is_left_open(server):
     session = httpx2.Client()
     HTTPBin(host=server.url, transport=HTTPXTransport(session)).close()
@@ -303,9 +352,20 @@ def test_a_borrowed_session_is_left_open(server):
     session.close()
 
 
+def test_a_borrowed_awaited_session_is_left_open(server):
+    async def go() -> None:
+        session   = httpx2.AsyncClient()
+        transport = AsyncHTTPXTransport(session)
+        async with AsyncHTTPBin(host=server.url, transport=transport):
+            pass
+        assert not session.is_closed
+        await session.aclose()
+    asyncio.run(go())
+
+
 # ── Generated Twins ──────────────────────────────────────────────────────────
 
-@pytest.mark.parametrize("name", ["github", "httpbin"])
+@pytest.mark.parametrize("name", ["github", "httpbin", "minecraft"])
 def test_a_blocking_twin_matches_its_source(name):
     folder = Path(__file__).parents[1] / "examples" / name
     source, target = str(folder / "aio.py"), str(folder / "client.py")

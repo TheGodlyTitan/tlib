@@ -8,25 +8,44 @@ caller passes, its return annotation says what comes back.
 class Servers(Namespace[Server]):
     PATH = "/servers"
 
-    @operation(OpMethod.GET, "/{server_id}")
+    @operation.get("/{server_id}")
     def retrieve(self, server_id: str) -> Server: ...
 ```
 
 ## Declaring one
 
+`operation` has a method each for `get`, `post`, `put`, `patch` and
+`delete`. Any other method goes first in the general form, as `OpMethod`
+or a plain string:
+
+```python
+@operation.get("/{server_id}")
+@operation(OpMethod.HEAD, "/{server_id}")
+@operation("PURGE", "/cache")
+```
+
+Both forms take the same arguments and give the same operation:
+
 | Argument | Meaning |
 |---|---|
-| `method` | The HTTP method, as `OpMethod` or a plain string |
 | `path` | Path relative to the component's. Defaults to `/` |
 | `response` | Response model, where it differs from the return annotation |
 | `status` | The single status treated as success. `None` accepts any 2xx |
 | `errors` | Status-to-exception overrides for this operation alone |
 | `auth` | Whether to send credentials. `None` inherits the component's `AUTH` |
-| `media_type` | The response format to ask for and require. Sent as `Accept`; a response labelled otherwise raises `ResponseDecodingError` |
+| `media_type` | The response format to ask for and require. Sent as `Accept`; a body or stream labelled otherwise raises `ResponseDecodingError` |
+| `headers` | Headers this operation always sends, such as `Prefer`. An argument of the same name replaces one |
 | `retry` | Whether a retry policy may repeat the call. `None` allows it for idempotent methods. See [Reliability](guides/reliability.md) |
+| `next_page` | What follows a page, for `.pages(...)` and `.items(...)`. See [Pagination](guides/pagination.md) |
+| `page_limit` | Pages a walk may yield before it raises `PaginationError`. Defaults to 1,000 |
 
-A custom method is a plain string; nothing in the framework assumes a
-method implies CRUD behaviour.
+The method decides whether a call may be retried without an idempotency
+key: `POST` and `PATCH` may not. Nothing else is assumed from it, so a
+`GET` may carry a body.
+
+The component decides whether a call blocks or is awaited. On an
+`AsyncNamespace` or `AsyncResource` a declaration may be written `def` or
+`async def`; on a blocking component it is always `def`.
 
 ## Where each argument goes
 
@@ -53,7 +72,7 @@ operation's, so a parameter filling a parent's placeholder is recognised:
 class Worlds(Resource[World]):
     PATH = "/{server_id}/worlds"
 
-    @operation(OpMethod.GET, "/{world_id}")
+    @operation.get("/{world_id}")
     def retrieve(self, server_id: str, world_id: str) -> World: ...
     #            ^ from PATH          ^ from the operation path
 ```
@@ -117,6 +136,11 @@ Resolved most specific first:
 2. The declaration's return annotation.
 3. The component's `MODEL`.
 
+An operation with none of the three raises `DefinitionError` on its first
+call. `-> None` means there is no body to return. A type parameter of the
+component stands for the model its class was given; see
+[A shared base](guides/components.md#a-shared-base).
+
 These annotations are handled by the framework rather than the adapter:
 
 | Return annotation | Result |
@@ -139,12 +163,30 @@ An API returning `{"bills": [...], "pagination": {...}}` is declared by
 annotating the envelope, not the item:
 
 ```python
-@operation(OpMethod.GET, "/")
+@operation.get("/")
 def list(self, limit: int = 20) -> BillPage: ...   # not list[Bill]
 ```
 
-Endpoint imposes no envelope shape and extracts no field. A generic
-`Page[T]` declared by the SDK covers every listing it has.
+Endpoint imposes no envelope shape. A generic `Page[T]` declared by the SDK
+covers every listing it has.
+
+Where the envelope holds one record and nothing a caller wants, name it with
+`response=` and open it with `unwrap=`. The annotation is what comes out:
+
+```python
+@operation.get(
+    "/{card_id}",
+    response = Record[Card],            # {"data": {...}}
+    unwrap   = attrgetter("data"),
+)
+def retrieve(self, card_id: str) -> Card: ...
+```
+
+`unwrap` receives whatever `response=` names, so with `Result[Record[Card]]`
+it can read a header too. `next_page` still receives the whole envelope. An
+empty body returns `None` without calling it. If it fails, the call raises
+`ResponseValidationError`; an Endpoint exception it raises itself is kept.
+A type checker cannot compare its result with the annotation.
 
 ## Errors
 
@@ -156,8 +198,8 @@ framework defaults.
 class Servers(Namespace[Server]):
     ERRORS = {404: ServerNotFoundError}          # this and everything below
 
-    @operation(
-        OpMethod.POST,
+    @operation.post(
+        
         "/{server_id}/start",
         status = 202,
         errors = {409: ServerConflictError},     # this operation only
@@ -206,10 +248,10 @@ an ordinary method and call the declared operations from it:
 
 ```python
 class Servers(AsyncNamespace[Server]):
-    @async_operation(OpMethod.GET, "/{server_id}")
+    @operation.get("/{server_id}")
     def retrieve(self, server_id: str) -> Server: ...
 
-    @async_operation(OpMethod.POST, "/{server_id}/restart", status=202)
+    @operation.post("/{server_id}/restart", status=202)
     def restart(self, server_id: str) -> ServerJob: ...
 
     async def restart_if_online(self, server_id: str) -> ServerJob | None:

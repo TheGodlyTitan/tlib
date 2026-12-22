@@ -7,56 +7,60 @@ Endpoint owned them -- against a domain whose shape is already known.
 
 What it shows, and what it leaves out:
 
-| Scrydex concern          | Here                                    |
-|--------------------------|-----------------------------------------|
-| Host, paths, requests    | Endpoint owns it                        |
-| Paging envelope          | Declared once as `Page[T]`              |
+| Scrydex concern          | Here                                     |
+|--------------------------|------------------------------------------|
+| Host, paths, requests    | Endpoint owns it                         |
+| Paging envelope          | Declared once as `Page[T]`               |
 | Per-game availability    | A game declares only what its API serves |
-| API-key auth             | `ApiKeyAuth`, declared once             |
-| Status to exception      | `ERRORS`, extending the framework's     |
-| Storage, coverage, sync  | Absent. Those stay scrydex's own        |
-| Credit metering          | Absent. See ``ISSUES.md`` issue 7       |
+| Key and team headers     | `ScrydexAuth`, applied to every request  |
+| Status to exception      | `ERROR_BASE`, beside the framework's     |
+| Credit metering          | `CreditBudget`, on the client's hooks    |
+| Storage, coverage, sync  | Absent. Those stay scrydex's own         |
 
-The last two rows are the finding. Endpoint can own everything above the
-line; everything below it is the product, and an API-agnostic framework
+The last row is the finding. Endpoint can own everything above it;
+storage is the product, and an API-agnostic framework
 cannot reach it.
 
 The parent repository's API endpoint reference records the real API.
 """
 from __future__ import annotations
-from typing import Annotated
+from typing import TYPE_CHECKING, Annotated, Any
+from operator import attrgetter
 
 from endpoint import (
     PydanticAdapter,
     AsyncNamespace,
-    async_operation,
     AsyncResource,
     AsyncClient,
-    ApiKeyAuth,
-    NotFoundError,
-    RateLimitError,
     namespace,
-    OpMethod,
+    operation,
     resource,
     Query,
     Path,
 )
 
+from .errors import classify_forbidden, read_message, ScrydexError
+from .auth import ScrydexAuth
 from .models import (
     PriceHistoryPoint,
     SealedProduct,
     Expansion,
     Listing,
+    Record,
     Usage,
     Page,
     Card,
 )
 
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+    from typing import Unpack
+    from endpoint import ClientOptions
+
 
 __all__ = (
     "PriceHistory",
-    "CreditCapError",
-    "ScrydexError",
+    "ScrydexGame",
     "Expansions",
     "Listings",
     "Scrydex",
@@ -72,31 +76,11 @@ MAX_PAGE_SIZE = 100
 """The API's documented maximum, which is also its default."""
 
 
-# ── Errors ───────────────────────────────────────────────────────────────────
-
-class ScrydexError:
-    """Mixin reading the detail Scrydex puts on an error body."""
-
-    @property
-    def detail(self) -> str | None:
-        """Return the API's error message, or `None` if absent."""
-        body = getattr(self, "body", None)
-        if isinstance(body, dict):
-            message = body.get("detail") or body.get("message")
-            return message if isinstance(message, str) else None
-        return None
-
-
-class CardNotFoundError(ScrydexError, NotFoundError):
-    """No card exists with the requested identifier in that game."""
-
-
-class CreditCapError(ScrydexError, RateLimitError):
-    """The account's credit cap was reached.
-
-    Shares HTTP 429 with ordinary rate limiting, so a caller separates
-    them by `detail` rather than by status.
-    """
+def next_page(
+    page: Page[Any], sent: Mapping[str, Any],
+) -> dict[str, object] | None:
+    """Return the number of the page after this one, or `None`."""
+    return None if page.next_page is None else {"page": page.next_page}
 
 
 # ── Shared Resources ─────────────────────────────────────────────────────────
@@ -107,7 +91,7 @@ class CreditCapError(ScrydexError, RateLimitError):
 # reference records which game serves what.
 
 class PriceHistory(AsyncResource[PriceHistoryPoint]):
-    """Dated price observations for one card or product.
+    """Dated price observations for one card.
 
     Costs three credits per page against the real API, and needs the
     Growth plan or above.
@@ -115,7 +99,7 @@ class PriceHistory(AsyncResource[PriceHistoryPoint]):
 
     PATH = "/{card_id}/price_history"
 
-    @async_operation(OpMethod.GET, "/")
+    @operation.get("/", next_page=next_page)
     def list(
         self,
         card_id: Annotated[str, Path()],
@@ -124,11 +108,11 @@ class PriceHistory(AsyncResource[PriceHistoryPoint]):
 
 
 class Listings(AsyncResource[Listing]):
-    """Marketplace listings for one card or product."""
+    """Marketplace listings for one card."""
 
     PATH = "/{card_id}/listings"
 
-    @async_operation(OpMethod.GET, "/")
+    @operation.get("/", next_page=next_page)
     def list(
         self,
         card_id: Annotated[str, Path()],
@@ -141,7 +125,7 @@ class ExpansionCards(AsyncResource[Card]):
 
     PATH = "/{expansion_id}/cards"
 
-    @async_operation(OpMethod.GET, "/")
+    @operation.get("/", next_page=next_page)
     def list(
         self,
         expansion_id: Annotated[str, Path()],
@@ -155,7 +139,7 @@ class ExpansionSealed(AsyncResource[SealedProduct]):
 
     PATH = "/{expansion_id}/sealed"
 
-    @async_operation(OpMethod.GET, "/")
+    @operation.get("/", next_page=next_page)
     def list(
         self,
         expansion_id: Annotated[str, Path()],
@@ -163,7 +147,30 @@ class ExpansionSealed(AsyncResource[SealedProduct]):
     ) -> Page[SealedProduct]: ...
 
 
-class Cards(AsyncNamespace[Card]):
+class Records[RecordT](AsyncNamespace[RecordT]):
+    """What every kind of record offers: one of them, by its identifier."""
+
+    @operation.get(
+        "/{key}",
+        response = Record[RecordT],
+        unwrap   = attrgetter("data"),
+    )
+    def retrieve(self, key: str) -> RecordT: ...
+
+
+class Catalogue[RecordT](Records[RecordT]):
+    """Records a caller searches, and receives whole."""
+
+    @operation.get("/", next_page=next_page)
+    def search(
+        self,
+        q:         Annotated[str | None, Query()] = None,
+        page:      Annotated[int, Query()]        = 1,
+        page_size: Annotated[int, Query()]        = MAX_PAGE_SIZE,
+    ) -> Page[RecordT]: ...
+
+
+class Cards(Records[Card]):
     """The cards of one game.
 
     Mounted once per game, at that game's own path. The class does not
@@ -171,16 +178,12 @@ class Cards(AsyncNamespace[Card]):
     cover all six.
     """
 
-    PATH   = "/cards"
-    ERRORS = {404: CardNotFoundError}
+    PATH = "/cards"
 
     @resource()
     def price_history(self) -> PriceHistory: ...
 
-    @resource()
-    def listings(self) -> Listings: ...
-
-    @async_operation(OpMethod.GET, "/")
+    @operation.get("/", next_page=next_page)
     def search(
         self,
         q:         Annotated[str | None, Query()] = None,
@@ -202,14 +205,22 @@ class Cards(AsyncNamespace[Card]):
         """
         ...
 
-    @async_operation(OpMethod.GET, "/{card_id}")
-    def retrieve(self, card_id: str) -> Card: ...
+
+class PokemonCards(Cards):
+    """Pokemon's cards, the only ones served with listings."""
+
+    @resource()
+    def listings(self) -> Listings: ...
 
 
-class Expansions(AsyncNamespace[Expansion]):
+class Expansions(Catalogue[Expansion]):
     """The expansions of one game."""
 
     PATH = "/expansions"
+
+
+class StockedExpansions(Expansions):
+    """The expansions of a game that also serves what each one holds."""
 
     @resource()
     def cards(self) -> ExpansionCards: ...
@@ -217,43 +228,19 @@ class Expansions(AsyncNamespace[Expansion]):
     @resource()
     def sealed(self) -> ExpansionSealed: ...
 
-    @async_operation(OpMethod.GET, "/")
-    def search(
-        self,
-        q:         Annotated[str | None, Query()] = None,
-        page:      Annotated[int, Query()]        = 1,
-        page_size: Annotated[int, Query()]        = MAX_PAGE_SIZE,
-    ) -> Page[Expansion]: ...
 
-    @async_operation(OpMethod.GET, "/{expansion_id}")
-    def retrieve(self, expansion_id: str) -> Expansion: ...
-
-
-class Sealed(AsyncNamespace[SealedProduct]):
+class Sealed(Catalogue[SealedProduct]):
     """The sealed products of one game, where its API serves them."""
 
     PATH = "/sealed"
-
-    @resource()
-    def price_history(self) -> PriceHistory: ...
-
-    @async_operation(OpMethod.GET, "/")
-    def search(
-        self,
-        q:    Annotated[str | None, Query()] = None,
-        page: Annotated[int, Query()]        = 1,
-    ) -> Page[SealedProduct]: ...
-
-    @async_operation(OpMethod.GET, "/{product_id}")
-    def retrieve(self, product_id: str) -> SealedProduct: ...
 
 
 class Account(AsyncNamespace[Usage]):
     """The account's own metering, outside any game's namespace."""
 
-    PATH = "/v1/account"
+    PATH = "/account/v1"
 
-    @async_operation(OpMethod.GET, "/usage")
+    @operation.get("/usage")
     def usage(self) -> Usage:
         """Return this period's credit consumption.
 
@@ -277,7 +264,7 @@ class Scrydex(AsyncClient):
     --------
     .. code-block:: python
 
-        async with Scrydex(api_key=key) as sx:
+        async with Scrydex(key, team_id) as sx:
             page = await sx.pokemon_cards.search(q="name:Pikachu")
             card = await sx.pokemon_cards.retrieve("base1-4")
             runs = await sx.pokemon_cards.price_history.list("base1-4")
@@ -286,18 +273,22 @@ class Scrydex(AsyncClient):
     HOST    = HOST
     ADAPTER = PydanticAdapter
 
-    def __init__(self, api_key: str, **options: object) -> None:
-        super().__init__(
-            auth = ApiKeyAuth(api_key, name="X-Api-Key", location="header"),
-            **options,  # type: ignore[arg-type]
-        )
+    ERROR_BASE = ScrydexError
+    ERRORS     = {403: classify_forbidden}
+
+    error_message = staticmethod(read_message)
+
+    def __init__(
+        self, api_key: str, team_id: str, **options: Unpack[ClientOptions],
+    ) -> None:
+        super().__init__(auth=ScrydexAuth(api_key, team_id), **options)
 
     # Pokemon serves the full surface.
     @namespace(path="/pokemon/v1/cards")
-    def pokemon_cards(self) -> Cards: ...
+    def pokemon_cards(self) -> PokemonCards: ...
 
     @namespace(path="/pokemon/v1/expansions")
-    def pokemon_expansions(self) -> Expansions: ...
+    def pokemon_expansions(self) -> StockedExpansions: ...
 
     @namespace(path="/pokemon/v1/sealed")
     def pokemon_sealed(self) -> Sealed: ...
@@ -320,7 +311,7 @@ class Scrydex(AsyncClient):
     def one_piece_cards(self) -> Cards: ...
 
     @namespace(path="/onepiece/v1/expansions")
-    def one_piece_expansions(self) -> Expansions: ...
+    def one_piece_expansions(self) -> StockedExpansions: ...
 
     @namespace()
     def account(self) -> Account: ...
@@ -333,25 +324,37 @@ class ScrydexGame(AsyncClient):
     static binding instead. Both are declared here because the choice
     between them is a real one an SDK faces, and the framework does not
     make it. `Scrydex` gives better completion and a flat surface; this
-    gives one mount per resource and a game picked at runtime.
+    gives one mount per resource and a game picked at runtime, so it
+    mounts only what every game serves.
 
     Examples
     --------
     .. code-block:: python
 
-        async with ScrydexGame(api_key=key, game="pokemon") as pokemon:
+        async with ScrydexGame(key, team_id, game="pokemon") as pokemon:
             page = await pokemon.cards.search(q="name:Pikachu")
     """
 
     HOST    = HOST
     ADAPTER = PydanticAdapter
 
-    def __init__(self, api_key: str, game: str, **options: object) -> None:
+    ERROR_BASE = ScrydexError
+    ERRORS     = {403: classify_forbidden}
+
+    error_message = staticmethod(read_message)
+
+    def __init__(
+        self,
+        api_key: str,
+        team_id: str,
+        game:    str,
+        **options: Unpack[ClientOptions],
+    ) -> None:
         self.game = game
         super().__init__(
-            auth  = ApiKeyAuth(api_key, name="X-Api-Key", location="header"),
+            auth  = ScrydexAuth(api_key, team_id),
             bound = {"game": game},
-            **options,  # type: ignore[arg-type]
+            **options,
         )
 
     @namespace(path="/{game}/v1/cards")
@@ -359,6 +362,3 @@ class ScrydexGame(AsyncClient):
 
     @namespace(path="/{game}/v1/expansions")
     def expansions(self) -> Expansions: ...
-
-    @namespace(path="/{game}/v1/sealed")
-    def sealed(self) -> Sealed: ...

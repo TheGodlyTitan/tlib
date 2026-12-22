@@ -7,6 +7,7 @@ from endpoint.errors import (
     DeadlineExceededError,
     EndpointTimeoutError,
     TransportError,
+    error_class,
 )
 from endpoint.messages import (
     AsyncStream,
@@ -16,6 +17,7 @@ from endpoint.messages import (
 from .log import LOG
 from .reply import head_of
 from .hops import follow_hops
+from .failures import with_decoder
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -70,7 +72,14 @@ def open_attempts(
             if policy is not None and policy.budget is not None:
                 policy.budget.earn()
         elif policy is not None and may_repeat(call) and (
-            head is None or policy.should_retry(head)
+            head is None or policy.should_retry_error(
+                head,
+                error_class(
+                    with_decoder(runtime, head),
+                    call.errors,
+                    runtime.error_base,
+                ),
+            )
         ):
             delay = policy.next_delay(attempt, head)
 

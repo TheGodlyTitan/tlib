@@ -4,13 +4,11 @@ Every field name here is the one the live API sends, which is camelCase
 throughout. Python names stay snake_case and carry an alias, so an SDK
 reads `bill.update_date` while the wire keeps ``updateDate``.
 
-The envelope shape is the API's own and is modelled rather than unwrapped:
+The envelope shape is the API's own, and each one is modelled here:
 a list response is ``{"<plural>": [...], "pagination": {...},
 "request": {...}}`` and a detail response is ``{"<singular>": {...},
 "request": {...}}``. Endpoint imposes no envelope, so naming the key is
-this package's job.
-
-``docs/reference/congress.md`` records the API contract these follow.
+this package's job. An operation on one record then returns what is inside.
 """
 from __future__ import annotations
 from typing import Annotated
@@ -20,6 +18,7 @@ from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
 
 
 __all__ = (
+    "CosponsorPagination",
     "CosponsorsResponse",
     "SponsoredItemPage",
     "AmendmentResponse",
@@ -137,7 +136,7 @@ class Pagination(ApiModel):
         Items in the whole collection, not on this page.
     next : `str` | `None`
         A complete URL for the following page, query string included.
-        `None` on the last page. Pass it to `Congress.follow` rather than
+        `None` on the last page. Pass it to `AsyncCongress.follow` rather than
         rebuilding it: the API's own link carries every filter the
         original call used.
     prev : `str` | `None`
@@ -184,10 +183,13 @@ class Page[ItemT](Envelope):
     def items(self) -> list[ItemT]:
         """Return this page's items, whatever the API named the key.
 
-        Overridden by each concrete page. The base returns nothing, so a
-        subclass that forgets to override it is empty rather than wrong.
+        Raises
+        ------
+        `NotImplementedError`
+            If a concrete page does not name its key, which would
+            otherwise read as an empty collection.
         """
-        return []
+        raise NotImplementedError(f"{type(self).__name__} names no items")
 
     @property
     def has_more(self) -> bool:
@@ -343,23 +345,29 @@ class Cosponsor(ApiModel):
     )
 
 
-class CosponsorsResponse(Page[Cosponsor]):
-    """A page of cosponsors, keyed ``cosponsors`` on the wire.
-
-    Its paging block carries one extra count the other endpoints do not.
+class CosponsorPagination(Pagination):
+    """The paging block of a cosponsor listing, with its extra count.
 
     Attributes
     ----------
     count_including_withdrawn : `int` | `None`
-        Cosponsors including those who withdrew. Absent where the API
+        Cosponsors including those who withdrew. `None` where the API
         did not report it.
     """
 
-    cosponsors: list[Cosponsor] = Field(default_factory=list)
     count_including_withdrawn: int | None = Field(
         default = None,
         alias   = "countIncludingWithdrawnCosponsors",
     )
+
+
+class CosponsorsResponse(Page[Cosponsor]):
+    """A page of cosponsors, keyed ``cosponsors`` on the wire."""
+
+    pagination: CosponsorPagination = Field(  # pyright: ignore[reportIncompatibleVariableOverride]
+        default_factory = CosponsorPagination,
+    )
+    cosponsors: list[Cosponsor] = Field(default_factory=list)
 
     @property
     def items(self) -> list[Cosponsor]:

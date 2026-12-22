@@ -20,6 +20,7 @@ from typing import (
 )
 from dataclasses import is_dataclass, MISSING, fields
 from collections.abc import Collection, Mapping
+from contextlib import suppress
 from types import UnionType, NoneType
 from datetime import date, time
 from decimal import Decimal
@@ -32,6 +33,7 @@ from .mismatch import Mismatch
 from .libraries import adapter_advice
 from .fields import (
     member_types,
+    open_alias,
     wire_name,
 )
 
@@ -68,7 +70,7 @@ def build_value(value: Any, target: Any, at: str = "$") -> Any:
     `Mismatch`
         If the value's structure is not the type's.
     """
-    target = getattr(target, "__value__", target)
+    target = open_alias(target)
     origin = get_origin(target)
 
     if target is None or target is Any or isinstance(target, TypeVar):
@@ -114,6 +116,11 @@ def build_dataclass(value: Any, target: Any, kind: type, at: str) -> Any:
     ------
     `Mismatch`
         If a field with no default is absent.
+
+    Notes
+    -----
+    One built from ``Reference[Species]`` remembers it, as Python does for
+    a class called that way. One with ``slots=True`` has no room to.
     """
     source  = expect_mapping(value, at)
     members = member_types(target, kind)
@@ -133,7 +140,11 @@ def build_dataclass(value: Any, target: Any, kind: type, at: str) -> Any:
     if missing:
         listed = ", ".join(missing)
         raise Mismatch(f"{at}: {kind.__name__} is missing {listed}")
-    return kind(**built)
+    made = kind(**built)
+    if target is not kind:
+        with suppress(AttributeError):
+            object.__setattr__(made, "__orig_class__", target)
+    return made
 
 
 def build_union(value: Any, members: tuple[Any, ...], at: str) -> Any:

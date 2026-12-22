@@ -13,6 +13,7 @@ __all__ = (
     "DailySeries",
     "HourlySeries",
     "Forecast",
+    "Series",
     "Units",
 )
 
@@ -48,35 +49,45 @@ class Units(BaseModel):
     precipitation_unit: PrecipitationUnit | None = None
 
 
-class HourlySeries(BaseModel):
-    """Hourly values, one list per variable asked for.
+class Series(BaseModel):
+    """One list per variable asked for, read with `values`.
 
-    `time` is naive and in the response's own time zone. Variables are
-    chosen by the caller, so they are read with `values` and not
-    declared here.
+    The caller chooses the variables, so none is declared here.
     """
 
     model_config = ConfigDict(extra="allow")
 
+    def values(self, variable: str) -> list[float | str | None]:
+        """Return one variable's values, aligned with `time`.
+
+        Most are numbers. A variable that is a moment, such as
+        ``sunrise``, arrives as ISO 8601 text.
+
+        Raises
+        ------
+        `KeyError`
+            If the response does not hold `variable`.
+        """
+        held = self.model_extra or {}
+        if variable not in held:
+            known = ", ".join(held) or "no variables"
+            raise KeyError(
+                f"{variable!r} is not in this response, which holds: {known}",
+            )
+        found: list[float | str | None] = held[variable]
+        return found
+
+
+class HourlySeries(Series):
+    """Hourly values. `time` is naive, in the response's own time zone."""
+
     time: list[datetime]
 
-    def values(self, variable: str) -> list[float | None]:
-        """Return one variable's values, aligned with `time`."""
-        found: list[float | None] = (self.model_extra or {})[variable]
-        return found
 
-
-class DailySeries(BaseModel):
-    """Daily values, one list per variable asked for."""
-
-    model_config = ConfigDict(extra="allow")
+class DailySeries(Series):
+    """Daily values."""
 
     time: list[date]
-
-    def values(self, variable: str) -> list[float | None]:
-        """Return one variable's values, aligned with `time`."""
-        found: list[float | None] = (self.model_extra or {})[variable]
-        return found
 
 
 class Forecast(BaseModel):

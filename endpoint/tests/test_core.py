@@ -6,14 +6,19 @@ but do not isolate.
 """
 from __future__ import annotations
 from typing import Annotated
+from datetime import datetime, timedelta, UTC
+from email.utils import format_datetime
+import inspect
 
 import pytest
 
 from endpoint import (
     RequestValidationError,
     AsyncNamespace,
+    AsyncResource,
+    AsyncClient,
+    ClientOptions,
     ConfigurationError,
-    async_operation,
     DefinitionError,
     InternalServerError,
     HTTPStatusError,
@@ -49,7 +54,8 @@ from endpoint.messages import (
 )
 from endpoint.cache import request_key
 from endpoint.binding import plan_binding
-from endpoint.testing import MockTransport
+from endpoint.operations import OperationOptions
+from endpoint.testing import AsyncMockTransport, MockTransport
 
 
 # ── Path Templates ───────────────────────────────────────────────────────────
@@ -112,6 +118,18 @@ def test_render_rejects_a_none_value():
 def test_render_ignores_extra_values():
     rendered = PathTemplate.parse("/a/{id}").render({"id": 1, "spare": 2})
     assert rendered == "/a/1"
+
+
+def test_a_slash_in_an_id_stays_one_segment():
+    """An id containing ``/`` must not widen the path it fills."""
+    assert PathTemplate.parse("/items/{id}").render({"id": "a/b"}) == (
+        "/items/a%2Fb"
+    )
+
+
+def test_reserved_characters_are_encoded():
+    rendered = PathTemplate.parse("/q/{term}").render({"term": "a b?c#d%e"})
+    assert rendered == "/q/a%20b%3Fc%23d%25e"
 
 
 # ── Segment Encoding ─────────────────────────────────────────────────────────
@@ -283,14 +301,25 @@ def test_retry_after_reads_the_header():
     assert error.retry_after == 12.0
 
 
-def test_retry_after_is_none_for_a_date_form():
+@pytest.mark.parametrize("sent, seconds", [
+    ("Wed, 21 Oct 2026 07:27:30 GMT", 30.0),
+    ("Wed, 21 Oct 2026 07:29:00 GMT", 0.0),
+])
+def test_retry_after_reads_a_date_against_the_response_date(sent, seconds):
     from endpoint import RateLimitError
 
-    response = Response(
-        status_code = 429,
-        headers     = {"retry-after": "Wed, 21 Oct 2026 07:28:00 GMT"},
-    )
-    assert RateLimitError("rate limited", response).retry_after is None
+    response = Response(429, {
+        "retry-after": "Wed, 21 Oct 2026 07:28:00 GMT", "date": sent,
+    })
+    assert RateLimitError("rate limited", response).retry_after == seconds
+
+
+def test_retry_after_reads_a_date_against_the_clock_without_one():
+    soon  = datetime.now(UTC) + timedelta(seconds=60)
+    delay = Response(429, {
+        "retry-after": format_datetime(soon, usegmt=True),
+    }).retry_after
+    assert 55 < delay <= 60
 
 
 # ── The Mount Rule ───────────────────────────────────────────────────────────
@@ -339,18 +368,91 @@ def test_a_mount_returning_a_non_component_is_rejected():
 
 # ── Mode Mismatch ────────────────────────────────────────────────────────────
 
-def test_a_blocking_operation_on_an_async_component_is_rejected():
-    with pytest.raises(DefinitionError, match="use @async_operation"):
-        class Bad(AsyncNamespace[dict]):
-            @operation(OpMethod.GET, "/")
-            def go(self) -> dict: ...
-
-
-def test_an_async_operation_on_a_blocking_component_is_rejected():
-    with pytest.raises(DefinitionError, match="use @operation"):
+def test_an_async_def_on_a_blocking_component_is_rejected():
+    with pytest.raises(DefinitionError, match="Bad.go is declared `async def`"):
         class Bad(Namespace[dict]):
-            @async_operation(OpMethod.GET, "/")
-            def go(self) -> dict: ...
+            @operation.get("/")
+            async def go(self) -> dict: ...
+
+
+class BlockingOrders(Namespace[dict]):
+    @resource()
+    def lines(self) -> AwaitedLines: ...
+
+
+class AwaitedOrders(AsyncNamespace[dict]): ...
+
+
+class AwaitedLines(AsyncResource[dict]): ...
+
+
+class BlockingShop(Client):
+    HOST = "https://x.test"
+
+    @namespace()
+    def mixed(self) -> AwaitedOrders: ...
+
+    @namespace()
+    def orders(self) -> BlockingOrders: ...
+
+
+class AwaitedShop(AsyncClient):
+    HOST = "https://x.test"
+
+    @namespace()
+    def mixed(self) -> BlockingOrders: ...
+
+
+@pytest.mark.parametrize("read, message", [
+    (lambda: BlockingShop(transport=MockTransport()).mixed,
+     "AwaitedOrders, whose calls are awaited, on BlockingShop, "
+     "whose calls are blocking"),
+    (lambda: AwaitedShop(transport=AsyncMockTransport()).mixed,
+     "BlockingOrders, whose calls are blocking, on AwaitedShop, "
+     "whose calls are awaited"),
+    (lambda: BlockingShop(transport=MockTransport()).orders.lines,
+     "AwaitedLines, whose calls are awaited, on BlockingOrders, "
+     "whose calls are blocking"),
+])
+def test_a_component_of_the_other_mode_is_rejected(read, message):
+    with pytest.raises(DefinitionError, match=message):
+        read()
+
+
+# ── Method Decorators ────────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("method", ["GET", "POST", "PUT", "PATCH", "DELETE"])
+def test_a_named_method_declares_what_the_general_form_does(method):
+    def go(self, item: int) -> dict: ...
+
+    options = {"status": 202, "retry": False, "headers": {"X-A": "1"}}
+    named   = getattr(operation, method.lower())("/{item}", **options)(go)
+    general = operation(method, "/{item}", **options)(go)
+    assert vars(named) == vars(general)
+
+
+def test_a_named_method_works_below_an_operation_of_that_name():
+    class Things(Namespace[dict]):
+        @operation.delete("/{item}")
+        def delete(self, item: int) -> None: ...
+
+        @operation.delete("/all")
+        def clear(self) -> None: ...
+
+    assert Things.delete.method == Things.clear.method == "DELETE"
+
+
+def test_operation_options_match_the_general_form():
+    """Annotations too, or a named method would refuse what it accepts."""
+    accepted = inspect.signature(operation).parameters
+    declared = {
+        name: hint.__forward_arg__
+        for name, hint in OperationOptions.__annotations__.items()
+    }
+    assert declared == {
+        name: parameter.annotation for name, parameter in accepted.items()
+        if name not in ("method", "path")
+    }
 
 
 # ── Components Outside A Client ──────────────────────────────────────────────
@@ -369,6 +471,22 @@ def test_a_client_without_a_host_is_rejected():
 
     with pytest.raises(ConfigurationError, match="no host"):
         Hostless(transport=MockTransport())
+
+
+def test_client_options_match_the_constructor():
+    """Annotations too, or a widened setting would be refused by one."""
+    from endpoint.clients import BaseClient
+
+    accepted = inspect.signature(BaseClient.__init__).parameters
+    expected = {
+        name: parameter.annotation for name, parameter in accepted.items()
+        if name not in ("self", "auth", "bound")
+    }
+    declared = {
+        name: hint.__forward_arg__
+        for name, hint in ClientOptions.__annotations__.items()
+    }
+    assert declared == expected
 
 
 # ── Authentication ───────────────────────────────────────────────────────────
@@ -494,6 +612,22 @@ def test_a_bad_body_raises_rather_than_returning_none():
     with pytest.raises(ResponseDecodingError):
         response.json()
     assert response.json_or_none() is None
+
+
+@pytest.mark.parametrize("url, shown", [
+    ("https://user:pw@h.test/x?key=s", "https://h.test/x"),
+    ("https://user:p@w@h.test:8443",   "https://h.test:8443"),
+    ("https://token@h.test/x",         "https://h.test/x"),
+    ("user:pw@h.test/x",               "h.test/x"),
+    ("https://h.test/@user/a@b",       "https://h.test/@user/a@b"),
+])
+def test_no_text_form_of_a_request_shows_a_credential(url, shown):
+    request = Request("GET", url)
+    assert str(request) == f"GET {shown}"
+    for text in (repr(request), repr(Response(200, request=request))):
+        assert shown in text
+        assert "pw" not in text and "p@w" not in text
+        assert "token" not in text and "key=" not in text
 
 
 def test_media_type_drops_its_parameters():

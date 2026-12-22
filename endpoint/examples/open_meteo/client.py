@@ -1,6 +1,6 @@
 """Holds the Open-Meteo client, whose requests are all query string."""
 from __future__ import annotations
-from typing import Annotated
+from typing import Annotated, Any
 from collections.abc import Sequence
 from datetime import date
 
@@ -10,13 +10,12 @@ from endpoint import (
     namespace,
     operation,
     Namespace,
-    OpMethod,
     Client,
     Query,
 )
 
 from .errors import InvalidForecastRequest
-from .models import Forecast, TemperatureUnit, Units
+from .models import Forecast, Units
 
 
 __all__ = (
@@ -42,20 +41,30 @@ class ForecastNamespace(Namespace[Forecast]):
 
     PATH = "/v1/forecast"
 
-    @operation(OpMethod.GET, "/")
+    @operation.get("/")
     def retrieve(
         self,
-        latitude:         Annotated[float, Query(encoder=format_degrees)],
-        longitude:        Annotated[float, Query(encoder=format_degrees)],
-        hourly:           Variables                                       = None,
-        daily:            Variables                                       = None,
-        temperature_unit: Annotated[TemperatureUnit | str | None, Query()] = None,
-        units:            Annotated[Units | None, Query(spread=True)]     = None,
-        timezone:         Annotated[str | None, Query()]                  = None,
-        days:             Annotated[int | None, Query("forecast_days")]   = None,
-        start_date:       Annotated[date | None, Query()]                 = None,
-        end_date:         Annotated[date | None, Query()]                 = None,
-    ) -> Forecast: ...
+        latitude:   Annotated[float, Query(encoder=format_degrees)],
+        longitude:  Annotated[float, Query(encoder=format_degrees)],
+        hourly:     Variables                                     = None,
+        daily:      Variables                                     = None,
+        units:      Annotated[Units | None, Query(spread=True)]   = None,
+        timezone:   Annotated[str | None, Query()]                = None,
+        days:       Annotated[int | None, Query("forecast_days")] = None,
+        start_date: Annotated[date | None, Query()]               = None,
+        end_date:   Annotated[date | None, Query()]               = None,
+    ) -> Forecast:
+        """Return the forecast for the nearest grid cell.
+
+        Parameters
+        ----------
+        days
+            How many days to forecast. The API rejects it together with
+            dates.
+        start_date, end_date
+            The range to cover. The API rejects one without the other.
+        """
+        ...
 
 
 class ArchiveNamespace(Namespace[Forecast]):
@@ -64,7 +73,7 @@ class ArchiveNamespace(Namespace[Forecast]):
     PATH = "/v1/archive"
     HOST = "https://archive-api.open-meteo.com"
 
-    @operation(OpMethod.GET, "/")
+    @operation.get("/")
     def retrieve(
         self,
         latitude:   Annotated[float, Query(encoder=format_degrees)],
@@ -87,16 +96,22 @@ class OpenMeteo(Client):
 
         with OpenMeteo() as api:
             forecast = api.forecast.retrieve(
-                latitude         = 32.52,
-                longitude        = -93.75,
-                hourly           = ["temperature_2m", "precipitation"],
-                temperature_unit = "fahrenheit",
+                latitude  = 32.52,
+                longitude = -93.75,
+                hourly    = ["temperature_2m", "precipitation"],
+                units     = Units(temperature_unit=TemperatureUnit.FAHRENHEIT),
             )
     """
 
     HOST    = "https://api.open-meteo.com"
     ADAPTER = PydanticAdapter
     ERRORS  = {400: InvalidForecastRequest}
+
+    @staticmethod
+    def error_message(body: Any) -> str | None:
+        """Return the message the API puts on an error body."""
+        message: str = body["reason"]
+        return message
 
     @namespace()
     def forecast(self) -> ForecastNamespace: ...

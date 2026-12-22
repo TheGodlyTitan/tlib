@@ -1,9 +1,12 @@
 from __future__ import annotations
 from urllib.parse import urlsplit
+import re
 
 
 __all__ = (
     "CREDENTIAL_HEADERS",
+    "hide_credentials",
+    "USER_INFORMATION",
     "DEFAULT_PORTS",
     "same_origin",
     "origin_of",
@@ -24,6 +27,19 @@ CREDENTIAL_HEADERS: frozenset[str] = frozenset({
 A redirect to a CDN or storage host must not carry the API credential
 with it. `same_origin` decides when that applies.
 """
+
+USER_INFORMATION = re.compile(r"^([^/?#]*//)?[^/?#]*@")
+"""Matches a URL up to the end of its username and password."""
+
+
+def hide_credentials(url: str) -> str:
+    """Return `url` as it may be logged, without its query or password.
+
+    A signed URL carries a credential in its query. The text need not be
+    a valid URL, since the error reporting a bad one shows it too.
+    """
+    address = url.partition("?")[0]
+    return USER_INFORMATION.sub(r"\1", address)
 
 
 def same_origin(first: str, second: str) -> bool:

@@ -9,8 +9,6 @@ from endpoint import (
     namespace,
     operation,
     Namespace,
-    OpMethod,
-    paginate,
     XMLCodec,
     Client,
     Stream,
@@ -18,10 +16,14 @@ from endpoint import (
 )
 
 from .errors import FREDError
-from .models import FileType, Observations, SeriesList
+from .models import FileType, Observations, SeriesList, Series
+from .auth import MissingKey
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Mapping
+    from typing import Unpack
+
+    from endpoint import ClientOptions
 
 
 __all__ = (
@@ -52,19 +54,33 @@ class FREDCodec(XMLCodec):
         return {self.PLURALS.get(k, k): item for k, item in value.items()}
 
 
-class SeriesNamespace(Namespace[SeriesList]):
+def next_offset(
+    page: Observations, sent: Mapping[str, Any],
+) -> dict[str, object] | None:
+    """Return the offset after this page, or `None` on the last."""
+    following = page.offset + page.limit
+    return {"offset": following} if following < page.count else None
+
+
+class SeriesNamespace(Namespace[Series]):
     """Series, and the values in one."""
 
     PATH = "/series"
 
-    @operation(OpMethod.GET, "/")
+    @operation.get(
+        "/",
+        response = SeriesList,
+        unwrap   = lambda found: found.series[0],
+    )
     def retrieve(
         self,
         series_id: Annotated[str, Query()],
         file_type: Annotated[FileType, Query()] = FileType.JSON,
-    ) -> SeriesList: ...
+    ) -> Series:
+        """Return one series. FRED answers an unknown ID with a 400."""
+        ...
 
-    @operation(OpMethod.GET, "/observations")
+    @operation.get("/observations", next_page=next_offset)
     def observations(
         self,
         series_id: Annotated[str, Query()],
@@ -75,22 +91,6 @@ class SeriesNamespace(Namespace[SeriesList]):
         file_type: Annotated[FileType, Query()]                       = FileType.JSON,
     ) -> Observations: ...
 
-    def pages(
-        self, series_id: str, limit: int = 1000,
-    ) -> Iterator[Observations]:
-        """Yield every page of one series' values."""
-        def next_offset(page: Observations) -> int | None:
-            following = page.offset + page.limit
-            return following if following < page.count else None
-
-        return paginate(
-            first = self.observations(series_id, limit=limit),
-            token = next_offset,
-            fetch = lambda offset: self.observations(
-                series_id, limit=limit, offset=offset,
-            ),
-        )
-
 
 class GraphNamespace(Namespace[list[dict[str, str]]]):
     """CSV downloads, served by the website and needing no key."""
@@ -99,18 +99,20 @@ class GraphNamespace(Namespace[list[dict[str, str]]]):
     HOST = "https://fred.stlouisfed.org"
     AUTH = False
 
-    @operation(OpMethod.GET, "/", media_type="application/csv")
+    @operation.get("/", media_type="application/csv")
     def rows(
         self,
         series_id: Annotated[str, Query("id")],
         start:     Annotated[date | None, Query("cosd")] = None,
+        end:       Annotated[date | None, Query("coed")] = None,
     ) -> list[dict[str, str]]: ...
 
-    @operation(OpMethod.GET, "/", media_type="application/csv")
+    @operation.get("/", media_type="application/csv")
     def download(
         self,
         series_id: Annotated[str, Query("id")],
         start:     Annotated[date | None, Query("cosd")] = None,
+        end:       Annotated[date | None, Query("coed")] = None,
     ) -> Stream: ...
 
 
@@ -120,7 +122,8 @@ class FRED(Client):
     Parameters
     ----------
     api_key
-        A FRED key. `None` leaves only `graph` usable.
+        A FRED key. `None` leaves only `graph` usable, and any other call
+        raises `ConfigurationError` before it is sent.
 
     Examples
     --------
@@ -133,11 +136,23 @@ class FRED(Client):
     HOST    = "https://api.stlouisfed.org/fred"
     ADAPTER = MsgspecAdapter
     CODECS  = {"text/xml": FREDCodec(), "application/xml": FREDCodec()}
-    ERRORS  = {400: FREDError}
 
-    def __init__(self, api_key: str | None = None, **settings: Any) -> None:
-        auth = ApiKeyAuth(api_key, "api_key", "query") if api_key else None
-        super().__init__(auth=auth, **settings)
+    ERROR_BASE = FREDError
+
+    def __init__(
+        self, api_key: str | None = None, **options: Unpack[ClientOptions],
+    ) -> None:
+        auth = (
+            ApiKeyAuth(api_key, "api_key", "query") if api_key
+            else MissingKey()
+        )
+        super().__init__(auth=auth, **options)
+
+    @staticmethod
+    def error_message(body: Any) -> str | None:
+        """Return FRED's message, which JSON and XML name differently."""
+        message: str = body.get("error_message") or body["message"]
+        return message
 
     @namespace()
     def series(self) -> SeriesNamespace: ...

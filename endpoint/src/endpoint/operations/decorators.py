@@ -1,132 +1,167 @@
 from __future__ import annotations
-from typing import TYPE_CHECKING, Concatenate, cast
+from typing import TYPE_CHECKING, cast
 
-from .blocking import Operation
-from .awaited import AsyncOperation
+from endpoint.messages import OpMethod
+from endpoint.pagination import PAGE_CEILING
+
+from .declared import Operation
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
-    from typing import Any
+    from typing import Any, Unpack
     from endpoint.errors import ErrorRule
-    from endpoint.messages import OpMethod
-    from endpoint.components import SyncComponent
-    from .declarator import AsyncDeclarator
+    from .declarator import Declarator
+    from .format import Format
+    from .options import OperationOptions
+    from .pages import NextPage
 
 
 __all__ = (
-    "async_operation",
     "operation",
 )
 
 
-def operation[OwnerT: SyncComponent, **P, T](
-    method:     str | OpMethod,
-    path:       str                                     = "/",
-    response:   Any                                     = None,
-    status:     int | None                              = None,
-    errors:     Mapping[int, ErrorRule]                 = {},
-    auth:       bool | None                             = None,
-    media_type: str | None                              = None,
-    retry:      bool | None                             = None,
-) -> Callable[
-    [Callable[Concatenate[OwnerT, P], T]],
-    Operation[OwnerT, P, T],
-]:
-    """Declare one blocking API call on a namespace or resource.
+class OperationDecorator:
+    """Declares API calls, by any method or by one of the common five.
 
-    The decorated function's body is never executed. Its signature says
-    what the caller passes, its return annotation says what comes back,
-    and both are read once when the operation is first used.
-
-    Parameters
-    ----------
-    path
-        The operation's path relative to its component's. Defaults to
-        the component's own path.
-    response
-        The response model, where it differs from the return
-        annotation. `None` reads the annotation, then the component's
-        `MODEL`.
-    status
-        The single status treated as success. `None` accepts any 2xx,
-        which is what a read operation usually wants.
-    errors
-        Status-to-exception overrides for this operation alone. These
-        win over the component's own map.
-    auth
-        Whether to send credentials. `None` inherits the component's
-        `AUTH`, and a component declaring none sends them.
-    media_type
-        The response media type to ask for, sent as ``Accept``. A body
-        labelled as another type raises `ResponseDecodingError`.
-    retry
-        Whether the client's retry policy may repeat this call. `None`
-        allows it for an idempotent method, or any method carrying an
-        idempotency key.
-
-    Examples
-    --------
-    .. code-block:: python
-
-        class Servers(Namespace[Server]):
-            PATH = "/servers"
-
-            @operation(OpMethod.GET, "/{server_id}")
-            def retrieve(self, server_id: str) -> Server: ...
+    ``operation.get("/")`` is ``operation(OpMethod.GET, "/")``. Any other
+    method is named in the general form.
     """
-    def decorate(
-        fn: Callable[Concatenate[OwnerT, P], T],
-    ) -> Operation[OwnerT, P, T]:
-        return Operation(
-            method     = method,
-            path       = path,
-            fn         = fn,
-            response   = response,
-            status     = status,
-            errors     = errors,
-            auth       = auth,
-            media_type = media_type,
-            retry      = retry,
-        )
-    return decorate
+
+    def __call__(
+        self,
+        method:     str | OpMethod,
+        path:       str                                     = "/",
+        response:   Any                                     = None,
+        unwrap:     Callable[[Any], Any] | None             = None,
+        status:     int | None                              = None,
+        errors:     Mapping[int, ErrorRule]                 = {},
+        auth:       bool | None                             = None,
+        media_type: str | None                              = None,
+        retry:      bool | None                             = None,
+        headers:    Mapping[str, str]                       = {},
+        next_page:  NextPage | None                         = None,
+        page_limit: int                                     = PAGE_CEILING,
+        formats:    tuple[Format[Any], ...]                 = (),
+    ) -> Declarator:
+        """Declare one API call on a namespace or resource.
+
+        The decorated function's body is never executed. Its signature says
+        what the caller passes, its return annotation says what comes back,
+        and both are read once when the operation is first used. The
+        component decides whether the call blocks or is awaited, where the
+        declaration may be written ``def`` or ``async def``.
+
+        Parameters
+        ----------
+        method
+            An `OpMethod`, or any other method as a string.
+        path
+            The operation's path relative to its component's. Defaults to
+            the component's own path.
+        response
+            The response model, where it differs from the return
+            annotation. `None` reads the annotation, then the component's
+            `MODEL`.
+        unwrap
+            Picks the result out of what `response` names, for an API that
+            wraps it: ``response=Record[Card], unwrap=attrgetter("data")``.
+            The return annotation is then what this returns. `next_page`
+            still receives the whole envelope. It is not called for an empty
+            body, and failing raises `ResponseValidationError`.
+        status
+            The single status treated as success. `None` accepts any 2xx,
+            which is what a read operation usually wants.
+        errors
+            Status-to-exception overrides for this operation alone. These
+            win over the component's own map.
+        auth
+            Whether to send credentials. `None` inherits the component's
+            `AUTH`, and a component declaring none sends them.
+        media_type
+            The response media type to ask for, sent as ``Accept``, and to
+            require. A body or stream labelled as another type raises
+            `ResponseDecodingError`; an unlabelled one passes.
+        headers
+            Headers this operation always sends. An argument or a call's
+            `RequestOptions` replaces one of the same name. An ``Accept``
+            here replaces the one `media_type` sends, and requires nothing.
+        next_page
+            What follows a page, given the page and the arguments that
+            fetched it by name. A mapping repeats the call with those
+            arguments changed, a string is the next page's URL, and `None`
+            or an empty string ends the walk. Declaring it lets a caller
+            read every page with ``.pages(...)``, or what they hold with
+            ``.items(...)``.
+        page_limit
+            Pages a walk may yield before it raises `PaginationError`.
+        formats
+            Other representations the same arguments can ask for, each with a
+            model of its own. A caller picks one with ``.using(...)``.
+        retry
+            Whether the client's retry policy may repeat this call. `None`
+            allows it for an idempotent method, or any method carrying an
+            idempotency key.
+
+        Examples
+        --------
+        .. code-block:: python
+
+            class Servers(Namespace[Server]):
+                PATH = "/servers"
+
+                @operation.get("/{server_id}")
+                def retrieve(self, server_id: str) -> Server: ...
+        """
+        def decorate(fn: Callable[..., Any]) -> Operation[Any, ..., Any]:
+            return Operation(
+                method     = method,
+                path       = path,
+                fn         = fn,
+                response   = response,
+                unwrap     = unwrap,
+                status     = status,
+                errors     = errors,
+                auth       = auth,
+                media_type = media_type,
+                headers    = headers,
+                retry      = retry,
+                next_page  = next_page,
+                page_limit = page_limit,
+                formats    = formats,
+            )
+        return cast("Declarator", decorate)
+
+    def get(
+        self, path: str = "/", **options: Unpack[OperationOptions],
+    ) -> Declarator:
+        """Declare a ``GET`` call, with the options `operation` takes."""
+        return self(OpMethod.GET, path, **options)
+
+    def post(
+        self, path: str = "/", **options: Unpack[OperationOptions],
+    ) -> Declarator:
+        """Declare a ``POST`` call, with the options `operation` takes."""
+        return self(OpMethod.POST, path, **options)
+
+    def put(
+        self, path: str = "/", **options: Unpack[OperationOptions],
+    ) -> Declarator:
+        """Declare a ``PUT`` call, with the options `operation` takes."""
+        return self(OpMethod.PUT, path, **options)
+
+    def patch(
+        self, path: str = "/", **options: Unpack[OperationOptions],
+    ) -> Declarator:
+        """Declare a ``PATCH`` call, with the options `operation` takes."""
+        return self(OpMethod.PATCH, path, **options)
+
+    def delete(
+        self, path: str = "/", **options: Unpack[OperationOptions],
+    ) -> Declarator:
+        """Declare a ``DELETE`` call, with the options `operation` takes."""
+        return self(OpMethod.DELETE, path, **options)
 
 
-def async_operation(
-    method:     str | OpMethod,
-    path:       str                                     = "/",
-    response:   Any                                     = None,
-    status:     int | None                              = None,
-    errors:     Mapping[int, ErrorRule]                 = {},
-    auth:       bool | None                             = None,
-    media_type: str | None                              = None,
-    retry:      bool | None                             = None,
-) -> AsyncDeclarator:
-    """Declare one awaited API call on an async namespace or resource.
-
-    Takes the same arguments as `operation` and differs only in that the
-    call it produces must be awaited. The declaration may be written
-    ``def`` or ``async def``.
-
-    Examples
-    --------
-    .. code-block:: python
-
-        class Servers(AsyncNamespace[Server]):
-            PATH = "/servers"
-
-            @async_operation(OpMethod.GET, "/{server_id}")
-            def retrieve(self, server_id: str) -> Server: ...
-    """
-    def decorate(fn: Callable[..., Any]) -> AsyncOperation[Any, ..., Any]:
-        return AsyncOperation(
-            method     = method,
-            path       = path,
-            fn         = fn,
-            response   = response,
-            status     = status,
-            errors     = errors,
-            auth       = auth,
-            media_type = media_type,
-            retry      = retry,
-        )
-    return cast("AsyncDeclarator", decorate)
+operation = OperationDecorator()
+"""The decorator that declares one API call on a namespace or resource."""

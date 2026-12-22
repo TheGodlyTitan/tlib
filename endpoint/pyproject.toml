@@ -97,6 +97,8 @@ files = [
 python_version = "3.12"
 strict = true
 mypy_path = "src:examples"
+# Tests are not annotated; the fixtures beside them are.
+exclude = ["examples/[^/]+/tests/test_"]
 # A declaration body is `...` by design: the decorator reads the signature
 # and never calls the function, so a missing return is the intended shape.
 disable_error_code = ["empty-body"]
@@ -106,8 +108,15 @@ module = ["msgspec.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
-pythonpath = ["src", "examples"]
+testpaths = ["tests", "examples"]
+# `tests` holds the helpers that more than one example shares.
+pythonpath = ["src", "examples", "tests"]
+# The defaults, and `live`: it reaches real services, so it runs only when it
+# is named.
+norecursedirs = [
+  "*.egg", ".*", "_darcs", "build", "CVS", "dist", "node_modules", "venv",
+  "{arch}", "live",
+]
 
 [tool.coverage.run]
 source = ["src/endpoint"]

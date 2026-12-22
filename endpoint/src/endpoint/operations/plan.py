@@ -47,6 +47,7 @@ class RequestPlan:
     errors:     Mapping[int, ErrorRule]
     auth:       bool
     media_type: str | None
+    headers:    Mapping[str, str]
     retry:      bool | None
     host:       str | None
 

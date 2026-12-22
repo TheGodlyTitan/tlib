@@ -1,0 +1,27 @@
+{
+  "date": "2026-03-24",
+  "prices": [
+    {
+      "variant": "normal",
+      "condition": "NM",
+      "is_perfect": false,
+      "is_signed": false,
+      "is_error": false,
+      "type": "raw",
+      "low": 0.01,
+      "market": 0.08,
+      "currency": "USD"
+    },
+    {
+      "variant": "normal",
+      "condition": "LP",
+      "is_perfect": false,
+      "is_signed": false,
+      "is_error": false,
+      "type": "raw",
+      "low": 0.01,
+      "market": 0.03,
+      "currency": "USD"
+    }
+  ]
+}

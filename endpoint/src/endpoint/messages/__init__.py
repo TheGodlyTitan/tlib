@@ -24,12 +24,16 @@ from .segments import (
 from .template import PathTemplate
 from .origins import (
     CREDENTIAL_HEADERS,
+    hide_credentials,
     same_origin,
 )
 from .headers import merge_headers
 from .request import Request
 from .options import RequestOptions
-from .response import Response
+from .response import (
+    read_http_date,
+    Response,
+)
 from .result import Result
 from .stream import Stream
 from .async_stream import AsyncStream
@@ -37,7 +41,9 @@ from .async_stream import AsyncStream
 
 __all__ = (
     "CREDENTIAL_HEADERS",
+    "read_http_date",
     "IDEMPOTENT_METHODS",
+    "hide_credentials",
     "RequestOptions",
     "encode_segment",
     "flatten_pairs",

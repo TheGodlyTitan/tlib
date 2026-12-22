@@ -64,10 +64,10 @@ class SyncComponent(BaseComponent):
         url     = self.url_for(path, path_params or {})
         host    = self.declared_host()
         scoped  = runtime if host is None else replace(runtime, base_url=host)
+        errors  = self.merged_errors()
         call    = direct_call(
             scoped, method, url, response, params, headers, body, media_type,
-            options, self.sends_auth(),
+            options, self.sends_auth(), errors,
         )
-        reply  = run_sync(scoped, call)
-        errors = self.merged_errors()
+        reply   = run_sync(scoped, call)
         return cast("T", decode_result(scoped, reply, response, errors))

@@ -39,8 +39,9 @@ BODY_PARAM_NAME = "body"
 
 
 def plan_binding(
-    fn:   Callable[..., Any],
-    path: PathTemplate,
+    fn:    Callable[..., Any],
+    path:  PathTemplate,
+    owner: type | None = None,
 ) -> BindingPlan:
     """Return the binding plan for one declared operation.
 
@@ -52,6 +53,8 @@ def plan_binding(
     path
         The operation's path joined beneath its component's, so a
         parameter filling a parent's placeholder is still recognised.
+    owner
+        The class declaring `fn`, whose type parameters it may name.
 
     Raises
     ------
@@ -61,7 +64,7 @@ def plan_binding(
         matches no placeholder in `path`.
     """
     parameters = signature(fn).parameters
-    hints      = type_hints(fn)
+    hints      = type_hints(fn, owner)
 
     specs:      list[ArgumentSpec] = []
     positional: list[str]          = []

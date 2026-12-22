@@ -1,12 +1,18 @@
 from __future__ import annotations
-from typing import TYPE_CHECKING, overload, cast
+from typing import TYPE_CHECKING, get_origin, overload, cast
+from types import new_class
 
 from endpoint.errors import DefinitionError
 from endpoint.messages import PathTemplate
-from endpoint.binding import type_hints
-from endpoint.clients import BaseClient
+from endpoint.binding import open_parameters, type_hints
+from endpoint.clients import (
+    AsyncClient,
+    BaseClient,
+)
 from endpoint.components import (
+    AsyncComponent,
     BaseComponent,
+    SyncComponent,
     Declaration,
 )
 
@@ -50,29 +56,32 @@ class Mount[CompT: BaseComponent](Declaration):
         self.fn       = fn
         self.statics  = dict(statics)
         self.name     = fn.__name__
+        self.owner: type[Any] | None   = None
         self.child: type[CompT] | None = None
 
     def __set_name__(self, owner: type[Any], name: str) -> None:
         """Record the declared name and check the mount is legal here."""
-        self.name = name
+        self.name  = name
+        self.owner = owner
         check_mount(self.kind, owner, name)
 
     def resolve_child(self) -> type[CompT]:
         """Return the component class this mount yields.
 
         Read from the declaration's return annotation, since the body is
-        never called.
+        never called. A generic component named with its arguments, such
+        as ``Listing[ActionsPage]``, is given a subclass of its own.
 
         Raises
         ------
         `DefinitionError`
-            If the return annotation is missing, cannot be resolved, or is
-            not a component.
+            If the return annotation is missing, cannot be resolved, is
+            not a component, or names a type parameter.
         """
         if self.child is not None:
             return self.child
 
-        hints      = type_hints(self.fn)
+        hints      = type_hints(self.fn, self.owner)
         annotation = hints.get("return")
 
         written = self.fn.__annotations__.get("return")
@@ -87,12 +96,22 @@ class Mount[CompT: BaseComponent](Declaration):
                 f"@{self.kind} {self.name!r} has no return annotation; it "
                 f"must name the component class it mounts",
             )
-        if not (isinstance(annotation, type)
-                and issubclass(annotation, BaseComponent)):
+        origin = get_origin(annotation)
+        named  = annotation if origin is None else origin
+        if not (isinstance(named, type) and issubclass(named, BaseComponent)):
             raise DefinitionError(
                 f"@{self.kind} {self.name!r} returns {annotation!r}, which is "
                 f"not a Namespace or Resource subclass",
             )
+
+        if origin is not None:
+            listed = ", ".join(open_parameters(annotation, ()))
+            if listed:
+                raise DefinitionError(
+                    f"@{self.kind} {self.name!r} mounts {named.__name__} with "
+                    f"{listed} left open; name a model for it",
+                )
+            annotation = new_class(named.__name__, (annotation,))
 
         child      = cast("type[CompT]", annotation)
         self.child = child
@@ -143,6 +162,7 @@ class Mount[CompT: BaseComponent](Declaration):
                 f"{type(obj).__name__}, which is neither a client nor a "
                 f"component",
             )
+        self.check_mode(type(obj), child)
 
         prefix  = parent.join(self.template())
         unknown = self.statics.keys() - prefix.params
@@ -161,6 +181,18 @@ class Mount[CompT: BaseComponent](Declaration):
             lineage = lineage,
         )
         return instance
+
+    def check_mode(self, parent: type[Any], child: type[CompT]) -> None:
+        """Raise if one of the two blocks and the other is awaited."""
+        awaited = issubclass(parent, (AsyncClient, AsyncComponent))
+        if issubclass(child, SyncComponent if awaited else AsyncComponent):
+            kinds = ("awaited", "blocking")
+            above, below = kinds if awaited else reversed(kinds)
+            raise DefinitionError(
+                f"@{self.kind} {self.name!r} mounts {child.__name__}, whose "
+                f"calls are {below}, on {parent.__name__}, whose calls are "
+                f"{above}",
+            )
 
     def __repr__(self) -> str:
         return f"<Mount {self.kind} {self.name} {self.declared}>"

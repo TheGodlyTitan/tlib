@@ -1,27 +1,30 @@
 """Holds the descriptors an SDK declares its API calls with.
 
-`@operation` declares a blocking call and `@async_operation` an awaited
-one.
+`@operation` declares a call, and the component it is on decides whether
+that call blocks or is awaited.
 
-The mode split exists because Python has no conditional type. One
-declaration cannot type as `Page[Card]` under a blocking client and
-`Coroutine[Any, Any, Page[Card]]` under an async one, so the two trees
-are declared separately. ``docs/execution.md`` records what that costs
-and how a generated twin avoids writing it twice.
+An SDK serving both modes declares its components twice, because a
+component may also hold ordinary methods and one body cannot both block
+and await. ``docs/execution.md`` records what that costs and how a
+generated twin avoids writing it twice.
 """
-from .blocking import Operation
-from .awaited import AsyncOperation
-from .declarator import AsyncDeclarator
-from .decorators import (
-    async_operation,
-    operation,
-)
+from .base import BaseOperation
+from .format import Format
+from .options import OperationOptions
+from .declared import Operation
+from .async_paged_call import AsyncPagedCall
+from .declarator import Declarator
+from .paged_call import PagedCall
+from .decorators import operation
 
 
 __all__ = (
-    "AsyncDeclarator",
-    "async_operation",
-    "AsyncOperation",
+    "OperationOptions",
+    "AsyncPagedCall",
+    "BaseOperation",
+    "Declarator",
     "Operation",
     "operation",
+    "PagedCall",
+    "Format",
 )

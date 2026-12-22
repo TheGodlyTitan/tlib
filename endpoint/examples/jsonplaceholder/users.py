@@ -1,22 +1,23 @@
 """JSONPlaceholder users declarations."""
-from typing import Any, List
+from typing import List
 
-from endpoint import OpMethod, operation
+from endpoint import operation
 
-from .collection import Collection
+from .collection import Collection, Row
+from .models import Post
 
 
-class Users(Collection):
+class Users(Collection[Row, Row, Row]):
     PATH = "/users"
 
-    @operation(OpMethod.GET, "/")
-    def list(self) -> List[dict[str, Any]]: ...
+    @operation.get("/")
+    def list(self) -> List[Row]: ...
 
-    @operation(OpMethod.GET, "/{user_id}/posts")
-    def posts(self, user_id: int) -> List[dict[str, Any]]: ...
+    @operation.get("/{user_id}/posts")
+    def posts(self, user_id: int) -> List[Post]: ...
 
-    @operation(OpMethod.GET, "/{user_id}/albums")
-    def albums(self, user_id: int) -> List[dict[str, Any]]: ...
+    @operation.get("/{user_id}/albums")
+    def albums(self, user_id: int) -> List[Row]: ...
 
-    @operation(OpMethod.GET, "/{user_id}/todos")
-    def todos(self, user_id: int) -> List[dict[str, Any]]: ...
+    @operation.get("/{user_id}/todos")
+    def todos(self, user_id: int) -> List[Row]: ...

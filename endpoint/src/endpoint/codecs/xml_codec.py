@@ -23,9 +23,12 @@ class XMLCodec:
     """Reads XML into nested mappings.
 
     Attributes and child elements become keys of one mapping, with
-    namespaces dropped. An element holding only text becomes that text,
-    and an element holding text beside attributes keeps it under
-    ``text``. A repeated child becomes a list.
+    namespaces dropped. An element holding only text becomes that text.
+    One holding text beside attributes or children keeps it under
+    ``text``: all of it in reading order, the children's included.
+
+    A name that occurs twice becomes a list, whether it came from an
+    attribute, a child or the element's own ``text``.
 
     Parameters
     ----------
@@ -54,28 +57,29 @@ class XMLCodec:
 
     def read_element(self, element: ElementTree.Element) -> Any:
         """Return one element as text or a mapping, children included."""
-        text  = (element.text or "").strip()
         value: dict[str, Any] = {
             local_name(name): item for name, item in element.attrib.items()
         }
 
         for child in element:
-            name = local_name(child.tag)
-            item = self.read_element(child)
-            if name in self.lists:
-                value.setdefault(name, []).append(item)
-            elif name not in value:
-                value[name] = item
-            elif isinstance(value[name], list):
-                value[name].append(item)
-            else:
-                value[name] = [value[name], item]
+            self.add(value, local_name(child.tag), self.read_element(child))
 
+        text = "".join(element.itertext()).strip()
         if not value:
             return text
-        if text:
-            value["text"] = text
+        own = (element.text, *(child.tail for child in element))
+        if any(part and not part.isspace() for part in own):
+            self.add(value, "text", text)
         return value
+
+    def add(self, value: dict[str, Any], name: str, item: Any) -> None:
+        """Put `item` under `name`, in a list where the name repeats."""
+        if name not in value:
+            value[name] = [item] if name in self.lists else item
+        elif isinstance(value[name], list):
+            value[name].append(item)
+        else:
+            value[name] = [value[name], item]
 
     def encode(self, value: Any) -> NoReturn:
         """Raise; a mapping does not say which keys are attributes."""

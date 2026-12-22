@@ -6,8 +6,10 @@ decodes on demand. It exposes the transport's own response object under
 """
 from __future__ import annotations
 from typing import TYPE_CHECKING
+from email.utils import parsedate_to_datetime
 from dataclasses import dataclass, field
 from urllib.parse import urljoin
+from datetime import datetime, UTC
 from math import isfinite
 import json
 import re
@@ -18,13 +20,14 @@ from .media import bare_media
 from .headers import Headers
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Callable, Mapping
     from typing import Any
     from .request import Request
 
 
 __all__ = (
     "EMPTY_STATUSES",
+    "read_http_date",
     "LINK_PATTERN",
     "Response",
 )
@@ -63,6 +66,13 @@ class Response:
     request:     Request | None     = None
     raw:         Any                = None
     elapsed:     float | None       = None
+
+    # Set by the engine on a rejected response, which knows the codecs.
+    _decode: Callable[[Response], Any] | None = field(
+        default = None,
+        repr    = False,
+        compare = False,
+    )
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "headers", Headers(self.headers))
@@ -104,13 +114,21 @@ class Response:
     def retry_after(self) -> float | None:
         """Return the ``Retry-After`` delay in seconds, or `None`.
 
-        `None` where the header is absent, negative or not a number. A
-        date-form ``Retry-After`` is not parsed.
+        `None` where the header is absent, negative or unreadable. A date
+        is measured from the response's own ``Date``, so a wrong local
+        clock does not matter, and from now without one. A date already
+        past gives 0.
         """
+        written = self.headers.get("retry-after", "")
         try:
-            seconds = float(self.headers.get("retry-after", ""))
+            seconds = float(written)
         except ValueError:
-            return None
+            until = read_http_date(written)
+            if until is None:
+                return None
+            sent = read_http_date(self.headers.get("date", ""))
+            wait = until - (sent or datetime.now(UTC))
+            return max(0.0, wait.total_seconds())
         return seconds if isfinite(seconds) and seconds >= 0 else None
 
     @property
@@ -184,5 +202,26 @@ class Response:
         except ResponseDecodingError:
             return None
 
+    @property
+    def error_body(self) -> Any:
+        """Return a rejected response's decoded body, or `None`.
+
+        Read as JSON, then through the client's codecs. `None` where
+        neither works. A response the client did not reject is read as
+        JSON alone.
+        """
+        if self._decode is None:
+            return self.json_or_none()
+        return self._decode(self)
+
     def __str__(self) -> str:
         return f"<Response {self.status_code} {len(self.content)}b>"
+
+
+def read_http_date(value: str) -> datetime | None:
+    """Return an HTTP date header's moment, or `None` if it is not one."""
+    try:
+        moment = parsedate_to_datetime(value)
+    except ValueError:
+        return None
+    return moment if moment.tzinfo else moment.replace(tzinfo=UTC)

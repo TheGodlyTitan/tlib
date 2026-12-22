@@ -106,8 +106,8 @@ def plan_call(
             f"got {type(options).__name__}",
         )
 
-    if plan.media_type is not None:
-        headers = merge_headers({"Accept": plan.media_type}, headers)
+    accept  = {} if plan.media_type is None else {"Accept": plan.media_type}
+    headers = merge_headers(merge_headers(accept, plan.headers), headers)
 
     return build_call(
         runtime,
@@ -122,6 +122,7 @@ def plan_call(
         signed    = plan.auth,
         retry     = plan.retry,
         is_stream = is_stream(plan.response),
+        errors    = plan.errors,
     )
 
 

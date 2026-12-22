@@ -20,6 +20,7 @@ from .call import (
 )
 from .runtime import Runtime
 from .bodies import to_builtins
+from .failures import status_failure
 from .responses import (
     decode_result,
     decode_body,
@@ -40,6 +41,7 @@ __all__ = (
     "ResponseObserver",
     "RequestObserver",
     "accepts_any_2xx",
+    "status_failure",
     "decode_result",
     "decode_body",
     "direct_call",

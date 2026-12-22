@@ -261,6 +261,29 @@ def test_a_named_child_is_a_list_even_alone():
     assert XMLCodec().decode(b"<r><a>1</a></r>")            == {"a": "1"}
 
 
+@pytest.mark.parametrize("content, expected", [
+    ("<p>Why <em>W</em></p>",              {"em": "W", "text": "Why W"}),
+    ("<p><em>W</em> are great</p>",        {"em": "W", "text": "W are great"}),
+    ("<p>Why <em>W</em> are great</p>",
+     {"em": "W", "text": "Why W are great"}),
+    ("<p>a<b x='1'>b<i>c</i></b>d</p>",
+     {"b": {"x": "1", "i": "c", "text": "bc"}, "text": "abcd"}),
+    ("<p>\n  <em>W</em>\n  <em>X</em>\n</p>", {"em": ["W", "X"]}),
+])
+def test_all_of_an_elements_text_is_kept(content, expected):
+    assert XMLCodec().decode(content.encode()) == expected
+
+
+@pytest.mark.parametrize("lists, content, expected", [
+    ((), "<a text='attr'>body</a>",         {"text": ["attr", "body"]}),
+    ((), "<a>own<text>child</text></a>",    {"text": ["child", "ownchild"]}),
+    ((), "<f entry='q'><entry>1</entry></f>", {"entry": ["q", "1"]}),
+    (("entry",), "<f entry='q'><entry>1</entry></f>", {"entry": ["q", "1"]}),
+])
+def test_a_name_used_twice_becomes_a_list(lists, content, expected):
+    assert XMLCodec(lists=lists).decode(content.encode()) == expected
+
+
 def test_a_document_type_is_refused():
     bomb = (
         b'<!DOCTYPE r [<!ENTITY a "aaaaaaaaaa"><!ENTITY b "&a;&a;&a;">]>'

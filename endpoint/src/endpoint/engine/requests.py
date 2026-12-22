@@ -24,6 +24,7 @@ from .responses import is_stream
 if TYPE_CHECKING:
     from collections.abc import Sequence, Mapping
     from typing import Any
+    from endpoint.errors import ErrorRule
     from .runtime import Runtime
 
 
@@ -48,6 +49,7 @@ def build_call(
     retry:     bool | None                 = None,
     is_stream: bool                        = False,
     defaults:  bool                        = True,
+    errors:    Mapping[int, ErrorRule] | None = None,
 ) -> Call:
     """Return a call for an absolute URL, client configuration applied.
 
@@ -59,6 +61,9 @@ def build_call(
     defaults
         Whether to add the client's default query parameters. False sends
         a URL an API supplied exactly as it was given.
+    errors
+        The rules naming the exception for each status. `None` uses the
+        client's own.
 
     Raises
     ------
@@ -114,6 +119,7 @@ def build_call(
         retry     = retry,
         deadline  = deadline,
         is_stream = is_stream,
+        errors    = runtime.errors if errors is None else errors,
     )
 
 
@@ -128,6 +134,7 @@ def direct_call(
     media:    str,
     options:  RequestOptions | None,
     signed:   bool,
+    errors:   Mapping[int, ErrorRule] | None = None,
 ) -> Call:
     """Return the call one imperative request makes.
 
@@ -157,6 +164,7 @@ def direct_call(
         signed    = signed and is_own,
         is_stream = is_stream(response),
         defaults  = is_own,
+        errors    = errors,
     )
     return call if is_own else call.without_credentials()
 

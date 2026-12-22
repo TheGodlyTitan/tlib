@@ -22,4 +22,4 @@ __all__ = (
 
 
 HOURLY_ALLOWANCE = 5000
-"""Requests api.data.gov allows per hour, as its documentation states."""
+"""Requests per hour as documented. A key may be given another number."""

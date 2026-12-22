@@ -7,7 +7,7 @@ Otherwise it is a resource.
 class Worlds(Resource[World]):
     PATH = "/{server_id}/worlds"
 
-    @operation(OpMethod.GET, "/{world_id}")
+    @operation.get("/{world_id}")
     def retrieve(self, server_id: str, world_id: str) -> World: ...
 
 
@@ -21,6 +21,38 @@ class Servers(Namespace[Server]):
 A mount's path is the component's own `PATH`, unless the mount passes
 `path=`. One component may be mounted many times at different paths; the
 mounts share nothing.
+
+## A shared base
+
+Kinds of record that offer the same operations share one generic base. Each
+subclass names its model, and every operation returning `T` answers in it:
+
+```python
+class Records[T](Namespace[T]):
+    @operation.get("/{key}")
+    def retrieve(self, key: str) -> T: ...
+
+    @operation.get("/")
+    def list(self) -> Page[T]: ...
+
+
+class Worlds(Records[World]):
+    PATH = "/worlds"
+
+api.worlds.retrieve("wld_1")            # World
+```
+
+A base may have several parameters, and a base of its own. One a subclass
+leaves out raises `DefinitionError` on the first call. Name `Any` for a
+record with no model.
+
+A subclass that would add only a path need not be written. Name the model
+where the base is mounted:
+
+```python
+@resource(path="/actions")
+def actions(self) -> Listing[ActionsPage]: ...
+```
 
 ## Binding
 
@@ -47,6 +79,19 @@ api.house_bills.request(
 
 An operation declares only the parameters a caller must still supply. A
 placeholder that a mount or `bind` fills needs no parameter.
+
+Declaring one anyway has a cost. `bind` cannot change a signature, so a type
+checker still asks for the argument that was bound. The `worlds.retrieve` call
+above runs, but mypy reports `server_id` as missing, because `Worlds`
+declares it. Choose for each component:
+
+| `server_id` in the signature | `retrieve("srv_1", "wld_1")` | `bind(server_id="srv_1").retrieve("wld_1")` |
+|---|---|---|
+| Declared | Runs and type-checks | Fails: `"wld_1"` fills `server_id` |
+| Left out | Fails: too many arguments | Runs and type-checks |
+
+`examples/minecraft` declares it, so no call needs `bind`. `examples/github` and
+`examples/congress` leave it out, so every call is bound.
 
 ## Inherited settings
 

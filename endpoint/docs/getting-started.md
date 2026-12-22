@@ -21,7 +21,7 @@ from dataclasses import dataclass, field
 from typing import Annotated
 
 from endpoint import (
-    Client, Namespace, OpMethod, Query, namespace, operation,
+    Client, Namespace, Query, namespace, operation,
 )
 
 
@@ -35,12 +35,12 @@ class Post:
 class Posts(Namespace[Post]):
     PATH = "/posts"
 
-    @operation(OpMethod.GET, "/")
+    @operation.get("/")
     def list(
         self, user_id: Annotated[int | None, Query("userId")] = None,
     ) -> list[Post]: ...
 
-    @operation(OpMethod.GET, "/{post_id}")
+    @operation.get("/{post_id}")
     def retrieve(self, post_id: int) -> Post: ...
 
 

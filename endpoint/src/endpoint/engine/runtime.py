@@ -13,9 +13,12 @@ from endpoint.messages import same_origin
 from endpoint.codecs import DEFAULT_CODECS
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Callable, Mapping
     from typing import Any
-    from endpoint.errors import ErrorRule
+    from endpoint.errors import (
+        HTTPStatusError,
+        ErrorRule,
+    )
     from endpoint.adapters import ResponseAdapter
     from endpoint.auth import Auth
     from endpoint.cache import (
@@ -66,6 +69,8 @@ class Runtime:
         The client's own status overrides, in force for every component
         beneath it. A component's or an operation's own map wins over
         this one.
+    error_base : `type[HTTPStatusError]` | `None`
+        A class every status failure also belongs to. `None` adds none.
     on_request : `RequestObserver` | `None`
         Called with every request before it is signed and sent. Raising
         refuses it.
@@ -80,10 +85,16 @@ class Runtime:
         reads none.
     codecs : `Mapping[str, Codec]`
         The codec per media type, for a body that is not JSON.
+    error_message : `Callable[[Any], str | None]` | `None`
+        Finds the API's explanation in a decoded error body. `None`
+        looks for none.
     plans : `dict[Any, Any]`
         Plans already resolved for this client, filled as operations are
         first called. Kept here so two clients never share one. The
         engine stores them and never reads one.
+    called : `set[Any]`
+        The key of every operation a request was built for, kept so
+        `endpoint.testing` can name the ones nothing called.
     """
 
     transport:    Any
@@ -96,6 +107,7 @@ class Runtime:
     cache:        Cache | AsyncCache | None    = None
     on_response:  ResponseObserver | None      = None
     errors:       Mapping[int, ErrorRule]      = field(default_factory=dict)
+    error_base:   type[HTTPStatusError] | None = None
     on_request:   RequestObserver | None       = None
     retry:        RetryPolicy | None           = None
     deadline:     float | None                 = None
@@ -104,8 +116,14 @@ class Runtime:
     codecs:       Mapping[str, Codec]          = field(
         default_factory = lambda: DEFAULT_CODECS,
     )
+    error_message: Callable[[Any], str | None] | None = None
     plans:        dict[Any, Any]               = field(
         default_factory = dict,
+        repr            = False,
+        compare         = False,
+    )
+    called:       set[Any]                     = field(
+        default_factory = set,
         repr            = False,
         compare         = False,
     )

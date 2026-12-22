@@ -1,59 +1,93 @@
 from __future__ import annotations
-from typing import TYPE_CHECKING, overload
+from typing import TYPE_CHECKING, cast
 from functools import update_wrapper
 
-from endpoint.errors import DefinitionError
+from endpoint.errors import ResponseDecodingError
+from endpoint.messages import AsyncStream
 from endpoint.engine import run_async
-from endpoint.components import SyncComponent
 
 from .results import process_response
-from .base import BaseOperation
+from .pages import page_items
 
 if TYPE_CHECKING:
-    from collections.abc import Coroutine, Callable
+    from collections.abc import AsyncIterator, Generator
     from typing import Any
-    from endpoint.engine import Reply
+    from endpoint.engine import (
+        Runtime,
+        Reply,
+        Call,
+    )
     from endpoint.components import AsyncComponent
+    from .async_paged_call import AsyncPagedCall
+    from .base import BaseOperation
+    from .format import Format
+    from .plan import RequestPlan
 
 
 __all__ = (
-    "AsyncOperation",
+    "AsyncCaller",
 )
 
 
-class AsyncOperation[OwnerT: AsyncComponent, **P, T](BaseOperation[OwnerT, P, T]):
-    """One declared API call that is awaited."""
+class AsyncCaller[**P, T]:
+    """Runs one operation from one awaited component."""
 
-    def check_owner(self, owner: type[Any]) -> None:
-        """Raise if declared on a blocking component."""
-        if issubclass(owner, SyncComponent):
-            raise DefinitionError(
-                f"{owner.__name__}.{self.name} uses @async_operation on a "
-                f"blocking component; use @operation, or declare the "
-                f"component as AsyncNamespace/AsyncResource",
-            )
-
-    @overload
-    def __get__(
-        self, obj: None, owner: type[OwnerT],
-    ) -> AsyncOperation[OwnerT, P, T]: ...
-    @overload
-    def __get__(
-        self, obj: OwnerT, owner: type[OwnerT],
-    ) -> Callable[P, Coroutine[Any, Any, T]]: ...
-    def __get__(
+    def __init__(
         self,
-        obj:   OwnerT | None,
-        owner: type[OwnerT],
-    ) -> AsyncOperation[OwnerT, P, T] | Callable[P, Coroutine[Any, Any, T]]:
-        """Return the descriptor on the class, a bound call on an instance."""
-        if obj is None:
-            return self
+        op:  BaseOperation[Any, P, T],
+        obj: AsyncComponent,
+    ) -> None:
+        self.op  = op
+        self.obj = obj
+
+    def bound_call(self) -> AsyncPagedCall[P, T]:
+        """Return the bound call, with its walks and formats."""
 
         async def call(*args: P.args, **kwargs: P.kwargs) -> T:
-            plan, runtime, sent = self.prepare(obj, args, kwargs)
-            reply: Reply = await run_async(runtime, sent)
-            return process_response(plan, runtime, reply)  # type: ignore[no-any-return]
+            decoded = await self.send(*self.op.prepare(self.obj, args, kwargs))
+            return cast("T", self.op.open_result(decoded))
 
-        update_wrapper(call, self.fn)
-        return call
+        declared = self.op.fn
+        update_wrapper(call, declared)
+        setattr(call, "pages", self.walk)
+        setattr(call, "items", self.walk_items)
+        setattr(call, "using", self.using)
+        return cast("AsyncPagedCall[P, T]", call)
+
+    async def send(self, plan: RequestPlan, runtime: Runtime, sent: Call) -> Any:
+        """Return one prepared call's body, decoded and not unwrapped."""
+        reply: Reply = await run_async(runtime, sent)
+        try:
+            return process_response(plan, runtime, reply)
+        except ResponseDecodingError:
+            if isinstance(reply, AsyncStream):
+                await reply.close()
+            raise
+
+    def using(self, form: Format[Any]) -> AsyncPagedCall[P, Any]:
+        """Return the bound call answering in one format."""
+        return AsyncCaller(self.op.in_format(form), self.obj).bound_call()
+
+    def walk(self, *args: P.args, **kwargs: P.kwargs) -> AsyncIterator[T]:
+        """Return an iterator over every page, its arguments checked now."""
+        calls = self.op.page_calls(self.obj, args, kwargs)
+        return self.send_pages(calls, next(calls))
+
+    def walk_items(self, *args: P.args, **kwargs: P.kwargs) -> AsyncIterator[Any]:
+        """Return an iterator over the items of every page."""
+        pages = self.walk(*args, **kwargs)
+        return (item async for page in pages for item in page_items(page))
+
+    async def send_pages(
+        self,
+        calls:    Generator[tuple[RequestPlan, Runtime, Call], Any, None],
+        prepared: tuple[RequestPlan, Runtime, Call],
+    ) -> AsyncIterator[T]:
+        """Yield the page each call returns, until `calls` ends."""
+        while True:
+            page = await self.send(*prepared)
+            yield self.op.open_result(page)
+            try:
+                prepared = calls.send(page)
+            except StopIteration:
+                return

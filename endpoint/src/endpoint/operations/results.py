@@ -1,15 +1,15 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
 
-from endpoint.errors import (
-    ResponseDecodingError,
-    response_error,
-)
+from endpoint.errors import ResponseDecodingError
 from endpoint.messages import (
     bare_media,
     Response,
 )
-from endpoint.engine import decode_body
+from endpoint.engine import (
+    status_failure,
+    decode_body,
+)
 
 if TYPE_CHECKING:
     from typing import Any
@@ -47,13 +47,16 @@ def process_response(
         framework defaults.
     `ResponseDecodingError`
         If the operation declares a media type and the body has another.
+        A stream is left open, for the caller to close in its own mode.
     """
     if not isinstance(reply, Response):
+        check_media_type(plan.media_type, reply.response)
         return reply
     if not plan.accepts(reply.status_code):
-        raise response_error(reply, plan.errors)
+        raise status_failure(runtime, reply, plan.errors)
 
-    check_media_type(plan.media_type, reply)
+    if not reply.is_empty:
+        check_media_type(plan.media_type, reply)
     return decode_body(runtime, reply, plan.response)
 
 
@@ -61,11 +64,12 @@ def check_media_type(declared: str | None, response: Response) -> None:
     """Raise if a body is labelled as something an operation did not ask for.
 
     Parameters such as a version or charset are not compared. An
-    unlabelled body passes, and so does an empty one.
+    unlabelled body passes.
     """
     actual = response.media_type
-    if (declared is None or response.is_empty
-            or actual in (None, UNLABELLED_MEDIA, bare_media(declared))):
+    if declared is None or actual in (
+        None, UNLABELLED_MEDIA, bare_media(declared),
+    ):
         return
     raise ResponseDecodingError(
         f"{response.request} was declared to return {declared}, but the "

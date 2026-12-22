@@ -45,6 +45,7 @@ from .rules import (
     response_error,
     STATUS_ERRORS,
     status_error,
+    error_class,
     ErrorRule,
 )
 
@@ -76,5 +77,6 @@ __all__ = (
     "STATUS_ERRORS",
     "RequestError",
     "status_error",
+    "error_class",
     "ErrorRule",
 )

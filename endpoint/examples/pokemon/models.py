@@ -4,7 +4,7 @@ Field names match the wire, so no alias is needed. Fields the API sends
 and these leave out are dropped when a response is built.
 """
 from __future__ import annotations
-from typing import NotRequired, TypedDict
+from typing import Any, NotRequired, TypedDict
 from dataclasses import dataclass
 
 
@@ -25,21 +25,30 @@ __all__ = (
 
 
 @dataclass
-class Reference:
-    """A pointer to another entity, resolved with `PokeAPI.resolve`."""
+class Reference[EntityT]:
+    """A pointer to another entity, resolved with `PokeAPI.resolve`.
+
+    One to an entity with no model here is a ``Reference[Any]``, which
+    resolves to plain data.
+    """
 
     name: str
     url:  str
 
 
 @dataclass
-class Page:
+class Page[EntityT]:
     """One page of a listing, holding references rather than entities."""
 
     count:    int
-    results:  list[Reference]
+    results:  list[Reference[EntityT]]
     next:     str | None = None
     previous: str | None = None
+
+    @property
+    def items(self) -> list[Reference[EntityT]]:
+        """Return this page's items, for ``.items()`` to walk."""
+        return self.results
 
 
 class Sprites(TypedDict):
@@ -53,7 +62,7 @@ class Sprites(TypedDict):
 class PokemonAbility:
     """One ability a Pokémon may have."""
 
-    ability:   Reference
+    ability:   Reference[Ability]
     is_hidden: bool
     slot:      int
 
@@ -63,7 +72,7 @@ class PokemonType:
     """One elemental type of a Pokémon."""
 
     slot: int
-    type: Reference
+    type: Reference[Any]
 
 
 @dataclass
@@ -72,7 +81,7 @@ class PokemonStat:
 
     base_stat: int
     effort:    int
-    stat:      Reference
+    stat:      Reference[Any]
 
 
 @dataclass
@@ -83,7 +92,7 @@ class Pokemon:
     name:            str
     height:          int
     weight:          int
-    species:         Reference
+    species:         Reference[Species]
     sprites:         Sprites
     types:           list[PokemonType]
     stats:           list[PokemonStat]
@@ -96,7 +105,7 @@ class Genus:
     """A species' category in one language."""
 
     genus:    str
-    language: Reference
+    language: Reference[Any]
 
 
 @dataclass
@@ -108,8 +117,8 @@ class Species:
     capture_rate:         int
     is_legendary:         bool
     genera:               list[Genus]
-    evolves_from_species: Reference | None = None
-    habitat:              Reference | None = None
+    evolves_from_species: Reference[Species] | None = None
+    habitat:              Reference[Any] | None = None
 
 
 @dataclass
@@ -118,7 +127,7 @@ class Effect:
 
     effect:       str
     short_effect: str
-    language:     Reference
+    language:     Reference[Any]
 
 
 @dataclass
@@ -132,12 +141,12 @@ class Ability:
 
 @dataclass
 class Move:
-    """One move. A status move has no `power`."""
+    """One move. A status move has no `power`, and a shadow move no `pp`."""
 
     id:           int
     name:         str
-    pp:           int
-    type:         Reference
-    damage_class: Reference
+    type:         Reference[Any]
+    damage_class: Reference[Any]
     power:        int | None = None
     accuracy:     int | None = None
+    pp:           int | None = None

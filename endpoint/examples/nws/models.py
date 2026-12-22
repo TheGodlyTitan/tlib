@@ -15,6 +15,7 @@ __all__ = (
     "AlertProperties",
     "AlertFeature",
     "PointFeature",
+    "Measurement",
     "LinkedPoint",
     "AlertEntry",
     "AlertFeed",
@@ -54,19 +55,30 @@ LinkedPoint = TypedDict("LinkedPoint", {
 """One point as JSON-LD, its properties at the top level."""
 
 
+class Measurement(TypedDict):
+    """A value and its unit. The value is `None` where none was forecast."""
+
+    unitCode: str
+    value:    float | None
+
+
 class Period(TypedDict):
     """One forecast period, about half a day."""
 
-    number:          int
-    name:            str
-    startTime:       str
-    endTime:         str
-    isDaytime:       bool
-    temperature:     int
-    temperatureUnit: str
-    windSpeed:       str
-    shortForecast:   str
-    icon:            str
+    number:           int
+    name:             str
+    startTime:        str
+    endTime:          str
+    isDaytime:        bool
+    temperature:      int
+    temperatureUnit:  str
+    windSpeed:        str
+    windDirection:    str
+    shortForecast:    str
+    detailedForecast: str
+    icon:             str
+
+    probabilityOfPrecipitation: Measurement
 
 
 class ForecastProperties(TypedDict):

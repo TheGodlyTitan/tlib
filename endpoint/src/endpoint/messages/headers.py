@@ -40,7 +40,10 @@ def merge_headers(
     base:  Mapping[str, str],
     extra: Mapping[str, str],
 ) -> dict[str, str]:
-    """Return `extra` merged over `base`, names compared without case."""
-    replaced = {name.lower() for name in extra}
-    kept     = {k: v for k, v in base.items() if k.lower() not in replaced}
-    return {**kept, **extra}
+    """Return `extra` merged over `base`, names compared without case.
+
+    A name either mapping repeats in another case is kept once, with the
+    last spelling and value.
+    """
+    pairs = (*base.items(), *extra.items())
+    return dict({name.lower(): (name, value) for name, value in pairs}.values())

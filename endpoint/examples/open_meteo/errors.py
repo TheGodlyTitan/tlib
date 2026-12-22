@@ -17,6 +17,3 @@ class InvalidForecastRequest(BadRequestError):
         """Return the API's explanation, or `None` if it sent none."""
         body = self.body
         return body.get("reason") if isinstance(body, dict) else None
-
-    def __str__(self) -> str:
-        return self.reason or super().__str__()

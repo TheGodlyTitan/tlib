@@ -1,0 +1,17 @@
+{
+  "id": 10001,
+  "name": "shadow-rush",
+  "accuracy": 100,
+  "effect_chance": null,
+  "pp": null,
+  "priority": 0,
+  "power": 55,
+  "damage_class": {
+    "name": "physical",
+    "url": "https://pokeapi.co/api/v2/move-damage-class/2/"
+  },
+  "type": {
+    "name": "shadow",
+    "url": "https://pokeapi.co/api/v2/type/10002/"
+  }
+}

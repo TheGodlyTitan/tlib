@@ -9,21 +9,23 @@ parameters, errors and examples: `python -m pydoc endpoint.RetryPolicy`.
 |---|---|
 | `AsyncClient` | A client whose operations are awaited. |
 | `Client` | A client whose operations block until their response arrives. |
+| `ClientOptions` | The settings a client subclass's constructor passes on. |
 
 ## Components and operations
 
 | Name | Purpose |
 |---|---|
-| `async_operation` | Declare one awaited API call on an async namespace or resource. |
-| `AsyncDeclarator` | Types the decorator `async_operation` returns. |
 | `AsyncNamespace` | An awaited component mounted directly on a client. |
-| `AsyncOperation` | One declared API call that is awaited. |
+| `AsyncPagedCall` | Types an operation read from an async component. |
 | `AsyncResource` | An awaited component mounted beneath a namespace or resource. |
+| `Declarator` | Types the decorator `operation` returns. |
+| `Format` | One more representation an operation answers in, and its model. |
 | `Mount` | One child component declared on a client, namespace or resource. |
 | `Namespace` | A blocking component mounted directly on a client. |
 | `namespace` | Mount a namespace on a client, at `path`. |
-| `operation` | Declare one blocking API call on a namespace or resource. |
-| `Operation` | One declared API call that blocks until its response arrives. |
+| `operation` | Declare one API call on a namespace or resource, by any method or with `.get`, `.post`, `.put`, `.patch` or `.delete`. |
+| `Operation` | One declared API call, run in the mode of the component it is on. |
+| `PagedCall` | Types an operation read from a blocking component. |
 | `Resource` | A blocking component mounted beneath a namespace or resource. |
 | `resource` | Mount a resource beneath a namespace or another resource. |
 
@@ -67,6 +69,7 @@ parameters, errors and examples: `python -m pydoc endpoint.RetryPolicy`.
 | `PydanticAdapter` | Validates responses into Pydantic v2 models. |
 | `ResponseAdapter` | Converts between JSON bytes and an SDK's own types. |
 | `StdlibAdapter` | Builds dataclasses, `TypedDict` types and native containers. |
+| `type_argument` | Return what fills a generic class's type parameter for one value. |
 | `XMLCodec` | Reads XML into nested mappings. |
 
 ## Authentication
@@ -90,6 +93,7 @@ parameters, errors and examples: `python -m pydoc endpoint.RetryPolicy`.
 | `paginate` | Yield `first` and every page after it. |
 | `paginate_async` | Yield `first` and every page after it, awaiting `fetch`. |
 | `RateLimit` | One reading of an API's allowance, taken from one response. |
+| `RateLimitReset` | Reads how long until a spent allowance resets, from two headers. |
 | `RateLimitTracker` | Keeps the latest allowance reading, and counts responses. |
 | `RequestObserver` | A function called with every request before it is sent. |
 | `ResponseObserver` | A function called with every response before it is judged. |
@@ -141,9 +145,13 @@ parameters, errors and examples: `python -m pydoc endpoint.RetryPolicy`.
 | Name | Purpose |
 |---|---|
 | `AsyncMockTransport` | Answers an async client's requests from routes. |
+| `check_operations` | Raise for the first operation whose declaration is broken. |
 | `chunk_body` | Return `content` cut into pieces of `CHUNK_SIZE`. |
 | `from_manifest` | Return a transport serving every operation a manifest indexes. |
+| `list_operations` | Return every operation reachable from a client or its class. |
 | `MockRouter` | Routes requests to canned answers and records each one. |
 | `MockTransport` | Answers a blocking client's requests from routes. |
+| `OperationInfo` | One operation a client declares, and where it is reached. |
 | `RecordedCall` | One request a mock transport was asked to send. |
 | `Route` | One canned answer, matched by method and exact path. |
+| `uncalled_operations` | Return the operations none of these clients has called. |

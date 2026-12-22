@@ -19,7 +19,10 @@ MARKER_NAMES = ("Path(", "Query(", "Header(", "Body(")
 """Marker calls whose presence in an unresolved annotation is an error."""
 
 
-def type_hints(fn: Callable[..., Any]) -> Mapping[str, Any]:
+def type_hints(
+    fn:    Callable[..., Any],
+    owner: type | None = None,
+) -> Mapping[str, Any]:
     """Return `fn`'s annotations with `Annotated` metadata preserved.
 
     Under ``from __future__ import annotations`` every annotation is a
@@ -33,6 +36,12 @@ def type_hints(fn: Callable[..., Any]) -> Mapping[str, Any]:
     can still place the parameter, and an unresolvable one that visibly
     carries a marker raises instead.
 
+    Parameters
+    ----------
+    owner
+        The class declaring `fn`. Its type parameters are in scope for an
+        annotation, and `get_type_hints` alone does not see them.
+
     Raises
     ------
     `DefinitionError`
@@ -40,18 +49,25 @@ def type_hints(fn: Callable[..., Any]) -> Mapping[str, Any]:
         which usually means the marker is imported only under
         ``TYPE_CHECKING``.
     """
+    scope = {
+        parameter.__name__: parameter
+        for parameter in getattr(owner, "__type_params__", ())
+    }
     try:
-        return get_type_hints(fn, include_extras=True)
+        return get_type_hints(fn, localns=scope or None, include_extras=True)
     except (NameError, TypeError):
         pass
 
-    raw      = dict(getattr(fn, "__annotations__", {}))
+    known = {**getattr(fn, "__globals__", {}), **scope}
+    raw   = dict(getattr(fn, "__annotations__", {}))
+
     resolved: dict[str, Any] = {}
 
     for name, annotation in raw.items():
         try:
             single = get_type_hints(
                 NamedAnnotation(annotation),
+                globalns       = known,
                 include_extras = True,
             )
         except (NameError, TypeError):

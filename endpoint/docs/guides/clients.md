@@ -21,9 +21,17 @@ class Congress(AsyncClient):
 | `ADAPTER` | `StdlibAdapter` | Builds response models |
 | `HEADERS`, `QUERY_PARAMS` | empty | Sent with every request |
 | `ERRORS` | empty | Exception per status |
+| `ERROR_BASE` | none | The API's own error, which every status failure also belongs to |
 | `CODECS` | empty | Codecs added to the built-in ones |
 | `MAX_REDIRECTS` | 0 | Redirects to follow; 0 raises on a 3xx |
 | `IDEMPOTENCY_HEADER` | none | Header that carries an idempotency key |
+
+`HEADERS`, `QUERY_PARAMS`, `ERRORS` and `CODECS` add to what a parent client
+declares. An entry of the same name replaces the parent's, and nothing removes
+one: `HEADERS = {}` changes nothing.
+
+A client may also define `error_message`, which finds the API's explanation in
+an error body. See [Errors](errors.md#the-apis-explanation).
 
 ## Constructor arguments
 
@@ -31,6 +39,35 @@ class Congress(AsyncClient):
 `deadline`, `retry`, `cache`, `bound`, `on_request` and `on_response`.
 [Reliability](reliability.md) covers the policies and
 [Observers](../observers.md) covers the two hooks.
+
+## Writing a constructor
+
+A wrapper that takes a credential or a name types the rest with
+`ClientOptions`, so a type checker rejects a misspelled setting:
+
+```python
+from typing import Unpack
+from endpoint import BearerAuth, Client, ClientOptions
+
+class Blog(Client):
+    HOST = "https://api.blog.test"
+
+    def __init__(self, token: str, **options: Unpack[ClientOptions]) -> None:
+        super().__init__(auth=BearerAuth(token), **options)
+```
+
+`ClientOptions` leaves out `auth` and `bound`, which a wrapper usually sets
+itself. One that does not can name them as parameters.
+
+To add to a setting, write the result back into `options`:
+
+```python
+options["headers"] = {"User-Agent": name, **(options.get("headers") or {})}
+super().__init__(**options)
+```
+
+Header names merge without regard to case, so the caller's `user-agent`
+replaces the wrapper's `User-Agent`.
 
 ## Lifetime
 

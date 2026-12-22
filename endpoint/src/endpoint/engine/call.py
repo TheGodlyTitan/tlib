@@ -1,11 +1,12 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 
 from endpoint.messages import CREDENTIAL_HEADERS
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Mapping
+    from endpoint.errors import ErrorRule
     from endpoint.messages import Request
 
 
@@ -38,6 +39,9 @@ class Call:
         Seconds the whole call may take. `None` sets no limit.
     is_stream : `bool`
         Whether to hand back an open response instead of a whole one.
+    errors : `Mapping[int, ErrorRule]`
+        The rules naming the exception a rejected status becomes, which
+        a retry policy reads too.
     """
 
     request:   Request
@@ -46,6 +50,7 @@ class Call:
     retry:     bool | None  = None
     deadline:  float | None = None
     is_stream: bool         = False
+    errors:    Mapping[int, ErrorRule] = field(default_factory=dict)
 
     def without_credentials(self) -> Call:
         """Return this call unsigned, its credential headers removed."""

@@ -15,12 +15,14 @@ class Minecraft(AsyncClient):
     def servers(self) -> Servers: ...
 ```
 """
+from .options import ClientOptions
 from .base import BaseClient
 from .client import Client
 from .async_client import AsyncClient
 
 
 __all__ = (
+    "ClientOptions",
     "AsyncClient",
     "BaseClient",
     "Client",

@@ -42,5 +42,5 @@ python -m endpoint.twin aio.py client.py
 python -m endpoint.twin --check aio.py client.py
 ```
 
-The second form exits 1 when the twin is out of date, for CI. `github` and
-`httpbin` are both built this way.
+The second form exits 1 when the twin is out of date, for CI. `github`,
+`httpbin` and `minecraft` are built this way.

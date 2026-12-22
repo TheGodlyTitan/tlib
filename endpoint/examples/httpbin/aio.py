@@ -3,7 +3,6 @@ from __future__ import annotations
 from typing import Annotated, Any
 
 from endpoint import (
-    async_operation,
     RequestOptions,
     StdlibAdapter,
     AsyncClient,
@@ -17,6 +16,7 @@ from endpoint import (
     Body,
     AsyncNamespace,
     namespace,
+    operation,
 )
 
 from .models import Authenticated, Echo
@@ -33,7 +33,7 @@ __all__ = (
 class AsyncInspection(AsyncNamespace[Echo]):
     """Requests echoed back."""
 
-    @async_operation(OpMethod.GET, "/get")
+    @operation.get("/get")
     async def get(
         self,
         tags:    Annotated[list[str] | None, Query("tag")]       = None,
@@ -41,73 +41,73 @@ class AsyncInspection(AsyncNamespace[Echo]):
         x_trace: Annotated[str | None, Header()]                 = None,
     ) -> Echo: ...
 
-    @async_operation(OpMethod.POST, "/post")
+    @operation.post("/post")
     async def post(self, body: dict[str, Any]) -> Echo: ...
 
-    @async_operation(OpMethod.PUT, "/put")
+    @operation.put("/put")
     async def put(self, body: dict[str, Any]) -> Echo: ...
 
-    @async_operation(OpMethod.PATCH, "/patch")
+    @operation.patch("/patch")
     async def patch(self, body: dict[str, Any]) -> Echo: ...
 
-    @async_operation(OpMethod.DELETE, "/delete")
+    @operation.delete("/delete")
     async def delete(self) -> Echo: ...
 
-    @async_operation(OpMethod.HEAD, "/get")
+    @operation(OpMethod.HEAD, "/get")
     async def head(self) -> Response: ...
 
-    @async_operation(OpMethod.POST, "/post")
+    @operation.post("/post")
     async def form(
         self,
         body: Annotated[dict[str, Any], Body(media_type=FORM_MEDIA)],
     ) -> Echo: ...
 
-    @async_operation(OpMethod.POST, "/post")
+    @operation.post("/post")
     async def upload(
         self,
         body: Annotated[dict[str, Any], Body(media_type="multipart/form-data")],
     ) -> Echo: ...
 
 
-class AsyncBodies(AsyncNamespace[Response]):
+class AsyncBodies(AsyncNamespace[Any]):
     """Responses in every shape a body takes."""
 
-    @async_operation(OpMethod.GET, "/bytes/{size}")
+    @operation.get("/bytes/{size}")
     async def binary(self, size: int) -> bytes: ...
 
-    @async_operation(OpMethod.GET, "/bytes/{size}")
+    @operation.get("/bytes/{size}")
     async def stream(self, size: int) -> AsyncStream: ...
 
-    @async_operation(OpMethod.GET, "/gzip")
+    @operation.get("/gzip")
     async def gzip(self) -> Result[dict[str, Any]]: ...
 
-    @async_operation(OpMethod.GET, "/xml")
+    @operation.get("/xml")
     async def xml(self) -> dict[str, Any]: ...
 
-    @async_operation(OpMethod.GET, "/robots.txt")
+    @operation.get("/robots.txt")
     async def text(self) -> str: ...
 
 
-class AsyncBehaviour(AsyncNamespace[Response]):
+class AsyncBehaviour(AsyncNamespace[Any]):
     """Statuses, redirects, delays and challenges."""
 
-    @async_operation(OpMethod.GET, "/status/{code}")
+    @operation.get("/status/{code}")
     async def status(self, code: int) -> Response: ...
 
-    @async_operation(OpMethod.GET, "/redirect/{times}")
+    @operation.get("/redirect/{times}")
     async def redirect(self, times: int) -> Echo: ...
 
-    @async_operation(OpMethod.GET, "/delay/{seconds}")
+    @operation.get("/delay/{seconds}")
     async def delay(
         self,
         seconds: float,
         options: RequestOptions | None = None,
     ) -> Echo: ...
 
-    @async_operation(OpMethod.GET, "/basic-auth/{user}/{password}")
+    @operation.get("/basic-auth/{user}/{password}")
     async def basic_auth(self, user: str, password: str) -> Authenticated: ...
 
-    @async_operation(OpMethod.GET, "/bearer")
+    @operation.get("/bearer")
     async def bearer(self) -> Authenticated: ...
 
 

@@ -9,16 +9,19 @@ surface these are read from.
 """
 from __future__ import annotations
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 
 __all__ = (
     "PriceHistoryPoint",
     "SealedProduct",
+    "DailyUsage",
     "ExpansionPage",
     "Expansion",
     "CardPage",
     "Listing",
+    "Record",
+    "Price",
     "Usage",
     "Page",
     "Card",
@@ -61,26 +64,19 @@ class Page[ItemT](BaseModel):
         """Return the next page number, or `None` on the last page."""
         return self.page + 1 if self.has_more else None
 
+    @property
+    def items(self) -> list[ItemT]:
+        """Return this page's items, for ``.items()`` to walk."""
+        return self.data
+
     def __len__(self) -> int:
         return len(self.data)
 
 
-class Card(BaseModel):
-    """One card, in whichever game's namespace served it.
+class Record[ItemT](BaseModel):
+    """One record, in the envelope the API sends it in."""
 
-    Attributes
-    ----------
-    expansion_id : `str` | `None`
-        The expansion this printing belongs to. `None` where the game's
-        API does not return it on a card.
-    """
-
-    id:           str
-    name:         str
-    expansion_id: str | None = Field(default=None, alias="expansion")
-    number:       str | None = None
-    rarity:       str | None = None
-    language:     str | None = None
+    data: ItemT
 
 
 class Expansion(BaseModel):
@@ -93,43 +89,80 @@ class Expansion(BaseModel):
     release_date: str | None = None
 
 
+class Card(BaseModel):
+    """One card, in whichever game's namespace served it."""
+
+    id:        str
+    name:      str
+    expansion: Expansion
+    number:    str | None = None
+    rarity:    str | None = None
+    language:  str | None = None
+
+
 class SealedProduct(BaseModel):
     """One sealed product, for the games whose API serves them."""
 
-    id:           str
-    name:         str
-    expansion_id: str | None = None
+    id:        str
+    name:      str
+    type:      str
+    expansion: Expansion
 
 
 class Listing(BaseModel):
-    """One marketplace listing for a card or product.
+    """One sale of a graded or raw card on a marketplace.
 
     Attributes
     ----------
+    source : `str`
+        The marketplace, such as ``ebay``.
     price : `float` | `None`
-        The asking price in `currency`. `None` where the marketplace
-        reported no figure.
+        What it sold for, in `currency`.
     """
 
-    id:          str
-    marketplace: str
-    condition:   str | None = None
-    price:       float | None = None
-    currency:    str = "USD"
+    id:       str
+    source:   str
+    card_id:  str
+    title:    str
+    currency: str
+    sold_at:  str
+    price:    float | None = None
+    variant:  str | None   = None
+    company:  str | None   = None
+    grade:    str | None   = None
+
+
+class Price(BaseModel):
+    """One price of one printing, in one condition or grade."""
+
+    type:      str
+    currency:  str
+    variant:   str | None   = None
+    condition: str | None   = None
+    company:   str | None   = None
+    grade:     str | None   = None
+    low:       float | None = None
+    market:    float | None = None
 
 
 class PriceHistoryPoint(BaseModel):
-    """One dated price observation.
+    """Every price recorded for one card on one day.
 
     Attributes
     ----------
     date : `str`
-        The observation date, ISO 8601.
+        The day, ISO 8601.
     """
 
-    date:     str
-    price:    float | None = None
-    currency: str = "USD"
+    date:   str
+    prices: list[Price]
+
+
+class DailyUsage(BaseModel):
+    """The credits consumed on one day."""
+
+    date:             str
+    credits_consumed: int
 
 
 class Usage(BaseModel):
@@ -147,6 +180,7 @@ class Usage(BaseModel):
     credits_remaining:        int
     period_start:             str
     period_end:               str
+    daily_usage:              list[DailyUsage]
 
 
 type CardPage      = Page[Card]

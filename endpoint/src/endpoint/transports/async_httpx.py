@@ -4,6 +4,10 @@ from typing import TYPE_CHECKING
 from endpoint.errors import ConfigurationError
 from endpoint.messages import AsyncStream
 
+from .log_filter import (
+    hide_queries,
+    watch_log,
+)
 from .httpx_messages import (
     translate_errors,
     build_response,
@@ -56,6 +60,7 @@ class AsyncHTTPXTransport:
                 f"{kind.__module__}.{kind.__qualname__} is not an "
                 f"httpx2.AsyncClient; its errors and log would bypass Endpoint",
             )
+        watch_log()
         self.owns_client = client is None
         self.client      = client or httpx2.AsyncClient(
             timeout = timeout,
@@ -64,13 +69,13 @@ class AsyncHTTPXTransport:
 
     async def send(self, request: Request) -> Response:
         """Return the response to `request`."""
-        with translate_errors(request):
+        with translate_errors(request), hide_queries():
             raw = await self.client.request(**send_kwargs(request))
         return build_response(raw, request)
 
     async def stream(self, request: Request) -> AsyncStream:
         """Return the response to `request` with its body unread."""
-        with translate_errors(request):
+        with translate_errors(request), hide_queries():
             built = self.client.build_request(**send_kwargs(request))
             raw   = await self.client.send(built, stream=True)
 

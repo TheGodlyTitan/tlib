@@ -5,21 +5,22 @@ API's shape and Endpoint builds the request, sends it, and hands back the
 response.
 
 > Status: pre-alpha. The public surface is not stable. See
-> [the issue log](development/issues.md) for what is missing or deferred.
+> [the known limitations](docs/architecture.md#known-limitations) for what is
+> missing or deferred.
 
 ```python
 from typing import Annotated
-from endpoint import AsyncClient, AsyncNamespace, async_operation
-from endpoint import BearerAuth, namespace, OpMethod, Query
+from endpoint import AsyncClient, AsyncNamespace, BearerAuth, Query
+from endpoint import namespace, operation
 
 class Servers(AsyncNamespace[Server]):
     PATH   = "/servers"
     ERRORS = {404: ServerNotFoundError}
 
-    @async_operation(OpMethod.GET, "/", auth=False)
+    @operation.get("/", auth=False)
     def list(self, limit: Annotated[int, Query()] = 20) -> Page[Server]: ...
 
-    @async_operation(OpMethod.GET, "/{server_id}")
+    @operation.get("/{server_id}")
     def retrieve(self, server_id: str) -> Server: ...
 
 class Minecraft(AsyncClient):
@@ -88,10 +89,9 @@ Then read [Getting started](docs/getting-started.md).
 ```text
 endpoint/
 ├── src/endpoint/   → the framework
-├── examples/       → API clients, each with a spec and a retrospective
+├── examples/       → API clients, each with its own README and tests
 ├── tests/          → deterministic tests; HTTP ones use a loopback server
 ├── docs/           → guides, architecture and API reference
-├── development/    → roadmap, progress, backlog, issues and proposals
 └── typecheck.py    → type assertions, read by mypy and pyright
 ```
 
@@ -118,12 +118,10 @@ so the rule never becomes a question.
 | `Client` | `AsyncClient` |
 | `Namespace` | `AsyncNamespace` |
 | `Resource` | `AsyncResource` |
-| `@operation` | `@async_operation` |
 
-`@namespace` and `@resource` serve both. An SDK serving both modes
-declares its components twice, or generates the second tree with
-`python -m endpoint.twin`. [Execution modes](docs/execution.md) explains
-why Python's type system makes that unavoidable.
+`@operation`, `@namespace` and `@resource` serve both. An SDK serving both
+modes declares its components twice, or generates the second tree with
+`python -m endpoint.twin`. [Execution modes](docs/execution.md) explains why.
 
 ## Examples
 

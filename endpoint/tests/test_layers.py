@@ -17,11 +17,12 @@ LAYERS = (
     {"messages"},
     {
         "params", "adapters", "auth", "cache", "codecs", "transports",
-        "retry", "ratelimit", "pagination", "testing",
+        "retry", "ratelimit", "pagination",
     },
     {"engine", "binding"},
     {"clients", "components"},
     {"mounts", "operations"},
+    {"testing"},
 )
 DEPTH  = {name: i for i, layer in enumerate(LAYERS) for name in layer}
 

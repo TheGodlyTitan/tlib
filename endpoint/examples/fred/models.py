@@ -61,3 +61,8 @@ class Observations(Struct):
     limit:        int
     units:        str
     observations: list[Observation] = []
+
+    @property
+    def items(self) -> list[Observation]:
+        """Return this page's items, for ``.items()`` to walk."""
+        return self.observations

@@ -4,6 +4,10 @@ from typing import TYPE_CHECKING
 from endpoint.errors import ConfigurationError
 from endpoint.messages import Stream
 
+from .log_filter import (
+    hide_queries,
+    watch_log,
+)
 from .httpx_messages import (
     translate_errors,
     build_response,
@@ -57,18 +61,19 @@ class HTTPXTransport:
                 f"{kind.__module__}.{kind.__qualname__} is not an "
                 f"httpx2.Client; its errors and log would bypass Endpoint",
             )
+        watch_log()
         self.owns_client = client is None
         self.client      = client or httpx2.Client(timeout=timeout, **options)
 
     def send(self, request: Request) -> Response:
         """Return the response to `request`."""
-        with translate_errors(request):
+        with translate_errors(request), hide_queries():
             raw = self.client.request(**send_kwargs(request))
         return build_response(raw, request)
 
     def stream(self, request: Request) -> Stream:
         """Return the response to `request` with its body unread."""
-        with translate_errors(request):
+        with translate_errors(request), hide_queries():
             built = self.client.build_request(**send_kwargs(request))
             raw   = self.client.send(built, stream=True)
 

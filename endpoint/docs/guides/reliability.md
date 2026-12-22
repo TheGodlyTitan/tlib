@@ -16,7 +16,24 @@ Client(retry=RetryPolicy(max_attempts=4, base_delay=0.5))
 
 A policy repeats lost connections, timeouts, and 408, 429, 500, 502, 503
 and 504, waiting a random time under a doubling ceiling. `Retry-After` is
-honoured; one longer than `max_delay` ends the call.
+honoured as a number or a date; one longer than `max_delay` ends the call.
+
+A status that `ERRORS` reads as a `RateLimitError` is repeated like a 429, so
+an API that answers a spent allowance with 403 needs only its error rule. A
+rule that reads the body cannot classify a rejected stream, whose body is not
+read until the last attempt.
+
+Many APIs send no `Retry-After` and report when the allowance resets. Pass
+`reset_after` to wait for it, with `max_delay` still the limit:
+
+```python
+RetryPolicy(max_delay=120, reset_after=RateLimitReset())
+
+# Other header names, and a number of seconds instead of a timestamp:
+RateLimitReset("RateLimit-Remaining", "RateLimit-Reset", in_seconds=True)
+```
+
+Any function of the response that returns seconds or `None` works too.
 
 What may be repeated is decided before the policy is asked:
 

@@ -1,165 +1,131 @@
-# Minecraft — Fictional API Reference Package
+# Minecraft
 
-A standalone, fictional REST API specification and mock-data package for developing and testing **Endpoint**, a Python API-client infrastructure library.
+A client for a **fictional** game-server API: servers, worlds, players, accounts and
+a catalog of items. `Minecraft` is blocking and `AsyncMinecraft` is awaited, with the
+same operations.
 
-This is not an official Minecraft API or SDK. It does not communicate with Minecraft services. The host, routes, response schemas, accounts and servers are illustrative. Do not send real network requests to the example host.
+The API does not exist, and nothing here is affiliated with Minecraft. Never send
+requests to its host, `https://api.minecraft.com/v1`. The package includes mock
+answers to use instead.
 
-## Base URL
+## Setup
 
-```text
-https://api.minecraft.com/v1
+From the workspace root:
+
+```bash
+pip install -e "./endpoint[pydantic]"
+PYTHONPATH=endpoint/examples python your_script.py
 ```
 
-## API organization
+## Usage
 
-```text
-Minecraft API
-├── Servers
-│   ├── Players
-│   ├── Worlds
-│   ├── Settings
-│   ├── Statistics
-│   └── Logs
-├── Accounts
-│   ├── Profile
-│   ├── Friends
-│   └── Achievements
-├── Players
-│   ├── Inventory
-│   ├── Statistics
-│   └── Attributes
-└── Catalog
-    ├── Items
-    ├── Blocks
-    └── Entities
-```
-
-An account identifies a user. A player identifies a particular character's state within a server. A server owns worlds, and a player belongs to a single server and world. Catalog definitions are independent of player state.
-
-## Package contents
-
-```text
-minecraft/
-├── __init__.py
-├── README.md
-├── API.md
-└── mock_data/
-    ├── dataset.json
-    ├── manifest.json
-    ├── requests/
-    ├── responses/
-    ├── errors/
-    └── binary/
-        ├── server_icon.png
-        └── world_download.zip
-```
-
-- [API.md](API.md): complete route table, status codes, authentication requirements and example request/response contracts.
-- [dataset.json](mock_data/dataset.json): baseline mock entities with linked IDs, including three accounts, three servers, three players, three worlds, inventory slots and catalog definitions.
-- [manifest.json](mock_data/manifest.json): machine-readable index of all operations. Each entry identifies method, path template, concrete example path, optional query parameters and request body, successful status and response fixture.
-- `mock_data/requests/`: example JSON request bodies.
-- `mock_data/responses/`: independently usable JSON response payloads for the operations that return JSON, including an additional pagination page.
-- `mock_data/errors/`: structured error payloads for nine HTTP failure statuses.
-- `mock_data/binary/`: a tiny generic PNG for a multipart upload and a ZIP file containing synthetic world metadata for a binary download. These contain no proprietary game assets or playable world data.
-
-## Conventions
-
-| Feature | Convention |
-|---|---|
-| API version | URL prefix `/v1` |
-| Authentication | Bearer token on protected routes; use a dummy token in tests |
-| Public data | Catalog and public server listings/details |
-| Request body | JSON, or multipart for the server-icon upload |
-| Response body | JSON, ZIP for the world download, absent for 204 |
-| Identifiers | String IDs with prefixes, such as `srv_001`, `acc_001`, `plr_001`, `wld_001` |
-| Inventory slot | Zero-based integer from 0 through capacity − 1 |
-| Catalog identifiers | Namespaced strings, such as `minecraft:apple` |
-| Pagination | Opaque cursor plus positive integer limit; default limit 20, maximum 100 |
-| Filtering | Query parameters, e.g. `status`, `server_id`, `search` |
-| Time | ISO 8601 UTC timestamps |
-| Create | 201 Created |
-| Accepted asynchronous action | 202 Accepted for server start/stop/restart; no job polling API is specified |
-| Update/read | 200 OK |
-| Delete | 204 No Content (no JSON body) |
-| Errors | Structured JSON error envelope |
-| Rate limits | 429 with Retry-After in seconds |
-
-### Pagination
-
-Collection responses use this envelope:
-
-```json
-{
-  "data": [],
-  "pagination": {
-    "has_more": false,
-    "next_cursor": null
-  }
-}
-```
-
-The server listing fixtures demonstrate a full two-page traversal, filtered to online public servers. The first page uses limit 1 and returns an opaque continuation token. Reuse the same filter and limit with that token to retrieve the second page. A null token ends the traversal.
-
-### Error contract
-
-All example errors include a code, message and request ID. Validation errors may carry field-level details. The manifest records relevant response headers, such as Retry-After and WWW-Authenticate, separately from the JSON body.
-
-| HTTP status | Example code | Use |
-|---|---|---|
-| 400 | INVALID_REQUEST | Malformed request |
-| 401 | UNAUTHENTICATED | Missing or invalid token |
-| 403 | FORBIDDEN | Insufficient permission |
-| 404 | SERVER_NOT_FOUND | Resource not found (server example) |
-| 409 | SLOT_OCCUPIED | Conflicting operation |
-| 422 | VALIDATION_FAILED | Invalid fields |
-| 429 | RATE_LIMITED | Rate limiting |
-| 500 | INTERNAL_ERROR | Unexpected server failure |
-| 503 | SERVICE_UNAVAILABLE | Temporary server failure |
-
-### Fixture semantics
-
-The dataset is the initial state. Write-operation fixtures demonstrate expected results **independently** against that baseline and are not a chronological state history. Newly returned IDs therefore do not need to appear in the baseline. The unban example represents an independent scenario where a player was previously banned. Error fixtures are illustrative alternatives, not automatic responses. No permission engine, request routing, or mutation logic is implemented.
-
-## Reading mock data in Python
-
-From the directory containing the extracted `minecraft/` package:
+This runs as it is, against the included answers:
 
 ```python
-import json
-from importlib.resources import files
+from pathlib import Path
 
-root = files("minecraft")
-manifest = json.loads((root / "mock_data" / "manifest.json").read_text(encoding="utf-8"))
+from endpoint import BearerAuth
+from endpoint.testing import from_manifest
+from minecraft import Minecraft, ServerStatus
+import minecraft
 
-operation = next(
-    item for item in manifest["operations"]
-    if item["operation_id"] == "get_server"
+root      = Path(minecraft.__file__).parent
+transport = from_manifest(
+    root / "mock_data" / "manifest.json", base_path="/v1", fixture_root=root,
 )
-fixture = root.joinpath(operation["response"]["fixture"])
-server = json.loads(fixture.read_text(encoding="utf-8"))
 
-assert server["id"] == "srv_001"
-print(server["name"])
+with Minecraft(auth=BearerAuth("dummy"), transport=transport) as mc:
+    page = mc.servers.list(status=ServerStatus.ONLINE, limit=1)
+    print(page.data[0].name)
+
+    world = mc.servers.worlds.retrieve("srv_001", "wld_001")
+    print(world.name)
 ```
 
-For binary fixtures use `read_bytes()`; for a 204 response the fixture path is null. The package requires no third-party dependencies and makes no network calls. It is a source-tree reference package, not a published SDK.
+The awaited client works the same way:
 
-## What this API helps exercise
+```python
+from minecraft import AsyncMinecraft
 
-| Endpoint capability | Reference API example |
+async with AsyncMinecraft(auth=BearerAuth(token)) as mc:
+    async for page in mc.servers.list.pages():
+        print(len(page))
+
+    async with await mc.servers.worlds.export("srv_001", "wld_001") as stream:
+        async for chunk in stream:
+            file.write(chunk)
+```
+
+To work inside one server, bind it once and name the other arguments:
+
+```python
+worlds = mc.servers.worlds.bind(server_id="srv_001")
+world  = await worlds.retrieve(world_id="wld_001")
+```
+
+This runs, but a type checker still asks for `server_id`.
+
+## Operations
+
+| Namespace | Calls |
 |---|---|
-| Client / namespace / resource composition | Servers, nested worlds, accounts, catalog |
-| Path binding | Server IDs, player IDs, inventory slots |
-| Query binding and pagination | Server listing with cursor and filters |
-| Request and response model attachments | Server creation, inventory and settings |
-| Generic response types | Page of servers or catalog items |
-| Authentication and scoped configuration | Protected account/server operations vs public catalog |
-| Action operations | Start, stop, restart, ban and unban |
-| Error mapping | 404 and 422 structured errors |
-| Retry behavior | 429/503 error examples |
-| Void response processing | DELETE with 204 |
-| Multipart and binary data | Icon upload and world download |
+| `servers` | `list`, `retrieve`, `create`, `update`, `delete`, `start`, `stop`, `restart`, `upload_icon`, `logs` |
+| `servers.worlds` | `list`, `retrieve`, `create`, `delete`, `download`, `export` |
+| `servers.players` | `list`, `retrieve`, `ban`, `unban` |
+| `servers.settings` | `retrieve`, `update` |
+| `servers.statistics` | `retrieve` |
+| `players` | `list`, `retrieve` |
+| `players.inventory` | `retrieve`, `slot`, `replace` |
+| `accounts` | `list`, `current`, `retrieve` |
+| `catalog` | `items`, `item` |
 
-## Scope
+The client covers 32 of the API's 52 routes. The
+[manifest](mock_data/manifest.json) lists them all, with each one's path,
+authentication, status and example answer.
 
-This package intentionally contains **no Endpoint infrastructure**, client implementation, live server, mock HTTP transport, model classes or API execution logic. It is a stable set of contracts and sample data around which Endpoint can be designed. The API is fictional, and its names, conventions and example data can evolve with the framework.
+## Behaviour
+
+- **Authentication.** A bearer token. The catalog, and listing or retrieving servers,
+  need none.
+- **Paging.** A listing returns a `Page`, with the records in `data` and an opaque
+  cursor. `limit` is 20 by default and 100 at most. `.pages(...)` yields every page.
+- **Identifiers** are text with a prefix, such as `srv_001`, `wld_001`, `plr_001` and
+  `acc_001`. Catalog ones are namespaced, as in `minecraft:apple`.
+- **World archives** are ZIP files. `download` returns the bytes, and `export` a
+  stream for one too large to hold.
+- **Server actions.** `start`, `stop` and `restart` return a job as soon as they are
+  accepted. The API offers no way to poll it. `restart` is never retried.
+
+## Errors
+
+Every failure the API answers with is a `MinecraftError`, and also Endpoint's
+exception for its status. `code` and `request_id` are the API's own.
+
+| Exception | Status | When |
+|---|---|---|
+| `ServerNotFoundError` | 404 | Under `servers` |
+| `WorldNotFoundError` | 404 | Under `servers.worlds` |
+| `ServerConflictError` | 409 | The server is already in that state |
+| `InventorySlotOccupiedError` | 409 | The slot already holds an item |
+
+## Mock data
+
+`mock_data/` holds an answer for every route:
+
+| Path | Holds |
+|---|---|
+| `manifest.json` | Every route, with its example request and answer |
+| `dataset.json` | The records the answers are drawn from |
+| `requests/`, `responses/` | JSON bodies |
+| `errors/` | One error body per failure status |
+| `binary/` | A small PNG icon and a ZIP world archive |
+
+Each answer stands alone. Creating a server does not add it to the next listing.
+
+## Development
+
+`client.py` is generated from `aio.py` by `python -m endpoint.twin`. Edit `aio.py`.
+
+```bash
+pytest examples/minecraft/tests           # from endpoint/, no network
+```

@@ -1,14 +1,16 @@
 """Holds the NWS client, one API answering in several formats."""
 from __future__ import annotations
-from typing import Annotated, Any
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, Annotated, Any
 
 from endpoint import (
     StdlibAdapter,
+    QueryStyle,
     namespace,
     operation,
     Namespace,
-    OpMethod,
     Response,
+    Format,
     XMLCodec,
     Client,
     Header,
@@ -16,7 +18,7 @@ from endpoint import (
     Path,
 )
 
-from .errors import WeatherNotFound
+from .errors import InvalidParameter, WeatherNotFound
 from .models import (
     AlertCollection,
     ForecastFeature,
@@ -25,13 +27,21 @@ from .models import (
     AlertFeed,
 )
 
+if TYPE_CHECKING:
+    from typing import Unpack
+
+    from endpoint import ClientOptions
+
 
 __all__ = (
     "format_degrees",
     "Gridpoints",
+    "ATOM_FEED",
     "GEO_JSON",
     "JSON_LD",
+    "LINKED",
     "Alerts",
+    "Areas",
     "Points",
     "ATOM",
     "NWS",
@@ -41,6 +51,12 @@ __all__ = (
 GEO_JSON = "application/geo+json"
 JSON_LD  = "application/ld+json"
 ATOM     = "application/atom+xml"
+
+LINKED    = Format(JSON_LD, LinkedPoint)
+ATOM_FEED = Format(ATOM, AlertFeed)
+
+Areas = Annotated[Sequence[str] | None, Query(style=QueryStyle.COMMA)]
+"""State or marine area codes. Repeating the parameter keeps only the last."""
 
 
 def format_degrees(value: float) -> str:
@@ -56,10 +72,11 @@ class Points(Namespace[PointFeature]):
 
     PATH = "/points"
 
-    @operation(
-        OpMethod.GET,
+    @operation.get(
+        
         "/{latitude},{longitude}",
         media_type = GEO_JSON,
+        formats    = (LINKED,),
     )
     def retrieve(
         self,
@@ -67,24 +84,13 @@ class Points(Namespace[PointFeature]):
         longitude: Annotated[float, Path(encoder=format_degrees)],
     ) -> PointFeature: ...
 
-    @operation(
-        OpMethod.GET,
-        "/{latitude},{longitude}",
-        media_type = JSON_LD,
-    )
-    def linked(
-        self,
-        latitude:  Annotated[float, Path(encoder=format_degrees)],
-        longitude: Annotated[float, Path(encoder=format_degrees)],
-    ) -> LinkedPoint: ...
-
 
 class Gridpoints(Namespace[ForecastFeature]):
     """Forecasts, by issuing office and grid cell."""
 
     PATH = "/gridpoints/{office}/{x},{y}"
 
-    @operation(OpMethod.GET, "/forecast", media_type=GEO_JSON)
+    @operation.get("/forecast", media_type=GEO_JSON)
     def forecast(self, office: str, x: int, y: int) -> ForecastFeature: ...
 
 
@@ -93,23 +99,20 @@ class Alerts(Namespace[AlertCollection]):
 
     PATH = "/alerts/active"
 
-    @operation(OpMethod.GET, "/", media_type=GEO_JSON)
-    def active(
-        self, area: Annotated[str | None, Query()] = None,
-    ) -> AlertCollection: ...
+    @operation.get("/", media_type=GEO_JSON, formats=(ATOM_FEED,))
+    def active(self, area: Areas = None) -> AlertCollection: ...
 
-    @operation(OpMethod.GET, "/", media_type=ATOM)
-    def feed(
-        self, area: Annotated[str | None, Query()] = None,
-    ) -> AlertFeed: ...
-
-    @operation(OpMethod.GET, "/")
+    @operation.get("/")
     def export(
         self,
         accept: Annotated[str, Header()],
-        area:   Annotated[str | None, Query()] = None,
+        area:   Areas = None,
     ) -> Response:
-        """Return the alerts undecoded, in the format `accept` names."""
+        """Return the alerts undecoded, in the format `accept` asks for.
+
+        The service answers a format it does not serve with GeoJSON and
+        no error, so check `Response.media_type` before parsing.
+        """
         ...
 
 
@@ -135,12 +138,24 @@ class NWS(Client):
     HOST          = "https://api.weather.gov"
     ADAPTER       = StdlibAdapter
     CODECS        = {ATOM: XMLCodec(lists=("entry",))}
-    ERRORS        = {404: WeatherNotFound}
+    ERRORS        = {400: InvalidParameter, 404: WeatherNotFound}
     MAX_REDIRECTS = 2
 
-    def __init__(self, user_agent: str, **settings: Any) -> None:
-        headers = {"User-Agent": user_agent, **settings.pop("headers", {})}
-        super().__init__(headers=headers, **settings)
+    def __init__(
+        self, user_agent: str, **options: Unpack[ClientOptions],
+    ) -> None:
+        given = options.get("headers") or {}
+        options["headers"] = {"User-Agent": user_agent, **given}
+        super().__init__(**options)
+
+    @staticmethod
+    def error_message(body: Any) -> str | None:
+        """Return the problem's detail, then each parameter at fault."""
+        faults = [
+            ": ".join((fault["parameter"], fault["message"]))
+            for fault in body.get("parameterErrors", ())
+        ]
+        return "; ".join((body["detail"], *faults))
 
     @namespace()
     def points(self) -> Points: ...

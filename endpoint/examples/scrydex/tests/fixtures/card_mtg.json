@@ -1,0 +1,20 @@
+{
+  "id": "KTK-214",
+  "name": "Zurgo Helmsmasher",
+  "subtypes": [
+    "Orc",
+    "Warrior"
+  ],
+  "number": "214",
+  "rarity": "Mythic",
+  "language": "English",
+  "language_code": "EN",
+  "expansion": {
+    "id": "KTK",
+    "name": "Khans of Tarkir",
+    "code": "KTK",
+    "total": 306,
+    "release_date": "2014/09/26",
+    "is_online_only": false
+  }
+}

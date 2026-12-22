@@ -4,13 +4,13 @@ Pydantic is this example's choice, not the framework's: the same client
 works with msgspec structs, dataclasses or plain dicts by naming a
 different adapter. Nothing here inherits from Endpoint.
 
-The API is fictional. ``API.md`` carries its route table and response
-contracts.
+The API is fictional. ``manifest.json`` in ``mock_data/`` lists its
+routes and responses.
 """
 from __future__ import annotations
 from enum import StrEnum
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 
 __all__ = (
@@ -22,6 +22,7 @@ __all__ = (
     "ServerStatus",
     "CatalogItem",
     "CreateWorld",
+    "BanPlayer",
     "Pagination",
     "ServerJob",
     "GameMode",
@@ -80,6 +81,11 @@ class Page[ItemT](BaseModel):
     data:       list[ItemT]
     pagination: Pagination
 
+    @property
+    def items(self) -> list[ItemT]:
+        """Return this page's items, for ``.items()`` to walk."""
+        return self.data
+
     def __len__(self) -> int:
         return len(self.data)
 
@@ -101,13 +107,16 @@ class Server(BaseModel):
 
 
 class CreateServer(BaseModel):
-    """The body a server-creation request sends."""
+    """The body a server-creation request sends.
+
+    `version` left `None` is not sent, and the API chooses one.
+    """
 
     name:        str
-    version:     str
-    game_mode:   GameMode = GameMode.SURVIVAL
-    max_players: int      = 20
-    is_public:   bool     = True
+    game_mode:   GameMode   = GameMode.SURVIVAL
+    max_players: int        = 20
+    is_public:   bool       = True
+    version:     str | None = None
 
 
 class UpdateServer(BaseModel):
@@ -133,22 +142,23 @@ class ServerJob(BaseModel):
         polling it.
     """
 
-    job_id: str
-    status: str
+    server_id: str
+    job_id:    str
+    status:    str
 
 
 class ServerSettings(BaseModel):
     """The mutable configuration of one server."""
 
-    pvp_enabled:      bool
-    difficulty:       str
-    view_distance:    int
-    allow_nether:     bool = True
-    spawn_protection: int  = 16
+    server_id:     str
+    difficulty:    str
+    pvp:           bool
+    view_distance: int
+    allow_flight:  bool
 
 
 class ServerStatistics(BaseModel):
-    """Aggregate counters for one server.
+    """Current measurements of one server.
 
     Attributes
     ----------
@@ -156,11 +166,10 @@ class ServerStatistics(BaseModel):
         Seconds since the server last started.
     """
 
-    uptime_seconds:  int
-    total_joins:     int
-    peak_players:    int
-    blocks_placed:   int = 0
-    blocks_broken:   int = 0
+    server_id:          str
+    uptime_seconds:     int
+    online_players:     int
+    average_latency_ms: int
 
 
 class World(BaseModel):
@@ -193,10 +202,15 @@ class Player(BaseModel):
     id:         str
     account_id: str
     server_id:  str
-    world_id:   str | None = None
+    world_id:   str
     username:   str
-    health:     float = 20.0
-    level:      int   = 0
+    online:     bool
+
+
+class BanPlayer(BaseModel):
+    """The body a ban request sends."""
+
+    reason: str
 
 
 class InventorySlot(BaseModel):
@@ -224,10 +238,10 @@ class InventorySlot(BaseModel):
 class Account(BaseModel):
     """One user account."""
 
-    id:         str
-    username:   str
-    email:      str | None = None
-    created_at: str
+    id:           str
+    username:     str
+    display_name: str
+    created_at:   str
 
 
 class CatalogItem(BaseModel):
@@ -237,9 +251,11 @@ class CatalogItem(BaseModel):
     ----------
     id : `str`
         A namespaced identifier such as ``minecraft:apple``.
+    max_durability : `int` | `None`
+        Durability when new. `None` for an item that does not wear.
     """
 
-    id:          str
-    name:        str
-    stack_size:  int  = Field(default=64)
-    is_craftable: bool = True
+    id:             str
+    name:           str
+    max_stack_size: int
+    max_durability: int | None

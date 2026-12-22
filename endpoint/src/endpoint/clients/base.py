@@ -2,15 +2,22 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, ClassVar
 
 from endpoint.errors import ConfigurationError
-from endpoint.messages import PathTemplate
+from endpoint.messages import (
+    hide_credentials,
+    merge_headers,
+    PathTemplate,
+)
 from endpoint.adapters import StdlibAdapter
 from endpoint.codecs import DEFAULT_CODECS
 from endpoint.engine import Runtime
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Iterator, Mapping
     from typing import Any
-    from endpoint.errors import ErrorRule
+    from endpoint.errors import (
+        HTTPStatusError,
+        ErrorRule,
+    )
     from endpoint.adapters import ResponseAdapter
     from endpoint.auth import Auth
     from endpoint.cache import (
@@ -33,6 +40,9 @@ __all__ = (
 class BaseClient:
     """Shared configuration and lifetime for both client modes.
 
+    `HEADERS`, `QUERY_PARAMS`, `CODECS` and `ERRORS` add to what a parent
+    class declares, and replace only the entries they name.
+
     Attributes
     ----------
     HOST : `ClassVar[str | None]`
@@ -47,6 +57,10 @@ class BaseClient:
         client. An API answering an authentication failure with 403
         rather than 401 is corrected once here, instead of on every
         namespace.
+    ERROR_BASE : `ClassVar[type[HTTPStatusError] | None]`
+        The API's own error. Every status failure is an instance of it
+        and of the class its status has, so a caller may catch either.
+        A class in `ERRORS` that already extends it is raised as is.
     CODECS : `ClassVar[Mapping[str, Codec]]`
         Codecs added to the framework's own, keyed by media type.
     MAX_REDIRECTS : `ClassVar[int]`
@@ -63,6 +77,7 @@ class BaseClient:
     HEADERS:      ClassVar[Mapping[str, str]]             = {}
     ADAPTER:      ClassVar[type[ResponseAdapter] | None]   = None
     ERRORS:       ClassVar[Mapping[int, ErrorRule]]        = {}
+    ERROR_BASE:   ClassVar[type[HTTPStatusError] | None]   = None
     CODECS:       ClassVar[Mapping[str, Codec]]            = {}
 
     MAX_REDIRECTS:      ClassVar[int]        = 0
@@ -94,7 +109,11 @@ class BaseClient:
         chosen = transport if transport is not None else (
             self.default_transport()
         )
-        defaults = {**type(self).QUERY_PARAMS, **(params or {})}
+        kind     = type(self)
+        defaults = {**merge_declared(kind, "QUERY_PARAMS"), **(params or {})}
+        declared: dict[str, str] = {}
+        for each in inherited_maps(kind, "HEADERS"):
+            declared = merge_headers(declared, each)
 
         self.host      = resolved.rstrip("/")
         self.closed    = False
@@ -106,18 +125,20 @@ class BaseClient:
             base_url           = self.host,
             adapter            = adapter or self.default_adapter(),
             auth               = auth,
-            headers            = {**type(self).HEADERS, **(headers or {})},
+            headers            = merge_headers(declared, headers or {}),
             query_params       = tuple(defaults.items()),
             timeout            = timeout,
             cache              = self.check_cache(cache),
             on_response        = on_response,
             on_request         = on_request,
             errors             = self.error_map(),
+            error_base         = type(self).ERROR_BASE,
             retry              = retry,
             deadline           = deadline,
-            codecs             = {**DEFAULT_CODECS, **type(self).CODECS},
+            codecs             = {**DEFAULT_CODECS, **merge_declared(kind, "CODECS")},
             max_redirects      = type(self).MAX_REDIRECTS,
             idempotency_header = type(self).IDEMPOTENCY_HEADER,
+            error_message      = self.error_message,
         )
 
     # ── Subclass Hooks ───────────────────────────────────────────────────────
@@ -141,12 +162,26 @@ class BaseClient:
         A subclass's `ERRORS` wins over the class it inherited from, so
         one client may extend another's map rather than replacing it.
         """
-        merged: dict[int, ErrorRule] = {}
-        for klass in reversed(type(self).__mro__):
-            declared = klass.__dict__.get("ERRORS")
-            if declared:
-                merged.update(declared)
-        return merged
+        return merge_declared(type(self), "ERRORS")
+
+    @staticmethod
+    def error_message(body: Any) -> str | None:
+        """Return the API's explanation from one decoded error body.
+
+        Override to say where this API puts it. The text is added to the
+        exception's own and kept as its `detail`. Raising, or returning
+        anything but text, counts as finding none.
+
+        Examples
+        --------
+        .. code-block:: python
+
+            @staticmethod
+            def error_message(body: Any) -> str | None:
+                message: str = body["error"]["message"]
+                return message
+        """
+        return None
 
     def default_transport(self) -> Any:
         """Return the transport to use when the caller supplied none.
@@ -197,4 +232,25 @@ class BaseClient:
 
     def __repr__(self) -> str:
         state = "closed" if self.closed else "open"
-        return f"<{type(self).__name__} {self.host} {state}>"
+        host  = hide_credentials(self.host)
+        return f"<{type(self).__name__} {host} {state}>"
+
+
+# Functions rather than methods, whose names a client's namespaces could hide.
+
+def inherited_maps(
+    kind: type[BaseClient],
+    name: str,
+) -> Iterator[Mapping[Any, Any]]:
+    """Yield the mapping each class of `kind` declares, base first."""
+    for klass in reversed(kind.__mro__):
+        yield vars(klass).get(name) or {}
+
+
+def merge_declared(kind: type[BaseClient], name: str) -> dict[Any, Any]:
+    """Return those mappings as one, a subclass's entries winning."""
+    return {
+        key: value
+        for declared in inherited_maps(kind, name)
+        for key, value in declared.items()
+    }

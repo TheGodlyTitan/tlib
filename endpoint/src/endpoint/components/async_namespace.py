@@ -11,6 +11,6 @@ __all__ = (
 class AsyncNamespace[ModelT](AsyncComponent):
     """An awaited component mounted directly on a client.
 
-    The async twin of `Namespace`. Declare its operations with
-    `@async_operation`; `@resource` mounts work unchanged.
+    The async twin of `Namespace`, declared with the same `@operation` and
+    `@resource`.
     """

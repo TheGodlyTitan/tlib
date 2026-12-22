@@ -5,6 +5,7 @@ which on a repository is close to a hundred.
 """
 from __future__ import annotations
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel
 
@@ -13,6 +14,7 @@ __all__ = (
     "CreateIssue",
     "PullRequest",
     "Repository",
+    "IssueState",
     "Account",
     "Release",
     "Branch",
@@ -20,6 +22,10 @@ __all__ = (
     "Issue",
     "Label",
 )
+
+
+type IssueState = Literal["open", "closed", "all"]
+"""Which issues or pull requests a listing holds."""
 
 
 class Account(BaseModel):
@@ -53,7 +59,13 @@ class Label(BaseModel):
 
 
 class Issue(BaseModel):
-    """One issue. The API lists pull requests here too."""
+    """One issue. The API lists pull requests here too.
+
+    Attributes
+    ----------
+    pull_request : `dict[str, object]` | `None`
+        Links to the pull request this is. `None` for a plain issue.
+    """
 
     id:         int
     number:     int
@@ -65,6 +77,13 @@ class Issue(BaseModel):
     created_at: datetime
     closed_at:  datetime | None = None
     body:       str | None      = None
+
+    pull_request: dict[str, object] | None = None
+
+    @property
+    def is_pull_request(self) -> bool:
+        """Return whether this is a pull request and not an issue."""
+        return self.pull_request is not None
 
 
 class CreateIssue(BaseModel):

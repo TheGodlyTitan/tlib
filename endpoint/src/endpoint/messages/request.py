@@ -10,6 +10,7 @@ from dataclasses import dataclass, replace, field
 
 from .method import IDEMPOTENT_METHODS
 from .headers import merge_headers
+from .origins import hide_credentials
 
 if TYPE_CHECKING:
     from collections.abc import Sequence, Mapping
@@ -48,21 +49,18 @@ class Request:
 
     Notes
     -----
-    Headers, parameters and body are left out of the `repr`, since each
-    may hold a credential.
+    Headers, parameters, body and the URL's own query and password are
+    left out of the `repr`, since each may hold a credential.
     """
 
     method:  str
     url:     str
-    params:  tuple[tuple[str, str], ...] = field(default=(), repr=False)
-    headers: Mapping[str, str]           = field(
-        default_factory = dict,
-        repr            = False,
-    )
-    content: bytes | None                = field(default=None, repr=False)
-    files:   Mapping[str, Any] | None    = field(default=None, repr=False)
+    params:  tuple[tuple[str, str], ...] = ()
+    headers: Mapping[str, str]           = field(default_factory=dict)
+    content: bytes | None                = None
+    files:   Mapping[str, Any] | None    = None
     timeout: float | None                = None
-    idempotency_key: str | None          = field(default=None, repr=False)
+    idempotency_key: str | None          = None
 
     @property
     def is_idempotent(self) -> bool:
@@ -100,6 +98,7 @@ class Request:
         return replace(self, params=(*self.params, *extra))
 
     def __str__(self) -> str:
-        # A followed or signed URL may carry a credential in its query.
-        address = self.url.partition("?")[0]
-        return f"{self.method} {address}"
+        return f"{self.method} {hide_credentials(self.url)}"
+
+    def __repr__(self) -> str:
+        return f"<Request {self}>"

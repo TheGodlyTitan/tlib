@@ -1,8 +1,8 @@
 """Writes the blocking twin of a module of awaited declarations.
 
-One declaration cannot type as `T` in one mode and as a coroutine of `T`
-in the other, so an SDK serving both needs two trees. This writes the
-second from the first::
+A method that calls other operations cannot both block and await, so an
+SDK serving both modes needs two trees. This writes the second from the
+first::
 
     python -m endpoint.twin aio.py client.py
     python -m endpoint.twin --check aio.py client.py
@@ -33,7 +33,6 @@ BANNER = "# Generated from {source} by endpoint.twin. Edit that file instead.\n"
 """The first line of every generated module."""
 
 REWRITES: tuple[tuple[str, str], ...] = (
-    (r"\basync_operation\b",          "operation"),
     (r"\b(\w+)_async\b",              r"\1"),
     (r"\bAsync(?=[A-Z])",             ""),
     (r"\basync (?=def |with |for )",  ""),

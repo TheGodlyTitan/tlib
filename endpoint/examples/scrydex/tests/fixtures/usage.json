@@ -1,0 +1,21 @@
+{
+  "total_credits_consumed": 8,
+  "overage_credits_consumed": 0,
+  "credits_remaining": 4992,
+  "period_start": "2026-11-07T23:01:58.000Z",
+  "period_end": "2026-12-07T23:01:58.000Z",
+  "daily_usage": [
+    {
+      "date": "2026-11-07",
+      "credits_consumed": 2
+    },
+    {
+      "date": "2026-11-10",
+      "credits_consumed": 0
+    },
+    {
+      "date": "2026-11-11",
+      "credits_consumed": 6
+    }
+  ]
+}

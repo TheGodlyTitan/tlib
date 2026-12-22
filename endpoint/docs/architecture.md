@@ -48,7 +48,7 @@ The first one that applies wins:
 
 | Setting | Order |
 |---|---|
-| Header | `RequestOptions`, argument, client `headers=`, client `HEADERS` |
+| Header | `RequestOptions`, argument, operation `headers=`, operation `media_type=`, client `headers=`, client `HEADERS` |
 | Query parameter | argument, client `params=`, client `QUERY_PARAMS` |
 | Timeout, deadline | `RequestOptions`, client |
 | Credentials on or off | operation `auth=`, nearest component `AUTH`, on |
@@ -67,10 +67,11 @@ in its own layer:
 |---|---|
 | 1 | `errors` |
 | 2 | `messages`: requests, responses, streams, and values as text |
-| 3 | `params`, `adapters`, `auth`, `cache`, `codecs`, `transports`, `retry`, `ratelimit`, `pagination`, `testing` |
+| 3 | `params`, `adapters`, `auth`, `cache`, `codecs`, `transports`, `retry`, `ratelimit`, `pagination` |
 | 4 | `engine`, `binding` |
 | 5 | `clients`, `components` |
 | 6 | `mounts`, `operations` |
+| 7 | `testing`, which reads a client's declarations |
 
 One annotation crosses the order: `errors` names `Response`, because an
 `HTTPStatusError` carries one. `tests/test_layers.py` enforces the table
@@ -86,8 +87,7 @@ Model libraries are imported only inside the adapter that needs them, and
 
 | Limitation | Consequence |
 |---|---|
-| Declarations are written per mode | `python -m endpoint.twin` generates the second tree |
-| A date-form `Retry-After` is not read | The policy's own backoff applies |
+| Components are written per mode | `python -m endpoint.twin` generates the second tree |
 | XML cannot be encoded | Pass the body as bytes |
 | `CSVCodec` returns text | Convert columns in the SDK |
 | Caching is revalidation only | Every call still sends a request; use `hishel` for RFC 9111 |

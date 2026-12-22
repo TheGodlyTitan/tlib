@@ -8,26 +8,25 @@ models to inherit from it.
 Everything a caller needs is importable from this module. Picking an
 execution mode decides which half to import:
 
-| Blocking      | Awaited            |
-|---------------|--------------------|
-| `Client`      | `AsyncClient`      |
-| `Namespace`   | `AsyncNamespace`   |
-| `Resource`    | `AsyncResource`    |
-| `@operation`  | `@async_operation` |
+| Blocking    | Awaited          |
+|-------------|------------------|
+| `Client`    | `AsyncClient`    |
+| `Namespace` | `AsyncNamespace` |
+| `Resource`  | `AsyncResource`  |
 
-`@namespace` and `@resource` serve both.
+`@operation`, `@namespace` and `@resource` serve both.
 
 Examples
 --------
 .. code-block:: python
 
-    from endpoint import AsyncClient, AsyncNamespace, async_operation
-    from endpoint import namespace, OpMethod
+    from endpoint import AsyncClient, AsyncNamespace
+    from endpoint import namespace, operation
 
     class Servers(AsyncNamespace[dict]):
         PATH = "/servers"
 
-        @async_operation(OpMethod.GET, "/{server_id}")
+        @operation.get("/{server_id}")
         def retrieve(self, server_id: str) -> dict: ...
 
     class Minecraft(AsyncClient):
@@ -124,6 +123,7 @@ from .retry import (
 )
 from .ratelimit import (
     RateLimitTracker,
+    RateLimitReset,
     integer_header,
     RateLimit,
 )
@@ -131,12 +131,14 @@ from .pagination import (
     paginate_async,
     paginate,
 )
+from .binding import type_argument
 from .engine import (
     ResponseObserver,
     RequestObserver,
     Runtime,
 )
 from .clients import (
+    ClientOptions,
     AsyncClient,
     Client,
 )
@@ -152,16 +154,18 @@ from .mounts import (
     Mount,
 )
 from .operations import (
-    AsyncDeclarator,
-    async_operation,
-    AsyncOperation,
+    AsyncPagedCall,
+    Declarator,
     Operation,
     operation,
+    PagedCall,
+    Format,
 )
 
 
 __all__ = (
     # Clients
+    "ClientOptions",
     "AsyncClient",
     "Client",
 
@@ -172,14 +176,15 @@ __all__ = (
     "Resource",
 
     # Declaration
-    "async_operation",
     "namespace",
     "operation",
     "resource",
-    "AsyncDeclarator",
-    "AsyncOperation",
+    "AsyncPagedCall",
+    "Declarator",
     "OpMethod",
     "Operation",
+    "PagedCall",
+    "Format",
     "Mount",
 
     # Parameters
@@ -207,6 +212,7 @@ __all__ = (
     "ResponseObserver",
     "RequestObserver",
     "RateLimitTracker",
+    "RateLimitReset",
     "integer_header",
     "RetryBudget",
     "RetryPolicy",
@@ -230,6 +236,7 @@ __all__ = (
     "ModelConverter",
     "StdlibAdapter",
     "DictAdapter",
+    "type_argument",
 
     # Codecs
     "FORM_MEDIA",

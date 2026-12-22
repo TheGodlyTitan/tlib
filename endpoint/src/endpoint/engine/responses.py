@@ -1,10 +1,7 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING, get_origin, get_args
 
-from endpoint.errors import (
-    ConfigurationError,
-    response_error,
-)
+from endpoint.errors import ConfigurationError
 from endpoint.messages import (
     AsyncStream,
     Response,
@@ -15,6 +12,7 @@ from endpoint.adapters import ModelConverter
 from endpoint.codecs import find_codec
 
 from .call import accepts_any_2xx
+from .failures import status_failure
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -55,7 +53,7 @@ def decode_result(
     if not isinstance(reply, Response):
         return reply
     if not accepts_any_2xx(reply.status_code):
-        raise response_error(reply, errors)
+        raise status_failure(runtime, reply, errors)
     return decode_body(runtime, reply, model)
 
 

@@ -12,12 +12,14 @@ enforces that while the class is being defined. The test an SDK applies:
 **can this be reached directly from the client, without going through
 another component?** Yes gives a namespace, no gives a resource.
 
-The generic parameter is the component's default response model, used by
-any operation that declares none of its own:
+The generic parameter tells a reader what the component is about and has
+no effect at run time. `MODEL` sets the default response model, used by any
+operation that declares none of its own:
 
 ```python
 class Servers(Namespace[Server]):
-    PATH = "/servers"
+    PATH  = "/servers"
+    MODEL = Server
 ```
 
 Mounting is what makes the same declaration reusable. Binding is what

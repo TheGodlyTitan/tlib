@@ -4,7 +4,6 @@ from __future__ import annotations
 from typing import Annotated, Any
 
 from endpoint import (
-    operation,
     RequestOptions,
     StdlibAdapter,
     Client,
@@ -18,6 +17,7 @@ from endpoint import (
     Body,
     Namespace,
     namespace,
+    operation,
 )
 
 from .models import Authenticated, Echo
@@ -34,7 +34,7 @@ __all__ = (
 class Inspection(Namespace[Echo]):
     """Requests echoed back."""
 
-    @operation(OpMethod.GET, "/get")
+    @operation.get("/get")
     def get(
         self,
         tags:    Annotated[list[str] | None, Query("tag")]       = None,
@@ -42,73 +42,73 @@ class Inspection(Namespace[Echo]):
         x_trace: Annotated[str | None, Header()]                 = None,
     ) -> Echo: ...
 
-    @operation(OpMethod.POST, "/post")
+    @operation.post("/post")
     def post(self, body: dict[str, Any]) -> Echo: ...
 
-    @operation(OpMethod.PUT, "/put")
+    @operation.put("/put")
     def put(self, body: dict[str, Any]) -> Echo: ...
 
-    @operation(OpMethod.PATCH, "/patch")
+    @operation.patch("/patch")
     def patch(self, body: dict[str, Any]) -> Echo: ...
 
-    @operation(OpMethod.DELETE, "/delete")
+    @operation.delete("/delete")
     def delete(self) -> Echo: ...
 
     @operation(OpMethod.HEAD, "/get")
     def head(self) -> Response: ...
 
-    @operation(OpMethod.POST, "/post")
+    @operation.post("/post")
     def form(
         self,
         body: Annotated[dict[str, Any], Body(media_type=FORM_MEDIA)],
     ) -> Echo: ...
 
-    @operation(OpMethod.POST, "/post")
+    @operation.post("/post")
     def upload(
         self,
         body: Annotated[dict[str, Any], Body(media_type="multipart/form-data")],
     ) -> Echo: ...
 
 
-class Bodies(Namespace[Response]):
+class Bodies(Namespace[Any]):
     """Responses in every shape a body takes."""
 
-    @operation(OpMethod.GET, "/bytes/{size}")
+    @operation.get("/bytes/{size}")
     def binary(self, size: int) -> bytes: ...
 
-    @operation(OpMethod.GET, "/bytes/{size}")
+    @operation.get("/bytes/{size}")
     def stream(self, size: int) -> Stream: ...
 
-    @operation(OpMethod.GET, "/gzip")
+    @operation.get("/gzip")
     def gzip(self) -> Result[dict[str, Any]]: ...
 
-    @operation(OpMethod.GET, "/xml")
+    @operation.get("/xml")
     def xml(self) -> dict[str, Any]: ...
 
-    @operation(OpMethod.GET, "/robots.txt")
+    @operation.get("/robots.txt")
     def text(self) -> str: ...
 
 
-class Behaviour(Namespace[Response]):
+class Behaviour(Namespace[Any]):
     """Statuses, redirects, delays and challenges."""
 
-    @operation(OpMethod.GET, "/status/{code}")
+    @operation.get("/status/{code}")
     def status(self, code: int) -> Response: ...
 
-    @operation(OpMethod.GET, "/redirect/{times}")
+    @operation.get("/redirect/{times}")
     def redirect(self, times: int) -> Echo: ...
 
-    @operation(OpMethod.GET, "/delay/{seconds}")
+    @operation.get("/delay/{seconds}")
     def delay(
         self,
         seconds: float,
         options: RequestOptions | None = None,
     ) -> Echo: ...
 
-    @operation(OpMethod.GET, "/basic-auth/{user}/{password}")
+    @operation.get("/basic-auth/{user}/{password}")
     def basic_auth(self, user: str, password: str) -> Authenticated: ...
 
-    @operation(OpMethod.GET, "/bearer")
+    @operation.get("/bearer")
     def bearer(self) -> Authenticated: ...
 
 

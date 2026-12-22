@@ -3,9 +3,14 @@ from typing import TYPE_CHECKING
 from dataclasses import dataclass
 from random import uniform
 
-from endpoint.errors import ConfigurationError
+from endpoint.errors import (
+    ConfigurationError,
+    RateLimitError,
+)
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+    from endpoint.errors import HTTPStatusError
     from endpoint.messages import Response
     from .budget import RetryBudget
 
@@ -36,6 +41,11 @@ class RetryPolicy:
         call instead of being shortened.
     budget : `RetryBudget` | `None`
         Shared limit on retries. `None` limits each call alone.
+    reset_after : `Callable[[Response], float | None]` | `None`
+        Returns the seconds until a spent allowance resets, or `None`
+        where a response does not say, such as `RateLimitReset`. Asked
+        only where there is no ``Retry-After``, and limited by
+        `max_delay` in the same way. `None` never asks.
     """
 
     max_attempts: int                = 3
@@ -43,6 +53,7 @@ class RetryPolicy:
     max_delay:    float              = 30.0
     statuses:     frozenset[int]     = RETRY_STATUSES
     budget:       RetryBudget | None = None
+    reset_after:  Callable[[Response], float | None] | None = None
 
     def __post_init__(self) -> None:
         if self.max_attempts < 1:
@@ -55,6 +66,23 @@ class RetryPolicy:
         whether to retry.
         """
         return response.status_code in self.statuses
+
+    def should_retry_error(
+        self,
+        response: Response,
+        error:    type[HTTPStatusError],
+    ) -> bool:
+        """Return whether a response raising `error` is worth repeating.
+
+        `should_retry` is asked first. A status it declines is repeated
+        where ``ERRORS`` reads it as a `RateLimitError`, unless the
+        policy leaves 429 out of `statuses`.
+        """
+        if self.should_retry(response):
+            return True
+        if response.status_code == 429 or 429 not in self.statuses:
+            return False
+        return issubclass(error, RateLimitError)
 
     def next_delay(
         self,
@@ -73,7 +101,11 @@ class RetryPolicy:
         if attempt >= self.max_attempts:
             return None
 
-        requested = response.retry_after if response is not None else None
+        requested = None
+        if response is not None:
+            requested = response.retry_after
+            if requested is None and self.reset_after is not None:
+                requested = self.reset_after(response)
         if requested is not None:
             return requested if requested <= self.max_delay else None
 

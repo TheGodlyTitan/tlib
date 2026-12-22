@@ -183,13 +183,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Congress and one Stripe test need newer model libraries than the
+          # Congress and the Stripe tests that read a listing need newer model libraries than the
           # framework does.
           - python-version: "3.12"
             pins: "httpx2==2.0.0 pydantic==2.4.2 msgspec==0.18.4"
             skip: >-
-              --ignore=tests/test_congress.py
-              --deselect=tests/test_stripe.py::test_pages_continue_from_the_last_customer
+              --ignore=examples/congress/tests
+              --deselect=examples/stripe/tests/test_stripe.py::test_pages_continue_from_the_last_customer
+              --deselect=examples/stripe/tests/test_stripe.py::test_every_customer_can_be_walked
+              --deselect=examples/stripe/tests/test_stripe.py::test_no_operation_is_left_uncalled
+              --deselect=examples/stripe/tests/test_stripe.py::test_every_operation_resolves[customers.list]
           - python-version: "3.14"
             pins: "httpx2==2.0.0 pydantic msgspec"
             skip: ""

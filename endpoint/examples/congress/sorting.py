@@ -3,9 +3,9 @@
 The API spells a sort as a field and a direction separated by a space:
 ``updateDate asc``. A space is legal in a query value and HTTPX encodes
 it, so nothing special is needed to send one -- but a caller should not
-have to remember the spelling, and only two fields are sortable.
-
-Only ``updateDate`` is documented as sortable across collections.
+have to remember the spelling. The API's documentation names two fields:
+``updateDate`` on every sortable collection, and ``introducedDate`` on
+bills.
 """
 from __future__ import annotations
 from enum import StrEnum

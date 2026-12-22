@@ -18,7 +18,6 @@ from endpoint import (
     EndpointTimeoutError,
     InternalServerError,
     ConfigurationError,
-    async_operation,
     HTTPStatusError,
     AsyncNamespace,
     DefinitionError,
@@ -41,6 +40,7 @@ from endpoint import (
     Request,
     Client,
     Result,
+    Header,
     Stream,
     Body,
 )
@@ -90,22 +90,52 @@ class Items(Namespace[dict]):
     @operation(OpMethod.GET, "/zip", media_type="application/zip")
     def archive(self) -> bytes: ...
 
+    @operation(OpMethod.GET, "/zip", media_type="application/zip")
+    def export(self) -> Stream: ...
+
+    @operation(
+        OpMethod.GET,
+        "/beta",
+        media_type = "application/json",
+        headers    = {"accept": "application/vnd.x+json", "Prefer": "wait"},
+    )
+    def beta(
+        self,
+        prefer:  Annotated[str | None, Header()] = None,
+        options: RequestOptions | None           = None,
+    ) -> dict[str, Any]: ...
+
 
 class AsyncItems(AsyncNamespace[dict]):
     PATH = "/items"
 
-    @async_operation(OpMethod.GET, "/{item_id}")
+    @operation(OpMethod.GET, "/{item_id}")
     def get(
         self,
         item_id: int,
         options: RequestOptions | None = None,
     ) -> dict[str, Any]: ...
 
-    @async_operation(OpMethod.POST, "/")
+    @operation(OpMethod.POST, "/")
     def add(self, body: dict[str, Any]) -> dict[str, Any]: ...
 
-    @async_operation(OpMethod.GET, "/raw")
+    @operation(OpMethod.GET, "/raw")
     def raw(self) -> AsyncStream: ...
+
+    @operation(OpMethod.GET, "/zip", media_type="application/zip")
+    def export(self) -> AsyncStream: ...
+
+    @operation(
+        OpMethod.GET,
+        "/beta",
+        media_type = "application/json",
+        headers    = {"accept": "application/vnd.x+json", "Prefer": "wait"},
+    )
+    def beta(
+        self,
+        prefer:  Annotated[str | None, Header()] = None,
+        options: RequestOptions | None           = None,
+    ) -> dict[str, Any]: ...
 
 
 class Api(Client):
@@ -304,7 +334,9 @@ def test_a_spent_budget_stops_retries_across_calls():
     assert budget.tokens == 1
 
 
-@pytest.mark.parametrize("value", ["nan", "inf", "-1", "soon", ""])
+@pytest.mark.parametrize("value", [
+    "nan", "inf", "-1", "soon", "", "Wed, 99 Oct 2026 07:28:00 GMT",
+])
 def test_an_unusable_retry_after_reads_as_absent(value):
     assert Response(429, {"retry-after": value}).retry_after is None
 
@@ -708,6 +740,177 @@ def test_a_declared_media_type_is_asked_for_and_enforced():
     transport.add(Route.json("GET", "/items/zip", {"oops": True}))
     with pytest.raises(ResponseDecodingError, match="application/json"):
         api.items.archive()
+
+
+def labelled(media):
+    headers = {} if media is None else {"content-type": media}
+    return Route("GET", "/items/zip", content=b"PK", headers=headers)
+
+
+def test_a_mislabelled_stream_is_closed_and_refused():
+    blocking = MockTransport([labelled("text/html")])
+    with pytest.raises(ResponseDecodingError, match="text/html"):
+        Api(transport=blocking).items.export()
+    assert blocking.streams[0].closed
+
+    awaited = AsyncMockTransport([labelled("text/html")])
+    with pytest.raises(ResponseDecodingError, match="text/html"):
+        asyncio.run(AsyncApi(transport=awaited).items.export())
+    assert awaited.streams[0].closed
+
+
+@pytest.mark.parametrize("media", [
+    "application/zip; v=1", "application/octet-stream", None,
+])
+def test_a_stream_of_the_declared_type_is_returned_open(call, media):
+    stream, transport = call(
+        Api, [], lambda client: client.items.export(), [labelled(media)],
+    )
+    assert not stream.closed and not transport.streams[0].closed
+
+
+@pytest.mark.parametrize("arguments, prefer", [
+    ({},                                                         "wait"),
+    ({"prefer": "argument"},                                     "argument"),
+    ({"options": RequestOptions(headers={"PREFER": "options"})}, "options"),
+])
+def test_an_operation_sends_its_own_headers(call, arguments, prefer):
+    _, transport = call(
+        Api,
+        [],
+        lambda client: client.items.beta(**arguments),
+        [Route.json("GET", "/items/beta", {})],
+        headers = {"Prefer": "client", "Accept": "text/plain"},
+    )
+    sent = {k.lower(): v for k, v in transport.last.headers.items()}
+    assert sent["prefer"] == prefer
+    assert sent["accept"] == "application/vnd.x+json"
+    assert len(sent) == len(transport.last.headers)
+
+
+# ── Error Messages ───────────────────────────────────────────────────────────
+
+class Explained(Api):
+    @staticmethod
+    def error_message(body):
+        return body["error"]["message"]
+
+
+class AsyncExplained(AsyncApi):
+    error_message = staticmethod(Explained.error_message)
+
+
+TWINS[Explained] = AsyncExplained
+
+WHY       = b'{"error": {"message": "why"}}'
+WHY_XML   = b"<r><error><message>why</message></error></r>"
+NOT_FOUND = f"GET {HOST}/items/1 returned 404"
+
+
+def rejection(content, media="application/json"):
+    return Route("GET", "/items/1", 404, content, {"content-type": media})
+
+
+@pytest.mark.parametrize("operate", [
+    get_one, lambda client: client.request("GET", "/items/1", dict),
+])
+@pytest.mark.parametrize("content, media", [
+    (WHY,     "application/json"),
+    (WHY,     "text/xml"),
+    (WHY,     "text/csv"),
+    (WHY_XML, "text/xml"),
+])
+def test_an_error_carries_the_apis_own_message(call, operate, content, media):
+    with pytest.raises(NotFoundError) as caught:
+        call(Explained, [rejection(content, media)], operate)
+    assert caught.value.body   == {"error": {"message": "why"}}
+    assert caught.value.detail == "why"
+    assert str(caught.value)   == f"{NOT_FOUND}: why"
+
+
+@pytest.mark.parametrize("content, media", [
+    (b"",                              "application/json"),
+    (b"<broken",                       "text/xml"),
+    (b"plain",                         "text/plain"),
+    (b"[]",                            "application/json"),
+    (b'{"error": {"message": 3}}',     "application/json"),
+    (b'{"error": {"message": ""}}',    "application/json"),
+    (b'{"error": {"message": null}}',  "application/json"),
+])
+def test_an_unreadable_message_never_hides_the_failure(content, media):
+    transport = MockTransport([rejection(content, media)])
+    with pytest.raises(NotFoundError) as caught:
+        get_one(Explained(transport=transport))
+    assert caught.value.detail is None
+    assert str(caught.value) == NOT_FOUND
+
+
+def test_an_error_rule_reads_a_body_the_client_can_decode(call):
+    """The retry policy asks the rule too, and must get the same answer."""
+    def classify(response):
+        body = response.error_body
+        busy = body is not None and body["error"]["message"] == "why"
+        return RateLimitError if busy else None
+
+    class Ruled(Explained):
+        ERRORS = {404: classify}
+
+    class AsyncRuled(AsyncExplained):
+        ERRORS = {404: classify}
+
+    TWINS[Ruled] = AsyncRuled
+    for content, media in ((WHY, "application/json"), (WHY_XML, "text/xml")):
+        with pytest.raises(RateLimitError) as caught:
+            call(Ruled, [rejection(content, media)], get_one)
+        assert caught.value.body == caught.value.response.error_body
+
+        transport = MockTransport([Route.json("GET", "/items/1", {"id": 1})])
+        transport.script(rejection(content, media))
+        policy = RetryPolicy(base_delay=0.0)
+        get_one(Ruled(transport=transport, retry=policy))
+        assert len(transport.calls) == 2
+
+    with pytest.raises(NotFoundError):
+        call(Ruled, [rejection(b"<broken", "text/xml")], get_one)
+
+
+def test_a_client_does_not_show_its_hosts_password():
+    api = Api(host="https://user:pw@h.test", transport=MockTransport([]))
+    assert "h.test" in repr(api) and "pw" not in repr(api)
+
+
+def test_a_broken_hook_is_logged_by_type_alone(caplog):
+    class Broken(Api):
+        @staticmethod
+        def error_message(body):
+            raise ValueError(body["error"]["message"])
+
+    caplog.set_level("DEBUG", logger="endpoint")
+    transport = MockTransport([rejection(WHY)])
+    with pytest.raises(NotFoundError) as caught:
+        get_one(Broken(transport=transport))
+    assert str(caught.value) == NOT_FOUND
+    assert "ValueError" in caplog.text and "why" not in caplog.text
+
+
+def test_an_exception_may_define_its_own_detail_and_constructor():
+    class Own(NotFoundError):
+        def __init__(self, message, response):
+            super().__init__(message, response)
+            self.seen = True
+
+        @property
+        def detail(self):
+            return f"own: {self}"
+
+    class Mapped(Explained):
+        ERRORS = {404: Own}
+
+    transport = MockTransport([rejection(WHY)])
+    with pytest.raises(Own) as caught:
+        get_one(Mapped(transport=transport))
+    assert caught.value.seen
+    assert caught.value.detail == f"own: {NOT_FOUND}: why"
 
 
 # ── Imperative Requests ──────────────────────────────────────────────────────
