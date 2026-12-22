@@ -1,0 +1,190 @@
+"""Asserts the types a caller sees, over a made-up client.
+
+Not a test module: mypy and pyright read it and nothing runs it.
+"""
+from __future__ import annotations
+from collections.abc import AsyncIterator, Iterator
+from dataclasses import dataclass
+from operator import attrgetter
+from typing import Annotated, Unpack, assert_type
+
+from endpoint import (
+    AsyncClient,
+    AsyncNamespace,
+    AsyncResource,
+    AsyncStream,
+    BearerAuth,
+    Client,
+    ClientOptions,
+    Format,
+    HTTPXTransport,
+    MemoryCache,
+    Namespace,
+    namespace,
+    operation,
+    paginate,
+    Query,
+    Resource,
+    resource,
+    Response,
+    Result,
+    RetryPolicy,
+    Stream,
+)
+from endpoint.testing import MockTransport
+
+
+@dataclass
+class Book:
+    id: int
+
+
+@dataclass
+class Shelf:
+    books: list[Book]
+
+    @property
+    def items(self) -> list[Book]:
+        return self.books
+
+
+@dataclass
+class Envelope[T]:
+    data: T
+
+
+FEED = Format("application/atom+xml", bytes)
+
+
+class Notes(Resource[Book]):
+    PATH = "/{book_id}/notes"
+
+    @operation.get("/{note_id}")
+    def get(self, book_id: int, note_id: int) -> str: ...
+
+
+class Books(Namespace[Book]):
+    @operation.get("/", next_page=lambda page, sent: None)
+    def list(self, limit: Annotated[int, Query()] = 20) -> Shelf: ...
+
+    @operation.get("/{book_id}", formats=(FEED,))
+    def get(self, book_id: int) -> Book: ...
+
+    @operation("HEAD", "/{book_id}")
+    def head(self, book_id: int) -> Response: ...
+
+    @operation.post("/", status=201)
+    def add(self, body: Book) -> Result[Book]: ...
+
+    @operation.put("/{book_id}")
+    def replace(self, book_id: int, body: Book) -> Book: ...
+
+    @operation.patch("/{book_id}")
+    def edit(self, book_id: int, body: dict[str, int]) -> Book: ...
+
+    @operation.delete("/{book_id}")
+    def remove(self, book_id: int) -> None: ...
+
+    @operation.get("/{book_id}/text")
+    def text(self, book_id: int) -> Stream: ...
+
+    @operation.get(
+        "/{book_id}/wrapped",
+        response = Envelope[Book],
+        unwrap   = attrgetter("data"),
+    )
+    def unwrapped(self, book_id: int) -> Book: ...
+
+    @resource()
+    def notes(self) -> Notes: ...
+
+
+class AsyncNotes(AsyncResource[Book]):
+    PATH = "/{book_id}/notes"
+
+    @operation.get("/{note_id}")
+    def get(self, book_id: int, note_id: int) -> str: ...
+
+
+class AsyncBooks(AsyncNamespace[Book]):
+    @operation.get("/", next_page=lambda page, sent: None)
+    def list(self, limit: int = 20) -> Shelf: ...
+
+    @operation.get("/{book_id}")
+    def get(self, book_id: int) -> Book: ...
+
+    @operation.get("/{book_id}/text")
+    def text(self, book_id: int) -> AsyncStream: ...
+
+    @resource()
+    def notes(self) -> AsyncNotes: ...
+
+
+class Library(Client):
+    HOST = "https://library.test"
+
+    def __init__(self, token: str, **options: Unpack[ClientOptions]) -> None:
+        super().__init__(auth=BearerAuth(token), **options)
+
+    @namespace()
+    def books(self) -> Books: ...
+
+
+class AsyncLibrary(AsyncClient):
+    HOST = "https://library.test"
+
+    @namespace()
+    def books(self) -> AsyncBooks: ...
+
+
+def blocking(library: Library) -> None:
+    assert_type(library.books, Books)
+    assert_type(library.books.get(1), Book)
+    assert_type(library.books.get.using(FEED)(1), bytes)
+    assert_type(library.books.list(limit=5), Shelf)
+    assert_type(library.books.head(1), Response)
+    assert_type(library.books.add(Book(1)), Result[Book])
+    assert_type(library.books.add(Book(1)).value, Book)
+    assert_type(library.books.replace(1, Book(1)), Book)
+    assert_type(library.books.edit(1, {}), Book)
+    assert_type(library.books.text(1), Stream)
+    assert_type(library.books.unwrapped(1), Book)
+    assert_type(library.books.notes.bind(book_id=1), Notes)
+    assert_type(library.books.notes.get(1, 2), str)
+    assert_type(library.books.list.pages(limit=5), Iterator[Shelf])
+    assert_type(library.books.list.items(limit=5), Iterator[Book])
+    assert_type(library.request("GET", "/", Book), Book)
+    assert_type(library.follow("https://library.test", Shelf), Shelf)
+    with library as same, library.books.text(1) as stream:
+        assert_type(same, Library)
+        for chunk in stream:
+            assert_type(chunk, bytes)
+    walked = paginate(
+        first = library.books.list(),
+        token = lambda page: page.books[-1].id if page.books else None,
+        fetch = lambda last: library.books.list(last),
+    )
+    assert_type(walked, Iterator[Shelf])
+
+
+async def awaited(library: AsyncLibrary) -> None:
+    assert_type(library.books, AsyncBooks)
+    assert_type(await library.books.get(1), Book)
+    assert_type(await library.books.notes.get(1, 2), str)
+    assert_type(await library.books.text(1), AsyncStream)
+    assert_type(library.books.list.pages(), AsyncIterator[Shelf])
+    assert_type(library.books.list.items(), AsyncIterator[Book])
+    assert_type(await library.request("GET", "/", Book), Book)
+    assert_type(await library.follow("https://library.test", Shelf), Shelf)
+    async with library as same:
+        assert_type(same, AsyncLibrary)
+
+
+Library(
+    "token",
+    transport = HTTPXTransport(),
+    cache     = MemoryCache(),
+    retry     = RetryPolicy(max_attempts=2),
+    timeout   = 1.0,
+)
+Library("token", transport=MockTransport())

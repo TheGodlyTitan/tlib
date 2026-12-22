@@ -1,0 +1,50 @@
+{
+  "@id": "https://api.weather.gov/points/32.52,-93.75",
+  "@type": "wx:Point",
+  "geometry": "POINT(-93.75 32.52)",
+  "cwa": "SHV",
+  "type": "land",
+  "forecastOffice": "https://api.weather.gov/offices/SHV",
+  "gridId": "SHV",
+  "gridX": 74,
+  "gridY": 68,
+  "forecast": "https://api.weather.gov/gridpoints/SHV/74,68/forecast",
+  "forecastHourly": "https://api.weather.gov/gridpoints/SHV/74,68/forecast/hourly",
+  "forecastGridData": "https://api.weather.gov/gridpoints/SHV/74,68",
+  "observationStations": "https://api.weather.gov/gridpoints/SHV/74,68/stations",
+  "relativeLocation": {
+    "city": "Shreveport",
+    "state": "LA",
+    "geometry": "POINT(-93.792193 32.466879)",
+    "distance": {
+      "unitCode": "wmoUnit:m",
+      "value": 0
+    },
+    "bearing": {
+      "unitCode": "wmoUnit:degree_(angle)",
+      "value": 0
+    }
+  },
+  "forecastZone": "https://api.weather.gov/zones/forecast/LAZ001",
+  "county": "https://api.weather.gov/zones/county/LAC017",
+  "fireWeatherZone": "https://api.weather.gov/zones/fire/LAZ001",
+  "timeZone": "America/Chicago",
+  "radarStation": "KSHV",
+  "astronomicalData": {
+    "sunrise": "2026-12-21T07:12:47-06:00",
+    "sunset": "2026-12-21T17:13:36-06:00",
+    "transit": "2026-12-21T12:13:11-06:00",
+    "civilTwilightBegin": "2026-12-21T06:45:40-06:00",
+    "civilTwilightEnd": "2026-12-21T17:40:42-06:00",
+    "nauticalTwilightBegin": "2026-12-21T06:14:56-06:00",
+    "nauticalTwilightEnd": "2026-12-21T18:11:26-06:00",
+    "astronomicalTwilightBegin": "2026-12-21T05:44:55-06:00",
+    "astronomicalTwilightEnd": "2026-12-21T18:41:28-06:00"
+  },
+  "nwr": {
+    "transmitter": "WXJ97",
+    "sameCode": "022017",
+    "areaBroadcast": "https://api.weather.gov/radio/WXJ97/broadcast",
+    "pointBroadcast": "https://api.weather.gov/points/32.52,-93.75/radio"
+  }
+}

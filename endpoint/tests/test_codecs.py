@@ -1,0 +1,59 @@
+"""Covers each built-in codec at its edges."""
+from __future__ import annotations
+
+import pytest
+
+from endpoint import (
+    ResponseDecodingError,
+    RequestEncodingError,
+    FormCodec,
+    CSVCodec,
+    XMLCodec,
+)
+
+
+def test_a_form_is_read_back_as_text():
+    sent = FormCodec().encode({"a": 1, "b": {"c": [True, None]}, "d": "é &"})
+    assert FormCodec().decode(sent) == {
+        "a": "1", "b[c][0]": "true", "b[c][1]": "", "d": "é &",
+    }
+    assert FormCodec().decode(b"a=1&a=2&b=") == {"a": "2", "b": ""}
+
+
+def test_rows_survive_a_round_trip():
+    rows = [{"id": "1", "note": 'a, "b"\nc'}, {"id": "2", "note": ""}]
+    assert CSVCodec().decode(CSVCodec().encode(rows)) == rows
+    assert CSVCodec().encode([]) == b""
+
+
+@pytest.mark.parametrize("codec", [CSVCodec(), FormCodec()])
+def test_text_is_read_in_the_named_charset(codec):
+    for charset in ("utf-8", "no-such-charset"):
+        with pytest.raises(ResponseDecodingError, match=charset):
+            codec.decode(b"a=\xff", charset)
+    assert "ÿ" in str(codec.decode(b"a=\xff\nb=\xff", "latin-1"))
+
+
+def test_a_byte_order_mark_is_not_part_of_the_first_name():
+    assert CSVCodec().decode(b"\xef\xbb\xbfid\n1\n") == [{"id": "1"}]
+
+
+def test_a_third_element_of_one_name_joins_the_list():
+    xml = b"<r><a>1</a><a>2</a><a>3</a></r>"
+    assert XMLCodec().decode(xml) == {"a": ["1", "2", "3"]}
+
+
+def test_xml_is_not_written():
+    with pytest.raises(RequestEncodingError, match="as bytes"):
+        XMLCodec().encode({"a": 1})
+
+
+def test_an_unknown_xml_charset_is_a_decoding_error():
+    with pytest.raises(ResponseDecodingError):
+        XMLCodec().decode(b"<a/>", "no-such-charset")
+
+
+def test_entities_are_never_expanded():
+    xml = b'<!DOCTYPE a [<!ENTITY x "xx">]><a>&x;</a>'
+    with pytest.raises(ResponseDecodingError, match="document type"):
+        XMLCodec().decode(xml)

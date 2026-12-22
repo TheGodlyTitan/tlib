@@ -1,0 +1,93 @@
+from __future__ import annotations
+from typing import TYPE_CHECKING, cast
+from functools import update_wrapper
+
+from endpoint.errors import ResponseDecodingError
+from endpoint.messages import Stream
+from endpoint.engine import run_sync
+
+from .results import process_response
+from .pages import page_items
+
+if TYPE_CHECKING:
+    from collections.abc import Generator, Iterator
+    from typing import Any
+    from endpoint.engine import (
+        Runtime,
+        Reply,
+        Call,
+    )
+    from endpoint.components import SyncComponent
+    from .paged_call import PagedCall
+    from .base import BaseOperation
+    from .format import Format
+    from .plan import RequestPlan
+
+
+__all__ = (
+    "Caller",
+)
+
+
+class Caller[**P, T]:
+    """Runs one operation from one blocking component."""
+
+    def __init__(
+        self,
+        op:  BaseOperation[Any, P, T],
+        obj: SyncComponent,
+    ) -> None:
+        self.op  = op
+        self.obj = obj
+
+    def bound_call(self) -> PagedCall[P, T]:
+        """Return the bound call, with its walks and formats."""
+
+        def call(*args: P.args, **kwargs: P.kwargs) -> T:
+            decoded = self.send(*self.op.prepare(self.obj, args, kwargs))
+            return cast("T", self.op.open_result(decoded))
+
+        declared = self.op.fn
+        update_wrapper(call, declared)
+        setattr(call, "pages", self.walk)
+        setattr(call, "items", self.walk_items)
+        setattr(call, "using", self.using)
+        return cast("PagedCall[P, T]", call)
+
+    def send(self, plan: RequestPlan, runtime: Runtime, sent: Call) -> Any:
+        """Return one prepared call's body, decoded and not unwrapped."""
+        reply: Reply = run_sync(runtime, sent)
+        try:
+            return process_response(plan, runtime, reply)
+        except ResponseDecodingError:
+            if isinstance(reply, Stream):
+                reply.close()
+            raise
+
+    def using(self, form: Format[Any]) -> PagedCall[P, Any]:
+        """Return the bound call answering in one format."""
+        return Caller(self.op.in_format(form), self.obj).bound_call()
+
+    def walk(self, *args: P.args, **kwargs: P.kwargs) -> Iterator[T]:
+        """Return an iterator over every page, its arguments checked now."""
+        calls = self.op.page_calls(self.obj, args, kwargs)
+        return self.send_pages(calls, next(calls))
+
+    def walk_items(self, *args: P.args, **kwargs: P.kwargs) -> Iterator[Any]:
+        """Return an iterator over the items of every page."""
+        pages = self.walk(*args, **kwargs)
+        return (item for page in pages for item in page_items(page))
+
+    def send_pages(
+        self,
+        calls:    Generator[tuple[RequestPlan, Runtime, Call], Any, None],
+        prepared: tuple[RequestPlan, Runtime, Call],
+    ) -> Iterator[T]:
+        """Yield the page each call returns, until `calls` ends."""
+        while True:
+            page = self.send(*prepared)
+            yield self.op.open_result(page)
+            try:
+                prepared = calls.send(page)
+            except StopIteration:
+                return

@@ -8,26 +8,25 @@ models to inherit from it.
 Everything a caller needs is importable from this module. Picking an
 execution mode decides which half to import:
 
-| Blocking      | Awaited            |
-|---------------|--------------------|
-| `Client`      | `AsyncClient`      |
-| `Namespace`   | `AsyncNamespace`   |
-| `Resource`    | `AsyncResource`    |
-| `@operation`  | `@async_operation` |
+| Blocking    | Awaited          |
+|-------------|------------------|
+| `Client`    | `AsyncClient`    |
+| `Namespace` | `AsyncNamespace` |
+| `Resource`  | `AsyncResource`  |
 
-`@namespace` and `@resource` serve both.
+`@operation`, `@namespace` and `@resource` serve both.
 
 Examples
 --------
 .. code-block:: python
 
-    from endpoint import AsyncClient, AsyncNamespace, async_operation
-    from endpoint import namespace, OpMethod
+    from endpoint import AsyncClient, AsyncNamespace
+    from endpoint import namespace, operation
 
     class Servers(AsyncNamespace[dict]):
         PATH = "/servers"
 
-        @async_operation(OpMethod.GET, "/{server_id}")
+        @operation.get("/{server_id}")
         def retrieve(self, server_id: str) -> dict: ...
 
     class Minecraft(AsyncClient):
@@ -42,61 +41,131 @@ from .errors import (
     UnprocessableEntityError,
     ResponseValidationError,
     RequestValidationError,
-    ResponseDecodingError,
-    RequestEncodingError,
-    EndpointTimeoutError,
     DeadlineExceededError,
+    ResponseDecodingError,
+    EndpointTimeoutError,
+    RequestEncodingError,
     AuthenticationError,
     InternalServerError,
     ConfigurationError,
-    HTTPStatusError,
     NotModifiedError,
-    DefinitionError,
-    PaginationError,
     BadRequestError,
+    DefinitionError,
+    HTTPStatusError,
+    PaginationError,
+    ForbiddenError,
     RateLimitError,
     TransportError,
-    ForbiddenError,
-    ResponseError,
-    EndpointError,
     ConflictError,
+    EndpointError,
     NotFoundError,
+    ResponseError,
     RequestError,
+    ErrorRule,
 )
-from .params  import QueryStyle, Location, Header, Query, Param, Path, Body
-from .request import OpMethod, Request
-from .cache   import MemoryCache, SQLiteCache, AsyncCache, Cache
-from .auth    import ApiKeyAuth, BearerAuth, BasicAuth, NoAuth, Auth
-from .paths   import PathTemplate
-from .runtime import Runtime
-from .client  import AsyncClient, Client
-from .response   import Response
-from .adapters   import (
-    ResponseAdapter,
+from .messages import (
+    RequestOptions,
+    PathTemplate,
+    AsyncStream,
+    QueryStyle,
+    OpMethod,
+    Response,
+    Request,
+    Result,
+    Stream,
+)
+from .params import (
+    Location,
+    Header,
+    Param,
+    Query,
+    Body,
+    Path,
+)
+from .adapters import (
+    AdapterRegistry,
     PydanticAdapter,
+    ResponseAdapter,
+    ModelConverter,
     MsgspecAdapter,
+    StdlibAdapter,
     DictAdapter,
 )
-from .transport  import (
+from .auth import (
+    ApiKeyAuth,
+    BearerAuth,
+    BasicAuth,
+    NoAuth,
+    Auth,
+)
+from .cache import (
+    MemoryCache,
+    SQLiteCache,
+    AsyncCache,
+    Cache,
+)
+from .codecs import (
+    FORM_MEDIA,
+    FormCodec,
+    CSVCodec,
+    XMLCodec,
+    Codec,
+)
+from .transports import (
     AsyncHTTPXTransport,
-    HTTPXTransport,
     AsyncTransport,
+    HTTPXTransport,
     SyncTransport,
 )
-from .components import AsyncNamespace, AsyncResource, Namespace, Resource
-from .operations import (
-    AsyncOperation,
-    async_operation,
+from .retry import (
+    RetryBudget,
+    RetryPolicy,
+)
+from .ratelimit import (
+    RateLimitTracker,
+    RateLimitReset,
+    integer_header,
+    RateLimit,
+)
+from .pagination import (
+    paginate_async,
+    paginate,
+)
+from .binding import type_argument
+from .engine import (
+    ResponseObserver,
+    RequestObserver,
+    Runtime,
+)
+from .clients import (
+    ClientOptions,
+    AsyncClient,
+    Client,
+)
+from .components import (
+    AsyncNamespace,
+    AsyncResource,
+    Namespace,
+    Resource,
+)
+from .mounts import (
     namespace,
-    operation,
-    Operation,
     resource,
     Mount,
+)
+from .operations import (
+    AsyncPagedCall,
+    Declarator,
+    Operation,
+    operation,
+    PagedCall,
+    Format,
 )
 
 
 __all__ = (
     # Clients
+    "ClientOptions",
     "AsyncClient",
     "Client",
 
@@ -107,13 +176,15 @@ __all__ = (
     "Resource",
 
     # Declaration
-    "async_operation",
     "namespace",
     "operation",
     "resource",
-    "AsyncOperation",
+    "AsyncPagedCall",
+    "Declarator",
     "OpMethod",
     "Operation",
+    "PagedCall",
+    "Format",
     "Mount",
 
     # Parameters
@@ -127,9 +198,29 @@ __all__ = (
 
     # Messages
     "PathTemplate",
+    "RequestOptions",
     "Response",
     "Request",
     "Runtime",
+    "Result",
+
+    # Streaming
+    "AsyncStream",
+    "Stream",
+
+    # Execution
+    "ResponseObserver",
+    "RequestObserver",
+    "RateLimitTracker",
+    "RateLimitReset",
+    "integer_header",
+    "RetryBudget",
+    "RetryPolicy",
+    "RateLimit",
+
+    # Pagination
+    "paginate_async",
+    "paginate",
 
     # Transports
     "AsyncHTTPXTransport",
@@ -139,9 +230,20 @@ __all__ = (
 
     # Adapters
     "ResponseAdapter",
+    "AdapterRegistry",
     "PydanticAdapter",
     "MsgspecAdapter",
+    "ModelConverter",
+    "StdlibAdapter",
     "DictAdapter",
+    "type_argument",
+
+    # Codecs
+    "FORM_MEDIA",
+    "FormCodec",
+    "CSVCodec",
+    "XMLCodec",
+    "Codec",
 
     # Authentication
     "ApiKeyAuth",
@@ -180,6 +282,7 @@ __all__ = (
     "ConflictError",
     "NotFoundError",
     "RequestError",
+    "ErrorRule",
 )
 
 __version__ = "0.1.0"

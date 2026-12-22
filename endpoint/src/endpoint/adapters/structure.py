@@ -1,0 +1,258 @@
+"""Holds the walk that builds standard-library types from plain values.
+
+Follows a declared type and a decoded value together: dataclasses are
+constructed, `TypedDict` types and containers have their members built,
+enums and dates are read from their wire form. Scalars are returned as
+they came, because neither dataclasses nor `TypedDict` check them.
+"""
+from __future__ import annotations
+from typing import (
+    is_typeddict,
+    NotRequired,
+    get_origin,
+    Annotated,
+    Required,
+    get_args,
+    Literal,
+    TypeVar,
+    Union,
+    Any,
+)
+from dataclasses import is_dataclass, MISSING, fields
+from collections.abc import Collection, Mapping
+from contextlib import suppress
+from types import UnionType, NoneType
+from datetime import date, time
+from decimal import Decimal
+from enum import Enum
+from uuid import UUID
+
+from endpoint.errors import DefinitionError
+
+from .mismatch import Mismatch
+from .libraries import adapter_advice
+from .fields import (
+    member_types,
+    open_alias,
+    wire_name,
+)
+
+
+__all__ = (
+    "build_dataclass",
+    "expect_mapping",
+    "build_mapping",
+    "build_scalar",
+    "build_items",
+    "build_union",
+    "build_value",
+    "PARSED",
+)
+
+
+SCALARS = (str, int, float, bool)
+"""Types a JSON scalar already is, passed through without a check."""
+
+PARSED = (Decimal, UUID)
+"""Types constructed from their text."""
+
+
+def build_value(value: Any, target: Any, at: str = "$") -> Any:
+    """Return `value` built into `target`.
+
+    Parameters
+    ----------
+    at
+        Where in the document `value` sits, for the error message.
+
+    Raises
+    ------
+    `Mismatch`
+        If the value's structure is not the type's.
+    """
+    target = open_alias(target)
+    origin = get_origin(target)
+
+    if target is None or target is Any or isinstance(target, TypeVar):
+        return value
+    if origin in (Annotated, Required, NotRequired):
+        return build_value(value, get_args(target)[0], at)
+    if origin in (Union, UnionType):
+        return build_union(value, get_args(target), at)
+    if origin is Literal:
+        if value in get_args(target):
+            return value
+        raise Mismatch(f"{at}: {value!r} is not one of {get_args(target)}")
+    if target is NoneType:
+        if value is None:
+            return None
+        raise Mismatch(f"{at}: expected null, got {type(value).__name__}")
+
+    kind = origin or target
+    if not isinstance(kind, type):
+        return value
+    if is_dataclass(kind):
+        return build_dataclass(value, target, kind, at)
+    if is_typeddict(kind):
+        members = member_types(target, kind)
+        known   = expect_mapping(value, at)
+        return {
+            key: build_value(item, members.get(key, Any), f"{at}.{key}")
+            for key, item in known.items()
+        }
+    if kind in SCALARS or kind is object:
+        return value
+    if issubclass(kind, Mapping):
+        return build_mapping(value, get_args(target), at)
+    if issubclass(kind, Collection) and not issubclass(kind, (str, bytes)):
+        return build_items(value, kind, get_args(target), at)
+    return build_scalar(value, kind, at)
+
+
+def build_dataclass(value: Any, target: Any, kind: type, at: str) -> Any:
+    """Return a dataclass instance, its fields read by wire name.
+
+    Raises
+    ------
+    `Mismatch`
+        If a field with no default is absent, or ``__post_init__`` raises
+        `ValueError`.
+
+    Notes
+    -----
+    One built from ``Reference[Species]`` remembers it, as Python does for
+    a class called that way. One with ``slots=True`` has no room to.
+    """
+    source  = expect_mapping(value, at)
+    members = member_types(target, kind)
+    built:   dict[str, Any] = {}
+    missing: list[str]      = []
+
+    for spec in fields(kind):
+        if not spec.init:
+            continue
+        name = wire_name(spec)
+        if name in source:
+            member          = members[spec.name]
+            built[spec.name] = build_value(source[name], member, f"{at}.{name}")
+        elif spec.default is MISSING and spec.default_factory is MISSING:
+            missing.append(name)
+
+    if missing:
+        listed = ", ".join(missing)
+        raise Mismatch(f"{at}: {kind.__name__} is missing {listed}")
+    try:
+        made = kind(**built)
+    except ValueError as exc:
+        raise Mismatch(f"{at}: {kind.__name__} refused it: {exc}") from exc
+    if target is not kind:
+        with suppress(AttributeError):
+            object.__setattr__(made, "__orig_class__", target)
+    return made
+
+
+def build_union(value: Any, members: tuple[Any, ...], at: str) -> Any:
+    """Return `value` as the first member of a union that fits it.
+
+    A scalar has to match its member's class here, unlike elsewhere, or
+    ``str | Card`` would accept a mapping as a string.
+    """
+    if value is None and NoneType in members:
+        return None
+
+    reasons: list[str] = []
+    for member in members:
+        if member in SCALARS:
+            accepted = (int, float) if member is float else member
+            if isinstance(value, accepted):
+                return value
+            continue
+        if member is NoneType:
+            continue
+        try:
+            return build_value(value, member, at)
+        except Mismatch as exc:
+            reasons.append(str(exc))
+
+    detail = "; ".join(reasons) or "no structure matched"
+    raise Mismatch(
+        f"{at}: {type(value).__name__} fits no member of the union ({detail})",
+    )
+
+
+def build_items(
+    value:   Any,
+    kind:    type,
+    members: tuple[Any, ...],
+    at:      str,
+) -> Any:
+    """Return a list, tuple or set with every item built."""
+    if not isinstance(value, (list, tuple)):
+        raise Mismatch(f"{at}: expected a list, got {type(value).__name__}")
+
+    if kind is tuple and members and members[-1] is not Ellipsis:
+        if len(members) != len(value):
+            raise Mismatch(
+                f"{at}: expected {len(members)} item(s), got {len(value)}",
+            )
+        return tuple(
+            build_value(item, member, f"{at}[{index}]")
+            for index, (item, member) in enumerate(zip(value, members))
+        )
+
+    member = members[0] if members else Any
+    built  = [
+        build_value(item, member, f"{at}[{index}]")
+        for index, item in enumerate(value)
+    ]
+    if kind not in (tuple, set, frozenset):
+        return built
+    try:
+        return kind(built)
+    except TypeError as exc:
+        raise Mismatch(f"{at}: {exc}") from exc
+
+
+def build_mapping(value: Any, members: tuple[Any, ...], at: str) -> Any:
+    """Return a dictionary with every value built."""
+    source = expect_mapping(value, at)
+    member = members[1] if len(members) == 2 else Any
+    return {
+        key: build_value(item, member, f"{at}.{key}")
+        for key, item in source.items()
+    }
+
+
+def build_scalar(value: Any, kind: type, at: str) -> Any:
+    """Return an enum, date or other parsed scalar from its wire form.
+
+    Raises
+    ------
+    `DefinitionError`
+        If `kind` is a model only another adapter can build.
+    `Mismatch`
+        If the value is not one `kind` accepts.
+    """
+    try:
+        if issubclass(kind, (date, time)) and isinstance(value, str):
+            return kind.fromisoformat(value)
+        if issubclass(kind, Enum):
+            return kind(value)
+        if kind in PARSED:
+            return kind(str(value))
+    except (ValueError, ArithmeticError) as exc:
+        raise Mismatch(f"{at}: {exc}") from exc
+
+    if isinstance(value, kind):
+        return value
+    advice = adapter_advice(kind)
+    if advice is not None:
+        raise DefinitionError(f"StdlibAdapter cannot build {advice}")
+    raise Mismatch(f"{at}: cannot build {kind.__name__} from {value!r}")
+
+
+def expect_mapping(value: Any, at: str) -> Mapping[str, Any]:
+    """Return `value` if it is an object, or raise `Mismatch`."""
+    if isinstance(value, Mapping):
+        return value
+    raise Mismatch(f"{at}: expected an object, got {type(value).__name__}")

@@ -1,9 +1,12 @@
+# Generated from aio.py by endpoint.twin. Edit that file instead.
 """Holds the Minecraft reference client, declared against Endpoint.
 
 The API is fictional and this package sends no real requests. Its value
-is as a worked example: every capability the framework claims is
-exercised here against the fixtures in ``mock_data/``, so a change that
-breaks one shows up as a failing test rather than as prose.
+is as a worked example: every operation here is called against the
+fixtures in ``mock_data/``, so a change that breaks one shows up as a
+failing test rather than as prose.
+
+``endpoint.twin`` writes ``client.py``, the blocking tree, from this file.
 
 What this file demonstrates, in order of appearance: resource nesting
 three levels deep, path parameters inherited from a parent mount,
@@ -13,19 +16,17 @@ void and binary responses, multipart upload, and public operations mixed
 with authenticated ones on one component.
 """
 from __future__ import annotations
-# Any is read at runtime: it appears inside @async_operation's response=
+# Any is read at runtime: it appears inside @operation's response=
 # argument, which is a call rather than an annotation.
-from typing import Annotated, Any
+from typing import TYPE_CHECKING, Annotated, Any
 
 from endpoint import (
-    AsyncNamespace,
-    AsyncResource,
-    async_operation,
+    Namespace,
+    Stream,
+    Resource,
+    Client,
     namespace,
     operation,
-    Namespace,
-    Resource,
-    OpMethod,
     PydanticAdapter,
     Response,
     resource,
@@ -33,13 +34,14 @@ from endpoint import (
     Body,
     Path,
 )
-from endpoint import AsyncClient, Client
 
 from .errors import (
     InventorySlotOccupiedError,
     ServerConflictError,
     ServerNotFoundError,
     WorldNotFoundError,
+    MinecraftError,
+    read_message,
 )
 from .models import (
     ServerStatistics,
@@ -50,6 +52,7 @@ from .models import (
     ServerStatus,
     CatalogItem,
     CreateWorld,
+    BanPlayer,
     ServerJob,
     Account,
     Player,
@@ -59,8 +62,11 @@ from .models import (
 )
 
 
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+
+
 __all__ = (
-    "AsyncMinecraft",
     "Minecraft",
     "BASE_URL",
 )
@@ -70,9 +76,17 @@ BASE_URL = "https://api.minecraft.com/v1"
 """The fictional host every operation here resolves against."""
 
 
-# ── Async Declarations ───────────────────────────────────────────────────────
+def next_cursor(
+    page: Page[Any], sent: Mapping[str, Any],
+) -> dict[str, object] | None:
+    """Return the cursor after this page, or `None` on the last."""
+    cursor = page.pagination.next_cursor
+    return None if cursor is None else {"cursor": cursor}
 
-class Worlds(AsyncResource[World]):
+
+# ── Servers And What Is In One ───────────────────────────────────────────────
+
+class Worlds(Resource[World]):
     """The worlds belonging to one server.
 
     `PATH` carries ``{server_id}``, which the parent namespace supplies
@@ -82,7 +96,7 @@ class Worlds(AsyncResource[World]):
     PATH   = "/{server_id}/worlds"
     ERRORS = {404: WorldNotFoundError}
 
-    @async_operation(OpMethod.GET, "/")
+    @operation.get("/", next_page=next_cursor)
     def list(
         self,
         server_id: Annotated[str, Path()],
@@ -90,21 +104,21 @@ class Worlds(AsyncResource[World]):
         cursor:    Annotated[str | None, Query()] = None,
     ) -> Page[World]: ...
 
-    @async_operation(OpMethod.POST, "/", status=201)
+    @operation.post("/", status=201)
     def create(
         self,
         server_id: Annotated[str, Path()],
         body:      Annotated[CreateWorld, Body()],
     ) -> World: ...
 
-    @async_operation(OpMethod.GET, "/{world_id}")
+    @operation.get("/{world_id}")
     def retrieve(self, server_id: str, world_id: str) -> World: ...
 
-    @async_operation(OpMethod.DELETE, "/{world_id}", status=204)
+    @operation.delete("/{world_id}", status=204)
     def delete(self, server_id: str, world_id: str) -> None: ...
 
-    @async_operation(
-        OpMethod.GET,
+    @operation.get(
+        
         "/{world_id}/download",
         response   = bytes,
         media_type = "application/zip",
@@ -113,43 +127,58 @@ class Worlds(AsyncResource[World]):
         """Return the world archive as raw bytes."""
         ...
 
+    @operation.get(
+        
+        "/{world_id}/download",
+        media_type = "application/zip",
+    )
+    def export(self, server_id: str, world_id: str) -> Stream:
+        """Return the world archive unread, for one too large to hold."""
+        ...
 
-class ServerPlayers(AsyncResource[Player]):
+
+class ServerPlayers(Resource[Player]):
     """The players currently inside one server."""
 
     PATH = "/{server_id}/players"
 
-    @async_operation(OpMethod.GET, "/")
+    @operation.get("/", next_page=next_cursor)
     def list(
         self,
         server_id: str,
-        limit:     Annotated[int, Query()] = 20,
+        limit:     Annotated[int, Query()]        = 20,
+        cursor:    Annotated[str | None, Query()] = None,
     ) -> Page[Player]: ...
 
-    @async_operation(OpMethod.GET, "/{player_id}")
+    @operation.get("/{player_id}")
     def retrieve(self, server_id: str, player_id: str) -> Player: ...
 
-    @async_operation(
-        OpMethod.POST,
+    @operation.post(
+        
         "/{player_id}/ban",
         status = 200,
         errors = {409: ServerConflictError},
     )
-    def ban(self, server_id: str, player_id: str) -> dict[str, Any]: ...
+    def ban(
+        self,
+        server_id: Annotated[str, Path()],
+        player_id: Annotated[str, Path()],
+        body:      Annotated[BanPlayer, Body()],
+    ) -> dict[str, Any]: ...
 
-    @async_operation(OpMethod.POST, "/{player_id}/unban")
+    @operation.post("/{player_id}/unban")
     def unban(self, server_id: str, player_id: str) -> dict[str, Any]: ...
 
 
-class ServerSettingsResource(AsyncResource[ServerSettings]):
+class ServerSettingsResource(Resource[ServerSettings]):
     """The configuration of one server."""
 
     PATH = "/{server_id}/settings"
 
-    @async_operation(OpMethod.GET, "/")
+    @operation.get("/")
     def retrieve(self, server_id: str) -> ServerSettings: ...
 
-    @async_operation(OpMethod.PATCH, "/")
+    @operation.patch("/")
     def update(
         self,
         server_id: Annotated[str, Path()],
@@ -157,16 +186,16 @@ class ServerSettingsResource(AsyncResource[ServerSettings]):
     ) -> ServerSettings: ...
 
 
-class ServerStatisticsResource(AsyncResource[ServerStatistics]):
+class ServerStatisticsResource(Resource[ServerStatistics]):
     """The counters of one server."""
 
     PATH = "/{server_id}/statistics"
 
-    @async_operation(OpMethod.GET, "/")
+    @operation.get("/")
     def retrieve(self, server_id: str) -> ServerStatistics: ...
 
 
-class Servers(AsyncNamespace[Server]):
+class Servers(Namespace[Server]):
     """Every server, and the resources hanging beneath one.
 
     `ERRORS` applies to this component and everything mounted under it,
@@ -189,7 +218,7 @@ class Servers(AsyncNamespace[Server]):
     @resource()
     def statistics(self) -> ServerStatisticsResource: ...
 
-    @async_operation(OpMethod.GET, "/", auth=False)
+    @operation.get("/", auth=False, next_page=next_cursor)
     def list(
         self,
         status: Annotated[ServerStatus | None, Query()] = None,
@@ -199,40 +228,40 @@ class Servers(AsyncNamespace[Server]):
         """List public servers."""
         ...
 
-    @async_operation(
-        OpMethod.POST,
+    @operation.post(
+        
         "/",
         status = 201,
         errors = {409: ServerConflictError},
     )
     def create(self, body: Annotated[CreateServer, Body()]) -> Server: ...
 
-    @async_operation(OpMethod.GET, "/{server_id}", auth=False)
+    @operation.get("/{server_id}", auth=False)
     def retrieve(self, server_id: str) -> Server: ...
 
-    @async_operation(OpMethod.PATCH, "/{server_id}")
+    @operation.patch("/{server_id}")
     def update(
         self,
         server_id: Annotated[str, Path()],
         body:      Annotated[UpdateServer, Body()],
     ) -> Server: ...
 
-    @async_operation(OpMethod.DELETE, "/{server_id}", status=204)
+    @operation.delete("/{server_id}", status=204)
     def delete(self, server_id: str) -> None: ...
 
-    @async_operation(
-        OpMethod.POST,
+    @operation.post(
+        
         "/{server_id}/start",
         status = 202,
         errors = {409: ServerConflictError},
     )
     def start(self, server_id: str) -> ServerJob: ...
 
-    @async_operation(OpMethod.POST, "/{server_id}/stop", status=202)
+    @operation.post("/{server_id}/stop", status=202)
     def stop(self, server_id: str) -> ServerJob: ...
 
-    @async_operation(
-        OpMethod.POST,
+    @operation.post(
+        
         "/{server_id}/restart",
         status = 202,
         retry  = False,
@@ -245,10 +274,11 @@ class Servers(AsyncNamespace[Server]):
         """
         ...
 
-    @async_operation(
-        OpMethod.POST,
+    @operation.post(
+        
         "/{server_id}/icon",
         response = dict[str, Any],
+        status   = 201,
     )
     def upload_icon(
         self,
@@ -258,8 +288,8 @@ class Servers(AsyncNamespace[Server]):
         """Upload a server icon as a multipart request."""
         ...
 
-    @async_operation(
-        OpMethod.GET,
+    @operation.get(
+        
         "/{server_id}/logs",
         response = Response,
     )
@@ -268,20 +298,20 @@ class Servers(AsyncNamespace[Server]):
         ...
 
 
-class Inventory(AsyncResource[InventorySlot]):
+class Inventory(Resource[InventorySlot]):
     """One player's inventory slots."""
 
     PATH = "/{player_id}/inventory"
 
-    @async_operation(OpMethod.GET, "/")
+    @operation.get("/")
     def retrieve(self, player_id: str) -> dict[str, Any]: ...
 
-    @async_operation(OpMethod.GET, "/slots/{slot}")
+    @operation.get("/items/{slot}")
     def slot(self, player_id: str, slot: int) -> InventorySlot: ...
 
-    @async_operation(
-        OpMethod.PUT,
-        "/slots/{slot}",
+    @operation.put(
+        
+        "/items/{slot}",
         errors = {409: InventorySlotOccupiedError},
     )
     def replace(
@@ -292,7 +322,7 @@ class Inventory(AsyncResource[InventorySlot]):
     ) -> InventorySlot: ...
 
 
-class Players(AsyncNamespace[Player]):
+class Players(Namespace[Player]):
     """Every player, independent of which server they are on."""
 
     PATH = "/players"
@@ -300,29 +330,40 @@ class Players(AsyncNamespace[Player]):
     @resource()
     def inventory(self) -> Inventory: ...
 
-    @async_operation(OpMethod.GET, "/")
-    def list(self, limit: Annotated[int, Query()] = 20) -> Page[Player]: ...
+    @operation.get("/", next_page=next_cursor)
+    def list(
+        self,
+        server_id: Annotated[str | None, Query()] = None,
+        search:    Annotated[str | None, Query()] = None,
+        limit:     Annotated[int, Query()]        = 20,
+        cursor:    Annotated[str | None, Query()] = None,
+    ) -> Page[Player]: ...
 
-    @async_operation(OpMethod.GET, "/{player_id}")
+    @operation.get("/{player_id}")
     def retrieve(self, player_id: str) -> Player: ...
 
 
-class Accounts(AsyncNamespace[Account]):
+class Accounts(Namespace[Account]):
     """Every user account."""
 
     PATH = "/accounts"
 
-    @async_operation(OpMethod.GET, "/")
-    def list(self, limit: Annotated[int, Query()] = 20) -> Page[Account]: ...
+    @operation.get("/", next_page=next_cursor)
+    def list(
+        self,
+        search: Annotated[str | None, Query()] = None,
+        limit:  Annotated[int, Query()]        = 20,
+        cursor: Annotated[str | None, Query()] = None,
+    ) -> Page[Account]: ...
 
-    @async_operation(OpMethod.GET, "/me")
+    @operation.get("/me")
     def current(self) -> Account: ...
 
-    @async_operation(OpMethod.GET, "/{account_id}")
+    @operation.get("/{account_id}")
     def retrieve(self, account_id: str) -> Account: ...
 
 
-class Catalog(AsyncNamespace[CatalogItem]):
+class Catalog(Namespace[CatalogItem]):
     """Item, block and entity definitions.
 
     `AUTH` is false for the whole component, so none of its operations
@@ -332,38 +373,43 @@ class Catalog(AsyncNamespace[CatalogItem]):
     PATH = "/catalog"
     AUTH = False
 
-    @async_operation(OpMethod.GET, "/items")
+    @operation.get("/items", next_page=next_cursor)
     def items(
         self,
         search: Annotated[str | None, Query()] = None,
         limit:  Annotated[int, Query()]        = 20,
+        cursor: Annotated[str | None, Query()] = None,
     ) -> Page[CatalogItem]: ...
 
-    @async_operation(OpMethod.GET, "/items/{item_id}")
+    @operation.get("/items/{item_id}")
     def item(self, item_id: str) -> CatalogItem:
         """Return one item definition.
 
         `item_id` is namespaced, as in ``minecraft:apple``. The colon is
-        percent-encoded as part of a single path segment.
+        legal in a path segment and is sent as it is.
         """
         ...
 
 
-class AsyncMinecraft(AsyncClient):
+class Minecraft(Client):
     """The Minecraft API, awaited.
 
     Examples
     --------
     .. code-block:: python
 
-        async with AsyncMinecraft(auth=BearerAuth(token)) as mc:
-            page   = await mc.servers.list(limit=20)
-            server = await mc.servers.retrieve("srv_001")
-            worlds = await mc.servers.worlds.list("srv_001")
+        with Minecraft(auth=BearerAuth(token)) as mc:
+            page   = mc.servers.list(limit=20)
+            server = mc.servers.retrieve("srv_001")
+            worlds = mc.servers.worlds.list("srv_001")
     """
 
     HOST    = BASE_URL
     ADAPTER = PydanticAdapter
+
+    ERROR_BASE = MinecraftError
+
+    error_message = staticmethod(read_message)
 
     @namespace()
     def servers(self) -> Servers: ...
@@ -376,64 +422,3 @@ class AsyncMinecraft(AsyncClient):
 
     @namespace()
     def catalog(self) -> Catalog: ...
-
-
-# ── Blocking Declarations ────────────────────────────────────────────────────
-
-# The same API declared for a blocking client, as a representative subset.
-# The second tree is ordinary code with no framework difference;
-# ``docs/execution.md`` covers generating it rather than typing it twice.
-
-class SyncWorlds(Resource[World]):
-    """The worlds of one server, blocking."""
-
-    PATH   = "/{server_id}/worlds"
-    ERRORS = {404: WorldNotFoundError}
-
-    @operation(OpMethod.GET, "/")
-    def list(
-        self,
-        server_id: Annotated[str, Path()],
-        limit:     Annotated[int, Query()] = 20,
-    ) -> Page[World]: ...
-
-    @operation(OpMethod.GET, "/{world_id}")
-    def retrieve(self, server_id: str, world_id: str) -> World: ...
-
-
-class SyncServers(Namespace[Server]):
-    """Every server, blocking."""
-
-    PATH   = "/servers"
-    ERRORS = {404: ServerNotFoundError}
-
-    @resource()
-    def worlds(self) -> SyncWorlds: ...
-
-    @operation(OpMethod.GET, "/", auth=False)
-    def list(
-        self,
-        status: Annotated[ServerStatus | None, Query()] = None,
-        limit:  Annotated[int, Query()]                 = 20,
-    ) -> Page[Server]: ...
-
-    @operation(OpMethod.GET, "/{server_id}", auth=False)
-    def retrieve(self, server_id: str) -> Server: ...
-
-
-class Minecraft(Client):
-    """The Minecraft API, blocking.
-
-    Examples
-    --------
-    .. code-block:: python
-
-        with Minecraft(auth=BearerAuth(token)) as mc:
-            server = mc.servers.retrieve("srv_001")
-    """
-
-    HOST    = BASE_URL
-    ADAPTER = PydanticAdapter
-
-    @namespace()
-    def servers(self) -> SyncServers: ...

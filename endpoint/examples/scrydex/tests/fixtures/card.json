@@ -1,0 +1,27 @@
+{
+  "id": "me2-125",
+  "name": "Mega Charizard X ex",
+  "supertype": "Pokémon",
+  "subtypes": [
+    "Stage 2",
+    "MEGA",
+    "ex"
+  ],
+  "number": "125",
+  "printed_number": "125/094",
+  "rarity": "Special Illustration Rare",
+  "language": "English",
+  "language_code": "EN",
+  "expansion": {
+    "id": "me2",
+    "name": "Phantasmal Flames",
+    "series": "Mega Evolution",
+    "code": "PFL",
+    "total": 130,
+    "printed_total": 94,
+    "language": "English",
+    "language_code": "EN",
+    "release_date": "2025/11/14",
+    "is_online_only": false
+  }
+}

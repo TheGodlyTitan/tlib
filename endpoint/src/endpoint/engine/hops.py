@@ -1,0 +1,171 @@
+from __future__ import annotations
+from typing import TYPE_CHECKING
+from urllib.parse import urljoin
+from dataclasses import replace
+from functools import partial
+import time
+
+from endpoint.errors import (
+    DeadlineExceededError,
+    ConfigurationError,
+    TransportError,
+)
+from endpoint.messages import (
+    AsyncStream,
+    same_origin,
+    OpMethod,
+    Response,
+    Stream,
+)
+
+from .log import LOG
+from .reply import head_of
+from .call import strip_credentials
+
+if TYPE_CHECKING:
+    from endpoint.messages import Request
+    from .steps import Steps
+    from .reply import Reply
+    from .call import Call
+    from .runtime import Runtime
+
+
+__all__ = (
+    "REDIRECT_STATUSES",
+    "redirect_request",
+    "limit_timeout",
+    "follow_hops",
+)
+
+
+REDIRECT_STATUSES: frozenset[int] = frozenset({301, 302, 303, 307, 308})
+"""Statuses whose ``Location`` names where to go instead."""
+
+
+def follow_hops(
+    runtime: Runtime,
+    call:    Call,
+    expires: float | None,
+) -> Steps[Reply]:
+    """Make one attempt, following as many redirects as the client allows.
+
+    Credentials go to the origin the call was addressed to. The first
+    hop off it drops them for the rest of the chain, a later hop back
+    included, since by then another host has chosen the URL. The reply is
+    cacheable only if every hop's was.
+
+    Raises
+    ------
+    `ConfigurationError`
+        If a stream is asked of a transport that cannot open one.
+    """
+    request = call.request
+    signed  = call.signed
+    send    = getattr(
+        runtime.transport,
+        "stream" if call.is_stream else "send",
+        None,
+    )
+    if send is None:
+        raise ConfigurationError(
+            f"{type(runtime.transport).__name__} has no stream(); an "
+            f"operation returning a stream needs a transport that has one",
+        )
+
+    remaining = runtime.max_redirects
+    cacheable = True
+    while True:
+        outgoing = limit_timeout(request, expires)
+        if runtime.on_request is not None:
+            runtime.on_request(outgoing)
+        if signed and runtime.auth is not None:
+            outgoing = runtime.auth.apply(outgoing)
+
+        started = time.monotonic()
+        try:
+            reply = yield partial(send, outgoing)
+        except TransportError as exc:
+            LOG.debug("%s failed: %s", request, type(exc).__name__)
+            raise
+
+        head = head_of(reply)
+        LOG.debug(
+            "%s -> %d in %.3fs",
+            request, head.status_code, time.monotonic() - started,
+        )
+        if runtime.on_response is not None:
+            runtime.on_response(head)
+
+        cacheable = cacheable and head.cacheable
+        following = redirect_request(request, head) if remaining else None
+        if following is None:
+            if isinstance(reply, Response) and not cacheable:
+                return replace(reply, cacheable=False)
+            return reply  # type: ignore[no-any-return]
+
+        if isinstance(reply, (Stream, AsyncStream)):
+            yield reply.close
+        if not same_origin(request.url, following.url):
+            signed    = False
+            following = strip_credentials(following)
+        request    = following
+        remaining -= 1
+
+
+def redirect_request(request: Request, response: Response) -> Request | None:
+    """Return the request a redirect asks for, or `None` to stop here.
+
+    GET and HEAD follow every redirect status. Any other method follows
+    303 alone, as a GET, because the rest would send a mutation to an
+    address its caller never named. A malformed address is not followed.
+    """
+    location = response.headers.get("location")
+    if location is None or response.status_code not in REDIRECT_STATUSES:
+        return None
+
+    try:
+        url = urljoin(request.url, location)
+    except ValueError:
+        return None
+    if not url.lower().startswith(("http://", "https://")):
+        return None
+    if request.method in (OpMethod.GET, OpMethod.HEAD):
+        return replace(request, url=url, params=())
+    if response.status_code != 303:
+        return None
+
+    headers = {
+        name: value for name, value in request.headers.items()
+        if name.lower() != "content-type"
+    }
+    return replace(
+        request,
+        method  = OpMethod.GET,
+        url     = url,
+        params  = (),
+        headers = headers,
+        content = None,
+        files   = None,
+    )
+
+
+def limit_timeout(request: Request, expires: float | None) -> Request:
+    """Return `request` with its timeout cut to what the deadline leaves.
+
+    Raises
+    ------
+    `DeadlineExceededError`
+        If nothing is left.
+
+    Notes
+    -----
+    HTTPX applies a timeout to each network operation, so a response
+    trickling in steadily may outlast the deadline.
+    """
+    if expires is None:
+        return request
+    left = expires - time.monotonic()
+    if left <= 0:
+        raise DeadlineExceededError(f"{request} ran out of time")
+    timeout = left if request.timeout is None else min(left, request.timeout)
+    return replace(request, timeout=timeout)

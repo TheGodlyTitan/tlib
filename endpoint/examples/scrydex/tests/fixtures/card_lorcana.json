@@ -1,0 +1,24 @@
+{
+  "id": "HYPC-1",
+  "name": "Fru Fru",
+  "supertype": "Character",
+  "subtypes": [
+    "Storyborn",
+    "Ally"
+  ],
+  "number": "1",
+  "printed_number": "1/204",
+  "rarity": "Common",
+  "language": "English",
+  "language_code": "EN",
+  "expansion": {
+    "id": "HYPC",
+    "name": "Hyperia City",
+    "code": "14",
+    "total": 242,
+    "printed_total": 204,
+    "language": "English",
+    "language_code": "EN",
+    "release_date": "2026/10/23"
+  }
+}

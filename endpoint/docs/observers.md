@@ -1,7 +1,25 @@
-# Response observers
+# Observers
 
-A client may be given one `on_response` callable. It is handed every
-response the transport returns, before the status is judged.
+A client takes two hooks. `on_request` sees every request before it is
+signed and sent. `on_response` sees every response before its status is
+judged. Both run for each attempt and each redirect.
+
+## Refusing a request
+
+`on_request` may raise, and then nothing is sent. That is how a spending
+cap is enforced:
+
+```python
+def enforce_cap(request: Request) -> None:
+    if meter.spent >= CAP:
+        raise BudgetExceeded(meter.spent)
+
+client = Scrydex(on_request=enforce_cap)
+```
+
+The request it receives carries no credentials. It cannot be changed.
+
+## Reading responses
 
 ```python
 from endpoint import AsyncClient, Response
@@ -17,6 +35,7 @@ client = Congress(api_key=key, on_response=log_rate_limit)
 ## The contract
 
 ```python
+type RequestObserver  = Callable[[Request], None]
 type ResponseObserver = Callable[[Response], None]
 ```
 
@@ -25,7 +44,7 @@ type ResponseObserver = Callable[[Response], None]
 | Timing | Called before the status is judged, so a 4xx or 5xx is seen too |
 | Modes | Called synchronously in both; it must not block or await |
 | Return | Ignored. An observer cannot replace a response |
-| Raising | An exception propagates to the caller, masking the real result |
+| Raising | From `on_request`, refuses the call. From `on_response`, an exception propagates to the caller, masking the real result |
 | Scope | One per client, reached by every operation beneath it |
 
 It also fires for a URL followed through `follow`, which has no
@@ -40,7 +59,7 @@ discarded both by the time a caller sees the result, and declaring
 
 The observer is the way to have both:
 
-- **Rate-limit budgets.** `examples/congress/ratelimit.py` tracks
+- **Rate-limit budgets.** `RateLimitTracker` tracks
   `X-RateLimit-Remaining` across every call. The API allows 5,000
   requests an hour and sends no `Retry-After`, so watching the number
   fall is the only warning available.
@@ -49,30 +68,16 @@ The observer is the way to have both:
 - **Logging and timing.** `Response.elapsed` and `Response.status_code`
   on every call, with no change to any declaration.
 
-## What it is not for
+## What they are not for
 
-It **observes**; it does not intercept. It cannot:
-
-- replace or rewrite a response,
-- retry a request,
-- stop a status from being judged,
-- serve a cached response instead of sending one,
-- modify an outgoing request.
-
-Each of those needs a middleware pipeline that wraps the call rather than
-watching it, with an ordering contract and a defined error behaviour.
-`ISSUES.md` issue 8 tracks that. Keeping this hook observe-only is what
-made it shippable before that design exists: there is no ordering
-question when nothing in the chain can change anything.
-
-**Why it exists now.** Two independent integrations asked for the same
-seam — Scrydex for credit metering, Congress.gov for a rate-limit budget.
-One consumer would have been a reason to wait; two agreeing on the shape
-is what the deferral in issue 8 was waiting for.
+Neither can replace or rewrite anything. Retrying is a `RetryPolicy`,
+serving a stored body is a `Cache`, and signing is an `Auth`: each has a
+defined place in the call, so there is no middleware order to get wrong.
+See [Reliability](guides/reliability.md).
 
 ## Keeping it safe
 
-**Do not raise.** An observer's exception reaches the caller in place of
+**Do not raise from `on_response`.** An observer's exception reaches the caller in place of
 the real result, which turns a logging bug into a request failure. Catch
 inside the observer, or do nothing that can fail.
 
@@ -91,8 +96,7 @@ whichever was most recent.
 
 ## A worked example
 
-`examples/congress/ratelimit.py` is the reference implementation. The
-shape worth copying:
+`endpoint.RateLimitTracker` is one. The shape worth copying:
 
 ```python
 class RateLimitTracker:

@@ -1,0 +1,95 @@
+from __future__ import annotations
+from typing import TYPE_CHECKING
+import json
+
+from .route import Route
+from .transport import MockTransport
+from .async_transport import AsyncMockTransport
+
+if TYPE_CHECKING:
+    from pathlib import Path as FilePath
+    from .router import MockRouter
+
+
+__all__ = (
+    "from_manifest",
+)
+
+
+def from_manifest(
+    manifest:     FilePath,
+    base_path:    str             = "",
+    is_async:     bool            = False,
+    fixture_root: FilePath | None = None,
+) -> MockRouter:
+    """Return a transport serving every operation a manifest indexes.
+
+    The manifest is the machine-readable operation index a reference API
+    ships: each entry names a method, a concrete example path and the
+    fixture holding its response.
+
+    Parameters
+    ----------
+    manifest
+        Path to the ``manifest.json`` file.
+    base_path
+        Prefix to prepend to every manifest path, where the API's paths
+        are relative to a versioned host such as ``/v1``.
+    is_async
+        Whether to build an `AsyncMockTransport` instead.
+    fixture_root
+        Directory the manifest's fixture paths resolve against. `None`
+        uses the manifest's own directory, which is right only where the
+        manifest records fixtures relative to itself.
+
+    Notes
+    -----
+    An entry whose fixture is `null` becomes an empty-bodied response,
+    which is how a 204 operation is indexed.
+    """
+    root = fixture_root if fixture_root is not None else manifest.parent
+    data = json.loads(manifest.read_text(encoding="utf-8"))
+
+    routes: list[Route] = []
+    for entry in data.get("operations", []):
+        response = entry.get("response") or {}
+        fixture  = response.get("fixture")
+        example  = entry["example_path"]
+        path     = f"{base_path}{example}"
+
+        # The success status sits beside `response`, not inside it; a
+        # manifest that nests it there is read too.
+        declared = entry.get("status", response.get("status", 200))
+        status   = int(declared)
+
+        if fixture is None:
+            content = b""
+            headers: dict[str, str] = {}
+        else:
+            content = (root / fixture).read_bytes()
+            headers = {"content-type": media_type_of(fixture)}
+
+        routes.append(Route(
+            method  = entry["method"],
+            path    = path,
+            status  = status,
+            content = content,
+            headers = headers,
+        ))
+
+    if is_async:
+        return AsyncMockTransport(routes)
+    return MockTransport(routes)
+
+
+def media_type_of(fixture: str) -> str:
+    """Return the media type one fixture filename implies."""
+    suffixes = {
+        ".json": "application/json",
+        ".zip":  "application/zip",
+        ".png":  "image/png",
+    }
+    for suffix, media in suffixes.items():
+        if fixture.endswith(suffix):
+            return media
+    return "application/octet-stream"

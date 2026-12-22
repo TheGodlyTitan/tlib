@@ -1,30 +1,38 @@
 """JSONPlaceholder collection declarations."""
-from typing import Annotated, Any, List
+from typing import Annotated, Any
 
-from endpoint import Body, Namespace, OpMethod, operation
+from endpoint import Body, Namespace, operation
 
 
-class Collection(Namespace[dict[str, Any]]):
-    """CRUD operations shared by JSONPlaceholder collections."""
+type Row = dict[str, Any]
+"""A record left as the API sends it, for a collection with no model."""
 
-    @operation(OpMethod.GET, "/")
-    def list(self) -> List[dict[str, Any]]: ...
 
-    @operation(OpMethod.GET, "/{item_id}")
-    def retrieve(self, item_id: int) -> dict[str, Any]: ...
+class Collection[RecordT, NewT, ChangesT](Namespace[RecordT]):
+    """Operations every collection shares, answering in its own model.
 
-    @operation(OpMethod.POST, "/", status=201)
-    def create(self, body: Annotated[dict[str, Any], Body()]) -> dict[str, Any]: ...
+    A subclass names the record it returns, the body that creates or
+    replaces one, and the body that changes one.
 
-    @operation(OpMethod.PUT, "/{item_id}")
+    ``list`` is absent because each collection filters by a different
+    parameter, and an override may not change a signature.
+    """
+
+    @operation.get("/{item_id}")
+    def retrieve(self, item_id: int) -> RecordT: ...
+
+    @operation.post("/", status=201)
+    def create(self, body: Annotated[NewT, Body()]) -> RecordT: ...
+
+    @operation.put("/{item_id}")
+    def replace(
+        self, item_id: int, body: Annotated[NewT, Body()],
+    ) -> RecordT: ...
+
+    @operation.patch("/{item_id}")
     def update(
-        self, item_id: int, body: Annotated[dict[str, Any], Body()],
-    ) -> dict[str, Any]: ...
+        self, item_id: int, body: Annotated[ChangesT, Body()],
+    ) -> RecordT: ...
 
-    @operation(OpMethod.PATCH, "/{item_id}")
-    def patch(
-        self, item_id: int, body: Annotated[dict[str, Any], Body()],
-    ) -> dict[str, Any]: ...
-
-    @operation(OpMethod.DELETE, "/{item_id}")
-    def delete(self, item_id: int) -> dict[str, Any]: ...
+    @operation.delete("/{item_id}")
+    def delete(self, item_id: int) -> None: ...

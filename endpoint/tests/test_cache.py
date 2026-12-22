@@ -1,0 +1,217 @@
+"""Covers both built-in stores, their keys and what an entry keeps."""
+from __future__ import annotations
+from concurrent.futures import ThreadPoolExecutor
+
+import pytest
+
+from endpoint import MemoryCache, Request, Response, SQLiteCache
+from endpoint.cache import memory, request_key, sqlite
+from endpoint.engine.entries import read_entry, write_entry
+
+
+class Clock:
+    """Stands in for `time` in both stores."""
+
+    now = 1000.0
+
+    @classmethod
+    def monotonic(cls):
+        return cls.now
+
+    time = monotonic
+
+
+@pytest.fixture
+def ticking(monkeypatch):
+    monkeypatch.setattr(Clock, "now", 1000.0)
+    monkeypatch.setattr(memory, "time", Clock)
+    monkeypatch.setattr(sqlite, "time", Clock)
+    return Clock
+
+
+@pytest.fixture(params=["memory", "sqlite"])
+def build(request, ticking, tmp_path):
+    """Return a builder of one kind of store, closed after the test."""
+    opened = []
+
+    def builder(**options):
+        if request.param == "memory":
+            return MemoryCache(**options)
+        opened.append(SQLiteCache(str(tmp_path / "cache.db"), **options))
+        return opened[-1]
+    yield builder
+    for store in opened:
+        store.close()
+
+
+# ── Stores ───────────────────────────────────────────────────────────────────
+
+def test_an_entry_is_kept_replaced_and_removed(build):
+    store = build()
+    assert store.get("a") is None
+    store.set("a", b"1")
+    store.set("b", b"\x00\xff")
+    store.set("a", b"2")
+    assert (store.get("a"), store.get("b")) == (b"2", b"\x00\xff")
+
+    store.delete("a")
+    store.delete("a")
+    assert (store.get("a"), store.get("b")) == (None, b"\x00\xff")
+
+
+def test_clearing_removes_every_entry(build):
+    store = build()
+    store.set("a", b"1")
+    store.set("b", b"2")
+    store.clear()
+    assert (store.get("a"), store.get("b")) == (None, None)
+
+
+@pytest.mark.parametrize("options, ttl, seconds", [
+    ({}, None, 300), ({"default_ttl": 5}, None, 5), ({"default_ttl": 5}, 9, 9),
+])
+def test_an_entry_lives_for_its_time_and_no_longer(
+    build, ticking, options, ttl, seconds,
+):
+    store = build(**options)
+    store.set("a", b"1", ttl=ttl)
+    ticking.now += seconds
+    assert store.get("a") == b"1"
+    ticking.now += 1
+    assert store.get("a") is None
+
+
+@pytest.mark.parametrize("options, ttl", [({}, 0), ({"default_ttl": 0}, None)])
+def test_zero_seconds_means_no_limit(build, ticking, options, ttl):
+    store = build(**options)
+    store.set("a", b"1", ttl=ttl)
+    ticking.now += 10 ** 9
+    assert store.get("a") == b"1"
+
+
+def test_an_expired_entry_is_removed_when_it_is_read(ticking, tmp_path):
+    held = MemoryCache(default_ttl=1)
+    kept = SQLiteCache(str(tmp_path / "cache.db"), default_ttl=1)
+    for store in (held, kept):
+        store.set("a", b"1")
+    ticking.now += 2
+    assert (held.get("a"), kept.get("a")) == (None, None)
+
+    rows = kept.connection.execute("SELECT COUNT(*) FROM response_cache")
+    assert (len(held), rows.fetchone()) == (0, (0,))
+    kept.close()
+
+
+def test_two_threads_may_expire_the_same_entry(monkeypatch):
+    """The other thread removes it between this one's read and its delete."""
+    store = MemoryCache()
+
+    class Racing:
+        @staticmethod
+        def monotonic():
+            store.store.clear()
+            return 10.0
+
+    store.store["a"] = (b"1", 5.0)
+    monkeypatch.setattr(memory, "time", Racing)
+    assert store.get("a") is None
+
+
+@pytest.mark.parametrize("build_shared", [
+    MemoryCache, lambda: SQLiteCache(":memory:"),
+], ids=["memory", "sqlite"])
+def test_threads_may_share_one_store(build_shared):
+    store = build_shared()
+
+    def work(worker):
+        for at in range(200):
+            store.set(f"{worker}-{at % 5}", b"%d" % worker)
+            assert store.get(f"{worker}-{at % 5}") == b"%d" % worker
+            store.delete(f"{worker}-{(at + 1) % 5}")
+
+    with ThreadPoolExecutor(8) as pool:
+        list(pool.map(work, range(8)))
+    if isinstance(store, SQLiteCache):
+        store.close()
+
+
+def test_a_sqlite_store_survives_being_reopened(tmp_path):
+    path  = str(tmp_path / "cache.db")
+    first = SQLiteCache(path)
+    first.set("a", b"1")
+    first.close()
+
+    second = SQLiteCache(path)
+    assert second.get("a") == b"1"
+    second.close()
+
+
+def test_a_sqlite_store_has_a_path_of_its_own(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    SQLiteCache().close()
+    assert (tmp_path / ".endpoint_cache.db").exists()
+
+
+# ── Keys ─────────────────────────────────────────────────────────────────────
+
+BASE = Request("GET", "https://a.test/x", (("q", "1"),), {"Accept": "a"})
+
+
+@pytest.mark.parametrize("other", [
+    Request("HEAD", "https://a.test/x", (("q", "1"),), {"Accept": "a"}),
+    Request("GET", "https://b.test/x", (("q", "1"),), {"Accept": "a"}),
+    Request("GET", "https://a.test/x", (("q", "2"),), {"Accept": "a"}),
+    Request("GET", "https://a.test/x", (("r", "1"),), {"Accept": "a"}),
+    Request("GET", "https://a.test/x", (("q", "1"),), {"Accept": "b"}),
+    Request("GET", "https://a.test/x", (("q", "1"),), {"Prefer": "a"}),
+    BASE.with_headers({"Authorization": "Bearer other"}),
+    BASE.with_headers({"X-Tenant": "other"}),
+    BASE.with_params([("q", "1")]),
+    Request("GET", "https://a.test/x", (("q", "1&r=2"),), {"Accept": "a"}),
+])
+def test_any_part_of_a_request_gives_another_key(other):
+    assert request_key(other) != request_key(BASE)
+
+
+def test_order_and_header_case_do_not_change_a_key():
+    first = Request(
+        "GET", "https://a.test/x", (("a", "1"), ("b", "2")),
+        {"Accept": "a", "Prefer": "b"},
+    )
+    second = Request(
+        "GET", "https://a.test/x", (("b", "2"), ("a", "1")),
+        {"prefer": "b", "ACCEPT": "a"},
+    )
+    assert request_key(first) == request_key(second)
+
+
+def test_the_order_of_a_repeated_parameter_changes_a_key():
+    first  = Request("GET", "https://a.test/x", (("a", "1"), ("a", "2")))
+    second = Request("GET", "https://a.test/x", (("a", "2"), ("a", "1")))
+    assert request_key(first) != request_key(second)
+
+
+def test_a_key_shows_no_credential():
+    signed = BASE.with_headers({"Authorization": "s3cr3t"})
+    key    = request_key(signed)
+    assert "s3cr3t" not in key
+    assert len(key) == 64
+
+
+# ── Entries ──────────────────────────────────────────────────────────────────
+
+def test_an_entry_gives_back_the_response_without_its_cookies():
+    headers  = {"ETag": '"v1"', "Set-Cookie": "sid=s3cr3t", "X-Page": "2"}
+    stored   = write_entry(Response(200, headers, b"\x00\xff"))
+    response = read_entry(stored)
+    assert b"s3cr3t" not in stored
+    assert response == Response(200, {"etag": '"v1"', "x-page": "2"}, b"\x00\xff")
+
+
+@pytest.mark.parametrize("stored", [
+    None, b"", b"\xff", b"[]", b"{}", b'{"headers": 1, "content": ""}',
+    b'{"headers": {"etag": "a"}}', b'{"headers": {"etag": "a"}, "content": "?"}',
+    b'{"headers": {}, "content": ""}',
+])
+def test_an_entry_that_cannot_be_used_reads_as_absent(stored):
+    assert read_entry(stored) is None

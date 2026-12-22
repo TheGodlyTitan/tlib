@@ -1,0 +1,48 @@
+from __future__ import annotations
+from typing import TYPE_CHECKING
+from dataclasses import dataclass
+
+from endpoint.errors import ConfigurationError
+
+if TYPE_CHECKING:
+    from endpoint.messages import Request
+
+
+__all__ = (
+    "ApiKeyAuth",
+)
+
+
+@dataclass(frozen=True, slots=True)
+class ApiKeyAuth:
+    """Sends an API key in a header or as a query parameter.
+
+    Attributes
+    ----------
+    name : `str`
+        The header or query-parameter name the API reads the key from.
+    location : `str`
+        Either ``header`` or ``query``.
+    """
+
+    key:      str
+    name:     str = "X-Api-Key"
+    location: str = "header"
+
+    def __post_init__(self) -> None:
+        if not self.key:
+            raise ConfigurationError("ApiKeyAuth was given an empty key")
+        if self.location not in ("header", "query"):
+            raise ConfigurationError(
+                f"ApiKeyAuth location must be 'header' or 'query', got "
+                f"{self.location!r}",
+            )
+
+    def apply(self, request: Request) -> Request:
+        """Return `request` carrying the key where `location` names."""
+        if self.location == "header":
+            return request.with_headers({self.name: self.key})
+        return request.with_params([(self.name, self.key)])
+
+    def __repr__(self) -> str:
+        return f"ApiKeyAuth(key='***', name={self.name!r})"

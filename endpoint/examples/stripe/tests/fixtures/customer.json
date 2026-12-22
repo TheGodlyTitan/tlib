@@ -1,0 +1,11 @@
+{
+  "id": "cus_example1",
+  "object": "customer",
+  "created": 1700000000,
+  "email": "ada@example.com",
+  "name": "Ada",
+  "livemode": false,
+  "metadata": {
+    "plan": "pro"
+  }
+}

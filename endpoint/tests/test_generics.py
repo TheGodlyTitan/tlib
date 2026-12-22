@@ -1,0 +1,453 @@
+"""Covers operations that return a component's type parameter.
+
+Annotations here are evaluated as the module is read, and the same
+classes are built again from text annotations, since the two reach the
+framework in different forms.
+"""
+import asyncio
+from collections.abc import Sequence
+from dataclasses import dataclass
+from pathlib import Path
+from types import ModuleType
+from typing import Annotated, Any, Generic, Literal, TypeVar
+import sys
+
+import msgspec
+import pydantic
+import pytest
+
+from endpoint import (
+    AdapterRegistry,
+    AsyncClient,
+    AsyncNamespace,
+    Body,
+    Client,
+    DefinitionError,
+    MsgspecAdapter,
+    Namespace,
+    namespace,
+    operation,
+    PydanticAdapter,
+    Resource,
+    resource,
+    Result,
+    StdlibAdapter,
+)
+from endpoint.binding import type_hints
+from endpoint.testing import AsyncMockTransport, MockTransport, Route
+
+
+ItemT = TypeVar("ItemT")
+KeyT  = TypeVar("KeyT")
+
+
+@dataclass
+class Plain:
+    id: int
+
+
+class Struct(msgspec.Struct):
+    id: int
+
+
+class Model(pydantic.BaseModel):
+    id: int
+
+
+@dataclass
+class PlainPage[T]:
+    data: list[T]
+
+
+class StructPage(msgspec.Struct, Generic[ItemT]):
+    # msgspec 0.18 cannot read a bracketed parameter from text.
+    data: list[ItemT]
+
+
+class ModelPage[T](pydantic.BaseModel):
+    data: list[T]
+
+
+type Several[T] = list[T]
+
+
+class Records[RecordT, NewT](Namespace[RecordT]):
+    @operation("GET", "/{key}")
+    def retrieve(self, key: int) -> RecordT: ...
+
+    @operation("GET", "/")
+    def all(self) -> list[RecordT]: ...
+
+    @operation("GET", "/")
+    def several(self) -> Several[RecordT]: ...
+
+    @operation("GET", "/")
+    def sequence(self) -> Annotated[Sequence[RecordT], "note"]: ...
+
+    @operation("GET", "/{key}")
+    def with_response(self, key: int) -> Result[RecordT]: ...
+
+    @operation("GET", "/{key}")
+    def optional(self, key: int) -> RecordT | None: ...
+
+    @operation("GET", "/{key}", response=RecordT)
+    def named(self, key: int) -> Any: ...
+
+    @operation("POST", "/", status=201)
+    def create(self, new: Annotated[NewT, Body()]) -> RecordT: ...
+
+    @operation("GET", "/page")
+    def plain_page(self) -> PlainPage[RecordT]: ...
+
+    @operation("GET", "/page")
+    def struct_page(self) -> StructPage[RecordT]: ...
+
+    @operation("GET", "/page")
+    def model_page(self) -> ModelPage[RecordT]: ...
+
+
+class Middle[T](Records[T, dict[str, Any]]):
+    """Passes its own parameter on, and fixes the other."""
+
+
+class Plains(Middle[Plain]):
+    PATH = "/records"
+
+
+class Structs(Middle[Struct]):
+    PATH = "/records"
+
+
+class Models(Middle[Model]):
+    PATH = "/records"
+
+
+class Lists(Records[list[Plain], Plain]):
+    """Fills the parameter with a type that has arguments of its own."""
+
+    PATH = "/lists"
+
+
+class Older(Namespace[ItemT], Generic[ItemT, KeyT]):
+    @operation("GET", "/{key}")
+    def retrieve(self, key: int) -> ItemT: ...
+
+
+class Swapped(Older[KeyT, ItemT], Generic[ItemT, KeyT]):
+    """Reuses both variables in the other order."""
+
+
+class Olds(Swapped[str, Plain]):
+    PATH = "/records"
+
+
+class Named(Records):
+    """Names no argument for either parameter."""
+
+    PATH = "/records"
+
+
+class Api(Client):
+    HOST = "https://api.test"
+
+    @namespace()
+    def plains(self) -> Plains: ...
+
+    @namespace()
+    def structs(self) -> Structs: ...
+
+    @namespace()
+    def models(self) -> Models: ...
+
+    @namespace()
+    def lists(self) -> Lists: ...
+
+    @namespace()
+    def olds(self) -> Olds: ...
+
+    @namespace()
+    def named(self) -> Named: ...
+
+
+class AsyncRecords[RecordT](AsyncNamespace[RecordT]):
+    @operation("GET", "/{key}")
+    async def retrieve(self, key: int) -> RecordT: ...
+
+
+class AsyncPlains(AsyncRecords[Plain]):
+    PATH = "/records"
+
+
+class AsyncApi(AsyncClient):
+    HOST = "https://api.test"
+
+    @namespace()
+    def plains(self) -> AsyncPlains: ...
+
+
+# ── Both Annotation Forms ────────────────────────────────────────────────────
+
+ABOVE   = Path(__file__).read_text(encoding="utf-8").partition("# ── Both")[0]
+SOURCE  = "from __future__ import annotations\n" + ABOVE.partition('"""\n')[2]
+TEXTUAL = ModuleType("textual_generics")
+sys.modules[TEXTUAL.__name__] = TEXTUAL
+exec(compile(SOURCE, TEXTUAL.__name__, "exec"), TEXTUAL.__dict__)
+
+ONE    = {"id": 1}
+ROUTES = [
+    Route.json("GET", "/records/1", ONE),
+    Route.json("GET", "/records", [ONE]),
+    Route.json("GET", "/records/page", {"data": [ONE]}),
+    Route.json("POST", "/records", ONE, 201),
+    Route.json("GET", "/lists/1", [ONE]),
+]
+
+
+@pytest.fixture(params=["evaluated", "text"])
+def module(request):
+    return globals() if request.param == "evaluated" else TEXTUAL.__dict__
+
+
+def build(module, adapter=StdlibAdapter):
+    return module["Api"](transport=MockTransport(ROUTES), adapter=adapter())
+
+
+# ── Resolving ────────────────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("mount, model, page, adapter", [
+    ("plains", "Plain", "plain_page", StdlibAdapter),
+    ("structs", "Struct", "struct_page", MsgspecAdapter),
+    ("models", "Model", "model_page", PydanticAdapter),
+])
+def test_a_type_parameter_becomes_the_subclasss_model(
+    module, mount, model, page, adapter,
+):
+    records = getattr(build(module, adapter), mount)
+    kind    = module[model]
+    assert type(records.retrieve(1))            is kind
+    assert type(records.optional(1))            is kind
+    assert type(records.named(1))               is kind
+    assert type(records.with_response(1).value) is kind
+    assert type(records.create({"id": 1}))      is kind
+    assert type(getattr(records, page)().data[0]) is kind
+    for listing in (records.all, records.sequence):
+        assert type(listing()[0]) is kind
+
+
+def test_an_alias_naming_a_parameter_is_built_through_it(module):
+    # Pydantic 2.4 and msgspec 0.18 do not read a generic alias at all.
+    [found] = build(module).plains.several()
+    assert type(found) is module["Plain"]
+
+
+def test_a_parameter_filled_with_a_container_is_built_through_it(module):
+    [found] = build(module).lists.retrieve(1)
+    assert type(found) is module["Plain"]
+
+
+def test_a_reused_variable_is_followed_through_each_base(module):
+    assert type(build(module).olds.retrieve(1)) is module["Plain"]
+
+
+def test_an_awaited_operation_resolves_too(module):
+    api = module["AsyncApi"](transport=AsyncMockTransport(ROUTES))
+    assert type(asyncio.run(api.plains.retrieve(1))) is module["Plain"]
+
+
+def test_one_base_answers_in_a_different_model_per_subclass(module):
+    api = build(module)
+    assert type(api.plains.retrieve(1))   is module["Plain"]
+    assert type(api.lists.retrieve(1)[0]) is module["Plain"]
+    assert isinstance(api.lists.retrieve(1), list)
+
+
+# ── Refusing ─────────────────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("name, args", [
+    ("retrieve", (1,)), ("all", ()), ("with_response", (1,)),
+    ("optional", (1,)), ("named", (1,)), ("plain_page", ()),
+    ("struct_page", ()), ("model_page", ()),
+])
+def test_an_unfilled_parameter_is_refused_before_sending(module, name, args):
+    api = build(module)
+    with pytest.raises(DefinitionError, match=r"RecordT.*Named"):
+        getattr(api.named, name)(*args)
+    assert not api.transport.calls
+
+
+def test_a_functions_own_parameter_is_refused():
+    class Loose(Namespace[Any]):
+        @operation("GET", "/")
+        def go[T](self) -> list[T]: ...
+
+    class Own(Client):
+        HOST = "https://api.test"
+
+        @namespace()
+        def loose(self) -> Loose: ...
+
+    with pytest.raises(DefinitionError, match="returns T"):
+        Own(transport=MockTransport()).loose.go()
+
+
+def test_a_bare_generic_model_still_leaves_its_own_items_open():
+    class Bare(Namespace[Any]):
+        PATH = "/records/page"
+
+        @operation("GET", "/")
+        def go(self) -> PlainPage: ...
+
+    class Own(Client):
+        HOST = "https://api.test"
+
+        @namespace()
+        def bare(self) -> Bare: ...
+
+    assert Own(transport=MockTransport(ROUTES)).bare.go().data == [ONE]
+
+
+# ── Mounting With Arguments ──────────────────────────────────────────────────
+
+class Listing[PageT](Resource[PageT]):
+    PATH = "/records"
+
+    @operation("GET", "/")
+    def all(self) -> list[PageT]: ...
+
+    @operation("GET", "/{key}")
+    def retrieve(self, key: int) -> PageT: ...
+
+
+class Passing[PageT](Namespace[PageT]):
+    @resource()
+    def beneath(self) -> Listing[PageT]: ...
+
+
+class Mounts(Namespace[Any]):
+    @resource()
+    def plains(self) -> Listing[Plain]: ...
+
+    @resource(path="/lists")
+    def lists(self) -> Listing[list[Plain]]: ...
+
+
+class AsyncMounts(AsyncClient):
+    HOST = "https://api.test"
+
+    @namespace(path="/records")
+    def plains(self) -> AsyncRecords[Plain]: ...
+
+
+class Mounted(Client):
+    HOST = "https://api.test"
+
+    @namespace()
+    def mounts(self) -> Mounts: ...
+
+    @namespace()
+    def passing(self) -> Passing[Plain]: ...
+
+
+def test_a_mount_may_name_the_argument_itself():
+    api = Mounted(transport=MockTransport(ROUTES))
+    assert type(api.mounts.plains.retrieve(1))   is Plain
+    assert type(api.mounts.plains.all()[0])      is Plain
+    assert type(api.mounts.lists.retrieve(1)[0]) is Plain
+    assert isinstance(api.mounts.plains, Listing)
+    assert repr(api.mounts.plains) == "<Listing /records ready>"
+    assert api.mounts.plains.bind(key=1).bound == {"key": 1}
+
+
+def test_an_awaited_component_may_be_mounted_with_its_argument():
+    api = AsyncMounts(transport=AsyncMockTransport(ROUTES))
+    assert type(asyncio.run(api.plains.retrieve(1))) is Plain
+
+
+def test_a_mount_that_leaves_an_argument_open_is_refused():
+    api = Mounted(transport=MockTransport(ROUTES))
+    with pytest.raises(DefinitionError, match="Listing with PageT left open"):
+        api.passing.beneath
+
+
+def test_a_mounted_type_that_is_no_component_is_still_refused():
+    class Wrong(Client):
+        HOST = "https://api.test"
+
+        @namespace()
+        def wrong(self) -> list[Plain]: ...
+
+    with pytest.raises(DefinitionError, match="not a Namespace or Resource"):
+        Wrong(transport=MockTransport()).wrong
+
+
+# ── Generic Aliases ──────────────────────────────────────────────────────────
+
+type Keyed[K, V] = dict[V, list[K]]
+
+
+def test_a_generic_alias_keeps_its_arguments():
+    [found] = StdlibAdapter().convert([ONE], Several[Plain])
+    assert type(found) is Plain
+    built = StdlibAdapter().convert({"a": [ONE]}, Keyed[Plain, str])
+    assert type(built["a"][0]) is Plain
+
+
+def test_the_registry_reads_a_library_through_a_generic_alias():
+    chosen = AdapterRegistry().adapter_for(Several[Model])
+    assert isinstance(chosen, PydanticAdapter)
+
+
+def test_an_unresolvable_name_does_not_blame_a_marker_that_resolves():
+    source = ModuleType("one_bad_name")
+    exec(
+        "from __future__ import annotations\n"
+        "from typing import Annotated\n"
+        "from endpoint import Body\n"
+        "def go(self, new: Annotated[int, Body()]) -> Missing: ...\n",
+        source.__dict__,
+    )
+    hints = type_hints(source.go)
+    assert set(hints) == {"new"}
+
+
+class Choosing[KindT](Namespace[KindT]):
+    @operation("GET", "/records/1")
+    def pick(self) -> Annotated[KindT | Literal["none"], "a note"]: ...
+
+
+class Chosen(Choosing[Plain]):
+    pass
+
+
+class Choices(Client):
+    HOST = "https://api.test"
+
+    @namespace()
+    def chosen(self) -> Chosen: ...
+
+
+def test_a_parameter_beside_a_literal_is_filled():
+    api = Choices(transport=MockTransport(ROUTES))
+    assert type(api.chosen.pick()) is Plain
+
+
+@pytest.mark.skipif(
+    sys.version_info < (3, 13), reason="Python 3.13 added parameter defaults",
+)
+def test_a_parameter_nothing_fills_uses_its_default():
+    Default = TypeVar("Default", default=Plain)
+
+    class Open(Namespace[Default], Generic[Default]):
+        @operation("GET", "/records/1")
+        def one(self) -> Default: ...
+
+    class Settled(Open):
+        pass
+
+    class Api(Client):
+        HOST = "https://api.test"
+
+        @namespace()
+        def settled(self) -> Settled: ...
+
+    assert type(Api(transport=MockTransport(ROUTES)).settled.one()) is Plain

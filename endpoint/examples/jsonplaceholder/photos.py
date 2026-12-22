@@ -1,15 +1,15 @@
 """JSONPlaceholder photos declarations."""
-from typing import Annotated, Any, List
+from typing import Annotated, List
 
-from endpoint import OpMethod, Query, operation
+from endpoint import Query, operation
 
-from .collection import Collection
+from .collection import Collection, Row
 
 
-class Photos(Collection):
+class Photos(Collection[Row, Row, Row]):
     PATH = "/photos"
 
-    @operation(OpMethod.GET, "/")
+    @operation.get("/")
     def list(
         self, album_id: Annotated[int | None, Query(alias="albumId")] = None,
-    ) -> List[dict[str, Any]]: ...
+    ) -> List[Row]: ...

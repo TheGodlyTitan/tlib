@@ -1,0 +1,149 @@
+"""Converts requests, responses and errors to and from HTTPX's own."""
+from __future__ import annotations
+from typing import TYPE_CHECKING
+from urllib.parse import urlencode, quote
+from contextlib import contextmanager
+
+from endpoint.errors import (
+    RequestValidationError,
+    EndpointTimeoutError,
+    TransportError,
+)
+from endpoint.messages import Headers, Response
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
+    from typing import Any
+    import httpx2
+    from endpoint.messages import Request
+
+
+__all__ = (
+    "translate_errors",
+    "build_response",
+    "adds_cookie",
+    "complete_url",
+    "read_elapsed",
+    "send_kwargs",
+    "build_head",
+)
+
+
+def build_response(raw: httpx2.Response, request: Request) -> Response:
+    """Return one framework response built from an HTTPX response."""
+    return Response(
+        status_code = raw.status_code,
+        headers     = {k.lower(): v for k, v in raw.headers.items()},
+        content     = raw.content,
+        request     = request,
+        raw         = raw,
+        elapsed     = read_elapsed(raw),
+        cacheable   = not adds_cookie(raw, request),
+    )
+
+
+def adds_cookie(raw: httpx2.Response, request: Request) -> bool:
+    """Return whether HTTPX sent a cookie `request` does not name.
+
+    Read from what was sent, so it covers a cookie the client kept, one set
+    on it as a header, and one an event hook added.
+    """
+    own = Headers(request.headers).get("cookie")
+    return raw.request.headers.get("cookie", own) != own
+
+
+def read_elapsed(raw: httpx2.Response) -> float | None:
+    """Return the seconds a response took, or `None` if HTTPX has no time.
+
+    HTTPX raises for one still open, and for one built already read, as
+    its own ``MockTransport`` may answer with.
+    """
+    try:
+        return raw.elapsed.total_seconds()
+    except RuntimeError:
+        return None
+
+
+def build_head(raw: httpx2.Response, request: Request) -> Response:
+    """Return the framework response of a stream, its body unread."""
+    return Response(
+        status_code = raw.status_code,
+        headers     = {k.lower(): v for k, v in raw.headers.items()},
+        request     = request,
+        raw         = raw,
+    )
+
+
+@contextmanager
+def translate_errors(request: Request) -> Iterator[None]:
+    """Raise the framework's own error for any HTTPX raises inside.
+
+    Raises
+    ------
+    `EndpointTimeoutError`
+        If a network operation timed out.
+    `TransportError`
+        If the request failed in any other way.
+    `RequestValidationError`
+        If the URL or a header cannot be sent at all.
+
+    Notes
+    -----
+    HTTPX quotes a header it refuses, value included, so neither its text
+    nor its exception is passed on for those.
+    """
+    import httpx2
+
+    try:
+        yield
+    except httpx2.TimeoutException as exc:
+        raise EndpointTimeoutError(f"{request} timed out") from exc
+    except httpx2.LocalProtocolError as exc:
+        # HTTP/2 also raises this for a connection that ended, which may pass.
+        if "header" in str(exc).lower():
+            raise RequestValidationError(
+                f"{request} is not sendable: a header is not valid HTTP; "
+                f"check for a line break in its value",
+            ) from None
+        raise TransportError(f"{request} failed: it is not valid HTTP") from None
+    except UnicodeEncodeError:
+        raise RequestValidationError(
+            f"{request} is not sendable: a header may hold ASCII only, and a "
+            f"query text that UTF-8 can write",
+        ) from None
+    except (httpx2.HTTPError, httpx2.StreamError) as exc:
+        raise TransportError(f"{request} failed: {exc}") from exc
+    except httpx2.InvalidURL as exc:
+        raise RequestValidationError(f"{request} is not sendable: {exc}") from exc
+
+
+def complete_url(request: Request) -> str:
+    """Return the request's URL with its parameters encoded into it.
+
+    Encoded here because HTTPX releases disagree on a value that already
+    holds a percent sign, and some send it as a different value.
+    """
+    if not request.params:
+        return request.url
+    url    = request.url.partition("#")[0]
+    joiner = "&" if "?" in url else "?"
+    query  = urlencode(request.params, quote_via=quote)
+    return f"{url}{joiner}{query}"
+
+
+def send_kwargs(request: Request) -> dict[str, Any]:
+    """Return the keyword arguments one request becomes for HTTPX."""
+    kwargs: dict[str, Any] = {
+        "method":  request.method,
+        "url":     complete_url(request),
+        "headers": dict(request.headers),
+    }
+
+    if request.content is not None:
+        kwargs["content"] = request.content
+    if request.files is not None:
+        kwargs["files"] = dict(request.files)
+    if request.timeout is not None:
+        kwargs["timeout"] = request.timeout
+
+    return kwargs

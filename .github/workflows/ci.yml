@@ -71,7 +71,8 @@ jobs:
             integrity/src integrity/tests
 
       # Per-package, because `files` and `strict` differ between them:
-      # endpoint is strict and scrydex is not.
+      # endpoint is strict and scrydex is not. endpoint's runs in its own
+      # endpoint-quality job.
       #
       # integrity is deliberately absent. It was gitignored until the
       # workspace move, so nothing had ever type-checked it, and the first
@@ -85,8 +86,7 @@ jobs:
       # `(cd integrity && mypy)` back on the commit that clears them.
       - name: Type-check
         run: |
-          (cd scrydex  && mypy)
-          (cd endpoint && mypy)
+          (cd scrydex && mypy)
 
       # `tests/unit` is named rather than left to the default: a bare
       # `pytest` is the whole suite, and spending nothing is said out
@@ -109,17 +109,13 @@ jobs:
         working-directory: scrydex
         run: pytest tests/unit -q --cov --cov-report=term-missing --cov-fail-under=97
 
-      - name: Test endpoint
-        working-directory: endpoint
-        run: pytest -q
-
       # Collects the agent-infrastructure self-checks under
-      # python-standards/scripts. A package's testpaths excludes .agents/,
+      # python-coding/scripts. A package's testpaths excludes .agents/,
       # so the path is named explicitly here.
       - name: Infra tests
-        run: pytest .agents/skills/python-standards/scripts -q --import-mode=importlib
+        run: pytest .agents/skills/python-coding/scripts -q --import-mode=importlib
 
-      # Wires the python-standards checkers into CI (standards-enforcement-
+      # Wires the python-coding checkers into CI (standards-enforcement-
       # automation). check_style.py, check_naming.py and lint_docs.py block --
       # all three exit 0 today, including over examples/, which ruff already
       # lints and which both checkers find 0 errors on (7 wide-line warnings
@@ -138,7 +134,7 @@ jobs:
       # under check_style.py are advisory by design.
       - name: Standards
         run: |
-          S=.agents/skills/python-standards/scripts
+          S=.agents/skills/python-coding/scripts
           python $S/check_style.py scrydex/src scrydex/tests scrydex/examples
           python $S/check_naming.py scrydex/src/scrydex
           # --root is the package, not the workspace: a docstring's path
@@ -150,3 +146,129 @@ jobs:
               --isolated pokemon lorcana mtg gundam one_piece riftbound --json \
               | python -c "import json,sys; print(len(json.load(sys.stdin)))" || true)
           [ "$IMP_COUNT" = "14" ] || { echo "check_imports.py: expected 14 pinned findings, got $IMP_COUNT" >&2; exit 1; }
+
+  # Endpoint is published on its own, so it is tested on every Python it
+  # supports, and on the oldest and newest under Windows and macOS. A default
+  # install has the newest release of each dependency.
+  endpoint-tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python-version: ["3.12", "3.13", "3.14"]
+        include:
+          - {os: windows-latest, python-version: "3.12"}
+          - {os: windows-latest, python-version: "3.14"}
+          - {os: macos-latest, python-version: "3.12"}
+          - {os: macos-latest, python-version: "3.14"}
+    runs-on: "${{ matrix.os }}"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "${{ matrix.python-version }}"
+
+      - name: Install
+        run: python -m pip install -e "./endpoint[dev]"
+
+      # The order is random, and any warning is an error (pyproject.toml).
+      - name: Test Endpoint and its examples
+        working-directory: endpoint
+        run: python -m pytest -q
+
+  # The oldest versions endpoint/pyproject.toml accepts, which no other job
+  # installs. A raised floor is changed here, there and in
+  # endpoint/docs/compatibility.md together.
+  endpoint-oldest:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Congress and the Stripe tests that read a listing need newer model libraries than the
+          # framework does.
+          - python-version: "3.12"
+            pins: "httpx2==2.0.0 pydantic==2.4.2 msgspec==0.18.4"
+            skip: >-
+              --ignore=examples/congress/tests
+              --deselect=examples/stripe/tests/test_stripe.py::test_pages_continue_from_the_last_customer
+              --deselect=examples/stripe/tests/test_stripe.py::test_every_customer_can_be_walked
+              --deselect=examples/stripe/tests/test_stripe.py::test_no_operation_is_left_uncalled
+              --deselect=examples/stripe/tests/test_stripe.py::test_every_operation_resolves[customers.list]
+          - python-version: "3.14"
+            pins: "httpx2==2.0.0 pydantic msgspec"
+            skip: ""
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "${{ matrix.python-version }}"
+
+      - name: Install
+        run: python -m pip install -e ./endpoint pytest pytest-randomly hypothesis ${{ matrix.pins }}
+
+      - name: Test endpoint
+        working-directory: endpoint
+        run: pytest -q ${{ matrix.skip }}
+
+  # Coverage counts Endpoint's own tests alone: an example is not proof that
+  # the package works without it.
+  endpoint-quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Install
+        run: python -m pip install -e "./endpoint[dev]"
+
+      - name: Lint
+        working-directory: endpoint
+        run: ruff check src tests examples scripts
+
+      - name: Type-check
+        working-directory: endpoint
+        run: |
+          mypy
+          pyright
+
+      - name: Coverage
+        working-directory: endpoint
+        run: |
+          pytest tests -q --cov --cov-report=term-missing:skip-covered --cov-report=json
+          python scripts/check_coverage.py coverage.json
+
+  # Builds the wheel and the sdist, and installs and uses each of them with no
+  # extra and with each one.
+  endpoint-package:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "${{ matrix.python-version }}"
+
+      - name: Install
+        run: python -m pip install build twine mypy
+
+      - name: Check the package
+        run: python endpoint/scripts/check_package.py
+
+  # The one check to require before a merge: it passes only if all of these do.
+  endpoint-required:
+    if: always()
+    needs: [endpoint-tests, endpoint-oldest, endpoint-quality, endpoint-package]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every Endpoint job
+        run: test "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}" = "false"

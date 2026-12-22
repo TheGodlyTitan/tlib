@@ -1,24 +1,29 @@
 """Covers the framework's own units, independent of any API.
 
 Paths, parameter encoding, signature binding, the error map, the mount
-rule and the cache. Each exercises a rule the reference clients depend on
+rule. Each exercises a rule the reference clients depend on
 but do not isolate.
 """
 from __future__ import annotations
 from typing import Annotated
+from datetime import datetime, timedelta, UTC
+from email.utils import format_datetime
+import inspect
 
 import pytest
 
 from endpoint import (
     RequestValidationError,
     AsyncNamespace,
+    AsyncResource,
+    AsyncClient,
+    ClientOptions,
     ConfigurationError,
-    async_operation,
     DefinitionError,
     InternalServerError,
     HTTPStatusError,
     NotFoundError,
-    MemoryCache,
+    RateLimitError,
     BearerAuth,
     ApiKeyAuth,
     BasicAuth,
@@ -37,13 +42,19 @@ from endpoint import (
     Path,
     Body,
 )
-from endpoint.errors import status_error, STATUS_ERRORS
-from endpoint.paths import PathTemplate, encode_segment
-from endpoint.params import encode_query
+from endpoint.errors import (
+    STATUS_ERRORS,
+    status_error,
+)
+from endpoint.messages import (
+    encode_segment,
+    PathTemplate,
+    encode_query,
+    same_origin,
+)
 from endpoint.binding import plan_binding
-from endpoint.cache import request_key
-from endpoint.auth import same_origin
-from endpoint.testing import MockTransport
+from endpoint.operations import OperationOptions
+from endpoint.testing import AsyncMockTransport, MockTransport
 
 
 # ── Path Templates ───────────────────────────────────────────────────────────
@@ -106,6 +117,18 @@ def test_render_rejects_a_none_value():
 def test_render_ignores_extra_values():
     rendered = PathTemplate.parse("/a/{id}").render({"id": 1, "spare": 2})
     assert rendered == "/a/1"
+
+
+def test_a_slash_in_an_id_stays_one_segment():
+    """An id containing ``/`` must not widen the path it fills."""
+    assert PathTemplate.parse("/items/{id}").render({"id": "a/b"}) == (
+        "/items/a%2Fb"
+    )
+
+
+def test_reserved_characters_are_encoded():
+    rendered = PathTemplate.parse("/q/{term}").render({"term": "a b?c#d%e"})
+    assert rendered == "/q/a%20b%3Fc%23d%25e"
 
 
 # ── Segment Encoding ─────────────────────────────────────────────────────────
@@ -263,6 +286,13 @@ def test_an_unmapped_status_falls_back_to_the_base():
     assert status_error(418) is HTTPStatusError
 
 
+def test_a_status_an_override_leaves_out_keeps_its_own_class():
+    overrides = {403: RateLimitError}
+    assert status_error(403, overrides) is RateLimitError
+    assert status_error(429, overrides) is RateLimitError
+    assert status_error(503, overrides) is InternalServerError
+
+
 def test_an_override_wins_over_the_default():
     class Custom(NotFoundError): ...
 
@@ -277,14 +307,25 @@ def test_retry_after_reads_the_header():
     assert error.retry_after == 12.0
 
 
-def test_retry_after_is_none_for_a_date_form():
+@pytest.mark.parametrize("sent, seconds", [
+    ("Wed, 21 Oct 2026 07:27:30 GMT", 30.0),
+    ("Wed, 21 Oct 2026 07:29:00 GMT", 0.0),
+])
+def test_retry_after_reads_a_date_against_the_response_date(sent, seconds):
     from endpoint import RateLimitError
 
-    response = Response(
-        status_code = 429,
-        headers     = {"retry-after": "Wed, 21 Oct 2026 07:28:00 GMT"},
-    )
-    assert RateLimitError("rate limited", response).retry_after is None
+    response = Response(429, {
+        "retry-after": "Wed, 21 Oct 2026 07:28:00 GMT", "date": sent,
+    })
+    assert RateLimitError("rate limited", response).retry_after == seconds
+
+
+def test_retry_after_reads_a_date_against_the_clock_without_one():
+    soon  = datetime.now(UTC) + timedelta(seconds=60)
+    delay = Response(429, {
+        "retry-after": format_datetime(soon, usegmt=True),
+    }).retry_after
+    assert 55 < delay <= 60
 
 
 # ── The Mount Rule ───────────────────────────────────────────────────────────
@@ -333,18 +374,91 @@ def test_a_mount_returning_a_non_component_is_rejected():
 
 # ── Mode Mismatch ────────────────────────────────────────────────────────────
 
-def test_a_blocking_operation_on_an_async_component_is_rejected():
-    with pytest.raises(DefinitionError, match="use @async_operation"):
-        class Bad(AsyncNamespace[dict]):
-            @operation(OpMethod.GET, "/")
-            def go(self) -> dict: ...
-
-
-def test_an_async_operation_on_a_blocking_component_is_rejected():
-    with pytest.raises(DefinitionError, match="use @operation"):
+def test_an_async_def_on_a_blocking_component_is_rejected():
+    with pytest.raises(DefinitionError, match="Bad.go is declared `async def`"):
         class Bad(Namespace[dict]):
-            @async_operation(OpMethod.GET, "/")
-            def go(self) -> dict: ...
+            @operation.get("/")
+            async def go(self) -> dict: ...
+
+
+class BlockingOrders(Namespace[dict]):
+    @resource()
+    def lines(self) -> AwaitedLines: ...
+
+
+class AwaitedOrders(AsyncNamespace[dict]): ...
+
+
+class AwaitedLines(AsyncResource[dict]): ...
+
+
+class BlockingShop(Client):
+    HOST = "https://x.test"
+
+    @namespace()
+    def mixed(self) -> AwaitedOrders: ...
+
+    @namespace()
+    def orders(self) -> BlockingOrders: ...
+
+
+class AwaitedShop(AsyncClient):
+    HOST = "https://x.test"
+
+    @namespace()
+    def mixed(self) -> BlockingOrders: ...
+
+
+@pytest.mark.parametrize("read, message", [
+    (lambda: BlockingShop(transport=MockTransport()).mixed,
+     "AwaitedOrders, whose calls are awaited, on BlockingShop, "
+     "whose calls are blocking"),
+    (lambda: AwaitedShop(transport=AsyncMockTransport()).mixed,
+     "BlockingOrders, whose calls are blocking, on AwaitedShop, "
+     "whose calls are awaited"),
+    (lambda: BlockingShop(transport=MockTransport()).orders.lines,
+     "AwaitedLines, whose calls are awaited, on BlockingOrders, "
+     "whose calls are blocking"),
+])
+def test_a_component_of_the_other_mode_is_rejected(read, message):
+    with pytest.raises(DefinitionError, match=message):
+        read()
+
+
+# ── Method Decorators ────────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("method", ["GET", "POST", "PUT", "PATCH", "DELETE"])
+def test_a_named_method_declares_what_the_general_form_does(method):
+    def go(self, item: int) -> dict: ...
+
+    options = {"status": 202, "retry": False, "headers": {"X-A": "1"}}
+    named   = getattr(operation, method.lower())("/{item}", **options)(go)
+    general = operation(method, "/{item}", **options)(go)
+    assert vars(named) == vars(general)
+
+
+def test_a_named_method_works_below_an_operation_of_that_name():
+    class Things(Namespace[dict]):
+        @operation.delete("/{item}")
+        def delete(self, item: int) -> None: ...
+
+        @operation.delete("/all")
+        def clear(self) -> None: ...
+
+    assert Things.delete.method == Things.clear.method == "DELETE"
+
+
+def test_operation_options_match_the_general_form():
+    """Annotations too, or a named method would refuse what it accepts."""
+    accepted = inspect.signature(operation).parameters
+    declared = {
+        name: hint.__forward_arg__
+        for name, hint in OperationOptions.__annotations__.items()
+    }
+    assert declared == {
+        name: parameter.annotation for name, parameter in accepted.items()
+        if name not in ("method", "path")
+    }
 
 
 # ── Components Outside A Client ──────────────────────────────────────────────
@@ -363,6 +477,22 @@ def test_a_client_without_a_host_is_rejected():
 
     with pytest.raises(ConfigurationError, match="no host"):
         Hostless(transport=MockTransport())
+
+
+def test_client_options_match_the_constructor():
+    """Annotations too, or a widened setting would be refused by one."""
+    from endpoint.clients import BaseClient
+
+    accepted = inspect.signature(BaseClient.__init__).parameters
+    expected = {
+        name: parameter.annotation for name, parameter in accepted.items()
+        if name not in ("self", "auth", "bound")
+    }
+    declared = {
+        name: hint.__forward_arg__
+        for name, hint in ClientOptions.__annotations__.items()
+    }
+    assert declared == expected
 
 
 # ── Authentication ───────────────────────────────────────────────────────────
@@ -408,46 +538,6 @@ def test_origin_comparison(first, second, expected):
     assert same_origin(first, second) is expected
 
 
-# ── Cache ────────────────────────────────────────────────────────────────────
-
-def test_cache_round_trip():
-    cache = MemoryCache()
-    cache.set("k", b"v")
-    assert cache.get("k") == b"v"
-
-
-def test_a_missing_key_is_none():
-    assert MemoryCache().get("absent") is None
-
-
-def test_an_expired_entry_is_dropped():
-    cache = MemoryCache(default_ttl=0)
-    cache.set("k", b"v", ttl=-1)
-    assert cache.get("k") is None
-    assert len(cache) == 0
-
-
-def test_clear_empties_the_store():
-    cache = MemoryCache()
-    cache.set("a", b"1")
-    cache.set("b", b"2")
-    cache.clear()
-    assert len(cache) == 0
-
-
-def test_request_key_ignores_parameter_order():
-    url    = "https://x.test/"
-    first  = Request(method="GET", url=url, params=(("a", "1"), ("b", "2")))
-    second = Request(method="GET", url=url, params=(("b", "2"), ("a", "1")))
-    assert request_key(first) == request_key(second)
-
-
-def test_request_key_excludes_headers():
-    plain  = Request(method="GET", url="https://x.test/")
-    authed = plain.with_headers({"Authorization": "Bearer secret"})
-    assert request_key(plain) == request_key(authed)
-
-
 # ── Request And Response ─────────────────────────────────────────────────────
 
 def test_with_params_appends_rather_than_replacing():
@@ -473,6 +563,22 @@ def test_a_bad_body_raises_rather_than_returning_none():
     with pytest.raises(ResponseDecodingError):
         response.json()
     assert response.json_or_none() is None
+
+
+@pytest.mark.parametrize("url, shown", [
+    ("https://user:pw@h.test/x?key=s", "https://h.test/x"),
+    ("https://user:p@w@h.test:8443",   "https://h.test:8443"),
+    ("https://token@h.test/x",         "https://h.test/x"),
+    ("user:pw@h.test/x",               "h.test/x"),
+    ("https://h.test/@user/a@b",       "https://h.test/@user/a@b"),
+])
+def test_no_text_form_of_a_request_shows_a_credential(url, shown):
+    request = Request("GET", url)
+    assert str(request) == f"GET {shown}"
+    for text in (repr(request), repr(Response(200, request=request))):
+        assert shown in text
+        assert "pw" not in text and "p@w" not in text
+        assert "token" not in text and "key=" not in text
 
 
 def test_media_type_drops_its_parameters():

@@ -9,69 +9,81 @@ Declarations are shared; execution is split.
 Declaration (one set of rules, mode-free)
     paths · parameter binding · error maps · response models
         │
-        ├── Client      ──> SyncTransport  ──> httpx.Client
-        └── AsyncClient ──> AsyncTransport ──> httpx.AsyncClient
+        ├── Client      ──> SyncTransport  ──> httpx2.Client
+        └── AsyncClient ──> AsyncTransport ──> httpx2.AsyncClient
 ```
 
-Roughly ninety percent of the framework is mode-free and written once:
-`paths.py`, `params.py`, `binding.py`, `pipeline.py`, `request.py`,
-`response.py`, `errors.py`, `auth.py`, `adapters.py`. Only three things
-differ between modes:
+Everything else is mode-free and written once, retries, redirects,
+deadlines and caching included: `engine/` holds them in a generator that
+yields each step, and a driver per mode runs the steps. Only these
+differ:
 
-| Module | What differs |
+| Package | What differs |
 |---|---|
-| `client.py` | `Client` vs `AsyncClient` -- one `close()` awaits |
-| `transport.py` | Two protocols and two HTTPX implementations |
-| `operations.py` | `Operation` returns `T`; `AsyncOperation` returns a coroutine |
+| `clients/` | `Client` vs `AsyncClient` -- one `close()` awaits |
+| `transports/` | Two protocols and two HTTPX implementations |
+| `operations/` | `Caller` returns `T`; `AsyncCaller` returns a coroutine |
+| `engine/drivers.py` | `run_sync` calls each step; `run_async` also awaits it |
+| `messages/`, `pagination/` | An iterator, and an async iterator |
+| `components/`, `cache/`, `testing/` | A class per mode |
 
-`build_request` and `process_response` neither block nor await, which is
-what lets both operation descriptors share them.
+`plan_call` and `process_response` neither block nor await, which is what
+lets both callers share them.
 
-## Why declarations are written per mode
+## Why components are written per mode
 
 An SDK declares its API twice to serve both modes. That is a real cost,
 and it is not an oversight.
 
-Python has no conditional type. One declaration cannot resolve to
-`Page[Card]` under a blocking client and `Coroutine[Any, Any, Page[Card]]`
-under an async one, because expressing that needs a type-level function
-from a mode parameter to a return type. Neither mypy nor pyright can do
-it, and a `Protocol` that is both awaitable and callable types one of the
-two modes as a lie.
+The operations alone could be shared. Their types can be written so that
+one declaration resolves to `Page[Card]` under a blocking client and
+`Coroutine[Any, Any, Page[Card]]` under an awaited one: the component
+takes its mode as a type parameter, and `Operation.__get__` is overloaded
+on the component it is read from. mypy and pyright both accept it.
 
-What was tried, and what each produced:
+A component may also hold ordinary methods that call its operations, and
+those cannot be shared. One body cannot both block and await:
+
+```python
+async def restart_if_online(self, server_id: str) -> ServerJob | None:
+    server = await self.retrieve(server_id)
+```
+
+A shared component could not hold that method, so an SDK that needs one
+would still need two trees. What else was tried, and what each produced:
 
 | Approach | Result |
 |---|---|
-| One decorator, mode as a class type parameter | The parameter is inert. Both checkers reveal the wrapper type, not `Page[Card]` |
+| Mode as a type parameter, `__get__` not overloaded | Both checkers reveal the wrapper type, not `Page[Card]` |
 | An awaitable-and-callable `Protocol` return | Types one mode correctly and the other wrongly |
-| Two decorators, two component bases | Both checkers reveal the exact type in both modes |
+| Mode read from `def` or `async def` | Rejects an awaited declaration written `def`, which is allowed |
+| Two component bases, one decorator | Both checkers reveal the exact type in both modes |
 
-The third is what ships. `typecheck.py` holds the assertions, and both
-checkers agree on every one.
+The last is what ships. An awaited declaration may be written `def` or
+`async def`; both type as a coroutine of the declared result.
+`typecheck.py` holds the assertions, and both checkers agree on every one.
 
 ## What the mode split costs an SDK
 
-Only the declaration classes, and they are inert: a path, a signature, a
-return annotation. No logic is duplicated, because no logic lives in a
-declaration.
+Mostly the declaration classes, and they are inert: a path, a signature, a
+return annotation.
 
 ```python
-class Worlds(AsyncResource[World]):
+class AsyncWorlds(AsyncResource[World]):
     PATH = "/{server_id}/worlds"
 
-    @async_operation(OpMethod.GET, "/{world_id}")
+    @operation.get("/{world_id}")
     def retrieve(self, server_id: str, world_id: str) -> World: ...
 
 
-class SyncWorlds(Resource[World]):
+class Worlds(Resource[World]):
     PATH = "/{server_id}/worlds"
 
-    @operation(OpMethod.GET, "/{world_id}")
+    @operation.get("/{world_id}")
     def retrieve(self, server_id: str, world_id: str) -> World: ...
 ```
 
-Three tokens differ: the base class, the decorator, and the class name.
+Two tokens differ: the base class and the class name.
 
 ## Generating the second tree
 
@@ -80,34 +92,37 @@ Anthropic clients -- emit two complete parallel trees, because duplication
 costs nothing when a generator writes it. Endpoint is hand-written, so the
 same trick needs a small generator of its own.
 
-`httpcore`, `elastic-transport` and `urllib3` solve it with `unasync`: the
-async source is the one a human maintains, and a build step strips `async`
-and `await` to produce the sync twin. The same transformation applied to
-Endpoint declarations is three substitutions:
+`python -m endpoint.twin aio.py client.py` writes it. The awaited module
+is the one a human maintains; the generator drops `async` and `await` and
+the `Async` prefix, helper methods included. `--check` exits 1 when the
+twin is out of date. `httpcore` and `elastic-transport` do the same with
+`unasync`.
 
-| Async | Sync |
-|---|---|
-| `AsyncNamespace` | `Namespace` |
-| `AsyncResource` | `Resource` |
-| `@async_operation` | `@operation` |
-
-No statement rewriting is needed, because a declaration body is `...`.
-
-**Not implemented.** See `ISSUES.md` issue 1. Until it exists, an SDK
-needing both modes writes both trees, and an SDK needing one writes one.
-Most need one.
+The `github`, `httpbin` and `minecraft` examples are built this way. An SDK needing one
+mode writes one tree, which is most of them.
 
 ## Mode mismatches are caught early
 
-Two kinds, both reported before a request is built.
+Three kinds, all reported before a request is built.
 
-A decorator on the wrong base raises `DefinitionError` while the class is
-being defined:
+An `async def` on a blocking component raises `DefinitionError` while the
+class is being defined:
 
 ```python
-class Bad(AsyncNamespace[dict]):
-    @operation(OpMethod.GET, "/")        # DefinitionError
-    def go(self) -> dict: ...
+class Bad(Namespace[dict]):
+    @operation.get("/")
+    async def go(self) -> dict: ...      # DefinitionError
+```
+
+A component mounted where calls run in the other mode raises
+`DefinitionError` when the mount is first read:
+
+```python
+class Shop(Client):
+    @namespace()
+    def orders(self) -> AsyncOrders: ...
+
+Shop().orders                            # DefinitionError
 ```
 
 A transport on the wrong client raises `ConfigurationError` in the

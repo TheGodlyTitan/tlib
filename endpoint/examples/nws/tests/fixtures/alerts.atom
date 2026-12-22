@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:cap="urn:oasis:names:tc:emergency:cap:1.2">
+    <id>https://api.weather.gov/alerts.atom?area%5B0%5D=TX&amp;active=1</id>
+    <generator>NWS CAP Server</generator>
+    <updated>2026-12-21T22:01:23+00:00</updated>
+    <author>
+        <name>w-nws.webmaster@noaa.gov</name>
+    </author>
+    <title>Current watches, warnings, and advisories for Texas</title>
+    <link rel="self" href="https://api.weather.gov/alerts.atom?area%5B0%5D=TX&amp;active=1"/>
+    <entry>
+        <id>https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.7f6bb5195efe4a278b6e3f904cb37d305ab50eb0.002.1</id>
+        <link rel="alternate" href="https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.7f6bb5195efe4a278b6e3f904cb37d305ab50eb0.002.1.cap"/>
+        <updated>2026-12-21T12:30:00-07:00</updated>
+        <published>2026-12-21T12:30:00-07:00</published>
+        <author>
+            <name>NWS</name>
+        </author>
+        <title>High Wind Warning issued December 21 at 12:30PM MST until December 23 at 12:00AM MST by NWS Midland/Odessa TX</title>
+        <summary>* WHAT...West winds 35 to 45 mph with gusts up to 70 mph expected.
+
+* WHERE...Portions of southeast New Mexico and southwest and western
+Texas.
+
+* WHEN...From 11 AM MST /noon CST/ Tuesday to midnight MST /1 AM CST/
+Tuesday Night.
+
+* IMPACTS...Blowing dust can reduce visibility suddenly to zero,
+especially in areas where bare fields exist. Damaging winds may
+topple a few trees and possibly knock out some power lines. Damage
+to weaker structures is also possible.</summary>
+        <cap:event>High Wind Warning</cap:event>
+        <cap:sent>2026-12-21T12:30:00-07:00</cap:sent>
+        <cap:effective>2026-12-21T12:30:00-07:00</cap:effective>
+        <cap:onset>2026-12-22T11:00:00-07:00</cap:onset>
+        <cap:expires>2026-12-23T00:00:00-07:00</cap:expires>
+        <cap:status>Actual</cap:status>
+        <cap:msgType>Update</cap:msgType>
+        <cap:category>Met</cap:category>
+        <cap:urgency>Expected</cap:urgency>
+        <cap:severity>Severe</cap:severity>
+        <cap:certainty>Likely</cap:certainty>
+        <cap:areaDesc>Eddy County Plains; Northern Lea County; Central Lea County; Southern Lea County; Eastern Culberson County; Reeves County Plains; Chinati Mountains; Marfa Plateau; Davis Mountains; Davis Mountains Foothills; Chisos Basin; Presidio Valley</cap:areaDesc>
+        <cap:polygon/>
+        <cap:scope>Public</cap:scope>
+        <cap:code>IPAWSv1.0</cap:code>
+        <cap:language>en-US</cap:language>
+        <cap:web>http://www.weather.gov</cap:web>
+        <cap:eventCode>
+            <valueName>SAME</valueName>
+            <value>HWW</value>
+        </cap:eventCode>
+        <cap:eventCode>
+            <valueName>NationalWeatherService</valueName>
+            <value>HWW</value>
+        </cap:eventCode>
+    </entry>
+</feed>

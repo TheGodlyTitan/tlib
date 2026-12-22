@@ -15,31 +15,30 @@ What this API exercises that the fictional one does not:
 | A sort value containing a space | `Sort` |
 | One component reused at two mounts | `Bills` under bill and law |
 
-``docs/reference/congress.md`` records the contract. Nothing here sends a
-request without a key, and the tests drive it through a mock transport.
+Nothing here sends a request without a key, and the tests drive it through
+a mock transport.
 """
 from __future__ import annotations
-from typing import Annotated
+from typing import TYPE_CHECKING, Annotated, Any
+from operator import attrgetter
 
 from endpoint import (
+    AuthenticationError,
     PydanticAdapter,
     AsyncNamespace,
-    async_operation,
     AsyncResource,
     AsyncClient,
     ApiKeyAuth,
     namespace,
-    OpMethod,
+    operation,
     resource,
     Query,
     Path,
 )
 
-from .errors import (
-    CongressNotFoundError,
-    RateLimitedError,
-    ApiKeyError,
-)
+from .errors import CongressError
+from .pagination import next_link
+from .sorting import Sort
 from .models import (
     CosponsorsResponse,
     SponsoredItemPage,
@@ -59,14 +58,24 @@ from .models import (
     ActionsPage,
     MemberPage,
     BillPage,
+    Amendment,
     BillType,
+    Congress,
     LawType,
+    Member,
+    Bill,
 )
+
+if TYPE_CHECKING:
+    from typing import Unpack
+
+    from endpoint import ClientOptions
 
 
 __all__ = (
     "MAX_PAGE_SIZE",
     "AsyncCongress",
+    "HouseBills",
     "Amendments",
     "Congresses",
     "HOST",
@@ -82,179 +91,75 @@ MAX_PAGE_SIZE = 250
 """The largest ``limit`` the API accepts. Its default is 20."""
 
 
-# ── Bill Sub-Resources ───────────────────────────────────────────────────────
+# ── Shared Listing ───────────────────────────────────────────────────────────
 
-# Each is mounted under a bill's identity triple, so none of them restates
-# those three parameters in its own PATH -- the mount supplies them.
+class Listing[PageT](AsyncResource[PageT]):
+    """A sub-resource that is one listing, answering in its own page.
 
-class Actions(AsyncResource[ActionsPage]):
-    """The actions taken on one bill."""
-
-    PATH = "/actions"
-
-    @async_operation(OpMethod.GET, "/")
-    def list(
-        self,
-        offset: Annotated[int, Query()] = 0,
-        limit:  Annotated[int, Query()] = 20,
-    ) -> ActionsPage: ...
-
-
-class Cosponsors(AsyncResource[CosponsorsResponse]):
-    """The members cosponsoring one bill."""
-
-    PATH = "/cosponsors"
-
-    @async_operation(OpMethod.GET, "/")
-    def list(
-        self,
-        offset: Annotated[int, Query()] = 0,
-        limit:  Annotated[int, Query()] = 20,
-    ) -> CosponsorsResponse: ...
-
-
-class Summaries(AsyncResource[SummariesResponse]):
-    """The written summaries of one bill."""
-
-    PATH = "/summaries"
-
-    @async_operation(OpMethod.GET, "/")
-    def list(
-        self,
-        offset: Annotated[int, Query()] = 0,
-        limit:  Annotated[int, Query()] = 20,
-    ) -> SummariesResponse: ...
-
-
-class Titles(AsyncResource[TitlesResponse]):
-    """The titles of one bill."""
-
-    PATH = "/titles"
-
-    @async_operation(OpMethod.GET, "/")
-    def list(
-        self,
-        offset: Annotated[int, Query()] = 0,
-        limit:  Annotated[int, Query()] = 20,
-    ) -> TitlesResponse: ...
-
-
-class TextVersions(AsyncResource[TextResponse]):
-    """The published text versions of one bill.
-
-    Mounted at ``/text`` and answering with a ``textVersions`` key. The
-    path and the key disagree, which is why the model declares the key
-    rather than the route implying it.
+    Each mount names its path and page. The path of a bill's comes beneath
+    the bill's own, so none restates the congress, type and number.
     """
 
-    PATH = "/text"
-
-    @async_operation(OpMethod.GET, "/")
+    @operation.get("/", next_page=next_link)
     def list(
         self,
         offset: Annotated[int, Query()] = 0,
         limit:  Annotated[int, Query()] = 20,
-    ) -> TextResponse: ...
-
-
-class Subjects(AsyncResource[SubjectsPage]):
-    """The legislative subjects assigned to one bill."""
-
-    PATH = "/subjects"
-
-    @async_operation(OpMethod.GET, "/")
-    def list(
-        self,
-        offset: Annotated[int, Query()] = 0,
-        limit:  Annotated[int, Query()] = 20,
-    ) -> SubjectsPage: ...
-
-
-class RelatedBills(AsyncResource[RelatedBillPage]):
-    """The bills related to one bill."""
-
-    PATH = "/relatedbills"
-
-    @async_operation(OpMethod.GET, "/")
-    def list(
-        self,
-        offset: Annotated[int, Query()] = 0,
-        limit:  Annotated[int, Query()] = 20,
-    ) -> RelatedBillPage: ...
-
-
-class Committees(AsyncResource[CommitteePage]):
-    """The committees one bill was referred to."""
-
-    PATH = "/committees"
-
-    @async_operation(OpMethod.GET, "/")
-    def list(
-        self,
-        offset: Annotated[int, Query()] = 0,
-        limit:  Annotated[int, Query()] = 20,
-    ) -> CommitteePage: ...
-
-
-class BillAmendments(AsyncResource[AmendmentPage]):
-    """The amendments offered to one bill."""
-
-    PATH = "/amendments"
-
-    @async_operation(OpMethod.GET, "/")
-    def list(
-        self,
-        offset: Annotated[int, Query()] = 0,
-        limit:  Annotated[int, Query()] = 20,
-    ) -> AmendmentPage: ...
+    ) -> PageT: ...
 
 
 # ── Bills ────────────────────────────────────────────────────────────────────
 
-class BillItem(AsyncResource[BillResponse]):
+class BillItem(AsyncResource[Bill]):
     """One identified bill and everything hanging beneath it.
 
     Reached through `Bills.item`, which supplies the identity triple. The
-    eight sub-resources mount here rather than on `Bills` so that they
+    nine sub-resources mount here rather than on `Bills` so that they
     are only reachable once a bill is actually identified.
     """
 
     PATH = "/{congress}/{bill_type}/{bill_number}"
 
-    @resource()
-    def actions(self) -> Actions: ...
+    @resource(path="/actions")
+    def actions(self) -> Listing[ActionsPage]: ...
 
-    @resource()
-    def cosponsors(self) -> Cosponsors: ...
+    @resource(path="/cosponsors")
+    def cosponsors(self) -> Listing[CosponsorsResponse]: ...
 
-    @resource()
-    def summaries(self) -> Summaries: ...
+    @resource(path="/summaries")
+    def summaries(self) -> Listing[SummariesResponse]: ...
 
-    @resource()
-    def titles(self) -> Titles: ...
+    @resource(path="/titles")
+    def titles(self) -> Listing[TitlesResponse]: ...
 
-    @resource()
-    def text(self) -> TextVersions: ...
+    @resource(path="/text")
+    def text(self) -> Listing[TextResponse]:
+        """The published versions, answered under a ``textVersions`` key."""
+        ...
 
-    @resource()
-    def subjects(self) -> Subjects: ...
+    @resource(path="/subjects")
+    def subjects(self) -> Listing[SubjectsPage]: ...
 
-    @resource()
-    def related(self) -> RelatedBills: ...
+    @resource(path="/relatedbills")
+    def related(self) -> Listing[RelatedBillPage]: ...
 
-    @resource()
-    def committees(self) -> Committees: ...
+    @resource(path="/committees")
+    def committees(self) -> Listing[CommitteePage]: ...
 
-    @resource()
-    def amendments(self) -> BillAmendments: ...
+    @resource(path="/amendments")
+    def amendments(self) -> Listing[AmendmentPage]: ...
 
-    @async_operation(OpMethod.GET, "/")
+    @operation.get(
+        "/",
+        response = BillResponse,
+        unwrap   = attrgetter("bill"),
+    )
     def retrieve(
         self,
         congress:    Annotated[int, Path()],
         bill_type:   Annotated[BillType, Path()],
         bill_number: Annotated[int, Path()],
-    ) -> BillResponse: ...
+    ) -> Bill: ...
 
 
 class Bills(AsyncNamespace[BillPage]):
@@ -269,12 +174,12 @@ class Bills(AsyncNamespace[BillPage]):
     @resource()
     def item(self) -> BillItem: ...
 
-    @async_operation(OpMethod.GET, "/")
-    def search(
+    @operation.get("/", next_page=next_link)
+    def list(
         self,
         offset:         Annotated[int, Query()]        = 0,
         limit:          Annotated[int, Query()]        = 20,
-        sort:           Annotated[str | None, Query()] = None,
+        sort:           Annotated[Sort | None, Query()] = None,
         from_date_time: Annotated[str | None, Query(alias="fromDateTime")] = None,
         to_date_time:   Annotated[str | None, Query(alias="toDateTime")]   = None,
     ) -> BillPage:
@@ -286,32 +191,65 @@ class Bills(AsyncNamespace[BillPage]):
             Items per page, at most `MAX_PAGE_SIZE`. The API ignores a
             larger value rather than rejecting it.
         sort
-            ``updateDate+asc`` or ``updateDate+desc``. `Sort` in
-            ``sorting.py`` builds these.
+            Such as `Sort.newest`, sent as ``updateDate desc``. The API
+            orders bills sharing a date differently on each page, so a
+            walk may repeat some and miss others.
         from_date_time, to_date_time
             An ISO 8601 instant with a ``Z`` suffix, such as
             ``2026-01-01T00:00:00Z``. `None` leaves the bound open.
         """
         ...
 
-    @async_operation(OpMethod.GET, "/{congress}")
+    @operation.get("/{congress}", next_page=next_link)
     def by_congress(
         self,
         congress: Annotated[int, Path()],
         offset:   Annotated[int, Query()]        = 0,
         limit:    Annotated[int, Query()]        = 20,
-        sort:     Annotated[str | None, Query()] = None,
+        sort:     Annotated[Sort | None, Query()] = None,
     ) -> BillPage: ...
 
-    @async_operation(OpMethod.GET, "/{congress}/{bill_type}")
+    @operation.get("/{congress}/{bill_type}", next_page=next_link)
     def by_type(
         self,
         congress:  Annotated[int, Path()],
         bill_type: Annotated[BillType, Path()],
         offset:    Annotated[int, Query()]        = 0,
         limit:     Annotated[int, Query()]        = 20,
-        sort:      Annotated[str | None, Query()] = None,
+        sort:      Annotated[Sort | None, Query()] = None,
     ) -> BillPage: ...
+
+
+class HouseBills(AsyncNamespace[BillPage]):
+    """Bills of one type, fixed by the mount, in a Congress a caller binds.
+
+    The mount path holds ``{congress}`` and ``{bill_type}``, so an
+    operation declares only what a caller still has to say.
+
+    Examples
+    --------
+    .. code-block:: python
+
+        house = congress.house_bills.bind(congress=119)
+        bill  = await house.retrieve(1)
+    """
+
+    @resource(path="/{bill_number}/actions")
+    def actions(self) -> Listing[ActionsPage]: ...
+
+    @operation.get("/", next_page=next_link)
+    def list(
+        self,
+        offset: Annotated[int, Query()] = 0,
+        limit:  Annotated[int, Query()] = 20,
+    ) -> BillPage: ...
+
+    @operation.get(
+        "/{bill_number}",
+        response = BillResponse,
+        unwrap   = attrgetter("bill"),
+    )
+    def retrieve(self, bill_number: Annotated[int, Path()]) -> Bill: ...
 
 
 class Laws(AsyncNamespace[BillPage]):
@@ -322,7 +260,7 @@ class Laws(AsyncNamespace[BillPage]):
     vocabulary differ.
     """
 
-    @async_operation(OpMethod.GET, "/{congress}")
+    @operation.get("/{congress}", next_page=next_link)
     def by_congress(
         self,
         congress: Annotated[int, Path()],
@@ -330,7 +268,7 @@ class Laws(AsyncNamespace[BillPage]):
         limit:    Annotated[int, Query()] = 20,
     ) -> BillPage: ...
 
-    @async_operation(OpMethod.GET, "/{congress}/{law_type}")
+    @operation.get("/{congress}/{law_type}", next_page=next_link)
     def by_type(
         self,
         congress: Annotated[int, Path()],
@@ -339,35 +277,43 @@ class Laws(AsyncNamespace[BillPage]):
         limit:    Annotated[int, Query()] = 20,
     ) -> BillPage: ...
 
-    @async_operation(OpMethod.GET, "/{congress}/{law_type}/{law_number}")
+    @operation.get(
+        "/{congress}/{law_type}/{law_number}",
+        response = BillResponse,
+        unwrap   = attrgetter("bill"),
+    )
     def retrieve(
         self,
         congress:   Annotated[int, Path()],
         law_type:   Annotated[LawType, Path()],
         law_number: Annotated[int, Path()],
-    ) -> BillResponse: ...
+    ) -> Bill: ...
 
 
 # ── Amendments ───────────────────────────────────────────────────────────────
 
-class AmendmentItem(AsyncResource[AmendmentResponse]):
+class AmendmentItem(AsyncResource[Amendment]):
     """One identified amendment and its own sub-resources."""
 
     PATH = "/{congress}/{amendment_type}/{amendment_number}"
 
-    @resource()
-    def actions(self) -> Actions: ...
+    @resource(path="/actions")
+    def actions(self) -> Listing[ActionsPage]: ...
 
-    @resource()
-    def cosponsors(self) -> Cosponsors: ...
+    @resource(path="/cosponsors")
+    def cosponsors(self) -> Listing[CosponsorsResponse]: ...
 
-    @async_operation(OpMethod.GET, "/")
+    @operation.get(
+        "/",
+        response = AmendmentResponse,
+        unwrap   = attrgetter("amendment"),
+    )
     def retrieve(
         self,
         congress:         Annotated[int, Path()],
         amendment_type:   Annotated[AmendmentType, Path()],
         amendment_number: Annotated[int, Path()],
-    ) -> AmendmentResponse: ...
+    ) -> Amendment: ...
 
 
 class Amendments(AsyncNamespace[AmendmentPage]):
@@ -376,15 +322,15 @@ class Amendments(AsyncNamespace[AmendmentPage]):
     @resource()
     def item(self) -> AmendmentItem: ...
 
-    @async_operation(OpMethod.GET, "/")
-    def search(
+    @operation.get("/", next_page=next_link)
+    def list(
         self,
         offset: Annotated[int, Query()]        = 0,
         limit:  Annotated[int, Query()]        = 20,
-        sort:   Annotated[str | None, Query()] = None,
+        sort:   Annotated[Sort | None, Query()] = None,
     ) -> AmendmentPage: ...
 
-    @async_operation(OpMethod.GET, "/{congress}")
+    @operation.get("/{congress}", next_page=next_link)
     def by_congress(
         self,
         congress: Annotated[int, Path()],
@@ -392,7 +338,7 @@ class Amendments(AsyncNamespace[AmendmentPage]):
         limit:    Annotated[int, Query()] = 20,
     ) -> AmendmentPage: ...
 
-    @async_operation(OpMethod.GET, "/{congress}/{amendment_type}")
+    @operation.get("/{congress}/{amendment_type}", next_page=next_link)
     def by_type(
         self,
         congress:       Annotated[int, Path()],
@@ -404,48 +350,26 @@ class Amendments(AsyncNamespace[AmendmentPage]):
 
 # ── Members ──────────────────────────────────────────────────────────────────
 
-class SponsoredLegislation(AsyncResource[SponsoredItemPage]):
-    """The legislation one member sponsored."""
-
-    PATH = "/sponsored-legislation"
-
-    @async_operation(OpMethod.GET, "/")
-    def list(
-        self,
-        offset: Annotated[int, Query()] = 0,
-        limit:  Annotated[int, Query()] = 20,
-    ) -> SponsoredItemPage: ...
-
-
-class CosponsoredLegislation(AsyncResource[SponsoredItemPage]):
-    """The legislation one member cosponsored."""
-
-    PATH = "/cosponsored-legislation"
-
-    @async_operation(OpMethod.GET, "/")
-    def list(
-        self,
-        offset: Annotated[int, Query()] = 0,
-        limit:  Annotated[int, Query()] = 20,
-    ) -> SponsoredItemPage: ...
-
-
-class MemberItem(AsyncResource[MemberResponse]):
+class MemberItem(AsyncResource[Member]):
     """One identified member and their legislation."""
 
     PATH = "/{bioguide_id}"
 
-    @resource()
-    def sponsored(self) -> SponsoredLegislation: ...
+    @resource(path="/sponsored-legislation")
+    def sponsored(self) -> Listing[SponsoredItemPage]: ...
 
-    @resource()
-    def cosponsored(self) -> CosponsoredLegislation: ...
+    @resource(path="/cosponsored-legislation")
+    def cosponsored(self) -> Listing[SponsoredItemPage]: ...
 
-    @async_operation(OpMethod.GET, "/")
+    @operation.get(
+        "/",
+        response = MemberResponse,
+        unwrap   = attrgetter("member"),
+    )
     def retrieve(
         self,
         bioguide_id: Annotated[str, Path()],
-    ) -> MemberResponse: ...
+    ) -> Member: ...
 
 
 class Members(AsyncNamespace[MemberPage]):
@@ -460,8 +384,8 @@ class Members(AsyncNamespace[MemberPage]):
     @resource()
     def item(self) -> MemberItem: ...
 
-    @async_operation(OpMethod.GET, "/")
-    def search(
+    @operation.get("/", next_page=next_link)
+    def list(
         self,
         offset:         Annotated[int, Query()]         = 0,
         limit:          Annotated[int, Query()]         = 20,
@@ -478,7 +402,7 @@ class Members(AsyncNamespace[MemberPage]):
         """
         ...
 
-    @async_operation(OpMethod.GET, "/congress/{congress}")
+    @operation.get("/congress/{congress}", next_page=next_link)
     def by_congress(
         self,
         congress:       Annotated[int, Path()],
@@ -487,7 +411,7 @@ class Members(AsyncNamespace[MemberPage]):
         current_member: Annotated[bool | None, Query(alias="currentMember")] = None,
     ) -> MemberPage: ...
 
-    @async_operation(OpMethod.GET, "/{state_code}")
+    @operation.get("/{state_code}", next_page=next_link)
     def by_state(
         self,
         state_code: Annotated[str, Path()],
@@ -495,7 +419,7 @@ class Members(AsyncNamespace[MemberPage]):
         limit:      Annotated[int, Query()] = 20,
     ) -> MemberPage: ...
 
-    @async_operation(OpMethod.GET, "/{state_code}/{district}")
+    @operation.get("/{state_code}/{district}", next_page=next_link)
     def by_district(
         self,
         state_code: Annotated[str, Path()],
@@ -511,18 +435,22 @@ class Congresses(AsyncNamespace[CongressPage]):
     """The Congresses themselves, and their sessions.
 
     The API does not filter this collection at the list level, so
-    `search` takes paging parameters and nothing else.
+    `list` takes paging parameters and nothing else.
     """
 
-    @async_operation(OpMethod.GET, "/")
-    def search(
+    @operation.get("/", next_page=next_link)
+    def list(
         self,
         offset: Annotated[int, Query()] = 0,
         limit:  Annotated[int, Query()] = 20,
     ) -> CongressPage: ...
 
-    @async_operation(OpMethod.GET, "/current")
-    def current(self) -> CongressResponse:
+    @operation.get(
+        "/current",
+        response = CongressResponse,
+        unwrap   = attrgetter("congress"),
+    )
+    def current(self) -> Congress:
         """Return the Congress now sitting.
 
         A literal path segment sharing its position with
@@ -531,11 +459,15 @@ class Congresses(AsyncNamespace[CongressPage]):
         """
         ...
 
-    @async_operation(OpMethod.GET, "/{congress}")
+    @operation.get(
+        "/{congress}",
+        response = CongressResponse,
+        unwrap   = attrgetter("congress"),
+    )
     def retrieve(
         self,
         congress: Annotated[int, Path()],
-    ) -> CongressResponse: ...
+    ) -> Congress: ...
 
 
 # ── The Client ───────────────────────────────────────────────────────────────
@@ -544,12 +476,12 @@ class AsyncCongress(AsyncClient):
     """The Congress.gov API.
 
     Every operation is a read, and every one costs against an hourly
-    allowance of `HOURLY_ALLOWANCE` requests. Pass a `RateLimitTracker`
-    as `on_response` to watch it.
+    allowance, documented as `HOURLY_ALLOWANCE` requests. Pass a
+    `RateLimitTracker` as `on_response` to read the one a key really has.
 
     Attributes
     ----------
-    ERRORS : `ClassVar[Mapping[int, type[HTTPStatusError]]]`
+    ERRORS : `ClassVar[Mapping[int, ErrorRule]]`
         Overrides 403, which this API uses for authentication failures
         rather than for a genuine permission refusal.
 
@@ -558,7 +490,7 @@ class AsyncCongress(AsyncClient):
     .. code-block:: python
 
         async with AsyncCongress(api_key=key) as congress:
-            page = await congress.bills.search(limit=5)
+            page = await congress.bills.list(limit=5)
             bill = await congress.bills.item.retrieve(119, BillType.HR, 1)
             acts = await congress.bills.item.bind(
                 congress    = 119,
@@ -573,13 +505,10 @@ class AsyncCongress(AsyncClient):
     # format=json on every request: the API serves XML by default.
     QUERY_PARAMS = {"format": "json"}
 
-    ERRORS = {
-        403: ApiKeyError,
-        404: CongressNotFoundError,
-        429: RateLimitedError,
-    }
+    ERROR_BASE = CongressError
+    ERRORS     = {403: AuthenticationError}
 
-    def __init__(self, api_key: str, **options: object) -> None:
+    def __init__(self, api_key: str, **options: Unpack[ClientOptions]) -> None:
         """Build a client authenticated with `api_key`.
 
         Parameters
@@ -592,11 +521,24 @@ class AsyncCongress(AsyncClient):
         """
         super().__init__(
             auth = ApiKeyAuth(api_key, name="X-Api-Key", location="header"),
-            **options,  # type: ignore[arg-type]
+            **options,
         )
+
+    @staticmethod
+    def error_message(body: Any) -> str | None:
+        """Return the message, which the API and its gateway shape apart."""
+        error        = body["error"]
+        message: str = error if isinstance(error, str) else error["message"]
+        return message
 
     @namespace(path="/v3/bill")
     def bills(self) -> Bills: ...
+
+    @namespace(
+        path      = "/v3/bill/{congress}/{bill_type}",
+        bill_type = BillType.HR,
+    )
+    def house_bills(self) -> HouseBills: ...
 
     @namespace(path="/v3/law")
     def laws(self) -> Laws: ...

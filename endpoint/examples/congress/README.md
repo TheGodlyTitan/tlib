@@ -1,148 +1,131 @@
-# Congress.gov wrapper
+# Congress.gov
 
-A working wrapper for the [Congress.gov API](https://api.congress.gov/),
-built on Endpoint. Real, read-only, and the integration that proves the
-framework is not shaped around one API.
+An awaited client for the [Congress.gov API](https://api.congress.gov/): bills,
+laws, amendments, members and Congresses. It is read-only, as the API is, and is
+not affiliated with the Library of Congress.
 
-Get a key at [api.data.gov](https://api.data.gov/signup/). Nothing here
-sends a request without one, and the test suite sends none at all.
+## Setup
+
+From the workspace root:
+
+```bash
+pip install -e "./endpoint[pydantic]"
+PYTHONPATH=endpoint/examples python your_script.py
+```
+
+Get a free key at [api.data.gov](https://api.data.gov/signup/). It is sent in the
+`X-Api-Key` header.
+
+## Usage
 
 ```python
 from congress.client import AsyncCongress
 from congress.models import BillType
+
+async with AsyncCongress(api_key=key) as congress:
+    bill = await congress.bills.item.retrieve(119, BillType.HR, 1)
+    print(bill.citation, bill.title)
+
+    async for bill in congress.bills.by_congress.items(119, limit=250):
+        print(bill.citation, bill.title)
+```
+
+Bind a bill, an amendment or a member once to read what is beneath it:
+
+```python
+bill = congress.bills.item.bind(
+    congress=119, bill_type=BillType.HR, bill_number=1,
+)
+actions = await bill.actions.list()
+text    = await bill.text.list()
+```
+
+`house_bills` is the same data fixed to House bills, so only the Congress is bound:
+
+```python
+house = congress.house_bills.bind(congress=119)
+bill  = await house.retrieve(1)
+```
+
+## Operations
+
+| Namespace | Calls |
+|---|---|
+| `bills` | `list`, `by_congress`, `by_type`, `item.retrieve` |
+| `bills.item` | `actions`, `amendments`, `committees`, `cosponsors`, `related`, `subjects`, `summaries`, `text`, `titles`, each with `list` |
+| `house_bills` | `list`, `retrieve`, `actions.list` |
+| `laws` | `by_congress`, `by_type`, `retrieve` |
+| `amendments` | `list`, `by_congress`, `by_type`, `item.retrieve` |
+| `amendments.item` | `actions`, `cosponsors`, each with `list` |
+| `members` | `list`, `by_congress`, `by_state`, `by_district`, `item.retrieve` |
+| `members.item` | `sponsored`, `cosponsored`, each with `list` |
+| `congresses` | `list`, `current`, `retrieve` |
+
+Not covered: members of a district in one Congress, and the API's other families,
+such as committees, hearings, nominations, treaties and House votes.
+
+## Listings
+
+A listing returns one page, with the records in `items`. It takes `offset` and
+`limit`, 20 by default and 250 at most; the API reduces a larger limit without an
+error. `.pages(...)` yields every page and `.items(...)` every record. Both keep the
+filters of the call.
+
+Bills and amendments can be sorted:
+
+```python
+from congress.sorting import Sort
+
+page = await congress.bills.list(sort=Sort.newest())
+```
+
+- **Sorted walks may repeat or miss records.** The API orders bills that share a date
+  differently on each page. Compare `number` to drop repeats.
+- **Dates.** `from_date_time` and `to_date_time` are text in ISO 8601 with a `Z`, such
+  as `2026-01-01T00:00:00Z`.
+
+## Rate limit
+
+The documented allowance is 5,000 requests an hour. A tracker reads what your key
+really has:
+
+```python
 from congress.ratelimit import RateLimitTracker
 
 tracker = RateLimitTracker()
 
 async with AsyncCongress(api_key=key, on_response=tracker) as congress:
-    page = await congress.bills.search(limit=250)
-    for bill in page.items:
-        print(bill.citation, bill.title)
-
-    bill = await congress.bills.item.retrieve(119, BillType.HR, 1)
-    print(bill.bill.latest_action.text)
-
-    print(tracker.current)       # 4998/5000 requests remaining
+    await congress.congresses.current()
+    print(tracker.current)
 ```
 
-## The API
+A spent allowance is a 429 that does not say how long to wait.
 
-| Property | Value |
+## Errors
+
+Every failure the API answers with is a `CongressError`, from `congress.errors`, and
+also Endpoint's exception for its status. `detail` is the API's message.
+
+| Exception | When |
 |---|---|
-| Host | `https://api.congress.gov` |
-| Version | `/v3` path prefix |
-| Auth | `X-Api-Key` header (an `api_key` query parameter also works) |
-| Rate limit | 5,000 requests/hour, reported in `X-RateLimit-*`, no `Retry-After` |
-| Auth failure | **403**, not 401 |
-| Paging | `offset` and `limit`; default 20, maximum 250 |
-| Next page | A complete URL in `pagination.next` |
-| Format | `format=json`, sent on every request by this client |
-
-## Coverage
-
-Five of the API's nineteen endpoint families, chosen to exercise
-different shapes rather than for breadth.
-
-| Namespace | Routes |
-|---|---|
-| `bills` | list, by congress, by type, detail, and nine sub-resources |
-| `laws` | by congress, by type, detail |
-| `amendments` | list, by congress, by type, detail, actions, cosponsors |
-| `members` | list, detail, by congress, by state, by district, sponsored, cosponsored |
-| `congresses` | list, current, detail |
-
-Not covered: committee, committee-report, committee-print,
-committee-meeting, hearing, congressional-record,
-daily-congressional-record, bound-congressional-record,
-house-communication, house-requirement, senate-communication, nomination,
-treaty, crsreport, house-roll-call-vote. Each follows a shape already
-exercised above; adding one is a namespace and a model.
-
-## Layout
-
-```text
-congress/
-├── client.py      → the declaration tree: client, namespaces, resources
-├── models.py      → response models, camelCase aliased to snake_case
-├── errors.py      → the API's exceptions, extending Endpoint's
-├── ratelimit.py   → the allowance tracker, an on_response observer
-├── pagination.py  → walking a collection by following its next links
-├── sorting.py     → building the API's space-separated sort values
-└── fixtures.py    → response fixtures shaped like the live API's
-```
-
-## Things worth copying
-
-**Annotate the envelope, not the item.** The API keys a list by a plural
-(`bills`), a detail by a singular (`bill`), `/text` by `textVersions`,
-and nests `subjects` two levels deep. An operation returns the envelope
-and the model names the key:
-
-```python
-@async_operation(OpMethod.GET, "/")
-def search(self, limit: Annotated[int, Query()] = 20) -> BillPage: ...
-```
-
-**Extend the framework's exceptions.** `ApiKeyError` subclasses
-`AuthenticationError`, so a caller who never heard of this API can still
-write `except AuthenticationError`. The 403-means-auth correction is one
-entry in `ERRORS` on the client:
-
-```python
-class AsyncCongress(AsyncClient):
-    ERRORS = {403: ApiKeyError, 404: CongressNotFoundError, 429: RateLimitedError}
-```
-
-**Follow the API's own links.** `pagination.next` carries every filter
-the original call used, so following it cannot drift. Rebuilding the
-request with a bumped offset can.
-
-```python
-page = await congress.follow(page.pagination.next, BillPage)
-```
-
-A cross-origin link is still followed, with credentials stripped — a
-response body is data and may name any host.
-
-**Distinguish unknown from zero.** `RateLimit.is_exhausted` is false when
-the headers are absent, because an absent header is not evidence of an
-exhausted budget. A mocked response must not look like a spent one.
+| `AuthenticationError` | The key is missing or invalid. The API sends 403 for this; `code` says which |
+| `NotFoundError` | No such record |
+| `BadRequestError` | A malformed filter |
+| `RateLimitError` | The allowance is spent |
 
 ## Tests
 
+From `endpoint/`:
+
 ```bash
-cd endpoint && pytest tests/test_congress.py
+pytest examples/congress/tests            # no network
+pytest examples/congress/tests/live       # needs CONGRESS_API_KEY
 ```
 
-59 tests, no network. `fixtures.py` carries responses shaped like the
-live API's, hand-written from its published examples so no key appears in
-the tree.
-
-## What this integration changed in Endpoint
-
-Five framework improvements, each driven by something this API does that
-the fictional one does not. `docs/improvements-congress.md` records them
-in full; the short version:
-
-1. An absolute URL could not be sent at all — `follow` added.
-2. Response headers were unreachable from a decoded call — `on_response` added.
-3. An error map could not be declared on a client — `ERRORS` added there.
-4. A followed URL carried credentials to any host — origin check added.
-5. A recorded call hid a query that arrived inside the URL — fixed in `testing`.
-
-## Caveats
-
-- **Not official.** No affiliation with the Library of Congress.
-- **Read-only.** Every route is a GET; the API offers no writes.
-- **Fixtures are hand-written**, not captured, so a field the live API
-  has renamed would not show up here. `extra="ignore"` on every model
-  means a newly *added* field is harmless.
-- **The date filters** (`fromDateTime`, `toDateTime`) are typed `str`
-  rather than `datetime`. The API wants ISO 8601 with a `Z`, and
-  converting is the caller's choice until something needs it.
+The fixtures are written by hand from the API's published examples. A field the API
+renames would be noticed only by the live checks.
 
 ## Sources
 
-- [Congress.gov API](https://api.congress.gov/)
 - [LibraryOfCongress/api.congress.gov](https://github.com/LibraryOfCongress/api.congress.gov)
 - [api.data.gov developer manual](https://api.data.gov/docs/developer-manual/)

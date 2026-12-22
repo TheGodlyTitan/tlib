@@ -1,0 +1,975 @@
+"""Covers the engine every call runs through, in both execution modes.
+
+Retries, redirects, deadlines, caching, streaming and the request hook.
+Each mode-sensitive rule runs through `call`, which drives a blocking or
+an awaited client over the same scripted answers.
+"""
+from __future__ import annotations
+from typing import Annotated, Any
+import asyncio
+import io
+
+import pytest
+
+from endpoint import (
+    DeadlineExceededError,
+    RequestValidationError,
+    ResponseDecodingError,
+    EndpointTimeoutError,
+    InternalServerError,
+    ConfigurationError,
+    HTTPStatusError,
+    AsyncNamespace,
+    DefinitionError,
+    RateLimitError,
+    RequestOptions,
+    TransportError,
+    NotFoundError,
+    MemoryCache,
+    RetryBudget,
+    RetryPolicy,
+    AsyncClient,
+    AsyncStream,
+    ApiKeyAuth,
+    BearerAuth,
+    Namespace,
+    namespace,
+    operation,
+    OpMethod,
+    Response,
+    Request,
+    Client,
+    Result,
+    Header,
+    Stream,
+    Body,
+)
+from endpoint.testing import AsyncMockTransport, MockTransport, Route
+
+
+HOST = "https://api.test"
+FAST = RetryPolicy(base_delay=0.0)
+
+
+class Items(Namespace[dict]):
+    PATH = "/items"
+
+    @operation(OpMethod.GET, "/{item_id}")
+    def get(
+        self,
+        item_id: int,
+        options: RequestOptions | None = None,
+    ) -> dict[str, Any]: ...
+
+    @operation(OpMethod.POST, "/")
+    def add(
+        self,
+        body:    dict[str, Any],
+        options: RequestOptions | None = None,
+    ) -> dict[str, Any]: ...
+
+    @operation(OpMethod.POST, "/safe", retry=True)
+    def add_safely(self, body: dict[str, Any]) -> dict[str, Any]: ...
+
+    @operation(OpMethod.GET, "/once", retry=False)
+    def get_once(self) -> dict[str, Any]: ...
+
+    @operation(OpMethod.PUT, "/file")
+    def upload(
+        self,
+        body: Annotated[Any, Body(media_type="multipart/form-data")],
+    ) -> dict[str, Any]: ...
+
+    @operation(OpMethod.GET, "/raw")
+    def raw(self) -> Stream: ...
+
+    @operation(OpMethod.GET, "/{item_id}")
+    def full(self, item_id: int) -> Result[dict[str, Any]]: ...
+
+    @operation(OpMethod.GET, "/zip", media_type="application/zip")
+    def archive(self) -> bytes: ...
+
+    @operation(OpMethod.GET, "/zip", media_type="application/zip")
+    def export(self) -> Stream: ...
+
+    @operation(
+        OpMethod.GET,
+        "/beta",
+        media_type = "application/json",
+        headers    = {"accept": "application/vnd.x+json", "Prefer": "wait"},
+    )
+    def beta(
+        self,
+        prefer:  Annotated[str | None, Header()] = None,
+        options: RequestOptions | None           = None,
+    ) -> dict[str, Any]: ...
+
+
+class AsyncItems(AsyncNamespace[dict]):
+    PATH = "/items"
+
+    @operation(OpMethod.GET, "/{item_id}")
+    def get(
+        self,
+        item_id: int,
+        options: RequestOptions | None = None,
+    ) -> dict[str, Any]: ...
+
+    @operation(OpMethod.POST, "/")
+    def add(self, body: dict[str, Any]) -> dict[str, Any]: ...
+
+    @operation(OpMethod.GET, "/raw")
+    def raw(self) -> AsyncStream: ...
+
+    @operation(OpMethod.GET, "/zip", media_type="application/zip")
+    def export(self) -> AsyncStream: ...
+
+    @operation(
+        OpMethod.GET,
+        "/beta",
+        media_type = "application/json",
+        headers    = {"accept": "application/vnd.x+json", "Prefer": "wait"},
+    )
+    def beta(
+        self,
+        prefer:  Annotated[str | None, Header()] = None,
+        options: RequestOptions | None           = None,
+    ) -> dict[str, Any]: ...
+
+
+class Api(Client):
+    HOST = HOST
+
+    @namespace()
+    def items(self) -> Items: ...
+
+
+class AsyncApi(AsyncClient):
+    HOST = HOST
+
+    @namespace()
+    def items(self) -> AsyncItems: ...
+
+
+class Following(Api):
+    MAX_REDIRECTS = 3
+
+
+class AsyncFollowing(AsyncApi):
+    MAX_REDIRECTS = 3
+
+
+class Keyed(Api):
+    IDEMPOTENCY_HEADER = "Idempotency-Key"
+
+
+TWINS = {Api: AsyncApi, Following: AsyncFollowing}
+
+OK   = Route.json("GET", "/items/1", {"id": 1})
+BUSY = Route.json("GET", "/items/1", {}, 503)
+
+
+@pytest.fixture(params=["blocking", "awaited"])
+def call(request):
+    """Return a runner giving ``(result, transport)`` for one call."""
+    def runner(kind, answers, operate, routes=(), **options):
+        if request.param == "blocking":
+            transport = MockTransport(routes)
+            transport.script(*answers)
+            return operate(kind(transport=transport, **options)), transport
+
+        transport = AsyncMockTransport(routes)
+        transport.script(*answers)
+        client = TWINS[kind](transport=transport, **options)
+
+        async def go():
+            return await operate(client)
+
+        return asyncio.run(go()), transport
+    return runner
+
+
+def get_one(client):
+    return client.items.get(1)
+
+
+# ── Retries ──────────────────────────────────────────────────────────────────
+
+def test_nothing_is_retried_without_a_policy(call):
+    with pytest.raises(InternalServerError):
+        call(Api, [BUSY, OK], get_one)
+
+
+def test_a_retryable_status_is_repeated(call):
+    result, transport = call(Api, [BUSY, BUSY, OK], get_one, retry=FAST)
+    assert result == {"id": 1}
+    assert len(transport.calls) == 3
+
+
+def test_a_dropped_connection_is_repeated(call):
+    dropped = TransportError("reset")
+    result, transport = call(Api, [dropped, OK], get_one, retry=FAST)
+    assert result == {"id": 1}
+    assert len(transport.calls) == 2
+
+
+def test_the_last_failure_is_what_the_caller_sees(call):
+    with pytest.raises(InternalServerError):
+        call(Api, [BUSY, BUSY, BUSY, OK], get_one, retry=FAST)
+
+
+def test_a_client_error_is_not_repeated():
+    transport = MockTransport([Route.json("GET", "/items/1", {}, 404)])
+    with pytest.raises(NotFoundError):
+        Api(transport=transport, retry=FAST).items.get(1)
+    assert len(transport.calls) == 1
+
+
+def test_a_mutation_is_never_repeated_on_its_own():
+    """The first attempt may have been applied before the reply was lost."""
+    for failure in (Route.json("POST", "/items", {}, 503), None):
+        transport = MockTransport([Route.json("POST", "/items", {}, 503)])
+        if failure is None:
+            transport.script(
+                EndpointTimeoutError("slow"),
+                Route.json("POST", "/items", {}),
+            )
+        with pytest.raises((InternalServerError, EndpointTimeoutError)):
+            Api(transport=transport, retry=FAST).items.add({})
+        assert len(transport.calls) == 1
+
+
+def test_a_declaration_can_allow_or_forbid_a_retry():
+    transport = MockTransport()
+    transport.script(
+        Route.json("POST", "/items/safe", {}, 503),
+        Route.json("POST", "/items/safe", {"ok": True}),
+        Route.json("GET", "/items/once", {}, 503),
+    )
+    api = Api(transport=transport, retry=FAST)
+    assert api.items.add_safely({}) == {"ok": True}
+    with pytest.raises(InternalServerError):
+        api.items.get_once()
+    assert transport.paths().count("/items/once") == 1
+
+
+def test_an_open_file_is_not_sent_twice():
+    """The first attempt leaves it read to the end."""
+    transport = MockTransport([Route.json("PUT", "/items/file", {}, 503)])
+    api       = Api(transport=transport, retry=FAST)
+
+    with pytest.raises(InternalServerError):
+        api.items.upload(io.BytesIO(b"data"))
+    assert len(transport.calls) == 1
+
+    with pytest.raises(InternalServerError):
+        api.items.upload({"file": ("a.txt", b"data", "text/plain")})
+    assert len(transport.calls) == 4
+
+
+def test_retry_after_sets_the_wait(clock):
+    limited   = Route.json("GET", "/items/1", {}, 429, {"Retry-After": "7"})
+    transport = MockTransport()
+    transport.script(limited, OK)
+    assert Api(transport=transport, retry=FAST).items.get(1) == {"id": 1}
+    assert clock.waits == [7.0]
+
+
+def test_a_retry_after_past_the_limit_ends_the_call(clock):
+    limited   = Route.json("GET", "/items/1", {}, 429, {"Retry-After": "900"})
+    transport = MockTransport([limited])
+    with pytest.raises(RateLimitError) as caught:
+        Api(transport=transport, retry=FAST).items.get(1)
+    assert caught.value.retry_after == 900
+    assert clock.waits == []
+
+
+def test_backoff_doubles_up_to_its_ceiling():
+    policy = RetryPolicy(max_attempts=9, base_delay=1.0, max_delay=5.0)
+    for attempt, ceiling in ((1, 1.0), (2, 2.0), (3, 4.0), (4, 5.0)):
+        waits = [policy.next_delay(attempt, None) for _ in range(200)]
+        assert 0 <= min(waits) and max(waits) <= ceiling
+        assert max(waits) > ceiling / 2
+    assert policy.next_delay(9, None) is None
+
+
+def test_a_spent_budget_stops_retries_across_calls():
+    budget    = RetryBudget(capacity=1, refill=0.5)
+    policy    = RetryPolicy(base_delay=0.0, budget=budget)
+    transport = MockTransport([BUSY])
+    api       = Api(transport=transport, retry=policy)
+
+    for expected in (2, 3):
+        with pytest.raises(InternalServerError):
+            api.items.get(1)
+        assert len(transport.calls) == expected
+
+    transport.add(OK)
+    api.items.get(1)
+    api.items.get(1)
+    assert budget.tokens == 1
+
+
+@pytest.mark.parametrize("value", [
+    "nan", "inf", "-1", "soon", "", "Wed, 99 Oct 2026 07:28:00 GMT",
+])
+def test_an_unusable_retry_after_reads_as_absent(value):
+    assert Response(429, {"retry-after": value}).retry_after is None
+
+
+def test_cancelling_a_call_does_not_retry_it():
+    class Hanging(AsyncMockTransport):
+        async def send(self, request: Request) -> Response:
+            self.record(request)
+            await asyncio.sleep(60)
+            raise AssertionError("not reached")
+
+    transport = Hanging()
+
+    async def go():
+        client = AsyncApi(transport=transport, retry=FAST)
+        task   = asyncio.create_task(client.items.get(1))
+        await asyncio.sleep(0.01)
+        task.cancel()
+        await task
+
+    with pytest.raises(asyncio.CancelledError):
+        asyncio.run(go())
+    assert len(transport.calls) == 1
+
+
+# ── Deadlines ────────────────────────────────────────────────────────────────
+
+def test_a_deadline_caps_the_timeout_of_each_attempt(clock):
+    transport = MockTransport([OK])
+    api       = Api(transport=transport, timeout=30, deadline=5)
+    api.items.get(1)
+    assert transport.last.timeout == 5
+    api.items.get(1, options=RequestOptions(timeout=2))
+    assert transport.last.timeout == 2
+
+
+def test_a_wait_that_would_pass_the_deadline_is_not_made(clock):
+    limited   = Route.json("GET", "/items/1", {}, 429, {"Retry-After": "7"})
+    transport = MockTransport([limited])
+    api       = Api(transport=transport, retry=FAST, deadline=5)
+    with pytest.raises(RateLimitError):
+        api.items.get(1)
+    assert clock.waits == []
+
+
+def test_running_out_of_time_raises_the_deadline_error(call):
+    slow = EndpointTimeoutError("slow")
+    with pytest.raises(DeadlineExceededError) as caught:
+        call(Api, [slow, OK], get_one, deadline=5)
+    assert isinstance(caught.value.__cause__, EndpointTimeoutError)
+
+
+# ── Redirects ────────────────────────────────────────────────────────────────
+
+def moved(location, status=302, method="GET", path="/items/1"):
+    return Route(method, path, status, headers={"Location": location})
+
+
+def test_a_redirect_is_not_followed_by_default(call):
+    with pytest.raises(HTTPStatusError) as caught:
+        call(Api, [moved("/items/2")], get_one)
+    assert caught.value.status_code == 302
+
+
+def test_a_redirect_on_the_same_origin_keeps_credentials(call):
+    result, transport = call(
+        Following,
+        [moved("/new?a=1")],
+        get_one,
+        routes = [Route.json("GET", "/new", {"id": 9})],
+        auth   = BearerAuth("secret"),
+    )
+    assert result == {"id": 9}
+    assert transport.last.query_map == {"a": ["1"]}
+    assert transport.last.headers["Authorization"] == "Bearer secret"
+
+
+@pytest.mark.parametrize("target", [
+    "https://cdn.test/new",
+    "http://api.test/new",
+    "//api.test:8443/new",
+])
+def test_a_redirect_off_the_origin_drops_every_credential(call, target):
+    result, transport = call(
+        Following,
+        [moved(target)],
+        get_one,
+        routes  = [Route.json("GET", "/new", {"id": 9})],
+        auth    = ApiKeyAuth("secret", name="X-Custom-Key"),
+        headers = {"Cookie": "session=secret", "X-Plain": "kept"},
+    )
+    assert result == {"id": 9}
+    assert "secret" not in str(transport.last.headers)
+    assert transport.last.headers["X-Plain"] == "kept"
+
+
+def test_a_redirect_back_home_stays_unsigned(call):
+    """Another host chose that URL, so it does not get the credential."""
+    _, transport = call(
+        Following,
+        [moved("https://evil.test/hop"),
+         moved("https://api.test/items/9", path="/hop")],
+        get_one,
+        routes = [Route.json("GET", "/items/9", {})],
+        auth   = BearerAuth("secret"),
+    )
+    assert transport.last.url == "https://api.test/items/9"
+    assert "Authorization" not in transport.last.headers
+
+
+def test_an_endless_redirect_ends(call):
+    with pytest.raises(HTTPStatusError):
+        call(Following, [], get_one, routes=[moved("/items/1")])
+
+
+def test_only_a_303_redirects_a_mutation():
+    for status in (301, 302, 307, 308):
+        transport = MockTransport([
+            moved("/items/1", status, "POST", "/items"), OK,
+        ])
+        with pytest.raises(HTTPStatusError):
+            Following(transport=transport).items.add({"a": 1})
+        assert len(transport.calls) == 1
+
+    transport = MockTransport([moved("/items/1", 303, "POST", "/items"), OK])
+    assert Following(transport=transport).items.add({"a": 1}) == {"id": 1}
+    assert transport.last.method  == "GET"
+    assert transport.last.content is None
+    assert "Content-Type" not in transport.last.headers
+
+
+def test_a_redirect_to_another_scheme_is_not_followed():
+    transport = MockTransport([moved("file:///etc/passwd")])
+    with pytest.raises(HTTPStatusError):
+        Following(transport=transport).items.get(1)
+
+
+# ── Idempotency Keys ─────────────────────────────────────────────────────────
+
+def test_a_generated_key_is_the_same_on_every_attempt():
+    transport = MockTransport()
+    transport.script(
+        TransportError("reset"),
+        Route.json("POST", "/items", {"id": 1}),
+        Route.json("POST", "/items", {"id": 2}),
+    )
+    api = Keyed(transport=transport, retry=FAST)
+    api.items.add({})
+    api.items.add({})
+    keys = [sent.headers["Idempotency-Key"] for sent in transport.calls]
+    assert keys[0] == keys[1] != keys[2]
+
+
+def test_a_supplied_key_is_sent_as_given():
+    transport = MockTransport([Route.json("POST", "/items", {})])
+    options   = RequestOptions(idempotency_key="mine")
+    Keyed(transport=transport).items.add({}, options=options)
+    assert transport.last.headers["Idempotency-Key"] == "mine"
+
+
+def test_a_read_generates_no_key():
+    transport = MockTransport([OK])
+    Keyed(transport=transport).items.get(1)
+    assert "Idempotency-Key" not in transport.last.headers
+
+
+def test_a_key_with_nowhere_to_go_is_refused():
+    transport = MockTransport()
+    options   = RequestOptions(idempotency_key="mine")
+    with pytest.raises(RequestValidationError, match="IDEMPOTENCY_HEADER"):
+        Api(transport=transport).items.add({}, options=options)
+    assert transport.calls == []
+
+
+# ── The Request Hook ─────────────────────────────────────────────────────────
+
+def test_a_hook_can_refuse_a_request_before_it_is_sent(call):
+    class OverBudget(Exception): ...
+
+    def refuse(request):
+        raise OverBudget
+
+    with pytest.raises(OverBudget):
+        call(Api, [OK], get_one, on_request=refuse)
+
+
+def test_hooks_see_each_attempt_and_no_credential():
+    asked, answered = [], []
+    transport = MockTransport()
+    transport.script(BUSY, OK)
+    Api(
+        transport   = transport,
+        retry       = FAST,
+        auth        = BearerAuth("secret"),
+        on_request  = asked.append,
+        on_response = answered.append,
+    ).items.get(1)
+    assert [response.status_code for response in answered] == [503, 200]
+    assert len(asked) == 2
+    assert all("Authorization" not in request.headers for request in asked)
+
+
+def test_logs_carry_neither_credentials_nor_queries(caplog):
+    caplog.set_level("DEBUG", logger="endpoint")
+    transport = MockTransport([Route.json("GET", "/next", {})])
+    api       = Api(transport=transport, auth=BearerAuth("secret"))
+    api.follow(f"{HOST}/next?signature=secret", dict)
+    assert "GET https://api.test/next -> 200" in caplog.text
+    assert "secret" not in caplog.text
+
+
+def test_a_request_repr_hides_what_may_be_secret():
+    request = Request(
+        "GET", HOST,
+        params  = (("api_key", "secret"),),
+        headers = {"Authorization": "secret"},
+        content = b"secret",
+    )
+    assert "secret" not in repr(request)
+    assert "secret" not in repr(Response(200, request=request))
+
+
+# ── Revalidation ─────────────────────────────────────────────────────────────
+
+FRESH   = Route.json("GET", "/items/1", {"id": 1}, headers={"ETag": '"v1"'})
+CHANGED = Route.json("GET", "/items/1", {"id": 2}, headers={"ETag": '"v2"'})
+SAME    = Route("GET", "/items/1", 304)
+
+
+def test_a_stored_body_is_used_only_after_a_304():
+    transport = MockTransport()
+    transport.script(FRESH, SAME, CHANGED)
+    api = Api(transport=transport, cache=MemoryCache())
+
+    assert api.items.get(1) == {"id": 1}
+    assert "If-None-Match" not in transport.last.headers
+    assert api.items.get(1) == {"id": 1}
+    assert transport.last.headers["If-None-Match"] == '"v1"'
+    assert api.items.get(1) == {"id": 2}
+
+
+def test_an_awaited_cache_is_awaited():
+    class Remote:
+        def __init__(self):
+            self.store = {}
+
+        async def get(self, key):
+            return self.store.get(key)
+
+        async def set(self, key, value, ttl=None):
+            self.store[key] = value
+
+        async def delete(self, key):
+            self.store.pop(key, None)
+
+        async def clear(self):
+            self.store.clear()
+
+    transport = AsyncMockTransport()
+    transport.script(FRESH, SAME)
+
+    async def go():
+        api = AsyncApi(transport=transport, cache=Remote())
+        return await api.items.get(1), await api.items.get(1)
+
+    assert asyncio.run(go()) == ({"id": 1}, {"id": 1})
+    with pytest.raises(ConfigurationError, match="coroutine function"):
+        Api(transport=MockTransport(), cache=Remote())
+
+
+def test_a_caller_revalidating_itself_sees_the_304():
+    transport = MockTransport()
+    transport.script(FRESH, SAME)
+    api = Api(transport=transport, cache=MemoryCache())
+    api.items.get(1)
+    options = RequestOptions(headers={"if-none-match": '"mine"'})
+    with pytest.raises(HTTPStatusError) as caught:
+        api.items.get(1, options=options)
+    assert caught.value.status_code == 304
+    assert transport.last.headers["if-none-match"] == '"mine"'
+
+
+def test_representations_are_stored_apart():
+    cache     = MemoryCache()
+    transport = MockTransport([FRESH])
+    api       = Api(transport=transport, cache=cache)
+    api.items.get(1)
+    options = RequestOptions(headers={"Accept": "text/csv"})
+    api.items.get(1, options=options)
+    assert "If-None-Match" not in transport.last.headers
+    assert len(cache) == 2
+
+
+def test_an_unreadable_entry_costs_a_request_not_a_failure():
+    class Garbage(MemoryCache):
+        def get(self, key):
+            return b"\x00not json"
+
+    api = Api(transport=MockTransport([FRESH]), cache=Garbage())
+    assert api.items.get(1) == {"id": 1}
+
+
+# ── Streaming ────────────────────────────────────────────────────────────────
+
+BLOB = Route("GET", "/items/raw", content=b"x" * 3000)
+
+
+def test_a_stream_arrives_in_chunks_and_closes():
+    transport = MockTransport([BLOB])
+    with Api(transport=transport).items.raw() as stream:
+        assert stream.response.status_code == 200
+        assert [len(chunk) for chunk in stream] == [1024, 1024, 952]
+    assert transport.streams[0].closed
+
+
+def test_leaving_a_stream_early_closes_it():
+    transport = MockTransport([BLOB])
+    with Api(transport=transport).items.raw() as stream:
+        next(iter(stream))
+    assert transport.streams[0].closed
+
+
+def test_an_awaited_stream_reads_and_closes():
+    transport = AsyncMockTransport([BLOB])
+
+    async def go():
+        async with await AsyncApi(transport=transport).items.raw() as stream:
+            return [len(chunk) async for chunk in stream]
+
+    assert asyncio.run(go()) == [1024, 1024, 952]
+    assert transport.streams[0].closed
+
+
+def test_a_rejected_stream_raises_with_its_body():
+    transport = MockTransport([
+        Route.json("GET", "/items/raw", {"why": "gone"}, 404),
+    ])
+    with pytest.raises(NotFoundError) as caught:
+        Api(transport=transport).items.raw()
+    assert caught.value.body == {"why": "gone"}
+    assert transport.streams[0].closed
+
+
+def test_a_retried_stream_closes_the_failed_attempt():
+    transport = MockTransport([BLOB])
+    transport.script(Route("GET", "/items/raw", 503))
+    stream = Api(transport=transport, retry=FAST).items.raw()
+    assert transport.streams[0].closed and not stream.closed
+    assert stream.read().content == BLOB.content
+
+
+class WrongMode(Namespace[dict]):
+    @operation(OpMethod.GET, "/")
+    def go(self) -> AsyncStream: ...
+
+
+class Bad(Client):
+    HOST = HOST
+
+    @namespace()
+    def wrong(self) -> WrongMode: ...
+
+
+def test_a_stream_of_the_other_mode_is_rejected():
+    with pytest.raises(DefinitionError, match="other execution mode"):
+        Bad(transport=MockTransport()).wrong.go()
+
+
+def test_a_transport_without_streaming_says_so():
+    class Plain:
+        def send(self, request): ...
+        def close(self): ...
+
+    with pytest.raises(ConfigurationError, match="no stream"):
+        Api(transport=Plain()).items.raw()
+
+
+# ── Response Contracts ───────────────────────────────────────────────────────
+
+def test_a_result_carries_the_value_and_the_headers():
+    link  = '</items/2>; rel="next last", <https://b.test/x,y>; rel=prev'
+    route = Route.json("GET", "/items/1", {"id": 1}, headers={"Link": link})
+    found = Api(transport=MockTransport([route])).items.full(1)
+    assert found.value == {"id": 1}
+    assert found.response.links == {
+        "next": "https://api.test/items/2",
+        "last": "https://api.test/items/2",
+        "prev": "https://b.test/x,y",
+    }
+
+
+def test_a_declared_media_type_is_asked_for_and_enforced():
+    archive   = Route("GET", "/items/zip", content=b"PK", headers={
+        "content-type": "application/zip",
+    })
+    transport = MockTransport([archive])
+    api       = Api(transport=transport)
+    assert api.items.archive() == b"PK"
+    assert transport.last.headers["Accept"] == "application/zip"
+
+    transport.add(Route.json("GET", "/items/zip", {"oops": True}))
+    with pytest.raises(ResponseDecodingError, match="application/json"):
+        api.items.archive()
+
+
+def labelled(media):
+    headers = {} if media is None else {"content-type": media}
+    return Route("GET", "/items/zip", content=b"PK", headers=headers)
+
+
+def test_a_mislabelled_stream_is_closed_and_refused():
+    blocking = MockTransport([labelled("text/html")])
+    with pytest.raises(ResponseDecodingError, match="text/html"):
+        Api(transport=blocking).items.export()
+    assert blocking.streams[0].closed
+
+    awaited = AsyncMockTransport([labelled("text/html")])
+    with pytest.raises(ResponseDecodingError, match="text/html"):
+        asyncio.run(AsyncApi(transport=awaited).items.export())
+    assert awaited.streams[0].closed
+
+
+@pytest.mark.parametrize("media", [
+    "application/zip; v=1", "application/octet-stream", None,
+])
+def test_a_stream_of_the_declared_type_is_returned_open(call, media):
+    stream, transport = call(
+        Api, [], lambda client: client.items.export(), [labelled(media)],
+    )
+    assert not stream.closed and not transport.streams[0].closed
+
+
+@pytest.mark.parametrize("arguments, prefer", [
+    ({},                                                         "wait"),
+    ({"prefer": "argument"},                                     "argument"),
+    ({"options": RequestOptions(headers={"PREFER": "options"})}, "options"),
+])
+def test_an_operation_sends_its_own_headers(call, arguments, prefer):
+    _, transport = call(
+        Api,
+        [],
+        lambda client: client.items.beta(**arguments),
+        [Route.json("GET", "/items/beta", {})],
+        headers = {"Prefer": "client", "Accept": "text/plain"},
+    )
+    sent = {k.lower(): v for k, v in transport.last.headers.items()}
+    assert sent["prefer"] == prefer
+    assert sent["accept"] == "application/vnd.x+json"
+    assert len(sent) == len(transport.last.headers)
+
+
+# ── Error Messages ───────────────────────────────────────────────────────────
+
+class Explained(Api):
+    @staticmethod
+    def error_message(body):
+        return body["error"]["message"]
+
+
+class AsyncExplained(AsyncApi):
+    error_message = staticmethod(Explained.error_message)
+
+
+TWINS[Explained] = AsyncExplained
+
+WHY       = b'{"error": {"message": "why"}}'
+WHY_XML   = b"<r><error><message>why</message></error></r>"
+NOT_FOUND = f"GET {HOST}/items/1 returned 404"
+
+
+def rejection(content, media="application/json"):
+    return Route("GET", "/items/1", 404, content, {"content-type": media})
+
+
+@pytest.mark.parametrize("operate", [
+    get_one, lambda client: client.request("GET", "/items/1", dict),
+])
+@pytest.mark.parametrize("content, media", [
+    (WHY,     "application/json"),
+    (WHY,     "text/xml"),
+    (WHY,     "text/csv"),
+    (WHY_XML, "text/xml"),
+])
+def test_an_error_carries_the_apis_own_message(call, operate, content, media):
+    with pytest.raises(NotFoundError) as caught:
+        call(Explained, [rejection(content, media)], operate)
+    assert caught.value.body   == {"error": {"message": "why"}}
+    assert caught.value.detail == "why"
+    assert str(caught.value)   == f"{NOT_FOUND}: why"
+
+
+@pytest.mark.parametrize("content, media", [
+    (b"",                              "application/json"),
+    (b"<broken",                       "text/xml"),
+    (b"plain",                         "text/plain"),
+    (b"[]",                            "application/json"),
+    (b'{"error": {"message": 3}}',     "application/json"),
+    (b'{"error": {"message": ""}}',    "application/json"),
+    (b'{"error": {"message": null}}',  "application/json"),
+])
+def test_an_unreadable_message_never_hides_the_failure(content, media):
+    transport = MockTransport([rejection(content, media)])
+    with pytest.raises(NotFoundError) as caught:
+        get_one(Explained(transport=transport))
+    assert caught.value.detail is None
+    assert str(caught.value) == NOT_FOUND
+
+
+def test_an_error_rule_reads_a_body_the_client_can_decode(call):
+    """The retry policy asks the rule too, and must get the same answer."""
+    def classify(response):
+        body = response.error_body
+        busy = body is not None and body["error"]["message"] == "why"
+        return RateLimitError if busy else None
+
+    class Ruled(Explained):
+        ERRORS = {404: classify}
+
+    class AsyncRuled(AsyncExplained):
+        ERRORS = {404: classify}
+
+    TWINS[Ruled] = AsyncRuled
+    for content, media in ((WHY, "application/json"), (WHY_XML, "text/xml")):
+        with pytest.raises(RateLimitError) as caught:
+            call(Ruled, [rejection(content, media)], get_one)
+        assert caught.value.body == caught.value.response.error_body
+
+        transport = MockTransport([Route.json("GET", "/items/1", {"id": 1})])
+        transport.script(rejection(content, media))
+        policy = RetryPolicy(base_delay=0.0)
+        get_one(Ruled(transport=transport, retry=policy))
+        assert len(transport.calls) == 2
+
+    with pytest.raises(NotFoundError):
+        call(Ruled, [rejection(b"<broken", "text/xml")], get_one)
+
+
+def test_a_client_does_not_show_its_hosts_password():
+    api = Api(host="https://user:pw@h.test", transport=MockTransport([]))
+    assert "h.test" in repr(api) and "pw" not in repr(api)
+
+
+def test_a_broken_hook_is_logged_by_type_alone(caplog):
+    class Broken(Api):
+        @staticmethod
+        def error_message(body):
+            raise ValueError(body["error"]["message"])
+
+    caplog.set_level("DEBUG", logger="endpoint")
+    transport = MockTransport([rejection(WHY)])
+    with pytest.raises(NotFoundError) as caught:
+        get_one(Broken(transport=transport))
+    assert str(caught.value) == NOT_FOUND
+    assert "ValueError" in caplog.text and "why" not in caplog.text
+
+
+def test_an_exception_may_define_its_own_detail_and_constructor():
+    class Own(NotFoundError):
+        def __init__(self, message, response):
+            super().__init__(message, response)
+            self.seen = True
+
+        @property
+        def detail(self):
+            return f"own: {self}"
+
+    class Mapped(Explained):
+        ERRORS = {404: Own}
+
+    transport = MockTransport([rejection(WHY)])
+    with pytest.raises(Own) as caught:
+        get_one(Mapped(transport=transport))
+    assert caught.value.seen
+    assert caught.value.detail == f"own: {NOT_FOUND}: why"
+
+
+# ── Imperative Requests ──────────────────────────────────────────────────────
+
+def test_a_client_sends_what_no_operation_declares(call):
+    result, transport = call(
+        Api, [],
+        lambda api: api.request(
+            "PATCH", "/things/{name}", dict,
+            path_params = {"name": "a/b"},
+            params      = {"dry": True, "skip": None},
+            body        = {"x": 1},
+        ),
+        routes = [Route.json("PATCH", "/things/a%2Fb", {"ok": True})],
+        auth   = BearerAuth("secret"),
+    )
+    assert result == {"ok": True}
+    assert transport.last.query     == (("dry", "true"),)
+    assert transport.last.json()    == {"x": 1}
+    assert transport.last.headers["Authorization"] == "Bearer secret"
+
+
+def test_a_component_sends_beneath_its_own_path(call):
+    _, transport = call(
+        Api, [],
+        lambda api: api.items.request(
+            "GET", "/{item_id}/tags", list, {"item_id": 4},
+        ),
+        routes = [Route.json("GET", "/items/4/tags", [])],
+    )
+    assert transport.last.path == "/items/4/tags"
+
+
+def test_a_presigned_url_is_sent_untouched_and_unsigned():
+    signed    = "https://bucket.test/key?sig=a%2Fb&expires=1"
+    transport = MockTransport([Route("PUT", "/key", 200)])
+    api       = Api(
+        transport = transport,
+        auth      = BearerAuth("secret"),
+        params    = {"format": "json"},
+    )
+    api.request("PUT", signed, None, body=b"data", media_type="image/png")
+    assert transport.last.url     == signed
+    assert transport.last.content == b"data"
+    assert transport.last.headers == {"Content-Type": "image/png"}
+
+
+# ── Accepted Decisions ───────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("ada, bob", [
+    ({"auth": BearerAuth("ada")}, {"auth": BearerAuth("bob")}),
+    (
+        {"auth": ApiKeyAuth("ada", "key", "query")},
+        {"auth": ApiKeyAuth("bob", "key", "query")},
+    ),
+    ({"headers": {"X-User": "ada"}}, {"headers": {"X-User": "bob"}}),
+])
+def test_two_users_sharing_a_store_never_see_each_other(ada, bob):
+    """Both hold ``"1"``, as an API numbering its ETags per user allows."""
+    store = MemoryCache()
+    seen  = []
+    for settings, name in ((ada, "ada"), (bob, "bob"), (ada, "ada")):
+        def answer(request, name=name):
+            validated = "If-None-Match" in request.headers
+            return Response(
+                304 if validated else 200,
+                {"ETag": '"1"', "Content-Type": "application/json"},
+                b"" if validated else b'{"user": "%s"}' % name.encode(),
+                request,
+            )
+
+        transport = MockTransport(fallback=answer)
+        api       = Client(HOST, transport=transport, cache=store, **settings)
+        seen.append((api.request("GET", "/me", dict)["user"],
+                     "If-None-Match" in transport.last.headers))
+    assert seen == [("ada", False), ("bob", False), ("ada", True)]
+
+
+def test_a_response_header_is_found_in_any_case():
+    reply = Response(200, {"ETag": '"1"', "X-Left": "3"})
+    assert reply.headers["etag"] == reply.headers["ETAG"] == '"1"'
+    assert reply.headers.get("x-LEFT") == "3"
+    assert "Etag" in reply.headers
+    assert "missing" not in reply.headers
+    assert reply.headers == {"etag": '"1"', "x-left": "3"}
+    assert reply.etag == '"1"'
