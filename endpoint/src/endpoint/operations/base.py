@@ -1,10 +1,12 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING, Concatenate, Self
+from collections.abc import Iterator, Mapping
 from copy import copy
 
 from endpoint.errors import (
     ResponseValidationError,
     DefinitionError,
+    PaginationError,
     EndpointError,
 )
 from endpoint.messages import (
@@ -13,37 +15,42 @@ from endpoint.messages import (
     AsyncStream,
     Stream,
 )
+from endpoint.engine import check_response, plain_model
 from endpoint.binding import (
+    written_annotations,
     fill_parameters,
     open_parameters,
     type_arguments,
     own_parameters,
     plan_binding,
+    Declaration,
+    check_name,
     type_hints,
 )
 from endpoint.components import (
+    COMPONENT_NAMES,
     AsyncComponent,
-    Declaration,
+    BaseComponent,
 )
+from endpoint.clients import BaseClient
 from endpoint.pagination import PageGuard
 
 from .plan import RequestPlan
 from .arguments import plan_call
 from .pages import (
-    forget_key,
     page_token,
+    renew_key,
     url_call,
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Generator, Callable, Mapping
+    from collections.abc import Generator, Callable
     from typing import Any
     from endpoint.errors import ErrorRule
     from endpoint.engine import (
         Runtime,
         Call,
     )
-    from endpoint.components import BaseComponent
     from .format import Format
     from .pages import NextPage
 
@@ -110,7 +117,17 @@ class BaseOperation[OwnerT: BaseComponent, **P, T](Declaration):
             )
 
     def __set_name__(self, owner: type[OwnerT], name: str) -> None:
-        """Record the declared name and the component it is declared on."""
+        """Record the declared name and the component it is declared on.
+
+        Raises
+        ------
+        `DefinitionError`
+            If it is declared on a client, or takes a name every component
+            has.
+        """
+        if issubclass(owner, BaseClient):
+            raise on_client(owner, name)
+        check_name(owner, name, COMPONENT_NAMES)
         self.name  = name
         self.owner = owner
 
@@ -140,7 +157,7 @@ class BaseOperation[OwnerT: BaseComponent, **P, T](Declaration):
             return self.response
 
         hints   = type_hints(self.fn, self.owner)
-        written = self.fn.__annotations__.get("return")
+        written = written_annotations(self.fn).get("return")
         if written is not None and "return" not in hints:
             raise DefinitionError(
                 f"{self.fn.__qualname__!r} returns {written!r}, which cannot "
@@ -218,8 +235,11 @@ class BaseOperation[OwnerT: BaseComponent, **P, T](Declaration):
             If neither the declaration nor the component's `MODEL` names
             a response model, if the declaration names a type parameter
             the component does not fill, or if it names the other mode's
-            stream type.
+            stream type or a `Result` that cannot be built. Also if a
+            client inherits the operation from a mixin.
         """
+        if not isinstance(component, BaseComponent):
+            raise on_client(type(component), self.name)
         runtime = component.require_runtime()
         key     = self.call_key(component.prefix, component.lineage)
         cached: RequestPlan | None = runtime.plans.get(key)
@@ -236,12 +256,14 @@ class BaseOperation[OwnerT: BaseComponent, **P, T](Declaration):
                 f"or set MODEL on {type(component).__name__}",
             )
         model = self.fill_response(model, type(component))
+        check_response(model)
 
         is_async = isinstance(component, AsyncComponent)
-        if model is (Stream if is_async else AsyncStream):
+        plain    = plain_model(model)
+        if plain is (Stream if is_async else AsyncStream):
             expected = "AsyncStream" if is_async else "Stream"
             raise DefinitionError(
-                f"{self.fn.__qualname__!r} returns {model.__name__}, which "
+                f"{self.fn.__qualname__!r} returns {plain.__name__}, which "
                 f"belongs to the other execution mode; use {expected}",
             )
 
@@ -296,34 +318,75 @@ class BaseOperation[OwnerT: BaseComponent, **P, T](Declaration):
         `DefinitionError`
             If the operation declares no `next_page`.
         `PaginationError`
-            If a page names one already visited, or `page_limit` is
-            reached.
+            If `next_page` fails or returns something else, a page names
+            one already visited, or `page_limit` is reached.
         """
         if self.next_page is None:
             raise DefinitionError(
                 f"{self.fn.__qualname__!r} declares no next_page=, so it has "
                 f"no pages to walk",
             )
-        plan, runtime, first = self.prepare(component, args, kwargs)
+        # Every page is sent these, so an iterator is read once and kept.
+        binding = self.plan_for(component).binding
+        sent    = binding.arguments(args, kwargs, component.bound)
+        for spec in binding.query:
+            value = sent[spec.name]
+            if isinstance(value, Iterator):
+                sent[spec.name] = [*value]
+        plan, runtime, first = self.prepare(component, (), sent)
 
         header = runtime.idempotency_header
         guard  = PageGuard(self.page_limit)
-        sent   = {
-            name: forget_key(value) for name, value
-            in plan.binding.arguments(args, kwargs, component.bound).items()
-        }
+        guard.start(page_token(first.request, header))
         page = yield plan, runtime, first
         while page is not None:
-            following = self.next_page(page, sent)
+            following = self.read_next(page, sent)
             if following is None or following == "":
                 return
             if isinstance(following, str):
-                call = url_call(first, following, header)
+                try:
+                    call = url_call(first, following, header)
+                except ValueError:
+                    raise PaginationError(
+                        f"{self.fn.__qualname__!r} was given a next page "
+                        f"that is not a URL",
+                    ) from None
             else:
                 sent = {**sent, **following}
                 call = self.prepare(component, (), sent)[2]
+                call = renew_key(call, first, header)
             guard.admit(page_token(call.request, header))
             page = yield plan, runtime, call
+
+    def read_next(
+        self,
+        page: Any,
+        sent: Mapping[str, Any],
+    ) -> Mapping[str, object] | str | None:
+        """Return what `next_page` reads from one page.
+
+        Raises
+        ------
+        `PaginationError`
+            If it raises, or returns anything but a mapping, text or
+            `None`. An Endpoint exception it raises is left as it is.
+        """
+        assert self.next_page is not None
+        try:
+            following: object = self.next_page(page, sent)
+        except EndpointError:
+            raise
+        except Exception as exc:
+            raise PaginationError(
+                f"{self.fn.__qualname__!r} could not read its next page: "
+                f"{type(exc).__name__}",
+            ) from exc
+        if following is None or isinstance(following, (str, Mapping)):
+            return following
+        raise PaginationError(
+            f"{self.fn.__qualname__!r} has a next_page returning "
+            f"{type(following).__name__}; return a mapping, a URL or None",
+        )
 
     def open_result(self, decoded: Any) -> Any:
         """Return what a call returns, given the model its body became.
@@ -348,3 +411,11 @@ class BaseOperation[OwnerT: BaseComponent, **P, T](Declaration):
 
     def __repr__(self) -> str:
         return f"<{type(self).__name__} {self.method} {self.declared}>"
+
+
+def on_client(owner: type[Any], name: str) -> DefinitionError:
+    """Return the error for an operation declared on a client."""
+    return DefinitionError(
+        f"{owner.__name__}.{name} is an operation on a client; declare it on "
+        f"a Namespace or AsyncNamespace and mount that with @namespace",
+    )

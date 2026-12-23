@@ -215,3 +215,11 @@ def test_an_entry_gives_back_the_response_without_its_cookies():
 ])
 def test_an_entry_that_cannot_be_used_reads_as_absent(stored):
     assert read_entry(stored) is None
+
+
+def test_the_body_of_a_get_is_part_of_its_key():
+    first, second, bare = (
+        request_key(Request("GET", "https://api.test/search", content=body))
+        for body in (b'{"q": "a"}', b'{"q": "b"}', None)
+    )
+    assert len({first, second, bare}) == 3

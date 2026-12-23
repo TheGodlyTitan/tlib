@@ -10,7 +10,11 @@ transport.last.path, transport.last.query, transport.last.headers
 ```
 
 Use `AsyncMockTransport` with an `AsyncClient`. A request no route matches
-raises, since it usually means a path was built wrong.
+raises, since it usually means a path was built wrong. So does a URL without
+an `http` scheme.
+
+A route answers for any host. Name one to check where a request went:
+`Route.json("GET", "/items/1", {"id": 1}, host="https://api.example.com")`.
 
 ## Sequences and failures
 

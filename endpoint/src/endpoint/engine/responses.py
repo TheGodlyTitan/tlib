@@ -1,14 +1,21 @@
 from __future__ import annotations
-from typing import TYPE_CHECKING, get_origin, get_args
+from typing import TYPE_CHECKING, get_origin, get_args, Union
+from types import NoneType, UnionType
 
-from endpoint.errors import ConfigurationError
+from endpoint.errors import (
+    ConfigurationError,
+    DefinitionError,
+)
 from endpoint.messages import (
     AsyncStream,
     Response,
     Result,
     Stream,
 )
-from endpoint.adapters import ModelConverter
+from endpoint.adapters import (
+    ModelConverter,
+    open_alias,
+)
 from endpoint.codecs import find_codec
 
 from .call import accepts_any_2xx
@@ -23,7 +30,9 @@ if TYPE_CHECKING:
 
 
 __all__ = (
+    "check_response",
     "decode_result",
+    "plain_model",
     "decode_body",
     "is_stream",
 )
@@ -31,7 +40,43 @@ __all__ = (
 
 def is_stream(model: Any) -> bool:
     """Return whether a declared response asks for an open body."""
-    return model is Stream or model is AsyncStream
+    plain = plain_model(model)
+    return plain is Stream or plain is AsyncStream
+
+
+def plain_model(model: Any) -> Any:
+    """Return a declared response with aliases opened and `None` left out.
+
+    ``bytes | None`` gives `bytes`. A union of several types is returned
+    whole.
+    """
+    opened = open_alias(model)
+    if get_origin(opened) not in (Union, UnionType):
+        return opened
+    members = [item for item in get_args(opened) if item is not NoneType]
+    return open_alias(members[0]) if len(members) == 1 else opened
+
+
+def check_response(model: Any) -> None:
+    """Raise if a declared response is a `Result` that cannot be built.
+
+    Raises
+    ------
+    `DefinitionError`
+        If it does not say what it holds, or holds a stream, which has a
+        `response` of its own.
+    """
+    plain = plain_model(model)
+    if plain is Result:
+        raise DefinitionError(
+            "Result does not say what it holds; write Result[Model], or "
+            "Response for the response alone",
+        )
+    if get_origin(plain) is Result and is_stream(get_args(plain)[0]):
+        raise DefinitionError(
+            f"{plain!r} holds a stream; return the stream alone and read "
+            f"its .response",
+        )
 
 
 def decode_result(
@@ -65,15 +110,16 @@ def decode_body(
     """Return one response body decoded into `model`.
 
     `None`, `bytes`, `str`, `Response` and `Result` are answered here,
-    since none is a model an adapter could build. Anything else goes to
-    the codec for the body's media type and then to the adapter, or to
-    the adapter alone where no codec claims it.
+    since none is a model an adapter could build, and so is a union of
+    one with `None`. Anything else goes to the codec for the body's media
+    type and then to the adapter, or to the adapter alone where no codec
+    claims it.
 
     Returns
     -------
     `Any`
-        The decoded value, or `None` where the response carries no body
-        whatever `model` declares.
+        The decoded value, or `None` where the response carries no body.
+        A plain `bytes` or `str` is then empty instead.
 
     Raises
     ------
@@ -81,19 +127,20 @@ def decode_body(
         If a codec decoded the body and the adapter cannot build a model
         from plain values.
     """
-    if model is None or model is type(None):
+    plain = plain_model(model)
+    if plain is None or plain is NoneType:
         return None
-    if model is bytes:
-        return response.content
-    if model is str:
-        return response.text()
-    if model is Response:
+    if plain is Response:
         return response
-    if get_origin(model) is Result:
-        inner = get_args(model)[0]
+    if get_origin(plain) is Result:
+        inner = get_args(plain)[0]
         return Result(decode_body(runtime, response, inner), response)
-    if response.is_empty:
+
+    is_text = plain is bytes or plain is str
+    if response.is_empty and not (is_text and plain is open_alias(model)):
         return None
+    if is_text:
+        return response.content if plain is bytes else response.text()
 
     codec = find_codec(runtime.codecs, response.media_type)
     if codec is None:

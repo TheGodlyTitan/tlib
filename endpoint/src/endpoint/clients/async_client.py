@@ -1,5 +1,5 @@
 from __future__ import annotations
-from typing import TYPE_CHECKING, Self, cast
+from typing import TYPE_CHECKING, Self, overload
 
 from endpoint.messages import JSON_MEDIA
 from endpoint.transports import (
@@ -8,7 +8,6 @@ from endpoint.transports import (
 )
 from endpoint.engine import (
     decode_result,
-    direct_call,
     follow_call,
     run_async,
 )
@@ -60,6 +59,7 @@ class AsyncClient(BaseClient):
         self.closed = True
         await self.transport.close()
 
+    @overload
     async def request[T](
         self,
         method:      str,
@@ -67,11 +67,36 @@ class AsyncClient(BaseClient):
         response:    type[T],
         path_params: Mapping[str, object] | None = None,
         params:      Mapping[str, object] | None = None,
-        headers:     Mapping[str, str] | None    = None,
+        headers:     Mapping[str, str | None] | None = None,
         body:        object                      = None,
         media_type:  str                         = JSON_MEDIA,
         options:     RequestOptions | None       = None,
-    ) -> T:
+    ) -> T: ...
+    @overload
+    async def request(
+        self,
+        method:      str,
+        path:        str,
+        response:    Any,
+        path_params: Mapping[str, object] | None = None,
+        params:      Mapping[str, object] | None = None,
+        headers:     Mapping[str, str | None] | None = None,
+        body:        object                      = None,
+        media_type:  str                         = JSON_MEDIA,
+        options:     RequestOptions | None       = None,
+    ) -> Any: ...
+    async def request(
+        self,
+        method:      str,
+        path:        str,
+        response:    Any,
+        path_params: Mapping[str, object] | None = None,
+        params:      Mapping[str, object] | None = None,
+        headers:     Mapping[str, str | None] | None = None,
+        body:        object                      = None,
+        media_type:  str                         = JSON_MEDIA,
+        options:     RequestOptions | None       = None,
+    ) -> Any:
         """Send one request no operation declares.
 
         For a call decided at run time, an endpoint not yet declared, or
@@ -85,9 +110,10 @@ class AsyncClient(BaseClient):
             URL. One on another origin is sent without credentials.
         response
             What to decode the body into, as a return annotation would
-            name it.
+            name it. A type checker reads a union as `Any`.
         path_params
-            Values for the placeholders in `path`.
+            Values for the placeholders in `path`. One that names no
+            placeholder raises `RequestValidationError`.
         params
             Query parameters. A `None` value is omitted.
         media_type
@@ -99,17 +125,18 @@ class AsyncClient(BaseClient):
 
             await api.request("GET", "/items/{id}", Item, {"id": 1})
         """
-        runtime = self.require_runtime()
-        url     = self.url_for(path, path_params or {})
-        call    = direct_call(
-            runtime, method, url, response, params, headers, body, media_type,
-            options, True,
+        runtime, call = self._direct_call(
+            method, path, response, path_params, params, headers, body,
+            media_type, options,
         )
-        reply  = await run_async(runtime, call)
-        errors = runtime.errors
-        return cast("T", decode_result(runtime, reply, response, errors))
+        reply = await run_async(runtime, call)
+        return decode_result(runtime, reply, response, runtime.errors)
 
-    async def follow[T](self, url: str, response: type[T]) -> T:
+    @overload
+    async def follow[T](self, url: str, response: type[T]) -> T: ...
+    @overload
+    async def follow(self, url: str, response: Any) -> Any: ...
+    async def follow(self, url: str, response: Any) -> Any:
         """Return one URL an API supplied, decoded into `response`.
 
         Built for a pagination link or a next-page cursor. The URL is
@@ -118,6 +145,8 @@ class AsyncClient(BaseClient):
 
         Parameters
         ----------
+        url
+            A complete URL, or one relative to the client's host.
         response
             The model to decode into. `Response` returns the response
             itself, and `bytes` its raw body.
@@ -133,8 +162,7 @@ class AsyncClient(BaseClient):
         runtime = self.require_runtime()
         call    = follow_call(runtime, url, response)
         reply   = await run_async(runtime, call)
-        errors  = runtime.errors
-        return cast("T", decode_result(runtime, reply, response, errors))
+        return decode_result(runtime, reply, response, runtime.errors)
 
     async def __aenter__(self) -> Self:
         return self

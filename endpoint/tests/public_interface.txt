@@ -32,15 +32,15 @@ class endpoint.AsyncClient(BaseClient)(host: str | None = None, auth: Auth | Non
     endpoint.AsyncClient.default_transport(self) -> Any
     endpoint.AsyncClient.error_map(self) -> dict[int, ErrorRule]
     endpoint.AsyncClient.error_message(body: Any) -> str | None
-    endpoint.AsyncClient.follow(self, url: str, response: type[T]) -> T
-    endpoint.AsyncClient.request(self, method: str, path: str, response: type[T], path_params: Mapping[str, object] | None = None, params: Mapping[str, object] | None = None, headers: Mapping[str, str] | None = None, body: object = None, media_type: str = application/json, options: RequestOptions | None = None) -> T
+    endpoint.AsyncClient.follow(self, url: str, response: Any) -> Any
+    endpoint.AsyncClient.request(self, method: str, path: str, response: Any, path_params: Mapping[str, object] | None = None, params: Mapping[str, object] | None = None, headers: Mapping[str, str | None] | None = None, body: object = None, media_type: str = application/json, options: RequestOptions | None = None) -> Any
     endpoint.AsyncClient.require_runtime(self) -> Runtime
     endpoint.AsyncClient.url_for(self, path: str, values: Mapping[str, object]) -> str
-class endpoint.AsyncHTTPXTransport(object)(client: httpx2.AsyncClient | None = None, timeout: float = 30.0, **options: Any) -> None
+class endpoint.AsyncHTTPXTransport(object)(client: httpx2.AsyncClient | None = None, timeout: float | None = None, **options: Any) -> None
     endpoint.AsyncHTTPXTransport.close(self) -> None
     endpoint.AsyncHTTPXTransport.send(self, request: Request) -> Response
     endpoint.AsyncHTTPXTransport.stream(self, request: Request) -> AsyncStream
-class endpoint.AsyncNamespace(AsyncComponent, Generic)(runtime: Runtime | None = None, prefix: PathTemplate | None = None, bound: Mapping[str, object] | None = None, fixed: frozenset[str] = frozenset(), lineage: tuple[type[BaseComponent], ...] | None = None) -> None
+class endpoint.AsyncNamespace(AsyncComponent, Generic)(runtime: Runtime | None = None, prefix: PathTemplate | None = None, bound: Mapping[str, object] | None = None, fixed: frozenset[str] = frozenset(), lineage: tuple[type[BaseComponent], ...] = ()) -> None
     endpoint.AsyncNamespace.AUTH
     endpoint.AsyncNamespace.ERRORS
     endpoint.AsyncNamespace.HOST
@@ -54,7 +54,7 @@ class endpoint.AsyncNamespace(AsyncComponent, Generic)(runtime: Runtime | None =
     endpoint.AsyncNamespace.is_ready
     endpoint.AsyncNamespace.merged_errors(self) -> dict[int, ErrorRule]
     endpoint.AsyncNamespace.path_template(cls) -> PathTemplate
-    endpoint.AsyncNamespace.request(self, method: str, path: str, response: type[T], path_params: Mapping[str, object] | None = None, params: Mapping[str, object] | None = None, headers: Mapping[str, str] | None = None, body: object = None, media_type: str = application/json, options: RequestOptions | None = None) -> T
+    endpoint.AsyncNamespace.request(self, method: str, path: str, response: Any, path_params: Mapping[str, object] | None = None, params: Mapping[str, object] | None = None, headers: Mapping[str, str | None] | None = None, body: object = None, media_type: str = application/json, options: RequestOptions | None = None) -> Any
     endpoint.AsyncNamespace.require_runtime(self) -> Runtime
     endpoint.AsyncNamespace.sends_auth(self) -> bool
     endpoint.AsyncNamespace.unbound
@@ -63,7 +63,7 @@ class endpoint.AsyncPagedCall(Protocol)(*args, **kwargs)
     endpoint.AsyncPagedCall.items(self, *args: Any, **kwargs: Any) -> AsyncIterator[Any]
     endpoint.AsyncPagedCall.pages(self, *args: P.args, **kwargs: P.kwargs) -> AsyncIterator[T]
     endpoint.AsyncPagedCall.using(self, form: Format[FormT]) -> Callable[P, Coroutine[Any, Any, FormT]]
-class endpoint.AsyncResource(AsyncComponent, Generic)(runtime: Runtime | None = None, prefix: PathTemplate | None = None, bound: Mapping[str, object] | None = None, fixed: frozenset[str] = frozenset(), lineage: tuple[type[BaseComponent], ...] | None = None) -> None
+class endpoint.AsyncResource(AsyncComponent, Generic)(runtime: Runtime | None = None, prefix: PathTemplate | None = None, bound: Mapping[str, object] | None = None, fixed: frozenset[str] = frozenset(), lineage: tuple[type[BaseComponent], ...] = ()) -> None
     endpoint.AsyncResource.AUTH
     endpoint.AsyncResource.ERRORS
     endpoint.AsyncResource.HOST
@@ -77,13 +77,14 @@ class endpoint.AsyncResource(AsyncComponent, Generic)(runtime: Runtime | None = 
     endpoint.AsyncResource.is_ready
     endpoint.AsyncResource.merged_errors(self) -> dict[int, ErrorRule]
     endpoint.AsyncResource.path_template(cls) -> PathTemplate
-    endpoint.AsyncResource.request(self, method: str, path: str, response: type[T], path_params: Mapping[str, object] | None = None, params: Mapping[str, object] | None = None, headers: Mapping[str, str] | None = None, body: object = None, media_type: str = application/json, options: RequestOptions | None = None) -> T
+    endpoint.AsyncResource.request(self, method: str, path: str, response: Any, path_params: Mapping[str, object] | None = None, params: Mapping[str, object] | None = None, headers: Mapping[str, str | None] | None = None, body: object = None, media_type: str = application/json, options: RequestOptions | None = None) -> Any
     endpoint.AsyncResource.require_runtime(self) -> Runtime
     endpoint.AsyncResource.sends_auth(self) -> bool
     endpoint.AsyncResource.unbound
     endpoint.AsyncResource.url_for(self, path: str, values: Mapping[str, object]) -> str
 class endpoint.AsyncStream(object)(response: Response, chunks: AsyncIterable[bytes], closer: Callable[[], Awaitable[None]]) -> None
     endpoint.AsyncStream.close(self) -> None
+    endpoint.AsyncStream.iter_lines(self) -> AsyncIterator[str]
     endpoint.AsyncStream.read(self) -> Response
 class endpoint.AsyncTransport(Protocol)(*args, **kwargs)
     endpoint.AsyncTransport.close(self) -> None
@@ -138,8 +139,8 @@ class endpoint.Client(BaseClient)(host: str | None = None, auth: Auth | None = N
     endpoint.Client.default_transport(self) -> Any
     endpoint.Client.error_map(self) -> dict[int, ErrorRule]
     endpoint.Client.error_message(body: Any) -> str | None
-    endpoint.Client.follow(self, url: str, response: type[T]) -> T
-    endpoint.Client.request(self, method: str, path: str, response: type[T], path_params: Mapping[str, object] | None = None, params: Mapping[str, object] | None = None, headers: Mapping[str, str] | None = None, body: object = None, media_type: str = application/json, options: RequestOptions | None = None) -> T
+    endpoint.Client.follow(self, url: str, response: Any) -> Any
+    endpoint.Client.request(self, method: str, path: str, response: Any, path_params: Mapping[str, object] | None = None, params: Mapping[str, object] | None = None, headers: Mapping[str, str | None] | None = None, body: object = None, media_type: str = application/json, options: RequestOptions | None = None) -> Any
     endpoint.Client.require_runtime(self) -> Runtime
     endpoint.Client.url_for(self, path: str, values: Mapping[str, object]) -> str
 class endpoint.ClientOptions(dict)
@@ -177,7 +178,7 @@ class endpoint.HTTPStatusError(EndpointError)(message: str, response: Response) 
     endpoint.HTTPStatusError.body
     endpoint.HTTPStatusError.detail
     endpoint.HTTPStatusError.status_code
-class endpoint.HTTPXTransport(object)(client: httpx2.Client | None = None, timeout: float = 30.0, **options: Any) -> None
+class endpoint.HTTPXTransport(object)(client: httpx2.Client | None = None, timeout: float | None = None, **options: Any) -> None
     endpoint.HTTPXTransport.close(self) -> None
     endpoint.HTTPXTransport.send(self, request: Request) -> Response
     endpoint.HTTPXTransport.stream(self, request: Request) -> Stream
@@ -212,7 +213,7 @@ class endpoint.MsgspecAdapter(object)() -> None
     endpoint.MsgspecAdapter.convert(self, value: Any, target: Any) -> Any
     endpoint.MsgspecAdapter.decode(self, content: bytes, target: Any) -> Any
     endpoint.MsgspecAdapter.encode(self, value: Any) -> bytes
-class endpoint.Namespace(SyncComponent, Generic)(runtime: Runtime | None = None, prefix: PathTemplate | None = None, bound: Mapping[str, object] | None = None, fixed: frozenset[str] = frozenset(), lineage: tuple[type[BaseComponent], ...] | None = None) -> None
+class endpoint.Namespace(SyncComponent, Generic)(runtime: Runtime | None = None, prefix: PathTemplate | None = None, bound: Mapping[str, object] | None = None, fixed: frozenset[str] = frozenset(), lineage: tuple[type[BaseComponent], ...] = ()) -> None
     endpoint.Namespace.AUTH
     endpoint.Namespace.ERRORS
     endpoint.Namespace.HOST
@@ -226,7 +227,7 @@ class endpoint.Namespace(SyncComponent, Generic)(runtime: Runtime | None = None,
     endpoint.Namespace.is_ready
     endpoint.Namespace.merged_errors(self) -> dict[int, ErrorRule]
     endpoint.Namespace.path_template(cls) -> PathTemplate
-    endpoint.Namespace.request(self, method: str, path: str, response: type[T], path_params: Mapping[str, object] | None = None, params: Mapping[str, object] | None = None, headers: Mapping[str, str] | None = None, body: object = None, media_type: str = application/json, options: RequestOptions | None = None) -> T
+    endpoint.Namespace.request(self, method: str, path: str, response: Any, path_params: Mapping[str, object] | None = None, params: Mapping[str, object] | None = None, headers: Mapping[str, str | None] | None = None, body: object = None, media_type: str = application/json, options: RequestOptions | None = None) -> Any
     endpoint.Namespace.require_runtime(self) -> Runtime
     endpoint.Namespace.sends_auth(self) -> bool
     endpoint.Namespace.unbound
@@ -258,6 +259,7 @@ class endpoint.Operation(BaseOperation, Generic)(method: str, path: str, fn: Cal
     endpoint.Operation.placeholders(self, seen: frozenset[type]) -> frozenset[str]
     endpoint.Operation.plan_for(self, component: BaseComponent) -> RequestPlan
     endpoint.Operation.prepare(self, component: BaseComponent, args: tuple[object, ...], kwargs: Mapping[str, object]) -> tuple[RequestPlan, Runtime, Call]
+    endpoint.Operation.read_next(self, page: Any, sent: Mapping[str, Any]) -> Mapping[str, object] | str | None
     endpoint.Operation.resolve_response(self) -> Any
 class endpoint.PagedCall(Protocol)(*args, **kwargs)
     endpoint.PagedCall.items(self, *args: Any, **kwargs: Any) -> Iterator[Any]
@@ -308,7 +310,7 @@ class endpoint.RateLimit(object)(limit: int | None = None, remaining: int | None
     endpoint.RateLimit.is_exhausted
     endpoint.RateLimit.is_known
     endpoint.RateLimit.limit
-    endpoint.RateLimit.read(cls, response: Response) -> RateLimit
+    endpoint.RateLimit.read(cls, response: Response, *, limit: str = x-ratelimit-limit, remaining: str = x-ratelimit-remaining, reset: str = x-ratelimit-reset) -> RateLimit
     endpoint.RateLimit.remaining
     endpoint.RateLimit.reset
     endpoint.RateLimit.used
@@ -321,8 +323,11 @@ class endpoint.RateLimitReset(object)(remaining: str = x-ratelimit-remaining, re
     endpoint.RateLimitReset.in_seconds
     endpoint.RateLimitReset.remaining
     endpoint.RateLimitReset.reset
-class endpoint.RateLimitTracker(object)() -> None
-class endpoint.Request(object)(method: str, url: str, params: tuple[tuple[str, str], ...] = (), headers: Mapping[str, str] = ..., content: bytes | None = None, files: Mapping[str, Any] | None = None, timeout: float | None = None, idempotency_key: str | None = None) -> None
+class endpoint.RateLimitTracker(object)(*, limit: str = x-ratelimit-limit, remaining: str = x-ratelimit-remaining, reset: str = x-ratelimit-reset) -> None
+class endpoint.RenewableAuth(Auth, Protocol)(*args, **kwargs)
+    endpoint.RenewableAuth.apply(self, request: Request) -> Request
+    endpoint.RenewableAuth.refresh(self, response: Response) -> bool | Awaitable[bool]
+class endpoint.Request(object)(method: str, url: str, params: tuple[tuple[str, str], ...] = (), headers: Mapping[str, str] = ..., content: bytes | None = None, files: tuple[tuple[str, Any], ...] | None = None, timeout: float | None = None, idempotency_key: str | None = None) -> None
     endpoint.Request.content
     endpoint.Request.files
     endpoint.Request.headers
@@ -338,13 +343,14 @@ class endpoint.Request(object)(method: str, url: str, params: tuple[tuple[str, s
 class endpoint.RequestEncodingError(RequestError)
 class endpoint.RequestError(EndpointError)
 TypeAliasType endpoint.RequestObserver = RequestObserver
-class endpoint.RequestOptions(object)(timeout: float | None = None, deadline: float | None = None, idempotency_key: str | None = None, headers: Mapping[str, str] = ...) -> None
+class endpoint.RequestOptions(object)(timeout: float | EllipsisType | None = Ellipsis, deadline: float | EllipsisType | None = Ellipsis, idempotency_key: str | None = None, headers: Mapping[str, str | None] = ..., params: Mapping[str, str | None] = ...) -> None
     endpoint.RequestOptions.deadline
     endpoint.RequestOptions.headers
     endpoint.RequestOptions.idempotency_key
+    endpoint.RequestOptions.params
     endpoint.RequestOptions.timeout
 class endpoint.RequestValidationError(RequestError)
-class endpoint.Resource(SyncComponent, Generic)(runtime: Runtime | None = None, prefix: PathTemplate | None = None, bound: Mapping[str, object] | None = None, fixed: frozenset[str] = frozenset(), lineage: tuple[type[BaseComponent], ...] | None = None) -> None
+class endpoint.Resource(SyncComponent, Generic)(runtime: Runtime | None = None, prefix: PathTemplate | None = None, bound: Mapping[str, object] | None = None, fixed: frozenset[str] = frozenset(), lineage: tuple[type[BaseComponent], ...] = ()) -> None
     endpoint.Resource.AUTH
     endpoint.Resource.ERRORS
     endpoint.Resource.HOST
@@ -358,7 +364,7 @@ class endpoint.Resource(SyncComponent, Generic)(runtime: Runtime | None = None, 
     endpoint.Resource.is_ready
     endpoint.Resource.merged_errors(self) -> dict[int, ErrorRule]
     endpoint.Resource.path_template(cls) -> PathTemplate
-    endpoint.Resource.request(self, method: str, path: str, response: type[T], path_params: Mapping[str, object] | None = None, params: Mapping[str, object] | None = None, headers: Mapping[str, str] | None = None, body: object = None, media_type: str = application/json, options: RequestOptions | None = None) -> T
+    endpoint.Resource.request(self, method: str, path: str, response: Any, path_params: Mapping[str, object] | None = None, params: Mapping[str, object] | None = None, headers: Mapping[str, str | None] | None = None, body: object = None, media_type: str = application/json, options: RequestOptions | None = None) -> Any
     endpoint.Resource.require_runtime(self) -> Runtime
     endpoint.Resource.sends_auth(self) -> bool
     endpoint.Resource.unbound
@@ -405,7 +411,7 @@ class endpoint.RetryPolicy(object)(max_attempts: int = 3, base_delay: float = 0.
     endpoint.RetryPolicy.should_retry(self, response: Response) -> bool
     endpoint.RetryPolicy.should_retry_error(self, response: Response, error: type[HTTPStatusError]) -> bool
     endpoint.RetryPolicy.statuses
-class endpoint.Runtime(object)(transport: Any, base_url: str, adapter: ResponseAdapter, auth: Auth | None = None, headers: Mapping[str, str] = ..., query_params: tuple[tuple[str, str], ...] = (), timeout: float | None = None, cache: Cache | AsyncCache | None = None, on_response: ResponseObserver | None = None, errors: Mapping[int, ErrorRule] = ..., error_base: type[HTTPStatusError] | None = None, on_request: RequestObserver | None = None, retry: RetryPolicy | None = None, deadline: float | None = None, max_redirects: int = 0, idempotency_header: str | None = None, codecs: Mapping[str, Codec] = ..., error_message: Callable[[Any], str | None] | None = None, plans: dict[Any, Any] = ..., called: set[Any] = ...) -> None
+class endpoint.Runtime(object)(transport: Any, base_url: str, adapter: ResponseAdapter, auth: Auth | None = None, headers: Mapping[str, str] = ..., query_params: tuple[tuple[str, str], ...] = (), timeout: float | None = None, cache: Cache | AsyncCache | None = None, on_response: ResponseObserver | None = None, errors: Mapping[int, ErrorRule] = ..., error_base: type[HTTPStatusError] | None = None, on_request: RequestObserver | None = None, retry: RetryPolicy | None = None, deadline: float | None = None, max_redirects: int = 0, idempotency_header: str | None = None, codecs: Mapping[str, Codec] = ..., error_message: Callable[[Any], str | None] | None = None, renewal: Renewal = ..., plans: dict[Any, Any] = ..., called: set[Any] = ...) -> None
     endpoint.Runtime.adapter
     endpoint.Runtime.auth
     endpoint.Runtime.base_url
@@ -424,6 +430,7 @@ class endpoint.Runtime(object)(transport: Any, base_url: str, adapter: ResponseA
     endpoint.Runtime.on_response
     endpoint.Runtime.plans
     endpoint.Runtime.query_params
+    endpoint.Runtime.renewal
     endpoint.Runtime.retry
     endpoint.Runtime.timeout
     endpoint.Runtime.transport
@@ -441,6 +448,7 @@ class endpoint.StdlibAdapter(object)()
     endpoint.StdlibAdapter.encode(self, value: Any) -> bytes
 class endpoint.Stream(object)(response: Response, chunks: Iterable[bytes], closer: Callable[[], None]) -> None
     endpoint.Stream.close(self) -> None
+    endpoint.Stream.iter_lines(self) -> Iterator[str]
     endpoint.Stream.read(self) -> Response
 class endpoint.SyncTransport(Protocol)(*args, **kwargs)
     endpoint.SyncTransport.close(self) -> None
@@ -456,11 +464,11 @@ class endpoint.XMLCodec(object)(lists: Iterable[str] = ()) -> None
     endpoint.XMLCodec.encode(self, value: Any) -> NoReturn
     endpoint.XMLCodec.read_element(self, element: ElementTree.Element) -> Any
 def endpoint.integer_header(response: Response, name: str) -> int | None
-def endpoint.namespace(path: str | None = None, **statics: object) -> Callable[[Callable[..., CompT]], Mount[CompT]]
+def endpoint.namespace(path: Any = Ellipsis, /, **statics: Any) -> Callable[[Callable[..., CompT]], Mount[CompT]]
 OperationDecorator endpoint.operation(method: str | OpMethod, path: str = /, response: Any = None, unwrap: Callable[[Any], Any] | None = None, status: int | None = None, errors: Mapping[int, ErrorRule] = {}, auth: bool | None = None, media_type: str | None = None, retry: bool | None = None, headers: Mapping[str, str] = {}, next_page: NextPage | None = None, page_limit: int = 1000, formats: tuple[Format[Any], ...] = ()) -> Declarator
 def endpoint.paginate(first: PageT, token: Callable[[PageT], TokenT | None], fetch: Callable[[TokenT], PageT], limit: int = 1000) -> Iterator[PageT]
 def endpoint.paginate_async(first: PageT, token: Callable[[PageT], TokenT | None], fetch: Callable[[TokenT], Awaitable[PageT]], limit: int = 1000) -> AsyncIterator[PageT]
-def endpoint.resource(path: str | None = None, **statics: object) -> Callable[[Callable[..., CompT]], Mount[CompT]]
+def endpoint.resource(path: Any = Ellipsis, /, **statics: Any) -> Callable[[Callable[..., CompT]], Mount[CompT]]
 def endpoint.type_argument(value: object, generic: type) -> Any
 class endpoint.testing.AsyncMockTransport(MockRouter)(routes: Sequence[Route] = (), fallback: Callable[[Request], Response] | None = None) -> None
     endpoint.testing.AsyncMockTransport.add(self, route: Route) -> None
@@ -497,7 +505,7 @@ class endpoint.testing.OperationInfo(object)(name: str, method: str, path: str) 
     endpoint.testing.OperationInfo.method
     endpoint.testing.OperationInfo.name
     endpoint.testing.OperationInfo.path
-class endpoint.testing.RecordedCall(object)(method: str, url: str, path: str, query: tuple[tuple[str, str], ...], headers: Mapping[str, str], content: bytes | None, files: Mapping[str, Any] | None = None, timeout: float | None = None) -> None
+class endpoint.testing.RecordedCall(object)(method: str, url: str, path: str, query: tuple[tuple[str, str], ...], headers: Mapping[str, str], content: bytes | None, files: tuple[tuple[str, Any], ...] | None = None, timeout: float | None = None) -> None
     endpoint.testing.RecordedCall.content
     endpoint.testing.RecordedCall.files
     endpoint.testing.RecordedCall.headers
@@ -508,10 +516,11 @@ class endpoint.testing.RecordedCall(object)(method: str, url: str, path: str, qu
     endpoint.testing.RecordedCall.query_map
     endpoint.testing.RecordedCall.timeout
     endpoint.testing.RecordedCall.url
-class endpoint.testing.Route(object)(method: str, path: str, status: int = 200, content: bytes = b, headers: Mapping[str, str] = ...) -> None
+class endpoint.testing.Route(object)(method: str, path: str, status: int = 200, content: bytes = b, headers: Mapping[str, str] = ..., host: str | None = None) -> None
     endpoint.testing.Route.content
     endpoint.testing.Route.headers
-    endpoint.testing.Route.json(cls, method: str, path: str, body: Any, status: int = 200, headers: Mapping[str, str] | None = None) -> Route
+    endpoint.testing.Route.host
+    endpoint.testing.Route.json(cls, method: str, path: str, body: Any, status: int = 200, headers: Mapping[str, str] | None = None, host: str | None = None) -> Route
     endpoint.testing.Route.key
     endpoint.testing.Route.method
     endpoint.testing.Route.path

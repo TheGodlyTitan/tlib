@@ -26,8 +26,10 @@ Mounting is what makes the same declaration reusable. Binding is what
 makes it concrete: `bills.bind(congress=119)` returns a copy holding that
 value, makes no request, and leaves the original untouched.
 """
-from .declaration import Declaration
-from .base import BaseComponent
+from .base import (
+    COMPONENT_NAMES,
+    BaseComponent,
+)
 from .component import SyncComponent
 from .async_component import AsyncComponent
 from .namespace import Namespace
@@ -37,12 +39,12 @@ from .async_resource import AsyncResource
 
 
 __all__ = (
+    "COMPONENT_NAMES",
     "AsyncComponent",
     "AsyncNamespace",
     "AsyncResource",
     "BaseComponent",
     "SyncComponent",
-    "Declaration",
     "Namespace",
     "Resource",
 )

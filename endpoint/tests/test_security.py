@@ -1,12 +1,15 @@
 """Covers what keeps a credential, a path or a header where it belongs."""
 from __future__ import annotations
+from copy import deepcopy
 from dataclasses import FrozenInstanceError
 from traceback import format_exception
 import asyncio
+import pickle
 
 import pytest
 
 from endpoint import (
+    ConfigurationError,
     RequestValidationError,
     HTTPStatusError,
     RetryPolicy,
@@ -180,3 +183,35 @@ def test_a_runtime_does_not_show_a_secret():
 def test_a_response_does_not_show_its_headers_or_body():
     response = Response(200, {"Set-Cookie": SECRET}, SECRET.encode())
     assert SECRET not in f"{response!r} {response}"
+
+
+def test_a_username_with_a_colon_is_refused_unseen():
+    with pytest.raises(ConfigurationError, match="colon") as caught:
+        BasicAuth(f"a:{SECRET}", "p")
+    assert SECRET not in str(caught.value)
+    BasicAuth("key", "")
+
+
+def test_an_observer_cannot_change_a_request():
+    def meddle(request):
+        request.headers["X-Added"] = "1"
+
+    given   = {"X-Own": "1"}
+    library = Library(
+        transport  = BLOCKING.mock(Route.json("GET", "/books/1", {"id": 1})),
+        on_request = meddle,
+    )
+    with pytest.raises(TypeError):
+        library.request("GET", "/books/1", dict, headers=given)
+    assert given == {"X-Own": "1"}
+
+
+def test_a_header_that_is_not_text_is_refused_by_name():
+    with pytest.raises(RequestValidationError, match="'X-N' must be text"):
+        Request("GET", HOST, headers={"X-N": 5})
+
+
+def test_a_request_can_still_be_copied_and_pickled():
+    request = Request("GET", HOST, headers={"a": "1"})
+    for copied in (deepcopy(request), pickle.loads(pickle.dumps(request))):
+        assert copied == request

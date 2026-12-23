@@ -70,9 +70,59 @@ Not published. Changes since the first pre-alpha state:
 - A header that is not valid HTTP raises `RequestValidationError`, and is not
   retried. It raised `TransportError`.
 - `RetryPolicy` refuses a negative, infinite or NaN `base_delay` or `max_delay`
-  with `ConfigurationError`.
+  with `ConfigurationError`. `RetryBudget` does the same for its two numbers.
+- A trailing slash in a path is sent as written. It was removed, so an API
+  requiring one could not be called. Remove it from any path that should not
+  have it.
+- `RequestOptions(timeout=None)` and `deadline=None` turn the client's off for
+  that call. `None` meant the client's; leave the setting out for that.
+- A client refuses a setting that could never work when it is made: a host that
+  is not an `http` URL, an `ERRORS` key that is not an integer, credentials or an
+  adapter of the wrong kind, a time limit that is not positive, and a name in
+  `bound` that no path has.
+- An operation declared on a client, or a declaration taking a name Endpoint
+  uses itself, such as `bind` or `host`, raises `DefinitionError`.
+- A parameter annotation that cannot be resolved raises `DefinitionError`. The
+  parameter was sent in the query, request options included.
+- Two parameters with one wire name, a union holding two markers, and a loose
+  brace in a path raise `DefinitionError`.
+- A mount fixing a value already bound to another raises `DefinitionError`, and
+  so does a `@resource` a client inherits from a mixin.
+- `bind` refuses a parameter only an overridden operation named.
+- A value with no text form, such as `bytes`, a `None` in a list or a list in a
+  path, raises `RequestValidationError`. Its `repr` was sent.
+- `Path(encoder=)` applies to bound values too.
+- A keyword-only argument given by position is refused.
+- `url_for` and `request` treat a complete URL alike, and refuse unknown path
+  values. `follow` reads a relative URL from the client's host.
+- A body that no codec writes raises `RequestEncodingError`. It was sent as JSON.
+- `Request.files` is a tuple of pairs, so that a name may repeat. A multipart
+  value that cannot be sent raises `RequestEncodingError`.
+- `Request.headers` is read-only, and a header that is not text is refused.
+- `Result` alone and `Result[Stream]` raise `DefinitionError`.
+- `HTTPXTransport(client, ...)` refuses options beside a client. They were
+  ignored.
+- A failing `next_page` raises `PaginationError`.
+- `BasicAuth` refuses a username containing a colon.
+- `CSVCodec` refuses a row longer than its header.
+- `lineage` on a component holds only the classes above it when passed in.
+- `MockTransport` refuses a URL without an `http` scheme.
+- `endpoint.twin` refuses to write over its source, or to write what has no
+  blocking form.
 
 ### Added
+
+- `iter_lines()` on `Stream` and `AsyncStream`.
+- `RenewableAuth`: credentials with a `refresh` method are renewed after a 401,
+  once for all the calls refused together, and the request is sent again.
+- `RequestOptions(params=)`, and a `None` header or parameter there, or a `None`
+  header in `request`, which leaves out a default. A `timeout` of `math.inf`
+  sets no limit.
+- `host=` on a mock `Route`, `limit=`, `remaining=` and `reset=` on
+  `RateLimit.read` and `RateLimitTracker`, and a positional path on `@namespace`
+  and `@resource`, which frees the name `path` for a placeholder.
+- `request` and `follow` accept a union such as `Item | None` under a type
+  checker, giving `Any`.
 
 - `Response.cacheable`, which a transport sets False to keep a response out of
   the cache.
@@ -118,6 +168,31 @@ Not published. Changes since the first pre-alpha state:
 
 ### Fixed
 
+- An idempotency key the caller sends as a header is kept. A generated one
+  replaced it.
+- A marker inside a union or a `type` alias is read.
+- A dataclass or `TypedDict` extending a generic one keeps its item model.
+- An operation named `list` no longer breaks `list[...]` in its class on Python
+  3.14.
+- A cache store that raises no longer loses the response, and the body of a
+  `GET` is part of its cache key.
+- Status errors can be copied and pickled.
+- `bind` works for a component with its own `__init__`.
+- `bytes | None`, `str | None` and `Response | None` are understood.
+- A timeout shorter than the deadline raises `EndpointTimeoutError`.
+- `status=302` is honoured with `MAX_REDIRECTS` set.
+- `AdapterRegistry` reads a recursive `type` alias. `StdlibAdapter` resolves a
+  class's annotations once, reads text for `int | None` as for `int`, picks the
+  union member that fits best, and reports a `TypeError` from `__post_init__` as
+  `ResponseValidationError`.
+- A walk stops at a link back to its first page, and `paginate` at an empty
+  token.
+- A query API key is not added to a URL that already carries it.
+- Text is written in the charset its media type names, and read without a byte
+  order mark. `csv.Error` becomes `ResponseDecodingError`.
+- A closed `httpx2` client that was lent raises `ConfigurationError`.
+- An unexpected 2xx says which status was expected, and an argument error names
+  its operation.
 - A path value of `..` was resolved by HTTPX, so `remove("..")` was sent to
   another path. It is refused now, as above.
 - A `reset_after` function returning a negative number means no wait. The

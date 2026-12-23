@@ -92,6 +92,7 @@ from .adapters import (
     DictAdapter,
 )
 from .auth import (
+    RenewableAuth,
     ApiKeyAuth,
     BearerAuth,
     BasicAuth,
@@ -246,6 +247,7 @@ __all__ = (
     "Codec",
 
     # Authentication
+    "RenewableAuth",
     "ApiKeyAuth",
     "BearerAuth",
     "BasicAuth",

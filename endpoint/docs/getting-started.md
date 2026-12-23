@@ -17,6 +17,7 @@ It needs Python 3.12 or later. `httpx2` is the only required dependency;
 ## Your first client
 
 ```python
+from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Annotated
 
@@ -55,6 +56,9 @@ with Blog() as api:
     post = api.posts.retrieve(1)        # Post
     mine = api.posts.list(user_id=1)    # list[Post]
 ```
+
+Keep the `__future__` import wherever an operation is named `list`. Without
+it, a later `list[Post]` in the class means the operation.
 
 The method bodies are `...` and never run. The path fills `post_id`, the
 marker names the query parameter, and the return annotation chooses the

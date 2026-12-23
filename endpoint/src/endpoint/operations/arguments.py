@@ -6,6 +6,7 @@ from endpoint.messages import (
     RequestOptions,
     merge_headers,
     encode_query,
+    render_named,
     check_fixed,
     JSON_MEDIA,
 )
@@ -67,24 +68,29 @@ def plan_call(
     body:        object                = None
     media                              = JSON_MEDIA
 
+    for spec in plan.binding.path:
+        held  = encode_path(spec, bound.get(spec.wire))
+        value = held
+        if spec.name in supplied:
+            value = encode_path(spec, supplied[spec.name])
+            if spec.wire in fixed:
+                check_fixed(spec.wire, held, value)
+        path_values[spec.wire] = value
+
     for spec in plan.binding.specs:
-        if spec.name not in supplied:
+        if spec.location is Location.PATH or spec.name not in supplied:
             continue
         value  = supplied[spec.name]
         marker = spec.marker
 
         match spec.location:
-            case Location.PATH:
-                if spec.wire in fixed:
-                    check_fixed(spec.wire, bound[spec.wire], value)
-                if value is not None and marker.encoder is not None:
-                    value = marker.encoder(value)
-                path_values[spec.wire] = value
             case Location.QUERY:
                 query.extend(encode_argument(runtime, spec, value))
             case Location.HEADER:
                 if value is not None:
-                    headers[spec.wire] = marker.render(value)
+                    headers[spec.wire] = render_named(
+                        spec.wire, value, marker.render,
+                    )
             case Location.BODY:
                 body  = value
                 media = getattr(marker, "media_type", media)
@@ -124,6 +130,13 @@ def plan_call(
         is_stream = is_stream(plan.response),
         errors    = plan.errors,
     )
+
+
+def encode_path(spec: ArgumentSpec, value: object) -> object:
+    """Return one path value, through its marker's encoder if it has one."""
+    if value is None or spec.marker.encoder is None:
+        return value
+    return spec.marker.encoder(value)
 
 
 def encode_argument(

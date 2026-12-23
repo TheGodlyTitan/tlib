@@ -9,6 +9,7 @@ response.
 > missing or deferred.
 
 ```python
+from __future__ import annotations
 from typing import Annotated
 from endpoint import AsyncClient, AsyncNamespace, BearerAuth, Query
 from endpoint import namespace, operation

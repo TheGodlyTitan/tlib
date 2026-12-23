@@ -16,20 +16,35 @@ Inference is the convenience; a marker is the contract. Every example in
 ``docs/operations.md`` writes markers, so inference never carries weight
 an SDK cannot see.
 """
-from .argument import ArgumentSpec
-from .generics import (
+from endpoint.adapters import (
     fill_parameters,
-    open_parameters,
     type_arguments,
     own_parameters,
+)
+
+from .declaration import (
+    declared_members,
+    declared_params,
+    Declaration,
+    check_name,
+)
+from .argument import ArgumentSpec
+from .generics import (
+    open_parameters,
     type_argument,
 )
 from .plan import BindingPlan
-from .hints import type_hints
+from .hints import (
+    written_annotations,
+    type_hints,
+)
 from .resolve import plan_binding
 
 
 __all__ = (
+    "written_annotations",
+    "declared_members",
+    "declared_params",
     "fill_parameters",
     "open_parameters",
     "type_arguments",
@@ -38,5 +53,7 @@ __all__ = (
     "ArgumentSpec",
     "plan_binding",
     "BindingPlan",
+    "Declaration",
+    "check_name",
     "type_hints",
 )

@@ -22,7 +22,12 @@ class PageGuard:
 
     def __init__(self, limit: int) -> None:
         self.limit = limit
+        self.pages = 1
         self.seen: set[Hashable] = set()
+
+    def start(self, token: Hashable) -> None:
+        """Record the token of the first page, which is always admitted."""
+        self.seen.add(token)
 
     def admit(self, token: Hashable) -> None:
         """Record one page token.
@@ -37,7 +42,8 @@ class PageGuard:
                 "stopped: the API supplied a next page already visited",
             )
         self.seen.add(token)
-        if len(self.seen) >= self.limit:
+        self.pages += 1
+        if self.pages > self.limit:
             raise PaginationError(
                 f"stopped after {self.limit} page(s): the API is still "
                 f"supplying a next page",

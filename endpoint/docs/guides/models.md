@@ -17,6 +17,10 @@ The guarantees differ. With `StdlibAdapter`, a string where an `int` was
 declared arrives as a string. Values from XML and CSV are text, so the
 other adapters convert them to the declared scalar.
 
+With `StdlibAdapter`, `int | None` is read as `int` is. In a union of several
+dataclasses or `TypedDict` types, the one naming most of the object's keys is
+built, and the first of them on a tie.
+
 `StdlibAdapter` reads a wire name from `field(metadata={"alias": ...})`.
 The other libraries use their own aliases. When a model is sent, a
 Pydantic or dataclass field holding `None` is omitted; use
@@ -30,6 +34,9 @@ Pydantic or dataclass field holding `None` is omitted; use
 | `application/xml`, `text/xml`, `+xml` | `XMLCodec` |
 | `text/csv`, `application/csv` | `CSVCodec` |
 | `application/x-www-form-urlencoded` | `FormCodec` |
+
+A CSV row longer than its header is refused. A request body is written by the
+codec for its own media type, in the charset that type names.
 
 The response's `Content-Type` chooses. Name a format with `media_type=`,
 which sends it as `Accept` and refuses a response labelled otherwise, a
@@ -111,7 +118,7 @@ poke = PokeAPI()
 poke.resolve(pikachu.species)           # Species
 ```
 
-`follow` needs a whole URL, so join a relative one to its base first. A msgspec
+`follow` reads a relative URL from the client's host. A msgspec
 struct and a dataclass with `slots=True` cannot remember the argument. Give
 each target a subclass there: `class SpeciesLink(Reference[Species])`.
 
@@ -126,3 +133,17 @@ with api.worlds.export("srv_1", "wld_1") as stream:
     for chunk in stream:
         file.write(chunk)
 ```
+
+`iter_lines()` reads one by line, as newline-delimited JSON and server-sent
+events need. It decodes the text, joins lines cut in two, and yields an empty
+line as `""`:
+
+```python
+with api.worlds.watch("srv_1") as stream:
+    for line in stream.iter_lines():
+        if line.startswith("data:"):
+            handle(json.loads(line[5:]))
+```
+
+`bytes | None` gives `None` for an empty body, where `bytes` gives `b""`. `Result` must name
+what it holds, and may not hold a stream, which has its own `response`.

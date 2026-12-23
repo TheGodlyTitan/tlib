@@ -1,8 +1,10 @@
 from __future__ import annotations
-from typing import TYPE_CHECKING, get_origin, Annotated, get_args
-from inspect import Parameter, signature
+from typing import TYPE_CHECKING, get_origin, Annotated, get_args, Union
+from inspect import Parameter
+from types import UnionType
 
 from endpoint.errors import DefinitionError
+from endpoint.adapters import open_alias
 from endpoint.messages import RequestOptions
 from endpoint.params import (
     Location,
@@ -14,25 +16,27 @@ from endpoint.params import (
 
 from .argument import ArgumentSpec
 from .plan import BindingPlan
-from .hints import type_hints
+from .hints import (
+    declared_arguments,
+    UNRESOLVED,
+    type_hints,
+)
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Iterator
     from typing import Any
     from endpoint.messages import PathTemplate
 
 
 __all__ = (
-    "BOUND_PARAM_NAMES",
     "annotated_marker",
+    "check_wire_names",
     "resolve_marker",
+    "open_members",
     "names_options",
     "plan_binding",
 )
 
-
-BOUND_PARAM_NAMES: frozenset[str] = frozenset({"self", "cls"})
-"""Signature parameters that belong to the descriptor, not the request."""
 
 BODY_PARAM_NAME = "body"
 """The parameter name inference reads as the request body."""
@@ -60,26 +64,25 @@ def plan_binding(
     ------
     `DefinitionError`
         If the signature declares ``*args`` or ``**kwargs``, if two
-        parameters claim the body, or if a parameter is marked `Path` but
-        matches no placeholder in `path`.
+        parameters claim the body or one wire name, if a parameter is
+        marked `Path` but matches no placeholder in `path`, or if an
+        annotation cannot be resolved.
     """
-    parameters = signature(fn).parameters
+    parameters = declared_arguments(fn)
     hints      = type_hints(fn, owner)
 
     specs:      list[ArgumentSpec] = []
     positional: list[str]          = []
     options:    str | None         = None
     for name, parameter in parameters.items():
-        if name in BOUND_PARAM_NAMES:
-            continue
-
         if parameter.kind in (Parameter.VAR_POSITIONAL, Parameter.VAR_KEYWORD):
             raise DefinitionError(
                 f"operation {fn.__qualname__!r} declares {name!r}; an "
                 f"operation's arguments must each be named",
             )
 
-        positional.append(name)
+        if parameter.kind is not Parameter.KEYWORD_ONLY:
+            positional.append(name)
         if names_options(hints.get(name)):
             if parameter.default is Parameter.empty:
                 raise DefinitionError(
@@ -109,8 +112,11 @@ def plan_binding(
             f"operation {fn.__qualname__!r} declares more than one body "
             f"parameter: {listed}",
         )
+    check_wire_names(specs, fn.__qualname__)
 
     return BindingPlan(
+        name       = fn.__qualname__,
+        accepted   = tuple(parameters),
         positional = tuple(positional),
         path       = tuple(s for s in specs if s.location is Location.PATH),
         query      = tuple(s for s in specs if s.location is Location.QUERY),
@@ -128,16 +134,25 @@ def resolve_marker(
 ) -> Param:
     """Return the marker governing one parameter.
 
-    An explicit marker inside `Annotated` is returned unchanged. Anything
+    An explicit marker inside `Annotated` is returned unchanged, wherever a
+    ``type`` alias or a union with `None` puts it. Anything
     else is inferred by the rule this module's docstring states.
 
     Raises
     ------
     `DefinitionError`
         If an explicit `Path` marker names a placeholder `path` does not
-        declare, which would silently become a query parameter.
+        declare, which would silently become a query parameter, if two
+        members of a union each carry a marker, or if a ``type`` alias
+        cannot be resolved.
     """
-    explicit = annotated_marker(annotation)
+    try:
+        explicit = annotated_marker(annotation)
+    except UNRESOLVED as exc:
+        raise DefinitionError(
+            f"{qualname!r} annotates {name!r} with a type alias that cannot "
+            f"be resolved at runtime: {exc}",
+        ) from exc
 
     if explicit is not None:
         if explicit.location is Location.PATH:
@@ -162,24 +177,88 @@ def resolve_marker(
 
 def names_options(annotation: Any) -> bool:
     """Return whether an annotation is `RequestOptions`, or allows one."""
-    return annotation is RequestOptions or (
-        RequestOptions in get_args(annotation)
+    try:
+        members = [*open_members(annotation)]
+    except UNRESOLVED:
+        return False        # `resolve_marker` reports it.
+    return any(
+        names_options(get_args(member)[0])
+        if get_origin(member) is Annotated else member is RequestOptions
+        for member in members
     )
+
+
+def open_members(annotation: Any) -> Iterator[Any]:
+    """Yield each type an annotation allows, its aliases and unions opened."""
+    opened = open_alias(annotation)
+    if get_origin(opened) in (Union, UnionType):
+        for member in get_args(opened):
+            yield from open_members(member)
+    else:
+        yield opened
 
 
 def annotated_marker(annotation: Any) -> Param | None:
     """Return the `Param` inside an `Annotated` hint, or `None`.
 
-    Only the first marker is read. A hint that is not `Annotated`, or
-    carries no `Param` in its metadata, returns `None`.
-    """
-    if get_origin(annotation) is not Annotated:
-        return None
+    Aliases are opened, and each member of a union is read. Only the first
+    marker of one `Annotated` counts, and one outside an alias wins over
+    one within.
 
-    for meta in get_args(annotation)[1:]:
+    Raises
+    ------
+    `DefinitionError`
+        If two members of a union each carry a marker.
+    """
+    found = [
+        marker for member in open_members(annotation)
+        if (marker := member_marker(member)) is not None
+    ]
+    if len(found) > 1:
+        raise DefinitionError(
+            f"{annotation!r} holds two parameter markers; write one around "
+            f"the whole union",
+        )
+    return found[0] if found else None
+
+
+def member_marker(member: Any) -> Param | None:
+    """Return the `Param` one member of an annotation carries, or `None`."""
+    if get_origin(member) is not Annotated:
+        return None
+    inner, *metadata = get_args(member)
+    for meta in metadata:
         if isinstance(meta, Param):
             return meta
         if isinstance(meta, type) and issubclass(meta, Param):
             return meta()
+    return annotated_marker(inner)
 
-    return None
+
+def check_wire_names(specs: list[ArgumentSpec], qualname: str) -> None:
+    """Raise if two parameters are sent to one place under one name.
+
+    Header names are compared without case. A query parameter that spreads
+    into others sends no name of its own.
+
+    Raises
+    ------
+    `DefinitionError`
+        If two do, naming both.
+    """
+    taken: dict[tuple[Location, str], str] = {}
+    for spec in specs:
+        marker = spec.marker
+        if spec.location is Location.BODY or (
+            isinstance(marker, Query) and marker.spread
+        ):
+            continue
+        is_header = spec.location is Location.HEADER
+        wire      = spec.wire.lower() if is_header else spec.wire
+        other     = taken.setdefault((spec.location, wire), spec.name)
+        if other != spec.name:
+            raise DefinitionError(
+                f"operation {qualname!r} sends both {other!r} and "
+                f"{spec.name!r} as the {spec.location} parameter "
+                f"{spec.wire!r}",
+            )

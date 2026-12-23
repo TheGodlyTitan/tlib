@@ -19,19 +19,24 @@ __all__ = (
 class BindingPlan:
     """Every argument of one operation, grouped by destination.
 
-    Built once when the operation is declared. Calling an operation reads
-    this plan rather than re-inspecting the signature.
+    Built when the operation is first used at a mount point. Calling an
+    operation reads this plan rather than re-inspecting the signature.
 
     Attributes
     ----------
+    name : `str`
+        The declaration's qualified name, which each error starts with.
+    accepted : `tuple[str, ...]`
+        Every parameter name, in declaration order.
     positional : `tuple[str, ...]`
-        Parameter names in declaration order, so positional arguments at
-        a call site map to the right names.
+        Those a caller may pass by position. A keyword-only one is absent.
     options : `str` | `None`
         The parameter taking a `RequestOptions`, which configures the
         call and is not sent. `None` where the operation declares none.
     """
 
+    name:       str
+    accepted:   tuple[str, ...]
     positional: tuple[str, ...]
     path:       tuple[ArgumentSpec, ...]
     query:      tuple[ArgumentSpec, ...]
@@ -69,28 +74,29 @@ class BindingPlan:
         ------
         `RequestValidationError`
             If more positional arguments are supplied than the operation
-            declares, if a keyword is not a declared parameter, if one
+            takes, if a keyword is not a declared parameter, if one
             parameter is supplied twice, or if a required parameter is
             missing.
         """
         if len(args) > len(self.positional):
             raise RequestValidationError(
-                f"operation takes {len(self.positional)} argument(s), "
-                f"{len(args)} given",
+                f"{self.name}: takes {len(self.positional)} positional "
+                f"argument(s), {len(args)} given",
             )
 
         values: dict[str, object] = dict(zip(self.positional, args))
 
         for name, value in kwargs.items():
-            if name not in self.positional:
-                known = ", ".join(self.positional) or "none"
+            if name not in self.accepted:
+                known = ", ".join(self.accepted) or "none"
                 raise RequestValidationError(
-                    f"unexpected argument {name!r}; declared: {known}",
+                    f"{self.name}: unexpected argument {name!r}; declared: "
+                    f"{known}",
                 )
             if name in values:
                 raise RequestValidationError(
-                    f"argument {name!r} supplied both by position and by "
-                    f"keyword",
+                    f"{self.name}: argument {name!r} supplied both by "
+                    f"position and by keyword",
                 )
             values[name] = value
 
@@ -108,7 +114,7 @@ class BindingPlan:
         if missing:
             listed = ", ".join(sorted(missing))
             raise RequestValidationError(
-                f"missing required argument(s): {listed}",
+                f"{self.name}: missing required argument(s): {listed}",
             )
 
         return values

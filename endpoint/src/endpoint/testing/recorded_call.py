@@ -31,8 +31,8 @@ class RecordedCall:
     query:   tuple[tuple[str, str], ...]
     headers: Mapping[str, str]
     content: bytes | None
-    files:   Mapping[str, Any] | None = None
-    timeout: float | None             = None
+    files:   tuple[tuple[str, Any], ...] | None = None
+    timeout: float | None                       = None
 
     @property
     def query_map(self) -> dict[str, list[str]]:

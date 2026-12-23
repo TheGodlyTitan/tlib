@@ -30,6 +30,8 @@ Both forms take the same arguments and give the same operation:
 |---|---|
 | `path` | Path relative to the component's. Defaults to `/` |
 | `response` | Response model, where it differs from the return annotation |
+| `unwrap` | A function opening the envelope `response` names. See [Envelopes](#envelopes-stay-the-sdks-business) |
+| `formats` | Other representations a caller may ask for with `.using(...)`. See [Formats](guides/models.md#formats) |
 | `status` | The single status treated as success. `None` accepts any 2xx |
 | `errors` | Status-to-exception overrides for this operation alone |
 | `auth` | Whether to send credentials. `None` inherits the component's `AUTH` |
@@ -81,6 +83,11 @@ This is why the binding plan is built on first use rather than at
 decoration time: a mount path is not known while the class is still being
 defined.
 
+The first parameter stands for the component, whatever its name. A
+keyword-only parameter is not taken by position. An annotation must be
+importable at run time: one named only under `TYPE_CHECKING` raises
+`DefinitionError`.
+
 ## Markers
 
 ```python
@@ -102,14 +109,25 @@ value to its text, for an API that reads a value differently:
 latitude: Annotated[float, Query(encoder=lambda v: f"{v:.4f}")]
 ```
 
-In a multipart body, `bytes`, open files and `(name, content)` tuples are
-files. Strings and numbers are plain fields.
+The encoder also applies to a value given by `bind`, a mount or `bound=`.
+
+A marker may sit inside a union with `None` or a `type` alias. Two
+parameters may not share one wire name.
+
+Text, numbers, dates, enum members and any class with its own `__str__` can
+be sent. `None` inside a collection, `bytes`, or a collection where one value
+belongs raises `RequestValidationError` naming the argument.
+
+In a multipart body, `bytes`, files open in binary mode and
+`(name, content)` tuples are files. Scalars are plain fields, `None` is left
+out, and a list repeats its name. A body no codec writes must be passed as
+`bytes`.
 
 ### Per-call options
 
 An operation that declares `options: RequestOptions | None = None` lets a
-caller set a timeout, deadline, idempotency key or extra headers for one
-call. The parameter is recognised by its type.
+caller set a timeout, deadline, idempotency key, headers or query parameters for
+one call. The parameter is recognised by its type.
 
 ### Query styles
 
@@ -225,12 +243,13 @@ mis-encoded one costs more.
 
 | Raised | When |
 |---|---|
-| `DefinitionError` | At class definition: a malformed path, a mode mismatch, a `Path` marker naming no placeholder, two bodies, `*args` |
+| `DefinitionError` | At class definition: a malformed path, a mode mismatch, a `Path` marker naming no placeholder, two bodies, `*args`. Also an operation on a client, or a name Endpoint uses itself, such as `bind` or `host` |
+| `DefinitionError` | At first use: an annotation that cannot be resolved, two parameters with one wire name, a mount fixing a value already bound to another |
 | `RequestValidationError` | At call time, before sending: a missing required argument, an unknown keyword, one argument supplied twice, an unfilled placeholder, a path value that is empty, `.` or `..` |
 
 ```python
 await client.servers.worlds.retrieve("srv_001")
-# RequestValidationError: missing required argument(s): world_id
+# RequestValidationError: Worlds.retrieve: missing required argument(s): world_id
 # -- and transport.calls is still empty
 ```
 
@@ -238,7 +257,8 @@ await client.servers.worlds.retrieve("srv_001")
 
 `client.request(method, path, model, ...)` sends a call nothing declares,
 and a component's own `request` does the same beneath its path. Both get
-the client's retries, errors and codecs.
+the client's retries, errors and codecs. A complete URL is sent to where it
+points, with its placeholders filled like any other path.
 
 ## Operations with logic
 

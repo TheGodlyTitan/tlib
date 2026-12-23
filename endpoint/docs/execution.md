@@ -141,8 +141,12 @@ them.
 ## Event loops
 
 `AsyncClient` never creates, closes or otherwise touches an event loop,
-and no blocking call runs inside an async path. Whoever owns the loop
-keeps owning it.
+and makes no blocking call of its own. Whoever owns the loop keeps owning it.
+
+What you pass in may block. `SQLiteCache` does: each read and write runs on
+the loop, so a slow disk or a locked file holds up other tasks. Wrap it in an
+`AsyncCache` that calls it through `asyncio.to_thread` where that matters.
+Hooks also run on the loop.
 
 ## Testing both modes
 

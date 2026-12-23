@@ -14,15 +14,15 @@ class DefinitionError(EndpointError):
 
     Raised while a `Client`, `Namespace` or `Resource` subclass is being
     defined, or on the first call that reaches a broken declaration. A
-    path template naming a parameter no operation supplies, a `@resource`
-    mounted on a `Client`, or two operations claiming the same name all
-    land here.
+    malformed path template, a `@resource` mounted on a `Client`, or an
+    annotation that cannot be resolved all land here.
     """
 
 
 class ConfigurationError(EndpointError):
     """A client is configured in a way that cannot serve a request.
 
-    Raised for a missing host, a transport mismatched to the execution
-    mode, or use of a client that has already been closed.
+    Raised for a missing host, a setting of the wrong kind, a transport
+    mismatched to the execution mode, or use of a client that has already
+    been closed.
     """

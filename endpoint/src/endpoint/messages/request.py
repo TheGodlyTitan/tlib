@@ -6,7 +6,10 @@ applied. A transport sends it and nothing more.
 """
 from __future__ import annotations
 from typing import TYPE_CHECKING
-from dataclasses import dataclass, replace, field
+from dataclasses import dataclass, replace, fields, field
+from types import MappingProxyType
+
+from endpoint.errors import RequestValidationError
 
 from .method import IDEMPOTENT_METHODS
 from .headers import merge_headers
@@ -34,11 +37,13 @@ class Request:
     params : `tuple[tuple[str, str], ...]`
         Query parameters as ordered pairs rather than a mapping, so a
         repeated key survives.
+    headers : `Mapping[str, str]`
+        Read-only. `with_headers` returns a copy that carries more.
     content : `bytes` | `None`
         The serialised body. `None` sends no body at all, which is not
         the same as an empty one.
-    files : `Mapping[str, Any]` | `None`
-        Multipart parts, where the operation declared a multipart body.
+    files : `tuple[tuple[str, Any], ...]` | `None`
+        Multipart parts as ordered pairs, so a repeated name survives.
         `None` for every other body form.
     timeout : `float` | `None`
         Seconds to wait for this request. `None` defers to the
@@ -46,6 +51,11 @@ class Request:
     idempotency_key : `str` | `None`
         The key the request carries, already among its headers. Its
         presence makes any method safe to repeat.
+
+    Raises
+    ------
+    `RequestValidationError`
+        If a header's value is not text.
 
     Notes
     -----
@@ -58,9 +68,19 @@ class Request:
     params:  tuple[tuple[str, str], ...] = ()
     headers: Mapping[str, str]           = field(default_factory=dict)
     content: bytes | None                = None
-    files:   Mapping[str, Any] | None    = None
+    files:   tuple[tuple[str, Any], ...] | None = None
     timeout: float | None                = None
     idempotency_key: str | None          = None
+
+    def __post_init__(self) -> None:
+        for name, value in self.headers.items():
+            if not isinstance(value, str):
+                raise RequestValidationError(
+                    f"header {name!r} must be text, got "
+                    f"{type(value).__name__}",
+                )
+        headers = MappingProxyType(dict(self.headers))
+        object.__setattr__(self, "headers", headers)
 
     @property
     def is_idempotent(self) -> bool:
@@ -74,10 +94,9 @@ class Request:
         False where a multipart part is an open file, which the first
         attempt leaves read to its end.
         """
-        parts = (self.files or {}).values()
         return all(
             isinstance(item, (str, bytes, dict, type(None)))
-            for part in parts
+            for _, part in self.files or ()
             for item in (part if isinstance(part, tuple) else (part,))
         )
 
@@ -102,3 +121,9 @@ class Request:
 
     def __repr__(self) -> str:
         return f"<Request {self}>"
+
+    # A mappingproxy can be neither copied deeply nor pickled.
+    def __reduce__(self) -> tuple[Any, ...]:
+        values = {spec.name: getattr(self, spec.name) for spec in fields(self)}
+        values["headers"] = dict(self.headers)
+        return type(self), tuple(values.values())

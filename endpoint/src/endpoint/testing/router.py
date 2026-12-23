@@ -3,7 +3,11 @@ from typing import TYPE_CHECKING
 from urllib.parse import parse_qsl, urlsplit
 
 from endpoint.errors import ConfigurationError
-from endpoint.messages import Response
+from endpoint.messages import (
+    hide_credentials,
+    is_complete,
+    Response,
+)
 
 from .recorded_call import RecordedCall
 
@@ -34,7 +38,8 @@ class MockRouter:
     Parameters
     ----------
     routes
-        The canned answers, keyed internally by method and exact path.
+        The canned answers, keyed internally by method, host where the
+        route names one, and exact path.
     fallback
         Called with a request no route matches, to build a response for
         it. `None` raises instead, which is usually what a test wants:
@@ -94,7 +99,18 @@ class MockRouter:
         Query pairs already inside the URL are recorded alongside the
         ones in `Request.params`, so a test asserts a query the same way
         whether an operation built it or a followed URL carried it.
+
+        Raises
+        ------
+        `ConfigurationError`
+            If the URL has no ``http`` or ``https`` scheme, which a real
+            transport could not send either.
         """
+        if not is_complete(request.url):
+            raise ConfigurationError(
+                f"{hide_credentials(request.url)!r} does not start with "
+                f"http:// or https://, so no transport could send it",
+            )
         split  = urlsplit(request.url)
         inline = tuple(parse_qsl(split.query, keep_blank_values=True))
 
@@ -122,10 +138,17 @@ class MockRouter:
             usually means the framework built a different one than the
             test expected.
         """
-        call  = self.record(request)
-        key   = (request.method.upper(), call.path)
-        queue = self.queues.get(key)
-        route = queue.pop(0) if queue else self.routes.get(key)
+        call   = self.record(request)
+        split  = urlsplit(request.url)
+        host   = split.netloc.rpartition("@")[2]
+        origin = f"{split.scheme}://{host}".lower()
+        method = request.method.upper()
+        route: Any = None
+        for path in (f"{origin}{call.path}", call.path):
+            queue = self.queues.get((method, path))
+            route = queue.pop(0) if queue else self.routes.get((method, path))
+            if route is not None:
+                break
         if isinstance(route, Exception):
             raise route
 

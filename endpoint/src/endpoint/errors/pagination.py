@@ -11,6 +11,6 @@ __all__ = (
 class PaginationError(EndpointError):
     """A paginated traversal could not continue.
 
-    Raised when a page is missing the cursor or link its strategy needs,
-    or when a traversal revisits a cursor it has already seen.
+    Raised when what follows a page cannot be read, when a page names one
+    already visited, or when a traversal passes its page limit.
     """

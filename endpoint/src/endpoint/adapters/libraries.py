@@ -56,17 +56,28 @@ def adapter_advice(kind: type) -> str | None:
     return None
 
 
-def model_libraries(target: Any) -> frozenset[str]:
+def model_libraries(target: Any, opened: tuple[Any, ...] = ()) -> frozenset[str]:
     """Return which of `MODEL_LIBRARIES` a type is built from.
 
     Reads class ancestry and type arguments, so it imports nothing.
+
+    Parameters
+    ----------
+    opened
+        The ``type`` aliases already being read, so one that names itself
+        does not recurse.
     """
-    target = open_alias(target)
+    if target in opened:
+        return frozenset()
+    alias  = target
+    target = open_alias(alias)
+    if target is not alias:
+        opened = (*opened, alias)
     found  = {
         base.__module__.partition(".")[0]
         for base in getattr(target, "__mro__", ())
     }
-    nested = [model_libraries(argument) for argument in get_args(target)]
+    nested = [model_libraries(each, opened) for each in get_args(target)]
     return MODEL_LIBRARIES.intersection(found).union(*nested)
 
 

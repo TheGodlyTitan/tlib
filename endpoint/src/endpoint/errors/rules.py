@@ -10,6 +10,7 @@ from .status import (
     HTTPStatusError,
     ForbiddenError,
     RateLimitError,
+    combine_errors,
     ConflictError,
     NotFoundError,
 )
@@ -20,7 +21,6 @@ if TYPE_CHECKING:
 
 
 __all__ = (
-    "combine_errors",
     "response_error",
     "STATUS_ERRORS",
     "status_error",
@@ -48,17 +48,11 @@ type ErrorRule = (
 """One status's exception, or a function choosing it from the response."""
 
 
-COMBINED_ERRORS: dict[
-    tuple[type[HTTPStatusError], type[HTTPStatusError]],
-    type[HTTPStatusError],
-] = {}
-"""Every class `combine_errors` has built, by the two it combines."""
-
-
 def response_error(
     response: Response,
     rules:    Mapping[int, ErrorRule],
     base:     type[HTTPStatusError] | None = None,
+    expected: int | None                   = None,
 ) -> HTTPStatusError:
     """Return the exception one rejected response becomes.
 
@@ -70,11 +64,15 @@ def response_error(
     ----------
     base
         The client's `ERROR_BASE`. The exception also belongs to it.
+    expected
+        The one status the operation accepts. Named in the message where
+        the API answered with another 2xx.
     """
-    error = error_class(response, rules, base)
-    return error(
-        f"{response.request} returned {response.status_code}", response,
-    )
+    error   = error_class(response, rules, base)
+    message = f"{response.request} returned {response.status_code}"
+    if expected is not None and response.is_success:
+        message = f"{message}, expected {expected}"
+    return error(message, response)
 
 
 def error_class(
@@ -88,30 +86,6 @@ def error_class(
     chosen = rule if rule is None or isinstance(rule, type) else rule(response)
     error: type[HTTPStatusError] = chosen or status_error(status)
     return error if base is None else combine_errors(base, error)
-
-
-def combine_errors(
-    base:  type[HTTPStatusError],
-    error: type[HTTPStatusError],
-) -> type[HTTPStatusError]:
-    """Return a class that is both, built once for each pair.
-
-    What `base` defines wins over `error`. Where one already extends the
-    other, that one is returned.
-    """
-    if issubclass(error, base):
-        return error
-    if issubclass(base, error):
-        return base
-    combined = COMBINED_ERRORS.get((base, error))
-    if combined is None:
-        built = type(
-            f"{base.__name__}[{error.__name__}]",
-            (base, error),
-            {"__module__": base.__module__, "__doc__": error.__doc__},
-        )
-        combined = COMBINED_ERRORS.setdefault((base, error), built)
-    return combined
 
 
 def status_error(

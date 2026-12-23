@@ -17,20 +17,39 @@ class RateLimitTracker:
 
     Pass one to a client as its `on_response` observer.
 
+    Parameters
+    ----------
+    limit, remaining, reset
+        The header each number is read from, in any case.
+
     Notes
     -----
     Holds one reading, not a history, so a client shared across tasks
     reports whichever response landed last.
     """
 
-    def __init__(self) -> None:
+    def __init__(
+        self,
+        *,
+        limit:     str = "x-ratelimit-limit",
+        remaining: str = "x-ratelimit-remaining",
+        reset:     str = "x-ratelimit-reset",
+    ) -> None:
+        self.limit     = limit
+        self.remaining = remaining
+        self.reset     = reset
         self.current   = RateLimit()
         self.responses = 0
 
     def __call__(self, response: Response) -> None:
         """Record one response's allowance headers."""
         self.responses += 1
-        reading = RateLimit.read(response)
+        reading = RateLimit.read(
+            response,
+            limit     = self.limit,
+            remaining = self.remaining,
+            reset     = self.reset,
+        )
         if reading.is_known:
             self.current = reading
 

@@ -1,15 +1,14 @@
 """Finds a broken declaration without calling it."""
 from __future__ import annotations
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
-from endpoint.components import BaseComponent
+from endpoint.binding import declared_members
 from endpoint.mounts import Mount
 from endpoint.operations import BaseOperation
 
-from .inventory import declared_members
-
 if TYPE_CHECKING:
     from endpoint.clients import BaseClient
+    from endpoint.components import BaseComponent
 
 
 __all__ = (
@@ -50,7 +49,7 @@ def check_members(
             if value.resolve_child() not in lineage:
                 child = value.__get__(parent, kind)
                 check_members(child, child.lineage)
-        elif (isinstance(value, BaseOperation)
-                and isinstance(parent, BaseComponent)):
+        elif isinstance(value, BaseOperation):
             for each in (value, *map(value.in_format, value.formats)):
-                each.plan_for(parent)
+                # Refuses a client itself, in words that say what to do.
+                each.plan_for(cast("BaseComponent", parent))

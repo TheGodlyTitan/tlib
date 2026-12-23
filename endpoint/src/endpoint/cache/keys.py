@@ -15,8 +15,8 @@ __all__ = (
 def request_key(request: Request) -> str:
     """Return the cache key for one request.
 
-    Built from the method, URL, query parameters and headers of a signed
-    request, so two callers with different credentials never share an
+    Built from the method, URL, query parameters, headers and body of a
+    signed request, so two callers with different credentials never share an
     entry. Neither the order of differently named parameters nor the
     casing of a header name matters. The key is a digest, and holds no
     credential in readable form.
@@ -29,4 +29,6 @@ def request_key(request: Request) -> str:
     params  = sorted(request.params, key=lambda pair: pair[0])
     headers = sorted((k.lower(), v) for k, v in request.headers.items())
     raw     = json.dumps([request.method, request.url, params, headers])
-    return sha256(raw.encode("utf-8")).hexdigest()
+    digest  = sha256(raw.encode("utf-8"))
+    digest.update(request.content or b"")
+    return digest.hexdigest()

@@ -62,7 +62,7 @@ from endpoint.testing import AsyncMockTransport, MockTransport
 @pytest.mark.parametrize("declared, expected", [
     ("/servers",       "/servers"),
     ("servers",        "/servers"),
-    ("/servers/",      "/servers"),
+    ("/servers/",      "/servers/"),
     ("/",              "/"),
     ("",               "/"),
 ])
@@ -607,8 +607,7 @@ def test_an_unresolvable_marker_raises_rather_than_degrading():
         plan_for(scope["op"])
 
 
-def test_one_unresolvable_annotation_does_not_lose_the_others():
-    """Resolution is per-parameter, so a bad model name costs only itself."""
+def test_an_unresolvable_annotation_is_refused_by_name():
     source = (
         "from __future__ import annotations\n"
         "from typing import Annotated\n"
@@ -617,6 +616,5 @@ def test_one_unresolvable_annotation_does_not_lose_the_others():
     scope: dict[str, object] = {}
     exec(compile(source, "<declared>", "exec"), scope)
 
-    plan = plan_for(scope["op"], "/servers/{server_id}")
-    assert [spec.name for spec in plan.path]  == ["server_id"]
-    assert [spec.name for spec in plan.query] == ["nope"]
+    with pytest.raises(DefinitionError, match="'nope' as 'NeverDefined'"):
+        plan_for(scope["op"], "/servers/{server_id}")

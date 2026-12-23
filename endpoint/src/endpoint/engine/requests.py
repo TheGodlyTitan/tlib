@@ -1,16 +1,20 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
+from urllib.parse import urljoin
 from uuid import uuid4
 
 from endpoint.errors import RequestValidationError
 from endpoint.messages import (
+    hide_credentials,
     IDEMPOTENT_METHODS,
     RequestOptions,
     merge_headers,
     encode_query,
+    is_complete,
     JSON_MEDIA,
     QueryStyle,
     OpMethod,
+    Headers,
     Request,
 )
 
@@ -19,7 +23,10 @@ from .call import (
     Call,
 )
 from .bodies import encode_body
-from .responses import is_stream
+from .responses import (
+    check_response,
+    is_stream,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Sequence, Mapping
@@ -40,7 +47,7 @@ def build_call(
     method:    str,
     url:       str,
     query:     Sequence[tuple[str, str]]   = (),
-    headers:   Mapping[str, str]           = {},
+    headers:   Mapping[str, str | None]    = {},
     body:      object                      = None,
     media:     str                         = JSON_MEDIA,
     options:   RequestOptions | None       = None,
@@ -54,7 +61,11 @@ def build_call(
     """Return a call for an absolute URL, client configuration applied.
 
     A query parameter or header named here replaces the client's default
-    of the same name instead of being sent beside it.
+    of the same name instead of being sent beside it, and one in `options`
+    replaces both. A `None` there or in `headers` leaves out the one it
+    names. An idempotency key
+    is the one in `options`, then one already among the headers, then a
+    generated one where the method needs it.
 
     Parameters
     ----------
@@ -69,18 +80,20 @@ def build_call(
     ------
     `RequestValidationError`
         If an idempotency key is given and the client declares no header
-        to carry it.
+        to carry it, or a header's value is not text.
     """
     options = options or RequestOptions()
-    merged  = merge_headers(runtime.headers, headers)
 
     content, files = encode_body(runtime, body, media)
-    if content is not None:
-        merged = merge_headers({"Content-Type": media}, merged)
+    typed  = {} if content is None else {"Content-Type": media}
+    merged = merge_headers(typed, runtime.headers)
+    merged = merge_headers(merged, headers)
     merged = merge_headers(merged, options.headers)
 
     key = options.idempotency_key
     if runtime.idempotency_header is not None:
+        if key is None:
+            key = Headers(merged).get(runtime.idempotency_header)
         if key is None and method.upper() not in IDEMPOTENT_METHODS:
             key = uuid4().hex
         if key is not None:
@@ -96,28 +109,31 @@ def build_call(
         pair for pair in runtime.query_params
         if defaults and pair[0] not in named
     ]
-    timeout  = options.timeout if options.timeout is not None else (
-        runtime.timeout
-    )
-    deadline = options.deadline if options.deadline is not None else (
-        runtime.deadline
-    )
+    extra = [
+        (name, value) for name, value in options.params.items()
+        if value is not None
+    ]
+    declared = [
+        pair for pair in (*base, *query) if pair[0] not in options.params
+    ]
+    timeout  = options.timeout
+    deadline = options.deadline
 
     return Call(
         request = Request(
             method          = method,
             url             = url,
-            params          = (*base, *query),
+            params          = (*declared, *extra),
             headers         = merged,
             content         = content,
             files           = files,
-            timeout         = timeout,
+            timeout         = runtime.timeout if timeout is ... else timeout,
             idempotency_key = key,
         ),
         accepts   = accepts,
         signed    = signed,
         retry     = retry,
-        deadline  = deadline,
+        deadline  = runtime.deadline if deadline is ... else deadline,
         is_stream = is_stream,
         errors    = runtime.errors if errors is None else errors,
     )
@@ -129,7 +145,7 @@ def direct_call(
     url:      str,
     response: Any,
     params:   Mapping[str, object] | None,
-    headers:  Mapping[str, str] | None,
+    headers:  Mapping[str, str | None] | None,
     body:     object,
     media:    str,
     options:  RequestOptions | None,
@@ -146,7 +162,13 @@ def direct_call(
         Whether to send credentials where the URL is the client's own.
         A URL pointing elsewhere is never signed, and its query is left
         alone, since either would break or leak through a signed URL.
+
+    Raises
+    ------
+    `DefinitionError`
+        If `response` is a bare `Result`, or one around a stream.
     """
+    check_response(response)
     query = [
         pair for name, value in (params or {}).items() if value is not None
         for pair in encode_query(name, value, QueryStyle.REPEAT)
@@ -176,7 +198,27 @@ def follow_call(runtime: Runtime, url: str, response: Any) -> Call:
     to, so a signed or filtered link survives intact. Credentials are
     attached only when it is on the client's own origin, because a
     response body is data and may name any host it likes.
+
+    Parameters
+    ----------
+    url
+        A complete URL, or one relative to the client's host.
+
+    Raises
+    ------
+    `DefinitionError`
+        If `response` is a bare `Result`, or one around a stream.
+    `RequestValidationError`
+        If `url` is not a URL.
     """
+    check_response(response)
+    if not is_complete(url):
+        try:
+            url = urljoin(f"{runtime.base_url}/", url)
+        except ValueError:
+            raise RequestValidationError(
+                f"{hide_credentials(url)} is not a valid URL",
+            ) from None
     is_own = runtime.is_own_origin(url)
     call   = build_call(
         runtime,

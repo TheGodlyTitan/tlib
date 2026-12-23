@@ -6,6 +6,7 @@ business, and it never follows a request past the origin it was
 configured for.
 """
 from .base import Auth
+from .renewable import RenewableAuth
 from .none import NoAuth
 from .bearer import BearerAuth
 from .api_key import ApiKeyAuth
@@ -13,6 +14,7 @@ from .basic import BasicAuth
 
 
 __all__ = (
+    "RenewableAuth",
     "ApiKeyAuth",
     "BearerAuth",
     "BasicAuth",

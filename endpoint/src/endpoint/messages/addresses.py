@@ -1,0 +1,67 @@
+from __future__ import annotations
+from typing import TYPE_CHECKING
+import re
+
+from endpoint.errors import RequestValidationError
+
+from .template import PARAM_PATTERN, PathTemplate
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+
+
+__all__ = (
+    "fill_address",
+    "is_complete",
+)
+
+
+def is_complete(url: str) -> bool:
+    """Return whether `url` names its own scheme and host."""
+    return url.lower().startswith(("http://", "https://"))
+
+
+def fill_address(
+    prefix: PathTemplate,
+    path:   str,
+    bound:  Mapping[str, object],
+    values: Mapping[str, object],
+) -> str:
+    """Return one path beneath `prefix`, or a complete URL, filled in.
+
+    A complete URL is not joined to `prefix`. Only what comes before its
+    query may hold placeholders, and the rest is returned as given.
+
+    Parameters
+    ----------
+    bound
+        Values a component or client holds. One nothing names is ignored.
+    values
+        Values given for this path, winning over `bound`.
+
+    Raises
+    ------
+    `RequestValidationError`
+        If `values` names no placeholder of the path, or a placeholder has
+        no value.
+    """
+    if is_complete(path):
+        start    = re.search("[?#]", path)
+        at       = len(path) if start is None else start.start()
+        address  = path[:at]
+        names    = PARAM_PATTERN.findall(address)
+        template = PathTemplate(address, frozenset(names))
+        rest     = path[at:]
+    else:
+        template = prefix.join(PathTemplate.parse(path))
+        rest     = ""
+
+    unknown = sorted(values.keys() - template.params)
+    if unknown:
+        listed   = ", ".join(unknown)
+        declared = ", ".join(sorted(template.params)) or "none"
+        raise RequestValidationError(
+            f"path {template.template!r} has no placeholder(s) {listed}; it "
+            f"declares: {declared}",
+        )
+    return template.render({**bound, **values}) + rest

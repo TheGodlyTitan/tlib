@@ -23,6 +23,10 @@ class Route:
         The concrete path this route answers, with no placeholders. A
         mock transport matches the literal path a request resolved to,
         which is what makes it able to prove the path was built right.
+    host : `str` | `None`
+        The scheme and host it answers for, such as
+        ``https://api.example.com``. `None` answers for any, and a route
+        naming the request's own host is preferred to it.
     """
 
     method:  str
@@ -30,11 +34,13 @@ class Route:
     status:  int                  = 200
     content: bytes               = b""
     headers: Mapping[str, str]   = field(default_factory=dict)
+    host:    str | None          = None
 
     @property
     def key(self) -> tuple[str, str]:
         """Return the lookup key this route is stored under."""
-        return (self.method.upper(), self.path)
+        host = (self.host or "").lower().rstrip("/")
+        return (self.method.upper(), f"{host}{self.path}")
 
     @classmethod
     def json(
@@ -44,6 +50,7 @@ class Route:
         body:    Any,
         status:  int                      = 200,
         headers: Mapping[str, str] | None = None,
+        host:    str | None               = None,
     ) -> Route:
         """Return a route answering with `body` serialised as JSON."""
         return cls(
@@ -52,4 +59,5 @@ class Route:
             status  = status,
             content = json.dumps(body).encode("utf-8"),
             headers = {"content-type": "application/json", **(headers or {})},
+            host    = host,
         )

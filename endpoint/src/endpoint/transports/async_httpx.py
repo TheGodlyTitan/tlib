@@ -14,6 +14,7 @@ from .httpx_messages import (
     build_response,
     send_kwargs,
     build_head,
+    check_open,
 )
 
 if TYPE_CHECKING:
@@ -41,6 +42,8 @@ class AsyncHTTPXTransport:
         An externally managed client to use instead of a new one. The
         transport does not close a client it was given.
 
+    timeout
+        Seconds a new client waits. `None` is 30.
     options
         Passed to the new client. ``cookies`` are sent with every request,
         and no cookie a server sets is kept: pass a `client` to keep them.
@@ -48,13 +51,15 @@ class AsyncHTTPXTransport:
     Raises
     ------
     `ConfigurationError`
-        If `client` is not an ``httpx2.AsyncClient``.
+        If `client` is not an ``httpx2.AsyncClient``, or comes with a
+        timeout or options, which belong to the client itself. Also when a
+        request is sent after a lent client was closed.
     """
 
     def __init__(
         self,
         client:  httpx2.AsyncClient | None = None,
-        timeout: float                     = 30.0,
+        timeout: float | None              = None,
         **options: Any,
     ) -> None:
         import httpx2
@@ -65,10 +70,19 @@ class AsyncHTTPXTransport:
                 f"{kind.__module__}.{kind.__qualname__} is not an "
                 f"httpx2.AsyncClient; its errors and log would bypass Endpoint",
             )
+        if client is not None and (timeout is not None or options):
+            if timeout is not None:
+                options["timeout"] = timeout
+            listed = ", ".join(sorted(options))
+            raise ConfigurationError(
+                f"a client was given with {listed}, which "
+                f"only a new client takes; set them on the client itself",
+            )
         if client is None:
             options["cookies"] = fixed_jar(options.get("cookies"))
         watch_log()
         self.owns_client = client is None
+        timeout          = 30.0 if timeout is None else timeout
         self.client      = client or httpx2.AsyncClient(
             timeout = timeout,
             **options,
@@ -76,6 +90,7 @@ class AsyncHTTPXTransport:
 
     async def send(self, request: Request) -> Response:
         """Return the response to `request`."""
+        check_open(self.client)
         with translate_errors(request), hide_queries():
             raw = await self.client.request(
                 **send_kwargs(request),
@@ -85,6 +100,7 @@ class AsyncHTTPXTransport:
 
     async def stream(self, request: Request) -> AsyncStream:
         """Return the response to `request` with its body unread."""
+        check_open(self.client)
         with translate_errors(request), hide_queries():
             built = self.client.build_request(**send_kwargs(request))
             raw   = await self.client.send(

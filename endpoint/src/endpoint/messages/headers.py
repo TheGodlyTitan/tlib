@@ -37,13 +37,16 @@ class Headers(Mapping[str, str]):
 
 
 def merge_headers(
-    base:  Mapping[str, str],
-    extra: Mapping[str, str],
+    base:  Mapping[str, str | None],
+    extra: Mapping[str, str | None],
 ) -> dict[str, str]:
     """Return `extra` merged over `base`, names compared without case.
 
     A name either mapping repeats in another case is kept once, with the
-    last spelling and value.
+    last spelling and value. One whose last value is `None` is left out.
     """
-    pairs = (*base.items(), *extra.items())
-    return dict({name.lower(): (name, value) for name, value in pairs}.values())
+    pairs  = (*base.items(), *extra.items())
+    merged = {name.lower(): (name, value) for name, value in pairs}
+    return {
+        name: value for name, value in merged.values() if value is not None
+    }

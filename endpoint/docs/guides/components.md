@@ -22,6 +22,18 @@ A mount's path is the component's own `PATH`, unless the mount passes
 `path=`. One component may be mounted many times at different paths; the
 mounts share nothing.
 
+A path ends as it is written. For an API that needs a trailing slash, as
+Django's often do, write `"/{user_id}/"`. An operation at `"/"` has the
+component's own path, so `PATH = "/users/"` gives it the slash.
+
+Pass the path by position to fix a placeholder named `path` itself:
+`@resource("/{path}", path="readme")`.
+
+A mounted component is made afresh each time it is read, so state set on one
+does not last. A declaration may not take a name Endpoint uses, such as
+`bind` or `prefix` on a component, or `host` or `close` on a
+client. It raises `DefinitionError`.
+
 ## A shared base
 
 Kinds of record that offer the same operations share one generic base. Each
@@ -76,6 +88,9 @@ api.house_bills.request(
     "GET", "/1", Bill, path_params={"congress": 118},
 )                                       # RequestValidationError
 ```
+
+A mount that fixes a value already bound above it to another raises
+`DefinitionError` too.
 
 An operation declares only the parameters a caller must still supply. A
 placeholder that a mount or `bind` fills needs no parameter.

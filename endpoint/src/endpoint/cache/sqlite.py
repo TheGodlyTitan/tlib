@@ -22,6 +22,9 @@ class SQLiteCache:
     -----
     Expired rows are deleted when read rather than swept, so a table
     holding entries nothing asks for again does not shrink on its own.
+    Every call blocks. An `AsyncClient` runs it on the event loop, so a
+    slow disk or a locked file holds up other tasks. Wrap the store in an
+    `AsyncCache` that calls it through `asyncio.to_thread` to avoid that.
     """
 
     SCHEMA: Final = """
@@ -61,7 +64,14 @@ class SQLiteCache:
         return bytes(value)
 
     def set(self, key: str, value: bytes, ttl: int | None = None) -> None:
-        """Store `value` under `key` for `ttl` seconds."""
+        """Store `value` under `key`.
+
+        Parameters
+        ----------
+        ttl
+            Seconds to keep the entry. `None` uses `default_ttl`; zero
+            keeps it until it is deleted.
+        """
         seconds    = self.default_ttl if ttl is None else ttl
         expires_at = time.time() + seconds if seconds else None
         with self._lock:

@@ -53,3 +53,16 @@ def test_a_tracker_keeps_the_last_known_reading(mode):
         mode.run(lambda: library.books.get(1))
     assert (tracker.responses, tracker.current.remaining) == (2, 9)
     assert str(tracker) == "2 response(s), 9/60 requests remaining"
+
+
+def test_an_api_may_name_its_own_headers():
+    names    = {"limit": "RateLimit-Limit", "remaining": "RateLimit-Remaining",
+                "reset": "RateLimit-Reset"}
+    response = Response(200, {
+        "ratelimit-limit": "9", "ratelimit-remaining": "3", "ratelimit-reset": "5",
+    })
+    assert RateLimit.read(response, **names) == RateLimit(9, 3, 5)
+    assert not RateLimit.read(response).is_known
+    tracker = RateLimitTracker(**names)
+    tracker(response)
+    assert tracker.current == RateLimit(9, 3, 5)

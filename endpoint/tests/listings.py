@@ -13,11 +13,19 @@ from endpoint import (
     AsyncResource,
     NotFoundError,
     AsyncClient,
+    Response,
     namespace,
     OpMethod,
     resource,
     Header,
 )
+
+
+def following(page: dict[str, Any]) -> Any:
+    """Return a page's link, or raise what an SDK would for an error page."""
+    if page.get("error"):
+        raise NotFoundError("no such page", Response(404))
+    return page["next"]
 
 
 class ItemNotFound(NotFoundError):
@@ -69,7 +77,7 @@ class AsyncItems(AsyncNamespace[dict]):
     ) -> dict[str, Any]: ...
 
     @operation(
-        OpMethod.GET, "/linked", next_page=lambda page, sent: page["next"],
+        OpMethod.GET, "/linked", next_page=lambda page, sent: following(page),
     )
     async def linked(
         self,

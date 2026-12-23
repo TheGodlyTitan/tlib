@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from endpoint.messages import PathTemplate
+from endpoint.binding import declared_members
 from endpoint.clients import BaseClient
 from endpoint.mounts import Mount
 from endpoint.operations import BaseOperation
@@ -17,7 +18,6 @@ if TYPE_CHECKING:
 
 __all__ = (
     "uncalled_operations",
-    "declared_members",
     "walk_operations",
     "list_operations",
 )
@@ -104,12 +104,3 @@ def walk_operations(
                 (*lineage, child),
                 f"{name}{attribute}.",
             )
-
-
-def declared_members(kind: type[Any]) -> dict[str, Any]:
-    """Return a class's attributes, its own replacing inherited ones."""
-    return {
-        attribute: value
-        for klass in reversed(kind.__mro__)
-        for attribute, value in vars(klass).items()
-    }

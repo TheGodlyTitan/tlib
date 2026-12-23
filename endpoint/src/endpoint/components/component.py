@@ -1,11 +1,9 @@
 from __future__ import annotations
-from typing import TYPE_CHECKING, cast
-from dataclasses import replace
+from typing import TYPE_CHECKING, overload
 
 from endpoint.messages import JSON_MEDIA
 from endpoint.engine import (
     decode_result,
-    direct_call,
     run_sync,
 )
 
@@ -13,6 +11,7 @@ from .base import BaseComponent
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
+    from typing import Any
     from endpoint.messages import RequestOptions
 
 
@@ -24,6 +23,7 @@ __all__ = (
 class SyncComponent(BaseComponent):
     """A component whose operations block until a response arrives."""
 
+    @overload
     def request[T](
         self,
         method:      str,
@@ -31,11 +31,36 @@ class SyncComponent(BaseComponent):
         response:    type[T],
         path_params: Mapping[str, object] | None = None,
         params:      Mapping[str, object] | None = None,
-        headers:     Mapping[str, str] | None    = None,
+        headers:     Mapping[str, str | None] | None = None,
         body:        object                      = None,
         media_type:  str                         = JSON_MEDIA,
         options:     RequestOptions | None       = None,
-    ) -> T:
+    ) -> T: ...
+    @overload
+    def request(
+        self,
+        method:      str,
+        path:        str,
+        response:    Any,
+        path_params: Mapping[str, object] | None = None,
+        params:      Mapping[str, object] | None = None,
+        headers:     Mapping[str, str | None] | None = None,
+        body:        object                      = None,
+        media_type:  str                         = JSON_MEDIA,
+        options:     RequestOptions | None       = None,
+    ) -> Any: ...
+    def request(
+        self,
+        method:      str,
+        path:        str,
+        response:    Any,
+        path_params: Mapping[str, object] | None = None,
+        params:      Mapping[str, object] | None = None,
+        headers:     Mapping[str, str | None] | None = None,
+        body:        object                      = None,
+        media_type:  str                         = JSON_MEDIA,
+        options:     RequestOptions | None       = None,
+    ) -> Any:
         """Send one request no operation declares, beneath this component.
 
         For a call decided at run time, or an endpoint not yet declared.
@@ -45,12 +70,14 @@ class SyncComponent(BaseComponent):
         Parameters
         ----------
         path
-            Relative to this component, with ``{placeholders}``.
+            Relative to this component, with ``{placeholders}``, or a
+            complete URL. One on another origin is sent without credentials.
         response
             What to decode the body into, as a return annotation would
-            name it.
+            name it. A type checker reads a union as `Any`.
         path_params
-            Values for placeholders `bind` has not filled.
+            Values for placeholders `bind` has not filled. One that names
+            no placeholder raises `RequestValidationError`.
         params
             Query parameters. A `None` value is omitted.
 
@@ -60,14 +87,9 @@ class SyncComponent(BaseComponent):
 
             self.request("GET", "/{id}", Item, {"id": 1})
         """
-        runtime = self.require_runtime()
-        url     = self.url_for(path, path_params or {})
-        host    = self.declared_host()
-        scoped  = runtime if host is None else replace(runtime, base_url=host)
-        errors  = self.merged_errors()
-        call    = direct_call(
-            scoped, method, url, response, params, headers, body, media_type,
-            options, self.sends_auth(), errors,
+        runtime, call, errors = self._direct_call(
+            method, path, response, path_params, params, headers, body,
+            media_type, options,
         )
-        reply   = run_sync(scoped, call)
-        return cast("T", decode_result(scoped, reply, response, errors))
+        reply = run_sync(runtime, call)
+        return decode_result(runtime, reply, response, errors)

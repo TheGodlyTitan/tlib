@@ -30,7 +30,7 @@ async def paginate_async[PageT, TokenT: Hashable](
     while True:
         yield page
         following = token(page)
-        if following is None:
+        if following is None or following == "":
             return
         guard.admit(following)
         page = await fetch(following)

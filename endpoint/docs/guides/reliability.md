@@ -8,6 +8,19 @@ Nothing here is on by default.
 and waits included. An operation that declares
 `options: RequestOptions | None = None` lets a caller set either per call.
 
+Leave a setting out to use the client's. An explicit `None` turns it off for
+that call:
+
+```python
+RequestOptions(deadline=None, headers={"X-Team": None}, params={"page": None})
+```
+
+`timeout=None` leaves the limit to the transport, which has 30 seconds by
+default. `timeout=math.inf` sets no limit.
+
+An attempt that ran out of its own `timeout` raises `EndpointTimeoutError`.
+One the deadline cut short raises `DeadlineExceededError`.
+
 ## Retries
 
 ```python
@@ -41,8 +54,10 @@ What may be repeated is decided before the policy is asked:
 |---|---|
 | `GET`, `HEAD`, `PUT`, `DELETE`, `OPTIONS` | Yes |
 | `POST`, `PATCH` | Only with an idempotency key, or `retry=True` on the operation |
-| Any with `retry=False` on the operation | Never |
+| Any with `retry=False` on the operation | Not by a policy |
 | Any uploading an open file | Never, since the file is already read |
+
+A 401 is separate: see [Renewing a token](authentication.md#renewing-a-token).
 
 Subclass `RetryPolicy` and override `should_retry` to read an API's own
 signal, as `examples/stripe` does. Pass one `RetryBudget` to several
@@ -60,11 +75,14 @@ api.customers.create(
 )
 ```
 
+A key sent as a header in any other way is kept too.
+
 ## Redirects
 
 Off by default. With `MAX_REDIRECTS` set, `GET` and `HEAD` follow any
 redirect. Other methods follow only a 303, which becomes a `GET`, so a
-mutation is never sent twice.
+mutation is never sent twice. An operation declaring `status=302` is given that
+response, not what it leads to.
 
 This setting alone decides. An `httpx2` client you pass in keeps its own
 `follow_redirects` for your other uses, but Endpoint's requests ignore it.
@@ -73,7 +91,8 @@ This setting alone decides. An `httpx2` client you pass in keeps its own
 
 Pass `cache=MemoryCache()` or `SQLiteCache(path)`. A `GET` whose response
 has an `ETag` is revalidated with `If-None-Match`, and a 304 returns the
-stored body. A stored body is never used without asking the API.
+stored body. A stored body is never used without asking the API. A store that
+raises is logged and treated as empty, so it cannot lose a response.
 
 Entries are kept apart by every header and parameter sent, credentials
 included, so clients for different users may share a store. A header that

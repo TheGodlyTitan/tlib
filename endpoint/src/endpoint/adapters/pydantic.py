@@ -30,7 +30,7 @@ class PydanticAdapter:
 
     Notes
     -----
-    Requires ``pydantic>=2``, which the framework does not depend on.
+    Requires ``pydantic>=2.4.2``, which the framework does not depend on.
     """
 
     def __init__(self) -> None:

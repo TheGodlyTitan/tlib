@@ -2,10 +2,14 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from urllib.parse import parse_qsl, urlencode
 
-from endpoint.errors import RequestEncodingError
-from endpoint.messages import flatten_pairs
-
-from .text import decode_text
+from endpoint.errors import (
+    RequestValidationError,
+    RequestEncodingError,
+)
+from endpoint.messages import (
+    flatten_pairs,
+    decode_text,
+)
 
 if TYPE_CHECKING:
     from typing import Any
@@ -39,8 +43,11 @@ class FormCodec:
             raise RequestEncodingError(
                 f"a form body must be a mapping, got {type(value).__name__}",
             )
-        pairs = [
-            pair for name, item in value.items()
-            for pair in flatten_pairs(name, item)
-        ]
+        try:
+            pairs = [
+                pair for name, item in value.items()
+                for pair in flatten_pairs(name, item)
+            ]
+        except RequestValidationError as exc:
+            raise RequestEncodingError(str(exc)) from exc
         return urlencode(pairs).encode("ascii")

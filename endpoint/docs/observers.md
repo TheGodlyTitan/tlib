@@ -62,7 +62,8 @@ The observer is the way to have both:
 - **Rate-limit budgets.** `RateLimitTracker` tracks
   `X-RateLimit-Remaining` across every call. The API allows 5,000
   requests an hour and sends no `Retry-After`, so watching the number
-  fall is the only warning available.
+  fall is the only warning available. Pass `limit=`, `remaining=` and
+  `reset=` for an API that names its headers differently.
 - **Request counting and spend.** An API charging per call is metered the
   same way.
 - **Logging and timing.** `Response.elapsed` and `Response.status_code`

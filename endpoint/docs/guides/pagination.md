@@ -88,7 +88,7 @@ def next_offset(
 
 Later pages raise the operation's own errors, and keep the call's headers and
 `RequestOptions`. A timeout or deadline covers one page, not the walk. An
-idempotency key covers the first page only.
+idempotency key covers the first page only, however it was given.
 
 A URL may be relative to the first page's. One on another origin is sent
 without credentials.
@@ -96,7 +96,8 @@ without credentials.
 ## Stopping
 
 Stop iterating to read fewer pages. A walk raises `PaginationError` when an API
-names a page it already named, or after `page_limit=` pages, 1,000 by default.
+names a page it already named, the first included, when `next_page` fails or
+returns something else, or after `page_limit=` pages, 1,000 by default.
 Set `page_limit=` on an operation whose walks are longer.
 
 `.pages` or `.items` on an operation without `next_page=` raises `DefinitionError`. A type
@@ -114,5 +115,5 @@ pages = paginate(
 )
 ```
 
-`token` returns `None` on the last page. Both take `limit=`, the pages to yield
+`token` returns `None` or an empty string on the last page. Both take `limit=`, the pages to yield
 at most.

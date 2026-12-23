@@ -18,6 +18,9 @@ class Cache(Protocol):
 
     Structural, so a Django, Redis or diskcache adapter satisfies it
     without importing anything from this package.
+
+    An exception from `get` or `set` does not fail a call: it is logged as
+    a warning, and the call goes on as if nothing were stored.
     """
 
     def get(self, key: str) -> bytes | None:
