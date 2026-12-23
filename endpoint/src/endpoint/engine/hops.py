@@ -52,7 +52,8 @@ def follow_hops(
     Credentials go to the origin the call was addressed to. The first
     hop off it drops them for the rest of the chain, a later hop back
     included, since by then another host has chosen the URL. The reply is
-    cacheable only if every hop's was.
+    cacheable only if every hop's was. A redirect the call accepts as its
+    success is returned.
 
     Raises
     ------
@@ -97,7 +98,9 @@ def follow_hops(
             runtime.on_response(head)
 
         cacheable = cacheable and head.cacheable
-        following = redirect_request(request, head) if remaining else None
+        following = None
+        if remaining and not call.accepts(head.status_code):
+            following = redirect_request(request, head)
         if following is None:
             if isinstance(reply, Response) and not cacheable:
                 return replace(reply, cacheable=False)

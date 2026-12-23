@@ -1,0 +1,218 @@
+"""Covers which values can be sent, and what each becomes on the wire."""
+from __future__ import annotations
+from dataclasses import dataclass
+from datetime import date, time
+from decimal import Decimal
+from io import BytesIO, StringIO
+from typing import Annotated, Any
+from uuid import UUID
+
+import pytest
+
+from endpoint import (
+    RequestValidationError,
+    ResponseDecodingError,
+    RequestEncodingError,
+    DefinitionError,
+    Namespace,
+    operation,
+    FormCodec,
+    CSVCodec,
+    Client,
+    Response,
+    Header,
+    Result,
+    Stream,
+)
+
+from library import Book, serve
+
+
+class Own:
+    def __str__(self) -> str:
+        return "own"
+
+
+class Bare: ...
+
+
+class Items(Namespace[dict]):
+    @operation.get("/{id}")
+    def get(
+        self,
+        id:  Any,
+        ids: Any                      = None,
+        tag: Annotated[Any, Header()] = None,
+    ) -> dict: ...
+
+
+# ── Scalars ──────────────────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("value, text", [
+    ("a", "a"), (1, "1"), (1.5, "1.5"), (True, "true"), (Own(), "own"),
+    (Decimal("1.10"), "1.10"), (date(2026, 1, 2), "2026-01-02"),
+    (time(1, 2), "01:02:00"), (UUID(int=1), str(UUID(int=1))),
+])
+def test_a_scalar_reads_the_same_wherever_it_is_sent(value, text):
+    api = serve(Items)
+    api.c.get(value, [value], value)
+    sent = api.transport.last
+    assert (sent.path, sent.query) == (f"/{text}", (("ids", text),))
+    assert sent.headers["tag"] == text
+
+
+@pytest.mark.parametrize("value", [b"x", ["a"], {"a": 1}, Bare(), {"a"}])
+def test_a_value_with_no_text_form_is_refused_by_name(value):
+    api = serve(Items)
+    with pytest.raises(RequestValidationError, match="no text form"):
+        api.c.get(value)
+    with pytest.raises(RequestValidationError, match="'tag' cannot be sent"):
+        api.c.get(1, None, value)
+
+
+@pytest.mark.parametrize("value", [b"x", [None], [b"x"], [[1]], Bare()])
+def test_a_query_value_with_no_text_form_is_refused_by_name(value):
+    with pytest.raises(RequestValidationError, match="'ids' cannot be sent"):
+        serve(Items).c.get(1, value)
+
+
+@pytest.mark.parametrize("several", [
+    (1, 2), {1: 0, 2: 0}.keys(), range(1, 3), (n for n in (1, 2)),
+])
+def test_any_iterable_is_sent_as_several(several):
+    api = serve(Items)
+    api.c.get(0, several)
+    assert api.transport.last.query == (("ids", "1"), ("ids", "2"))
+
+
+def test_a_set_inside_a_mapping_is_indexed():
+    api = serve(Items)
+    api.c.get(0, {"a": {1}})
+    assert api.transport.last.query == (("ids[a][0]", "1"),)
+
+
+# ── Body Formats ─────────────────────────────────────────────────────────────
+
+class Tabled(Client):
+    CODECS = {"text/csv": CSVCodec()}
+
+
+def send(body, media, **settings):
+    api = serve(Items, **settings)
+    api.request("POST", "/x", dict, body=body, media_type=media)
+    return api.transport.last
+
+
+def test_a_body_is_written_only_in_the_format_it_is_labelled_with():
+    with pytest.raises(RequestEncodingError, match="no codec writes"):
+        send({"a": 1}, "application/yaml")
+    assert send(b"a: 1", "application/yaml").content == b"a: 1"
+    assert send({"a": 1}, "application/vnd.api+json").json() == {"a": 1}
+
+
+@pytest.mark.parametrize("label, content", [
+    ("text/plain", b"\xc3\xa9"),
+    ("text/plain; charset=utf-8", b"\xc3\xa9"),
+    ("text/plain; charset=latin-1", b"\xe9"),
+])
+def test_text_is_written_in_the_charset_its_label_names(label, content):
+    assert send("\u00e9", label).content == content
+
+
+@pytest.mark.parametrize("charset", ["ascii", "no-such-charset"])
+def test_text_a_charset_cannot_write_is_refused(charset):
+    with pytest.raises(RequestEncodingError, match=charset):
+        send("\u00e9", f"text/plain; charset={charset}")
+
+
+def test_a_table_and_a_form_are_checked_like_text():
+    rows = [{"a": "\u00e9"}]
+    sent = send(rows, "text/csv; charset=latin-1", base=Tabled)
+    assert "\u00e9".encode("latin-1") in sent.content
+    with pytest.raises(RequestEncodingError, match="no text form"):
+        FormCodec().encode({"a": b"x"})
+
+
+def test_multipart_values_become_fields_and_files():
+    parts = send({
+        "id": UUID(int=1), "none": None, "tags": ["a", 2], "scan": b"raw",
+        "named": ("a.txt", b"x"), "view": memoryview(b"v"),
+    }, "multipart/form-data").files
+    assert parts == (
+        ("id", (None, str(UUID(int=1)))), ("tags", (None, "a")),
+        ("tags", (None, "2")), ("scan", b"raw"), ("named", ("a.txt", b"x")),
+        ("view", b"v"),
+    )
+    model = send(Book(1, "One"), "multipart/form-data").files
+    assert model == (("id", (None, "1")), ("title", (None, "One")))
+    assert send(b"raw", "multipart/form-data").files == (("file", b"raw"),)
+    file = BytesIO(b"x")
+    assert send({"f": [file]}, "multipart/form-data").files == (("f", file),)
+
+
+@pytest.mark.parametrize("part", [
+    Bare(), {"a": 1}, [[1]], StringIO("x"), ("name",), ("name", 3),
+])
+def test_a_multipart_value_that_cannot_be_sent_is_refused(part):
+    with pytest.raises(RequestEncodingError, match="multipart .*'part'"):
+        send({"part": part}, "multipart/form-data")
+
+
+# ── Responses ────────────────────────────────────────────────────────────────
+
+class Files(Namespace[dict]):
+    @operation.get("/")
+    def data(self) -> bytes | None: ...
+
+    @operation.get("/")
+    def text(self) -> str | None: ...
+
+    @operation.get("/")
+    def reply(self) -> Response | None: ...
+
+    @operation.get("/")
+    def pair(self) -> Result[bytes | None]: ...
+
+    @operation.get("/")
+    def bare(self) -> Result: ...
+
+    @operation.get("/")
+    def held(self) -> Result[Stream]: ...
+
+
+def test_an_optional_framework_type_is_the_type_itself():
+    api = serve(Files, b"raw", kind="image/png")
+    assert (api.c.data(), api.c.text()) == (b"raw", "raw")
+    assert api.c.reply().content == b"raw"
+    assert api.c.pair().value == b"raw"
+    empty = serve(Files, b"")
+    assert (empty.c.data(), empty.c.text()) == (None, None)
+
+
+def test_a_result_that_cannot_be_built_is_refused():
+    api = serve(Files)
+    for call in (api.c.bare, api.c.held):
+        with pytest.raises(DefinitionError):
+            call()
+    with pytest.raises(DefinitionError):
+        api.request("GET", "/", Result[Stream])
+    assert api.transport.calls == []
+
+
+@dataclass
+class Row:
+    a: str
+
+
+@pytest.mark.parametrize("mark", [b"", b"\xef\xbb\xbf"])
+def test_a_byte_order_mark_is_not_text(mark):
+    assert Response(200, {}, mark + b"hi").text() == "hi"
+    assert CSVCodec().decode(mark + b"a\n1\n", None) == [{"a": "1"}]
+
+
+@pytest.mark.parametrize("content", [
+    b"a\n1,2\n", b"a\n" + b"x" * 200_000 + b"\n",
+])
+def test_a_csv_that_cannot_be_read_is_an_endpoint_error(content):
+    with pytest.raises(ResponseDecodingError, match="CSV"):
+        CSVCodec().decode(content, None)

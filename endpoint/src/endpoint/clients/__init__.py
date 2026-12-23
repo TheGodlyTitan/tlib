@@ -16,13 +16,17 @@ class Minecraft(AsyncClient):
 ```
 """
 from .options import ClientOptions
-from .base import BaseClient
+from .base import (
+    CLIENT_NAMES,
+    BaseClient,
+)
 from .client import Client
 from .async_client import AsyncClient
 
 
 __all__ = (
     "ClientOptions",
+    "CLIENT_NAMES",
     "AsyncClient",
     "BaseClient",
     "Client",

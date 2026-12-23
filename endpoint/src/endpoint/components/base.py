@@ -1,26 +1,35 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING, ClassVar
+from dataclasses import replace
+from copy import copy
 
 from endpoint.errors import (
     ConfigurationError,
     DefinitionError,
 )
 from endpoint.messages import (
-    encode_segment,
+    same_segment,
+    fill_address,
     PathTemplate,
     check_fixed,
+    is_complete,
 )
-
-from .declaration import Declaration
+from endpoint.binding import declared_params
+from endpoint.engine import direct_call
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
     from typing import Any
     from endpoint.errors import ErrorRule
-    from endpoint.engine import Runtime
+    from endpoint.messages import RequestOptions
+    from endpoint.engine import (
+        Runtime,
+        Call,
+    )
 
 
 __all__ = (
+    "COMPONENT_NAMES",
     "BaseComponent",
 )
 
@@ -30,7 +39,8 @@ class BaseComponent:
 
     A subclass declares its path, its default model, its error map and
     whether its operations need credentials. Instances of it are created
-    by the mount descriptor, never by an SDK directly.
+    by the mount descriptor, never by an SDK directly. A mounted component
+    is made afresh each time it is read, so state set on one does not last.
 
     Attributes
     ----------
@@ -63,13 +73,13 @@ class BaseComponent:
         prefix:  PathTemplate | None                     = None,
         bound:   Mapping[str, object] | None             = None,
         fixed:   frozenset[str]                          = frozenset(),
-        lineage: tuple[type[BaseComponent], ...] | None  = None,
+        lineage: tuple[type[BaseComponent], ...]         = (),
     ) -> None:
         self.runtime = runtime
         self.prefix  = prefix if prefix is not None else PathTemplate.parse("/")
         self.bound: dict[str, object] = dict(bound or {})
         self.fixed   = fixed
-        self.lineage = lineage or (type(self),)
+        self.lineage = (*lineage, type(self))
 
     # ── Declaration ──────────────────────────────────────────────────────────
 
@@ -84,14 +94,7 @@ class BaseComponent:
         seen: frozenset[type] = frozenset(),
     ) -> frozenset[str]:
         """Return path parameters named by operations and mounts here."""
-        if cls in seen:
-            return frozenset()
-        names: set[str] = set()
-        for klass in cls.__mro__:
-            for value in vars(klass).values():
-                if isinstance(value, Declaration):
-                    names |= value.placeholders(seen | {cls})
-        return frozenset(names)
+        return declared_params(cls, seen)
 
     @property
     def unbound(self) -> frozenset[str]:
@@ -134,20 +137,15 @@ class BaseComponent:
             )
 
         for name in self.fixed & set(params):
-            if encode_segment(params[name]) != encode_segment(self.bound[name]):
+            if not same_segment(params[name], self.bound[name]):
                 raise DefinitionError(
                     f"{type(self).__name__}.{name} is fixed to "
                     f"{self.bound[name]!r} by its mount and cannot be bound "
                     f"to {params[name]!r}",
                 )
 
-        clone = type(self)(
-            self.runtime,
-            self.prefix,
-            {**self.bound, **params},
-            self.fixed,
-            self.lineage,
-        )
+        clone       = copy(self)
+        clone.bound = {**self.bound, **params}
         return clone
 
     # ── Runtime ──────────────────────────────────────────────────────────────
@@ -197,18 +195,47 @@ class BaseComponent:
     def url_for(self, path: str, values: Mapping[str, object]) -> str:
         """Return the absolute URL of one path beneath this component.
 
+        A complete URL is filled in and not joined to this component's.
+
         Raises
         ------
         `RequestValidationError`
-            If `values` contradicts one a mount fixed.
+            If `values` contradicts one a mount fixed, or names no
+            placeholder.
         """
         runtime = self.require_runtime()
         for name in self.fixed & set(values):
             check_fixed(name, self.bound[name], values[name])
 
-        full = self.prefix.join(PathTemplate.parse(path))
+        full = fill_address(self.prefix, path, self.bound, values)
+        if is_complete(full):
+            return full
         host = self.declared_host() or runtime.base_url
-        return f"{host}{full.render({**self.bound, **values})}"
+        return f"{host}{full}"
+
+    def _direct_call(
+        self,
+        method:      str,
+        path:        str,
+        response:    Any,
+        path_params: Mapping[str, object] | None,
+        params:      Mapping[str, object] | None,
+        headers:     Mapping[str, str] | None,
+        body:        object,
+        media_type:  str,
+        options:     RequestOptions | None,
+    ) -> tuple[Runtime, Call, dict[int, ErrorRule]]:
+        """Return what sends one undeclared request, and its error map."""
+        runtime = self.require_runtime()
+        url     = self.url_for(path, path_params or {})
+        host    = self.declared_host()
+        scoped  = runtime if host is None else replace(runtime, base_url=host)
+        errors  = self.merged_errors()
+        call    = direct_call(
+            scoped, method, url, response, params, headers, body, media_type,
+            options, self.sends_auth(), errors,
+        )
+        return scoped, call, errors
 
     def declared_host(self) -> str | None:
         """Return the nearest `HOST` declared in this component's lineage."""
@@ -248,3 +275,10 @@ class BaseComponent:
     def __repr__(self) -> str:
         state = "ready" if self.is_ready else f"unbound={sorted(self.unbound)}"
         return f"<{type(self).__name__} {self.prefix.template} {state}>"
+
+
+COMPONENT_NAMES: frozenset[str] = frozenset(
+    name for name in (*dir(BaseComponent), *vars(BaseComponent()))
+    if not name.startswith("__")
+)
+"""Names no operation or resource may take, since Endpoint uses each."""

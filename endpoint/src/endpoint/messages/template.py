@@ -15,6 +15,7 @@ from endpoint.errors import (
     DefinitionError,
 )
 
+from .query import render_named
 from .segments import encode_segment
 
 if TYPE_CHECKING:
@@ -24,15 +25,11 @@ if TYPE_CHECKING:
 __all__ = (
     "PARAM_PATTERN",
     "PathTemplate",
-    "BRACED_RUN",
 )
 
 
 PARAM_PATTERN = re.compile(r"\{([A-Za-z_][A-Za-z0-9_]*)\}")
 """Matches one ``{name}`` placeholder. Names follow Python identifiers."""
-
-BRACED_RUN = re.compile(r"\{[^{}]*\}")
-"""Matches any braced run, so a malformed placeholder can be reported."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -58,20 +55,17 @@ class PathTemplate:
         Raises
         ------
         `DefinitionError`
-            If a braced run is not a valid ``{identifier}``, or if the
+            If a brace is not part of a valid ``{identifier}``, or if the
             same placeholder appears more than once.
         """
         normalised = cls._normalise(template)
 
-        names: list[str] = []
-        for match in BRACED_RUN.finditer(normalised):
-            braced = match.group(0)
-            if not PARAM_PATTERN.fullmatch(braced):
-                raise DefinitionError(
-                    f"path {template!r} contains a malformed placeholder "
-                    f"{braced!r}; expected a single {{identifier}}",
-                )
-            names.append(braced[1:-1])
+        names = PARAM_PATTERN.findall(normalised)
+        if re.search("[{}]", PARAM_PATTERN.sub("", normalised)):
+            raise DefinitionError(
+                f"path {template!r} contains a malformed placeholder; each "
+                f"brace must belong to one {{identifier}}",
+            )
 
         duplicates = {name for name in names if names.count(name) > 1}
         if duplicates:
@@ -145,7 +139,8 @@ class PathTemplate:
             )
 
         def substitute(match: re.Match[str]) -> str:
-            return encode_segment(values[match.group(1)])
+            name = match.group(1)
+            return render_named(name, values[name], encode_segment)
 
         return PARAM_PATTERN.sub(substitute, self.template)
 

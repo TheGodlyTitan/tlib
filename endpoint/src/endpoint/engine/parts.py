@@ -1,0 +1,74 @@
+from __future__ import annotations
+from typing import TYPE_CHECKING
+from io import TextIOBase
+
+from endpoint.errors import (
+    RequestValidationError,
+    RequestEncodingError,
+)
+from endpoint.messages import is_collection, query_scalar
+
+if TYPE_CHECKING:
+    from typing import Any
+
+
+__all__ = (
+    "encode_part",
+    "is_file",
+)
+
+
+def encode_part(name: str, part: Any) -> list[tuple[str, Any]]:
+    """Return one multipart value as the parts it sends.
+
+    Bytes, open files and ``(name, content)`` tuples are files, and text,
+    numbers and other scalars are plain fields. A collection repeats its
+    name for each item, and `None` sends nothing.
+
+    Raises
+    ------
+    `RequestEncodingError`
+        If the value is none of these, or a file is open for text.
+    """
+    if is_collection(part) and not is_file(part):
+        items = list(part)
+        if any(is_collection(each) and not is_file(each) for each in items):
+            raise RequestEncodingError(
+                f"multipart field {name!r} holds a list inside a list",
+            )
+        return [pair for item in items for pair in encode_part(name, item)]
+    if part is None:
+        return []
+    if is_file(part):
+        check_file(name, part)
+        plain = isinstance(part, (bytearray, memoryview))
+        return [(name, bytes(part) if plain else part)]
+    try:
+        return [(name, (None, query_scalar(part)))]
+    except RequestValidationError as exc:
+        raise RequestEncodingError(
+            f"multipart field {name!r} cannot be a {type(part).__name__}; "
+            f"pass text, a number, bytes, an open file or a list of these",
+        ) from exc
+
+
+def is_file(part: Any) -> bool:
+    """Return whether a multipart value is sent as a file."""
+    return isinstance(
+        part, (bytes, bytearray, memoryview, tuple),
+    ) or hasattr(part, "read")
+
+
+def check_file(name: str, part: Any) -> None:
+    """Raise if a file's content is not something that can be uploaded."""
+    content = part
+    if isinstance(part, tuple):
+        content = part[1] if 2 <= len(part) <= 4 else None
+    if isinstance(content, TextIOBase) or not (
+        isinstance(content, (str, bytes, bytearray, memoryview))
+        or hasattr(content, "read")
+    ):
+        raise RequestEncodingError(
+            f"multipart file {name!r} must be bytes, a file open in binary "
+            f"mode, or a (name, content) tuple of one",
+        )

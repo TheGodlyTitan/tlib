@@ -1,5 +1,7 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
+from dataclasses import replace
+from functools import partial
 
 from .base import EndpointError
 
@@ -16,10 +18,13 @@ __all__ = (
     "NotModifiedError",
     "BadRequestError",
     "HTTPStatusError",
+    "COMBINED_ERRORS",
+    "combine_errors",
     "ForbiddenError",
     "RateLimitError",
     "ConflictError",
     "NotFoundError",
+    "rebuild_error",
 )
 
 
@@ -30,6 +35,11 @@ class HTTPStatusError(EndpointError):
     ----------
     response : `Response`
         The response that carried the status, with its body intact.
+
+    Notes
+    -----
+    A copied or pickled error keeps its response without `raw`, uploaded
+    files and the client's codecs, so its `body` is read as JSON alone.
     """
 
     # The engine sets this after construction, so a subclass may define an
@@ -69,6 +79,25 @@ class HTTPStatusError(EndpointError):
         message     = super().__str__()
         explanation = self._explanation()
         return f"{message}: {explanation}" if explanation else message
+
+    def __reduce__(self) -> tuple[Any, ...]:
+        state    = dict(self.__dict__)
+        response = self.response
+        request  = response.request
+        if request is not None and request.files is not None:
+            request = replace(request, files=None)
+        state["response"] = replace(
+            response,
+            request = request,
+            raw     = None,
+            _decode = None,
+        )
+        # The original reads the client's own function, which may not pickle.
+        explanation = self._explanation()
+        state["_explain"] = explanation and partial(str, explanation)
+        kind  = type(self)
+        kinds = vars(kind).get("_PARENTS", (kind,))
+        return rebuild_error, (kinds, self.args, state)
 
 
 class BadRequestError(HTTPStatusError):
@@ -114,3 +143,56 @@ class RateLimitError(HTTPStatusError):
 
 class InternalServerError(HTTPStatusError):
     """HTTP 5xx. The API failed to handle a request it accepted."""
+
+
+COMBINED_ERRORS: dict[
+    tuple[type[HTTPStatusError], type[HTTPStatusError]],
+    type[HTTPStatusError],
+] = {}
+"""Every class `combine_errors` has built, by the two it combines."""
+
+
+def combine_errors(
+    base:  type[HTTPStatusError],
+    error: type[HTTPStatusError],
+) -> type[HTTPStatusError]:
+    """Return a class that is both, built once for each pair.
+
+    What `base` defines wins over `error`. Where one already extends the
+    other, that one is returned.
+    """
+    if issubclass(error, base):
+        return error
+    if issubclass(base, error):
+        return base
+    combined = COMBINED_ERRORS.get((base, error))
+    if combined is None:
+        built = type(
+            f"{base.__name__}[{error.__name__}]",
+            (base, error),
+            {
+                "__module__": base.__module__,
+                "__doc__":    error.__doc__,
+                "_PARENTS":   (base, error),
+            },
+        )
+        combined = COMBINED_ERRORS.setdefault((base, error), built)
+    return combined
+
+
+def rebuild_error(
+    kinds: tuple[type[HTTPStatusError], ...],
+    args:  tuple[Any, ...],
+    state: dict[str, Any],
+) -> HTTPStatusError:
+    """Return a copied or unpickled error, its `__init__` not called.
+
+    Parameters
+    ----------
+    kinds
+        The error's class, or the two `combine_errors` joined into it.
+    """
+    kind = kinds[0] if len(kinds) == 1 else combine_errors(*kinds)
+    made = kind.__new__(kind, *args)
+    made.__dict__.update(state)
+    return made

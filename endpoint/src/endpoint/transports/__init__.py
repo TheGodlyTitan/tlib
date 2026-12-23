@@ -1,8 +1,9 @@
 """Holds the transport contract and its HTTPX implementations.
 
 A transport sends one resolved `Request` and returns one `Response`. It
-owns connection pooling, redirects, proxies and TLS, and nothing above
-them: it never builds a URL, reads a declaration, or decodes a body.
+owns connection pooling, proxies and TLS, and nothing above them: it
+never builds a URL, reads a declaration, follows a redirect, or decodes
+a body.
 
 A transport may also have a ``stream`` method taking a request and
 returning a `Stream` or `AsyncStream`. It is optional, and only an

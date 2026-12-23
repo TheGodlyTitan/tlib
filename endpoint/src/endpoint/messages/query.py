@@ -1,15 +1,20 @@
 from __future__ import annotations
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, TypeGuard
+from collections.abc import Collection, Iterator, Mapping
 from datetime import date, time
 from enum import StrEnum, Enum
 
+from endpoint.errors import RequestValidationError
+
 if TYPE_CHECKING:
-    from collections.abc import Callable, Sequence
+    from collections.abc import Callable, Iterable, Sequence
 
 
 __all__ = (
     "encode_collection",
+    "is_collection",
     "flatten_pairs",
+    "render_named",
     "encode_query",
     "query_scalar",
     "QueryStyle",
@@ -52,16 +57,21 @@ def encode_query(
     `list[tuple[str, str]]`
         One pair per emitted parameter. Empty if `value` is an empty
         collection, since no API reads an empty repeat as a value.
+
+    Raises
+    ------
+    `RequestValidationError`
+        If `value`, or something in it, has no text form.
     """
     text = render or query_scalar
-    if isinstance(value, (list, tuple, set, frozenset)):
-        items = [text(item) for item in value]
-        return encode_collection(name, items, style)
-
-    if isinstance(value, dict):
+    if isinstance(value, Mapping):
         return flatten_pairs(name, value, text)
 
-    return [(name, text(value))]
+    if is_collection(value):
+        items = [render_named(name, item, text) for item in value]
+        return encode_collection(name, items, style)
+
+    return [(name, render_named(name, value, text))]
 
 
 def flatten_pairs(
@@ -73,14 +83,20 @@ def flatten_pairs(
 
     ``{"a": {"b": [1]}}`` under ``x`` gives ``x[a][b][0]=1``. `None`
     renders as empty text, which form APIs read as clearing a field.
+
+    Raises
+    ------
+    `RequestValidationError`
+        If something in `value` has no text form.
     """
-    if isinstance(value, dict):
+    if isinstance(value, Mapping):
         children = [(f"{name}[{key}]", item) for key, item in value.items()]
-    elif isinstance(value, (list, tuple)):
+    elif is_collection(value):
         children = [(f"{name}[{at}]", item) for at, item in enumerate(value)]
+    elif value is None:
+        return [(name, "")]
     else:
-        text = "" if value is None else (render or query_scalar)(value)
-        return [(name, text)]
+        return [(name, render_named(name, value, render or query_scalar))]
 
     return [
         pair for key, item in children
@@ -116,11 +132,40 @@ def encode_collection(
     raise AssertionError(f"unhandled {style!r}")  # pragma: no cover
 
 
+def is_collection(value: object) -> TypeGuard[Iterable[object]]:
+    """Return whether a value is sent as several, not as one.
+
+    Any collection or iterator but text, bytes and a mapping.
+    """
+    return isinstance(value, (Collection, Iterator)) and not isinstance(
+        value, (str, bytes, bytearray, memoryview, Mapping),
+    )
+
+
+def render_named(
+    name:   str,
+    value:  object,
+    render: Callable[[object], str],
+) -> str:
+    """Return one value's text, naming it in the error if it has none."""
+    try:
+        return render(value)
+    except RequestValidationError as exc:
+        raise RequestValidationError(f"{name!r} cannot be sent: {exc}") from exc
+
+
 def query_scalar(value: object) -> str:
     """Return one scalar as its query-string text.
 
     Booleans render lowercase, an `Enum` member as its value, and a date
-    or time in ISO 8601.
+    or time in ISO 8601. An object of any other class is written with that
+    class's own ``__str__``.
+
+    Raises
+    ------
+    `RequestValidationError`
+        If the value is `None`, bytes, or iterable and not text, or its
+        class defines no ``__str__``.
     """
     if isinstance(value, Enum):
         value = value.value
@@ -130,4 +175,14 @@ def query_scalar(value: object) -> str:
         return "false"
     if isinstance(value, (date, time)):
         return value.isoformat()
+    if isinstance(value, (str, int, float)):
+        return str(value)
+
+    kind = type(value)
+    if (isinstance(value, (bytes, bytearray, memoryview))
+            or hasattr(kind, "__iter__") or kind.__str__ is object.__str__):
+        raise RequestValidationError(
+            f"a value of type {kind.__name__} has no text form; pass text, "
+            f"or set encoder= on its marker",
+        )
     return str(value)

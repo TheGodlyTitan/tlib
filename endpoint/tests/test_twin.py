@@ -69,3 +69,36 @@ def test_the_module_runs_from_a_command_line(files, monkeypatch):
         runpy.run_module("endpoint.twin", run_name="__main__")
     assert ended.value.code == 0
     assert target.exists()
+
+
+@pytest.mark.parametrize("line, said", [
+    ("await asyncio.sleep(1)", "asyncio.sleep"),
+    ("from asyncio import sleep", "asyncio"),
+    ("await stream.aclose()", "aclose"),
+    ("await(f())", "async or await"),
+    ("x: Awaitable[a[b[c[d]]]]", "Awaitable"),
+    ("x = (", "not valid Python"),
+])
+def test_what_has_no_blocking_form_is_refused_with_its_line(files, capsys, line, said):
+    source, target = files
+    source.write_text(f"async def f():\n    pass\n    {line}\n", encoding="utf-8")
+    assert main([str(source), str(target)]) == 1
+    printed = capsys.readouterr().out
+    assert printed.startswith("aio.py:3: ") and said in printed
+    assert not target.exists()
+
+
+def test_a_name_is_never_made_a_keyword_and_a_nested_type_is_opened():
+    body = write_twin(
+        "is_async = 1\ndef f() -> Awaitable[dict[str, list[int]]]: ...\n", "aio.py",
+    )
+    assert body.endswith(
+        "\nis_async = 1\ndef f() -> dict[str, list[int]]: ...\n",
+    )
+
+
+def test_a_source_is_not_written_over(files):
+    source, _ = files
+    with pytest.raises(SystemExit):
+        main([str(source), str(source.parent / "." / source.name)])
+    assert source.read_text(encoding="utf-8") == AWAITED

@@ -47,3 +47,7 @@ def test_a_walk_yields_no_more_than_its_limit(walk):
     assert walk({0: 1, 1: 2}, limit=3)[0] == [0, 1, 2]
     with pytest.raises(PaginationError, match=r"after 1000 page\(s\)"):
         walk(endless)
+
+
+def test_an_empty_token_ends_a_walk(walk):
+    assert walk({0: ""}) == ([0], [])

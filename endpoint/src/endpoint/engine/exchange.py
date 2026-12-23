@@ -7,6 +7,7 @@ import time
 from endpoint.messages import OpMethod
 from endpoint.cache import request_key
 
+from .log import LOG
 from .reply import head_of
 from .entries import (
     write_entry,
@@ -38,7 +39,9 @@ def exchange(
     A cache is consulted for GET requests alone, and never answers by
     itself: the stored validator is sent, and the stored body is used
     only when the API replies 304. A caller sending its own
-    ``If-None-Match`` bypasses the cache and sees the 304.
+    ``If-None-Match`` bypasses the cache and sees the 304. A store that
+    raises is logged and treated as empty. Time spent in it counts towards
+    the deadline.
 
     Notes
     -----
@@ -49,32 +52,33 @@ def exchange(
     request = call.request
     cache   = runtime.cache
     names   = {name.lower() for name in request.headers}
+    started = time.monotonic()
 
     if (cache is None or call.is_stream or request.method != OpMethod.GET
-            or "if-none-match" in names):
-        return (yield from open_attempts(runtime, call, sleep))
+            or request.files is not None or "if-none-match" in names):
+        return (yield from open_attempts(runtime, call, sleep, started))
 
     # Keyed as signed: two users may hold the same ETag for different bodies.
     signed = request
     if call.signed and runtime.auth is not None:
         signed = runtime.auth.apply(request)
-    key     = request_key(signed)
-    saved   = read_entry((yield partial(cache.get, key)))
-    started = time.monotonic()
+    key   = request_key(signed)
+    saved = None
+    try:
+        saved = read_entry((yield partial(cache.get, key)))
+    except Exception as exc:
+        LOG.warning("the cache could not be read: %s", type(exc).__name__)
     if saved is not None:
         validated = request.with_headers({"If-None-Match": saved.etag or ""})
         call      = replace(call, request=validated)
 
-    reply = yield from open_attempts(runtime, call, sleep)
+    reply = yield from open_attempts(runtime, call, sleep, started)
     head  = head_of(reply)
 
     if saved is not None and head.status_code == 304:
         if not head.cacheable:
-            left = call.deadline
-            if left is not None:
-                left -= time.monotonic() - started
-            fresh = replace(call, request=request, deadline=left)
-            return (yield from open_attempts(runtime, fresh, sleep))
+            fresh = replace(call, request=request)
+            return (yield from open_attempts(runtime, fresh, sleep, started))
         return replace(
             saved,
             headers = {**saved.headers, **head.headers},
@@ -82,5 +86,8 @@ def exchange(
             elapsed = head.elapsed,
         )
     if head.status_code == 200 and head.etag and head.cacheable:
-        yield partial(cache.set, key, write_entry(head))
+        try:
+            yield partial(cache.set, key, write_entry(head))
+        except Exception as exc:
+            LOG.warning("the cache could not be written: %s", type(exc).__name__)
     return reply

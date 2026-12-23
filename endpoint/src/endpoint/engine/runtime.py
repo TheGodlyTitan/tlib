@@ -9,7 +9,10 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from dataclasses import dataclass, field
 
-from endpoint.messages import same_origin
+from endpoint.messages import (
+    is_complete,
+    same_origin,
+)
 from endpoint.codecs import DEFAULT_CODECS
 
 if TYPE_CHECKING:
@@ -144,7 +147,7 @@ class Runtime:
         redirect target -- can be sent without being concatenated onto
         the host a second time.
         """
-        if path.startswith(("http://", "https://")):
+        if is_complete(path):
             return path
         return f"{self.base_url}{path}"
 

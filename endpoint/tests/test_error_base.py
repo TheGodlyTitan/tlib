@@ -1,5 +1,7 @@
 """Covers one base error that every status failure also belongs to."""
 import asyncio
+import copy
+import pickle
 
 import pytest
 
@@ -16,8 +18,12 @@ from endpoint import (
     NotFoundError,
     operation,
     RateLimitError,
+    Response,
 )
+from endpoint import errors
 from endpoint.testing import AsyncMockTransport, MockTransport, Route
+
+from library import serve
 
 
 class ApiError(HTTPStatusError):
@@ -134,3 +140,71 @@ def test_an_awaited_call_is_covered():
     with pytest.raises(ApiError) as caught:
         asyncio.run(api.things.read())
     assert isinstance(caught.value, InternalServerError)
+
+
+class Told(HTTPStatusError):
+    """An error whose own `__init__` takes other arguments."""
+
+    def __init__(self, code: int, response: Response) -> None:
+        super().__init__(f"code {code}", response)
+        self.code = code
+
+
+STATUS_ERRORS = [
+    kind for kind in vars(errors).values()
+    if isinstance(kind, type) and issubclass(kind, HTTPStatusError)
+]
+
+
+@pytest.mark.parametrize("again", [
+    copy.copy, copy.deepcopy, lambda error: pickle.loads(pickle.dumps(error)),
+], ids=["copy", "deepcopy", "pickle"])
+def test_a_status_error_survives_being_copied(again):
+    response = Response(404, {}, b'{"code": "x"}', raw=lambda: None)
+    raised   = [kind("gone", response) for kind in STATUS_ERRORS]
+    raised.append(Told(7, response))
+    for error in raised:
+        made = again(error)
+        assert (type(made), str(made)) == (type(error), str(error))
+        assert (made.status_code, made.body) == (404, {"code": "x"})
+    assert made.code == 7
+
+
+def test_a_combined_error_and_its_explanation_survive_pickling():
+    class Explaining(Api):
+        error_message = staticmethod(lambda body: body["code"])
+
+    api = Explaining(transport=MockTransport([
+        Route.json("GET", "/things", {"code": "lost"}, 404),
+    ]))
+    with pytest.raises(NotFoundError) as caught:
+        api.things.read()
+    made = pickle.loads(pickle.dumps(caught.value))
+    assert type(made) is type(caught.value)
+    assert isinstance(made, ApiError) and isinstance(made, NotFoundError)
+    assert (made.code, made.detail) == ("lost", "lost")
+    assert str(made) == str(caught.value)
+
+
+def test_an_error_leaves_an_uploaded_file_behind(tmp_path):
+    path = tmp_path / "scan"
+    path.write_bytes(b"x")
+    with path.open("rb") as file, pytest.raises(NotFoundError) as caught:
+        serve(Things, status=404).request(
+            "POST", "/x", dict, body={"scan": file},
+            media_type="multipart/form-data",
+        )
+    made = pickle.loads(pickle.dumps(caught.value))
+    assert caught.value.response.request.files is not None
+    assert made.response.request.files is None
+
+
+def test_an_unexpected_success_says_what_was_expected():
+    class Making(Namespace[dict]):
+        @operation.post("/", status=201)
+        def make(self) -> dict: ...
+
+    with pytest.raises(HTTPStatusError, match="returned 200, expected 201$"):
+        serve(Making).c.make()
+    with pytest.raises(HTTPStatusError, match="returned 404$"):
+        serve(Making, status=404, body=b"").c.make()

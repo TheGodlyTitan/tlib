@@ -5,11 +5,21 @@ from endpoint.errors import ConfigurationError
 from endpoint.messages import (
     hide_credentials,
     merge_headers,
+    fill_address,
     PathTemplate,
 )
 from endpoint.adapters import StdlibAdapter
 from endpoint.codecs import DEFAULT_CODECS
-from endpoint.engine import Runtime
+from endpoint.engine import Runtime, direct_call
+from endpoint.binding import declared_params
+
+from .checks import (
+    check_adapter,
+    check_seconds,
+    check_errors,
+    check_auth,
+    check_host,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Iterator, Mapping
@@ -18,6 +28,7 @@ if TYPE_CHECKING:
         HTTPStatusError,
         ErrorRule,
     )
+    from endpoint.messages import RequestOptions
     from endpoint.adapters import ResponseAdapter
     from endpoint.auth import Auth
     from endpoint.cache import (
@@ -29,10 +40,12 @@ if TYPE_CHECKING:
     from endpoint.engine import (
         ResponseObserver,
         RequestObserver,
+        Call,
     )
 
 
 __all__ = (
+    "CLIENT_NAMES",
     "BaseClient",
 )
 
@@ -62,7 +75,8 @@ class BaseClient:
         and of the class its status has, so a caller may catch either.
         A class in `ERRORS` that already extends it is raised as is.
     CODECS : `ClassVar[Mapping[str, Codec]]`
-        Codecs added to the framework's own, keyed by media type.
+        Codecs added to the framework's own, keyed by media type in any
+        case.
     MAX_REDIRECTS : `ClassVar[int]`
         Redirects to follow. Zero, the default, raises on a 3xx.
         Credentials are dropped at the first hop to another origin.
@@ -70,6 +84,14 @@ class BaseClient:
         The header this API reads an idempotency key from. Setting it
         sends a generated key with every POST and PATCH that names none,
         which makes them safe to retry.
+
+    Raises
+    ------
+    `ConfigurationError`
+        If a setting could never work: no host or one that is not a URL,
+        `ERRORS` keyed by anything but integers, credentials or an adapter
+        of the wrong kind, a time limit that is not positive, or a name in
+        `bound` that no path beneath the client declares.
     """
 
     HOST:         ClassVar[str | None]                    = None
@@ -106,6 +128,17 @@ class BaseClient:
                 f"or pass host= to the constructor",
             )
 
+        # Checked before a transport is made, which would be left open.
+        host    = check_host(resolved)
+        errors  = self.error_map()
+        adapter = adapter if adapter is not None else self.default_adapter()
+        check_errors(errors)
+        check_auth(auth)
+        check_adapter(adapter)
+        check_seconds("timeout", timeout)
+        check_seconds("deadline", deadline)
+        check_bound(type(self), bound or {})
+
         chosen = transport if transport is not None else (
             self.default_transport()
         )
@@ -115,7 +148,12 @@ class BaseClient:
         for each in inherited_maps(kind, "HEADERS"):
             declared = merge_headers(declared, each)
 
-        self.host      = resolved.rstrip("/")
+        codecs = {
+            media.lower(): codec
+            for media, codec in merge_declared(kind, "CODECS").items()
+        }
+
+        self.host      = host
         self.closed    = False
         self.transport = self.check_transport(chosen)
         self.bound: dict[str, object] = dict(bound or {})
@@ -123,7 +161,7 @@ class BaseClient:
         self.runtime = Runtime(
             transport          = self.transport,
             base_url           = self.host,
-            adapter            = adapter or self.default_adapter(),
+            adapter            = adapter,
             auth               = auth,
             headers            = merge_headers(declared, headers or {}),
             query_params       = tuple(defaults.items()),
@@ -131,11 +169,11 @@ class BaseClient:
             cache              = self.check_cache(cache),
             on_response        = on_response,
             on_request         = on_request,
-            errors             = self.error_map(),
+            errors             = errors,
             error_base         = type(self).ERROR_BASE,
             retry              = retry,
             deadline           = deadline,
-            codecs             = {**DEFAULT_CODECS, **merge_declared(kind, "CODECS")},
+            codecs             = {**DEFAULT_CODECS, **codecs},
             max_redirects      = type(self).MAX_REDIRECTS,
             idempotency_header = type(self).IDEMPOTENCY_HEADER,
             error_message      = self.error_message,
@@ -223,12 +261,36 @@ class BaseClient:
         return self.runtime
 
     def url_for(self, path: str, values: Mapping[str, object]) -> str:
-        """Return the absolute URL of one path, or of a URL as given."""
+        """Return the absolute URL of one path, or a complete URL filled in.
+
+        Raises
+        ------
+        `RequestValidationError`
+            If `values` names no placeholder, or one has no value.
+        """
         runtime = self.require_runtime()
-        if path.startswith(("http://", "https://")):
-            return path
-        full = PathTemplate.parse(path)
-        return runtime.url_for(full.render({**self.bound, **values}))
+        root    = PathTemplate.parse("/")
+        return runtime.url_for(fill_address(root, path, self.bound, values))
+
+    def _direct_call(
+        self,
+        method:      str,
+        path:        str,
+        response:    Any,
+        path_params: Mapping[str, object] | None,
+        params:      Mapping[str, object] | None,
+        headers:     Mapping[str, str] | None,
+        body:        object,
+        media_type:  str,
+        options:     RequestOptions | None,
+    ) -> tuple[Runtime, Call]:
+        """Return what sends one undeclared request."""
+        runtime = self.require_runtime()
+        url     = self.url_for(path, path_params or {})
+        return runtime, direct_call(
+            runtime, method, url, response, params, headers, body, media_type,
+            options, True,
+        )
 
     def __repr__(self) -> str:
         state = "closed" if self.closed else "open"
@@ -236,7 +298,37 @@ class BaseClient:
         return f"<{type(self).__name__} {host} {state}>"
 
 
-# Functions rather than methods, whose names a client's namespaces could hide.
+CLIENT_NAMES: frozenset[str] = frozenset({
+    *(name for name in dir(BaseClient) if not name.startswith("__")),
+    "transport", "runtime", "closed", "bound", "close", "host",
+})
+"""Names no namespace may take: what a client holds, and what closes it."""
+
+
+# Functions rather than methods, whose names a client's namespaces would lose.
+
+def check_bound(kind: type[BaseClient], bound: Mapping[str, object]) -> None:
+    """Raise if a bound value fills no path beneath a client.
+
+    Resolves every mount, so it is skipped where nothing is bound.
+
+    Raises
+    ------
+    `ConfigurationError`
+        If a name is declared nowhere.
+    """
+    if not bound:
+        return
+    declared = declared_params(kind)
+    unknown  = sorted(bound.keys() - declared)
+    if unknown:
+        listed = ", ".join(unknown)
+        known  = ", ".join(sorted(declared)) or "none"
+        raise ConfigurationError(
+            f"bound= names {listed}, which no path of {kind.__name__} has; "
+            f"it declares: {known}",
+        )
+
 
 def inherited_maps(
     kind: type[BaseClient],

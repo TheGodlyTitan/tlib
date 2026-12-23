@@ -3,6 +3,7 @@ from typing import TYPE_CHECKING
 
 from endpoint.errors import DefinitionError
 from endpoint.clients import BaseClient
+from endpoint.components import BaseComponent
 
 if TYPE_CHECKING:
     from typing import Any
@@ -19,7 +20,8 @@ def check_mount(kind: str, owner: type[Any], name: str) -> None:
     Enforces the rule separating the two component kinds: a namespace is
     reachable directly from a client, a resource is not. Checked while
     the class is being defined, so the rule never becomes a question
-    about which one to use.
+    about which one to use, and again when a mount is read, since a mixin
+    is neither kind and its subclass may be either.
 
     Raises
     ------
@@ -29,7 +31,7 @@ def check_mount(kind: str, owner: type[Any], name: str) -> None:
     """
     on_client = issubclass(owner, BaseClient)
 
-    if kind == "namespace" and not on_client:
+    if kind == "namespace" and issubclass(owner, BaseComponent):
         raise DefinitionError(
             f"{owner.__name__}.{name} is declared with @namespace but "
             f"{owner.__name__} is not a Client; a namespace mounts on a "

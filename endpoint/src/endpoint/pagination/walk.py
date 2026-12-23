@@ -26,8 +26,8 @@ def paginate[PageT, TokenT: Hashable](
     Parameters
     ----------
     token
-        Returns what names the page after the one given, or `None` on
-        the last.
+        Returns what names the page after the one given. `None` or an
+        empty string ends the walk.
     fetch
         Returns the page one token names.
     limit
@@ -53,7 +53,7 @@ def paginate[PageT, TokenT: Hashable](
     while True:
         yield page
         following = token(page)
-        if following is None:
+        if following is None or following == "":
             return
         guard.admit(following)
         page = fetch(following)

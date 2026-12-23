@@ -40,6 +40,10 @@ an error body. See [Errors](errors.md#the-apis-explanation).
 [Reliability](reliability.md) covers the policies and
 [Observers](../observers.md) covers the two hooks.
 
+A setting that could never work raises `ConfigurationError` when the client is
+made: a host that is not an `http` URL, `ERRORS` keyed by text, a time limit
+that is not positive, or a name in `bound` that no path has.
+
 ## Writing a constructor
 
 A wrapper that takes a credential or a name types the rest with
@@ -80,6 +84,9 @@ session = httpx2.Client(proxy="http://proxy.internal")
 api     = Blog(token, transport=HTTPXTransport(session))
 ```
 
+Set a timeout or any other option on the session itself.
+`HTTPXTransport(session, timeout=60)` raises `ConfigurationError`.
+
 The session must come from `httpx2`. One from `httpx` raises
 `ConfigurationError`, because its errors and its log would bypass Endpoint.
 
@@ -98,5 +105,6 @@ page = api.follow(page.next_url, Page)
 ```
 
 `request` gets the same retries, error map and codecs as a declared
-operation. `follow` sends a URL exactly as the API supplied it. Both leave
+operation. `follow` sends a URL exactly as the API supplied it, and
+reads a relative one from the client's host. Both leave
 credentials off a request to another origin.

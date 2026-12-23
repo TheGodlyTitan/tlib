@@ -138,6 +138,10 @@ class AsyncLibrary(AsyncClient):
 
 
 def blocking(library: Library) -> None:
+    # A union is accepted too, though what it gives is not typed.
+    library.request("GET", "/n", int | None)
+    library.follow("/n", Book | Shelf)
+    library.books.request("GET", "/n", int | None)
     assert_type(library.books, Books)
     assert_type(library.books.get(1), Book)
     assert_type(library.books.get.using(FEED)(1), bytes)

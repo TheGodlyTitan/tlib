@@ -8,6 +8,7 @@ from .query import query_scalar
 
 __all__ = (
     "encode_segment",
+    "same_segment",
     "SEGMENT_SAFE",
     "check_fixed",
 )
@@ -40,9 +41,9 @@ def encode_segment(value: object) -> str:
     Raises
     ------
     `RequestValidationError`
-        If the text cannot be written as UTF-8, or if it is empty, ``.`` or
-        ``..``, or has such a part between slashes. A server that decodes
-        the path would read one as another path.
+        If the value has no text form, or text UTF-8 cannot write, or if
+        it is empty, ``.`` or ``..``, or has such a part between slashes. A
+        server that decodes the path would read one as another path.
     """
     text = query_scalar(value)
     if not UNSAFE_PARTS.isdisjoint(text.split("/")):
@@ -58,12 +59,19 @@ def encode_segment(value: object) -> str:
         ) from exc
 
 
-def check_fixed(name: str, declared: object, supplied: object) -> None:
-    """Raise if a call contradicts a value its mount fixed.
+def same_segment(first: object, second: object) -> bool:
+    """Return whether two values are written alike in a path.
 
-    Compared as path text, so an enum member and its value agree.
+    An enum member and its value are.
     """
-    if encode_segment(declared) != encode_segment(supplied):
+    if type(first) is type(second) and first == second:
+        return True
+    return encode_segment(first) == encode_segment(second)
+
+
+def check_fixed(name: str, declared: object, supplied: object) -> None:
+    """Raise if a call contradicts a value its mount fixed."""
+    if not same_segment(declared, supplied):
         raise RequestValidationError(
             f"path parameter {name!r} is fixed to {declared!r} by the mount "
             f"and cannot be {supplied!r}",

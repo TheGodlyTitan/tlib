@@ -3,17 +3,27 @@ from typing import TYPE_CHECKING, get_origin, overload, cast
 from types import new_class
 
 from endpoint.errors import DefinitionError
-from endpoint.messages import PathTemplate
-from endpoint.binding import open_parameters, type_hints
+from endpoint.messages import (
+    same_segment,
+    PathTemplate,
+)
+from endpoint.binding import (
+    written_annotations,
+    open_parameters,
+    Declaration,
+    check_name,
+    type_hints,
+)
 from endpoint.clients import (
+    CLIENT_NAMES,
     AsyncClient,
     BaseClient,
 )
 from endpoint.components import (
+    COMPONENT_NAMES,
     AsyncComponent,
     BaseComponent,
     SyncComponent,
-    Declaration,
 )
 
 from .rules import check_mount
@@ -64,6 +74,8 @@ class Mount[CompT: BaseComponent](Declaration):
         self.name  = name
         self.owner = owner
         check_mount(self.kind, owner, name)
+        on_client = self.kind == "namespace"
+        check_name(owner, name, CLIENT_NAMES if on_client else COMPONENT_NAMES)
 
     def resolve_child(self) -> type[CompT]:
         """Return the component class this mount yields.
@@ -84,7 +96,7 @@ class Mount[CompT: BaseComponent](Declaration):
         hints      = type_hints(self.fn, self.owner)
         annotation = hints.get("return")
 
-        written = self.fn.__annotations__.get("return")
+        written = written_annotations(self.fn).get("return")
         if annotation is None and written is not None:
             raise DefinitionError(
                 f"@{self.kind} {self.name!r} returns {written!r}, which cannot "
@@ -138,10 +150,18 @@ class Mount[CompT: BaseComponent](Declaration):
         obj:   object | None,
         owner: type[Any],
     ) -> Mount[CompT] | CompT:
-        """Return the descriptor on the class, a mounted child otherwise."""
+        """Return the descriptor on the class, a mounted child otherwise.
+
+        Raises
+        ------
+        `DefinitionError`
+            If the mount is not legal on `obj`, which may inherit it from
+            a mixin, or fixes a value already bound to another.
+        """
         if obj is None:
             return self
 
+        check_mount(self.kind, type(obj), self.name)
         child = self.resolve_child()
 
         if isinstance(obj, BaseClient):
@@ -171,6 +191,12 @@ class Mount[CompT: BaseComponent](Declaration):
                 f"@{self.kind} {self.name!r} fixes {sorted(unknown)}, which "
                 f"no path beneath it names",
             )
+        for name, value in self.statics.items():
+            if name in bound and not same_segment(bound[name], value):
+                raise DefinitionError(
+                    f"@{self.kind} {self.name!r} fixes {name} to {value!r}, "
+                    f"but {bound[name]!r} is already bound above it",
+                )
 
         instance = child()
         instance.attach(

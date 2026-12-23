@@ -30,7 +30,7 @@ def calls(library: Library) -> None:
     library.books.get.using(FEED)("one")           # type: ignore[arg-type]
     library.books.borrow(1)                        # type: ignore[attr-defined]
     library.magazines                              # type: ignore[attr-defined]
-    library.request("GET", 1, Book)                # type: ignore[arg-type]
+    library.request("GET", 1, Book)                # type: ignore[call-overload]
 
 
 def text(library: Library) -> str:
@@ -73,5 +73,5 @@ class Books(Namespace[Book]):
     @operation.get("/", retry="yes")               # type: ignore[arg-type]
     def eager(self) -> Book: ...
 
-    @namespace(path=1)                             # type: ignore[arg-type]
+    @namespace(path=1)          # type: ignore[call-overload, untyped-decorator]
     def nested(self) -> Books: ...

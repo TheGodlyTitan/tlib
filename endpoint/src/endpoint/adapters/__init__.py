@@ -14,6 +14,12 @@ What each adapter guarantees differs, and is not papered over:
 | `StdlibAdapter`   | rejected in a dataclass | passed through      |
 | `DictAdapter`     | not noticed             | passed through      |
 """
+from .generics import (
+    fill_parameters,
+    type_arguments,
+    own_parameters,
+)
+from .fields import open_alias
 from .base import ResponseAdapter
 from .converter import ModelConverter
 from .dictionary import DictAdapter
@@ -24,6 +30,9 @@ from .registry import AdapterRegistry
 
 
 __all__ = (
+    "fill_parameters",
+    "type_arguments",
+    "own_parameters",
     "AdapterRegistry",
     "PydanticAdapter",
     "ResponseAdapter",
@@ -31,4 +40,5 @@ __all__ = (
     "MsgspecAdapter",
     "StdlibAdapter",
     "DictAdapter",
+    "open_alias",
 )

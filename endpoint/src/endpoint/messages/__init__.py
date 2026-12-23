@@ -8,20 +8,29 @@ from .method import (
     OpMethod,
 )
 from .media import (
+    read_charset,
     JSON_MEDIA,
     bare_media,
 )
+from .text import decode_text
 from .query import (
+    is_collection,
     flatten_pairs,
+    render_named,
     encode_query,
     query_scalar,
     QueryStyle,
 )
 from .segments import (
     encode_segment,
+    same_segment,
     check_fixed,
 )
 from .template import PathTemplate
+from .addresses import (
+    fill_address,
+    is_complete,
+)
 from .origins import (
     CREDENTIAL_HEADERS,
     hide_credentials,
@@ -49,13 +58,20 @@ __all__ = (
     "hide_credentials",
     "RequestOptions",
     "encode_segment",
+    "is_collection",
     "flatten_pairs",
     "merge_headers",
     "PathTemplate",
     "encode_query",
+    "fill_address",
     "query_scalar",
+    "read_charset",
+    "render_named",
+    "same_segment",
     "AsyncStream",
     "check_fixed",
+    "decode_text",
+    "is_complete",
     "same_origin",
     "JSON_MEDIA",
     "QueryStyle",

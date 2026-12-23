@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from endpoint import ConfigurationError, Response
+from endpoint import ConfigurationError, Request, Response
 from endpoint.testing import (
     AsyncMockTransport,
     MockTransport,
@@ -12,6 +12,8 @@ from endpoint.testing import (
     chunk_body,
     Route,
 )
+
+from library import HOST
 
 
 # ── Mock Transports ──────────────────────────────────────────────────────────
@@ -121,3 +123,29 @@ def test_a_manifests_fixtures_sit_beside_it_by_default(tmp_path):
     transport = from_manifest(path, is_async=True)
     assert type(transport) is AsyncMockTransport
     assert transport.routes[("GET", "/a")].content == b"{}"
+
+
+def test_a_url_no_transport_could_send_is_refused(mode):
+    transport = mode.transport(fallback=lambda request: Response(200))
+    with pytest.raises(ConfigurationError, match="does not start with http"):
+        mode.run(lambda: transport.send(Request("GET", "api.test/x")))
+    assert transport.calls == []
+
+
+def test_a_route_may_name_its_host(mode):
+    transport = mode.mock(
+        Route.json("GET", "/books/1", {"id": 9}, host=HOST),
+        routes=[
+            Route.json("GET", "/books/1", {"id": 1}),
+            Route.json("GET", "/books/1", {"id": 2}, host="https://CDN.test/"),
+            Route.json("GET", "/only", {}, host="https://cdn.test"),
+        ],
+    )
+    library = mode.library(transport)
+    found   = [
+        mode.run(lambda: library.follow(f"{host}/books/1", dict))["id"]
+        for host in (HOST, HOST, "https://user:pw@cdn.test")
+    ]
+    assert found == [9, 1, 2]
+    with pytest.raises(ConfigurationError, match="GET https://cdn.test/only"):
+        mode.run(lambda: library.request("GET", "/only", dict))

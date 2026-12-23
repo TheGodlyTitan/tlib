@@ -2,13 +2,18 @@ from __future__ import annotations
 from typing import (
     TYPE_CHECKING,
     get_type_hints,
+    is_typeddict,
     get_origin,
     get_args,
     TypeVar,
     Any,
 )
+from functools import lru_cache
+from inspect import get_annotations
 
 from endpoint.errors import DefinitionError
+
+from .generics import fill_parameters, type_arguments
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -16,6 +21,7 @@ if TYPE_CHECKING:
 
 
 __all__ = (
+    "declared_types",
     "member_types",
     "open_alias",
     "fill_type",
@@ -31,28 +37,68 @@ def member_types(target: Any, kind: type) -> dict[str, Any]:
     `DefinitionError`
         If an annotation names something not importable at runtime.
     """
+    filled = dict(zip(getattr(kind, "__parameters__", ()), get_args(target)))
+    return {
+        name: fill_type(hint, filled)
+        for name, hint in declared_types(kind).items()
+    }
+
+
+# Bounded, since a program may make classes for as long as it runs.
+@lru_cache(maxsize=1024)
+def declared_types(kind: type) -> Mapping[str, Any]:
+    """Return a class's field types, in terms of its own type parameters.
+
+    A field a generic base declares has that base's parameters replaced by
+    what `kind` fills them with.
+
+    Raises
+    ------
+    `DefinitionError`
+        If an annotation names something not importable at runtime.
+    """
     try:
-        hints = get_type_hints(kind)
+        # A TypedDict's MRO leaves out its bases, whose parameters it names.
+        known = inherited_parameters(kind) if is_typeddict(kind) else None
+        hints = get_type_hints(kind, localns=known)
     except NameError as exc:
         raise DefinitionError(
             f"{kind.__qualname__} has a field whose type cannot be resolved "
             f"at runtime: {exc}",
         ) from exc
 
-    filled = dict(zip(getattr(kind, "__parameters__", ()), get_args(target)))
-    return {name: fill_type(hint, filled) for name, hint in hints.items()}
+    # A TypedDict copies its bases' fields, and keeps no trace of them in its
+    # MRO.
+    if is_typeddict(kind):
+        for base in reversed(getattr(kind, "__orig_bases__", ())):
+            origin: Any = get_origin(base) or base
+            if is_typeddict(origin):
+                hints.update(member_types(base, origin))
+        return hints
+
+    for name, hint in hints.items():
+        declaring = next(
+            klass for klass in kind.__mro__ if name in get_annotations(klass)
+        )
+        hints[name] = fill_parameters(hint, type_arguments(kind, declaring))
+    return hints
 
 
 def open_alias(target: Any) -> Any:
     """Return what a ``type`` alias stands for, its arguments filled in.
 
-    Anything else is returned unchanged.
+    An alias of an alias is opened too. Anything else is returned
+    unchanged.
     """
-    origin = get_origin(target)
-    if not hasattr(origin, "__value__"):
-        return getattr(target, "__value__", target)
-    filled = dict(zip(origin.__type_params__, get_args(target)))
-    return fill_type(origin.__value__, filled)
+    while True:
+        origin = get_origin(target)
+        if hasattr(origin, "__value__"):
+            filled = dict(zip(origin.__type_params__, get_args(target)))
+            target = fill_type(origin.__value__, filled)
+        elif hasattr(target, "__value__"):
+            target = target.__value__
+        else:
+            return target
 
 
 def fill_type(hint: Any, filled: Mapping[Any, Any]) -> Any:
@@ -68,3 +114,13 @@ def fill_type(hint: Any, filled: Mapping[Any, Any]) -> Any:
 def wire_name(spec: Field[Any]) -> str:
     """Return the key one dataclass field is sent and read under."""
     return str(spec.metadata.get("alias", spec.name))
+
+
+def inherited_parameters(kind: Any) -> dict[str, Any]:
+    """Return the type parameters of a class and all its bases, by name."""
+    found: dict[str, Any] = {}
+    for base in getattr(kind, "__orig_bases__", ()):
+        found.update(inherited_parameters(get_origin(base) or base))
+    for parameter in getattr(kind, "__type_params__", ()):
+        found[parameter.__name__] = parameter
+    return found

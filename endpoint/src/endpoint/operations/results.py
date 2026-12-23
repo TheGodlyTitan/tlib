@@ -53,7 +53,7 @@ def process_response(
         check_media_type(plan.media_type, reply.response)
         return reply
     if not plan.accepts(reply.status_code):
-        raise status_failure(runtime, reply, plan.errors)
+        raise status_failure(runtime, reply, plan.errors, plan.status)
 
     if not reply.is_empty:
         check_media_type(plan.media_type, reply)

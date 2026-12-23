@@ -17,6 +17,7 @@ from endpoint import (
     Namespace,
     namespace,
     operation,
+    Response,
     Client,
     Stream,
 )
@@ -33,6 +34,7 @@ __all__ = (
     "HOST",
     "Book",
     "Mode",
+    "serve",
 )
 
 
@@ -89,6 +91,32 @@ class AsyncLibrary(AsyncClient):
 
     @namespace()
     def books(self) -> AsyncBooks: ...
+
+
+def serve(
+    component: Any,
+    body:      bytes        = b"{}",
+    status:    int          = 200,
+    kind:      str          = "application/json",
+    base:      type[Client] = Client,
+    **settings: Any,
+) -> Any:
+    """Return a blocking client with `component` mounted at ``api.c``.
+
+    Every request is given the same answer. A class made inside a test can
+    be mounted this way, which its name in an annotation could not.
+    """
+    def c(self: Any) -> Any: ...
+
+    c.__annotations__ = {"return": component}
+
+    api = type("Api", (base,), {"HOST": HOST, "c": namespace()(c)})
+    return api(
+        transport = MockTransport(fallback=lambda request: Response(
+            status, {"content-type": kind}, body, request,
+        )),
+        **settings,
+    )
 
 
 @dataclass(frozen=True)

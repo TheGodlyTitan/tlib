@@ -10,6 +10,7 @@ import pytest
 from endpoint import (
     RequestValidationError,
     DefinitionError,
+    NotFoundError,
     PaginationError,
     RequestOptions,
     BearerAuth,
@@ -182,6 +183,56 @@ def test_a_walk_ends_at_its_page_limit(api):
     with pytest.raises(PaginationError, match="3 page"):
         api.walk(api.items.endless, seen=seen)
     assert len(seen) == len(api.transport.calls) == 3
+
+
+@pytest.mark.parametrize("url", ["", "/items/linked?kind=a", "?kind=a"])
+def test_a_first_page_that_leads_back_to_itself_is_read_once(api, url):
+    api.transport.script(*answer({"next": url}))
+    seen = []
+    if not url:
+        api.walk(api.items.linked, seen=seen)
+    else:
+        with pytest.raises(PaginationError, match="already visited"):
+            api.walk(api.items.linked, seen=seen)
+    assert len(seen) == len(api.transport.calls) == 1
+
+
+@pytest.mark.parametrize("body, said", [
+    ({}, "could not read its next page: KeyError"),
+    ({"next": "http://[bad"}, "not a URL"),
+    ({"next": 5}, "returning int"),
+])
+def test_a_next_page_that_cannot_be_read_names_the_operation(api, body, said):
+    api.transport.script(*answer(body))
+    with pytest.raises(PaginationError, match=said) as caught:
+        api.walk(api.items.linked)
+    assert "Items.linked" in str(caught.value)
+    assert "[bad" not in str(caught.value)
+
+
+def test_an_endpoint_error_from_a_next_page_is_kept(api):
+    api.transport.script(*answer({"error": True}))
+    with pytest.raises(NotFoundError, match="no such page"):
+        api.walk(api.items.linked)
+
+
+def test_a_key_the_caller_wrote_as_a_header_stays_with_the_first_page(api):
+    api.transport.script(*answer(
+        {"next": "b"}, {"next": "c"}, {"next": None},
+        path="/items/search", method="POST",
+    ))
+    options = RequestOptions(headers={"Idempotency-Key": "k"})
+    api.walk(api.items.search, {}, options=options)
+    keys = [call.headers["Idempotency-Key"] for call in api.transport.calls]
+    assert keys[0] == "k"
+    assert len(set(keys)) == 3
+
+
+def test_an_iterator_is_sent_with_every_page(api):
+    api.transport.script(*answer([1], [], path="/items"))
+    api.walk(api.items.counted, (kind for kind in "ab"))
+    kinds = [call.query_map["kind"] for call in api.transport.calls]
+    assert kinds == [["a", "b"]] * 2
 
 
 # ── The Declared Call ────────────────────────────────────────────────────────

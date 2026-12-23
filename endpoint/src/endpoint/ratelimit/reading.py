@@ -32,12 +32,25 @@ class RateLimit:
     reset:     int | None = None
 
     @classmethod
-    def read(cls, response: Response) -> RateLimit:
-        """Return the allowance one response reports."""
+    def read(
+        cls,
+        response:  Response,
+        *,
+        limit:     str = "x-ratelimit-limit",
+        remaining: str = "x-ratelimit-remaining",
+        reset:     str = "x-ratelimit-reset",
+    ) -> RateLimit:
+        """Return the allowance one response reports.
+
+        Parameters
+        ----------
+        limit, remaining, reset
+            The header each number is read from, in any case.
+        """
         return cls(
-            limit     = integer_header(response, "x-ratelimit-limit"),
-            remaining = integer_header(response, "x-ratelimit-remaining"),
-            reset     = integer_header(response, "x-ratelimit-reset"),
+            limit     = integer_header(response, limit),
+            remaining = integer_header(response, remaining),
+            reset     = integer_header(response, reset),
         )
 
     @property

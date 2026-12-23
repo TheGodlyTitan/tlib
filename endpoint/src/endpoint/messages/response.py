@@ -16,7 +16,8 @@ import re
 
 from endpoint.errors import ResponseDecodingError
 
-from .media import bare_media
+from .media import bare_media, read_charset
+from .text import decode_text
 from .headers import Headers
 
 if TYPE_CHECKING:
@@ -108,12 +109,7 @@ class Response:
     @property
     def charset(self) -> str | None:
         """Return the charset ``Content-Type`` names, or `None`."""
-        header = self.headers.get("content-type", "")
-        for part in header.split(";")[1:]:
-            name, _, value = part.partition("=")
-            if name.strip().lower() == "charset":
-                return value.strip().strip('"') or None
-        return None
+        return read_charset(self.headers.get("content-type", ""))
 
     @property
     def etag(self) -> str | None:
@@ -167,20 +163,15 @@ class Response:
         ----------
         encoding
             The charset to read with. `None` uses the one the response
-            names, then UTF-8.
+            names, then UTF-8. A byte order mark before UTF-8 text is
+            dropped.
 
         Raises
         ------
         `ResponseDecodingError`
             If the body is not valid under that charset.
         """
-        charset = encoding or self.charset or "utf-8"
-        try:
-            return self.content.decode(charset)
-        except (UnicodeDecodeError, LookupError) as exc:
-            raise ResponseDecodingError(
-                f"response body is not valid {charset}",
-            ) from exc
+        return decode_text(self.content, encoding or self.charset)
 
     def json(self) -> Any:
         """Return the body parsed as JSON.

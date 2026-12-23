@@ -44,5 +44,7 @@ python -m endpoint.twin aio.py client.py
 python -m endpoint.twin --check aio.py client.py
 ```
 
-The second form exits 1 when the twin is out of date, for CI. `github`,
+The second form exits 1 when the twin is out of date, for CI. Both refuse a
+module holding something with no blocking form, such as `asyncio.sleep` or
+`aclose()`, and name its line. `github`,
 `httpbin` and `minecraft` are built this way.

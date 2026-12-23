@@ -1,5 +1,5 @@
 from __future__ import annotations
-from typing import TYPE_CHECKING, Self, cast
+from typing import TYPE_CHECKING, Self, overload
 from inspect import iscoroutinefunction
 
 from endpoint.errors import ConfigurationError
@@ -10,7 +10,6 @@ from endpoint.transports import (
 )
 from endpoint.engine import (
     decode_result,
-    direct_call,
     follow_call,
     run_sync,
 )
@@ -83,6 +82,7 @@ class Client(BaseClient):
         self.closed = True
         self.transport.close()
 
+    @overload
     def request[T](
         self,
         method:      str,
@@ -94,7 +94,32 @@ class Client(BaseClient):
         body:        object                      = None,
         media_type:  str                         = JSON_MEDIA,
         options:     RequestOptions | None       = None,
-    ) -> T:
+    ) -> T: ...
+    @overload
+    def request(
+        self,
+        method:      str,
+        path:        str,
+        response:    Any,
+        path_params: Mapping[str, object] | None = None,
+        params:      Mapping[str, object] | None = None,
+        headers:     Mapping[str, str] | None    = None,
+        body:        object                      = None,
+        media_type:  str                         = JSON_MEDIA,
+        options:     RequestOptions | None       = None,
+    ) -> Any: ...
+    def request(
+        self,
+        method:      str,
+        path:        str,
+        response:    Any,
+        path_params: Mapping[str, object] | None = None,
+        params:      Mapping[str, object] | None = None,
+        headers:     Mapping[str, str] | None    = None,
+        body:        object                      = None,
+        media_type:  str                         = JSON_MEDIA,
+        options:     RequestOptions | None       = None,
+    ) -> Any:
         """Send one request no operation declares.
 
         For a call decided at run time, an endpoint not yet declared, or
@@ -108,9 +133,10 @@ class Client(BaseClient):
             URL. One on another origin is sent without credentials.
         response
             What to decode the body into, as a return annotation would
-            name it.
+            name it. A type checker reads a union as `Any`.
         path_params
-            Values for the placeholders in `path`.
+            Values for the placeholders in `path`. One that names no
+            placeholder raises `RequestValidationError`.
         params
             Query parameters. A `None` value is omitted.
         media_type
@@ -122,17 +148,18 @@ class Client(BaseClient):
 
             api.request("GET", "/items/{id}", Item, {"id": 1})
         """
-        runtime = self.require_runtime()
-        url     = self.url_for(path, path_params or {})
-        call    = direct_call(
-            runtime, method, url, response, params, headers, body, media_type,
-            options, True,
+        runtime, call = self._direct_call(
+            method, path, response, path_params, params, headers, body,
+            media_type, options,
         )
-        reply  = run_sync(runtime, call)
-        errors = runtime.errors
-        return cast("T", decode_result(runtime, reply, response, errors))
+        reply = run_sync(runtime, call)
+        return decode_result(runtime, reply, response, runtime.errors)
 
-    def follow[T](self, url: str, response: type[T]) -> T:
+    @overload
+    def follow[T](self, url: str, response: type[T]) -> T: ...
+    @overload
+    def follow(self, url: str, response: Any) -> Any: ...
+    def follow(self, url: str, response: Any) -> Any:
         """Return one URL an API supplied, decoded into `response`.
 
         Built for a pagination link or a next-page cursor. The URL is
@@ -141,6 +168,8 @@ class Client(BaseClient):
 
         Parameters
         ----------
+        url
+            A complete URL, or one relative to the client's host.
         response
             The model to decode into. `Response` returns the response
             itself, and `bytes` its raw body.
@@ -156,8 +185,7 @@ class Client(BaseClient):
         runtime = self.require_runtime()
         call    = follow_call(runtime, url, response)
         reply   = run_sync(runtime, call)
-        errors  = runtime.errors
-        return cast("T", decode_result(runtime, reply, response, errors))
+        return decode_result(runtime, reply, response, runtime.errors)
 
     def __enter__(self) -> Self:
         return self

@@ -38,29 +38,41 @@ def open_attempts(
     runtime: Runtime,
     call:    Call,
     sleep:   Callable[[float], Any],
+    started: float,
 ) -> Steps[Reply]:
     """Attempt one call until it succeeds or may not be repeated.
 
     A rejected stream is read to its end before it is returned, so the
     error raised for it carries a body.
 
+    Parameters
+    ----------
+    started
+        When the call began, on the monotonic clock, in seconds. Its
+        deadline is counted from there.
+
     Raises
     ------
     `DeadlineExceededError`
         If the deadline passes before a response arrives.
     `TransportError`
-        If the last attempt failed in transit.
+        If the last attempt failed in transit. An attempt that ran into
+        its own, shorter timeout is one.
     """
     policy  = runtime.retry
-    expires = None if call.deadline is None else (
-        time.monotonic() + call.deadline
-    )
+    expires = None if call.deadline is None else started + call.deadline
+    timeout = call.request.timeout
     attempt = 0
 
     while True:
         attempt += 1
         reply:   Reply | None          = None
         failure: TransportError | None = None
+
+        # Whether the deadline, and not the timeout, limits this attempt.
+        is_cut = expires is not None and (
+            timeout is None or expires - time.monotonic() <= timeout
+        )
         try:
             reply = yield from follow_hops(runtime, call, expires)
         except TransportError as exc:
@@ -98,7 +110,8 @@ def open_attempts(
                     return (yield reply.read)  # type: ignore[union-attr, no-any-return]
                 return reply
             if expires is not None and (
-                now >= expires or isinstance(failure, EndpointTimeoutError)
+                now >= expires
+                or is_cut and isinstance(failure, EndpointTimeoutError)
             ):
                 raise DeadlineExceededError(
                     f"{call.request} did not finish within {call.deadline}s, "

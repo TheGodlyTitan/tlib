@@ -5,6 +5,7 @@ from urllib.parse import urlencode, quote
 from contextlib import contextmanager
 
 from endpoint.errors import (
+    ConfigurationError,
     RequestValidationError,
     EndpointTimeoutError,
     TransportError,
@@ -26,7 +27,22 @@ __all__ = (
     "read_elapsed",
     "send_kwargs",
     "build_head",
+    "check_open",
 )
+
+
+def check_open(client: httpx2.Client | httpx2.AsyncClient) -> None:
+    """Raise if a client can no longer send.
+
+    Raises
+    ------
+    `ConfigurationError`
+        If it was closed, as an application may close one it lent.
+    """
+    if client.is_closed:
+        raise ConfigurationError(
+            "the transport's HTTPX client is closed; lend it an open one",
+        )
 
 
 def build_response(raw: httpx2.Response, request: Request) -> Response:
@@ -142,7 +158,7 @@ def send_kwargs(request: Request) -> dict[str, Any]:
     if request.content is not None:
         kwargs["content"] = request.content
     if request.files is not None:
-        kwargs["files"] = dict(request.files)
+        kwargs["files"] = list(request.files)
     if request.timeout is not None:
         kwargs["timeout"] = request.timeout
 

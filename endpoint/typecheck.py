@@ -69,6 +69,7 @@ with JSONPlaceholder() as posts, PokeAPI() as poke, Stripe("sk_test_x") as pay:
     reveal_type(posts.posts.list())
     reveal_type(posts.posts.retrieve(1))
     reveal_type(posts.request("GET", "/posts/1", Post))
+    reveal_type(posts.request("GET", "/posts/1", Post | None))
     reveal_type(poke.resolve(poke.pokemon.retrieve(25).species))
     for listed in poke.species.list.items():
         reveal_type(poke.resolve(listed))

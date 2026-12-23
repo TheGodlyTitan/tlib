@@ -32,6 +32,7 @@ from endpoint.errors import DefinitionError
 from .mismatch import Mismatch
 from .libraries import adapter_advice
 from .fields import (
+    declared_types,
     member_types,
     open_alias,
     wire_name,
@@ -41,6 +42,7 @@ from .fields import (
 __all__ = (
     "build_dataclass",
     "expect_mapping",
+    "rank_members",
     "build_mapping",
     "build_scalar",
     "build_items",
@@ -116,7 +118,7 @@ def build_dataclass(value: Any, target: Any, kind: type, at: str) -> Any:
     ------
     `Mismatch`
         If a field with no default is absent, or ``__post_init__`` raises
-        `ValueError`.
+        `ValueError` or `TypeError`.
 
     Notes
     -----
@@ -143,7 +145,7 @@ def build_dataclass(value: Any, target: Any, kind: type, at: str) -> Any:
         raise Mismatch(f"{at}: {kind.__name__} is missing {listed}")
     try:
         made = kind(**built)
-    except ValueError as exc:
+    except (ValueError, TypeError) as exc:
         raise Mismatch(f"{at}: {kind.__name__} refused it: {exc}") from exc
     if target is not kind:
         with suppress(AttributeError):
@@ -155,19 +157,22 @@ def build_union(value: Any, members: tuple[Any, ...], at: str) -> Any:
     """Return `value` as the first member of a union that fits it.
 
     A scalar has to match its member's class here, unlike elsewhere, or
-    ``str | Card`` would accept a mapping as a string.
+    ``str | Card`` would accept a mapping as a string. Where `None` is the
+    only alternative there is nothing to tell apart, so ``int | None``
+    accepts what ``int`` does.
     """
     if value is None and NoneType in members:
         return None
+    others = [member for member in members if member is not NoneType]
+    if len(others) == 1:
+        return build_value(value, others[0], at)
 
     reasons: list[str] = []
-    for member in members:
+    for member in rank_members(value, others):
         if member in SCALARS:
             accepted = (int, float) if member is float else member
             if isinstance(value, accepted):
                 return value
-            continue
-        if member is NoneType:
             continue
         try:
             return build_value(value, member, at)
@@ -178,6 +183,41 @@ def build_union(value: Any, members: tuple[Any, ...], at: str) -> Any:
     raise Mismatch(
         f"{at}: {type(value).__name__} fits no member of the union ({detail})",
     )
+
+
+def rank_members(value: Any, members: list[Any]) -> list[Any]:
+    """Return a union's members in the order to try them.
+
+    That is declaration order, except that dataclasses and `TypedDict`
+    types change places among themselves, the one naming the most of the
+    object's keys first.
+    """
+    if not isinstance(value, Mapping):
+        return members
+    known   = [known_keys(member) for member in members]
+    records = [
+        (len(value.keys() & keys), member)
+        for member, keys in zip(members, known) if keys is not None
+    ]
+    records.sort(key=lambda record: record[0], reverse=True)
+    ranked = iter(records)
+    return [
+        member if keys is None else next(ranked)[1]
+        for member, keys in zip(members, known)
+    ]
+
+
+def known_keys(member: Any) -> frozenset[str] | None:
+    """Return the wire keys a record type names, or `None` for another."""
+    target = open_alias(member)
+    while get_origin(target) is Annotated:
+        target = open_alias(get_args(target)[0])
+    kind = get_origin(target) or target
+    if is_typeddict(kind):
+        return frozenset(declared_types(kind))
+    if isinstance(kind, type) and is_dataclass(kind):
+        return frozenset(wire_name(spec) for spec in fields(kind) if spec.init)
+    return None
 
 
 def build_items(

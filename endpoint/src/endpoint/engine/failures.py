@@ -31,14 +31,21 @@ def status_failure(
     runtime:  Runtime,
     response: Response,
     rules:    Mapping[int, ErrorRule],
+    expected: int | None = None,
 ) -> HTTPStatusError:
     """Return the exception one rejected response becomes.
 
     Its body is decoded, and the client's `error_message` called, only
     when the exception is asked for either.
+
+    Parameters
+    ----------
+    expected
+        The one status the operation accepts. `None` where any 2xx is.
     """
     readable       = with_decoder(runtime, response)
-    error          = response_error(readable, rules, runtime.error_base)
+    base           = runtime.error_base
+    error          = response_error(readable, rules, base, expected)
     error._explain = partial(read_message, runtime, readable)
     return error
 

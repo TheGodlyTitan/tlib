@@ -1,5 +1,8 @@
 from __future__ import annotations
 from threading import Lock
+from math import isfinite
+
+from endpoint.errors import ConfigurationError
 
 
 __all__ = (
@@ -20,9 +23,20 @@ class RetryBudget:
         Tokens held when full, which is also the starting balance.
     refill
         Tokens one successful response earns.
+
+    Raises
+    ------
+    `ConfigurationError`
+        If either is negative, infinite or NaN.
     """
 
     def __init__(self, capacity: float = 10.0, refill: float = 0.1) -> None:
+        for name, value in (("capacity", capacity), ("refill", refill)):
+            if not (isfinite(value) and value >= 0):
+                raise ConfigurationError(
+                    f"RetryBudget {name} must be a finite number of at "
+                    f"least 0, got {value!r}",
+                )
         self.capacity = capacity
         self.refill   = refill
         self.tokens   = capacity

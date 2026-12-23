@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
 from enum import Enum
-from typing import Annotated, Any, Literal, NewType
+from typing import Annotated, Any, Literal, NewType, TypedDict
 import sys
 
 import msgspec
@@ -22,7 +22,10 @@ from endpoint import (
     PydanticAdapter,
     StdlibAdapter,
     DictAdapter,
+    CSVCodec,
+    XMLCodec,
 )
+from endpoint.adapters import fields
 
 
 ADAPTERS = (
@@ -225,3 +228,135 @@ def test_a_registered_adapter_serves_only_the_types_it_matches():
     assert adapter.encode(1) == b"1"
     with pytest.raises(DefinitionError, match="Fixed has no convert"):
         adapter.convert("1", complex)
+
+
+# ── Generic Bases, Aliases And Unions ────────────────────────────────────────
+
+@dataclass
+class Dot:
+    id: int
+
+
+@dataclass
+class Listed[T]:
+    items: list[T]
+
+
+@dataclass
+class Counted[T](Listed[T]):
+    total: int = 0
+
+
+@dataclass
+class DotList(Listed[Dot]): ...
+
+
+@dataclass
+class DotPage(Counted[Dot]): ...
+
+
+type Tree  = dict[str, Tree] | list[Tree] | int
+type Left  = Dot | list[Right]
+type Right = Dot | list[Left]
+
+
+@pytest.mark.parametrize("kind", [DotList, DotPage])
+def test_a_dataclass_fills_the_generic_one_it_extends(kind):
+    built = StdlibAdapter().decode(b'{"items": [{"id": 1}]}', kind)
+    assert built == kind([Dot(1)])
+
+
+@pytest.mark.parametrize("target", [Tree, Left])
+def test_a_registry_opens_a_recursive_alias_once(target):
+    value = AdapterRegistry().decode(b"[[1]]" if target is Tree else b"[]", target)
+    assert value == ([[1]] if target is Tree else [])
+
+
+class Paged[T](TypedDict):
+    items: list[T]
+
+
+class DotPaged(Paged[Dot]):
+    total: int
+
+
+def test_a_typed_dict_fills_and_joins_a_union_like_a_dataclass():
+    decode = StdlibAdapter().decode
+    body   = b'{"items": [{"id": 1}], "total": 1}'
+    assert decode(body, DotPaged) == {"items": [Dot(1)], "total": 1}
+    assert decode(body, Annotated[Cat, "x"] | DotPaged)["items"] == [Dot(1)]
+
+
+def test_annotations_are_resolved_once_for_a_class(monkeypatch):
+    @dataclass
+    class Row:
+        id: int
+
+    calls = []
+    real  = fields.get_type_hints
+    monkeypatch.setattr(
+        fields, "get_type_hints",
+        lambda *args, **kwargs: calls.append(1) or real(*args, **kwargs),
+    )
+    rows = StdlibAdapter().decode(b'[{"id": 1}, {"id": 2}, {"id": 3}]', list[Row])
+    assert (len(rows), len(calls)) == (3, 1)
+
+
+@pytest.mark.parametrize("error", [TypeError, ValueError])
+def test_a_model_that_refuses_its_values_is_a_validation_error(error):
+    @dataclass
+    class Strict:
+        size: int
+
+        def __post_init__(self):
+            raise error("no")
+
+    with pytest.raises(ResponseValidationError, match="Strict refused it"):
+        StdlibAdapter().decode(b'{"size": 1}', Strict)
+
+
+@pytest.mark.parametrize("codec, content", [
+    (XMLCodec(), b"<row><size>3</size></row>"),
+    (CSVCodec(), b"size\n3\n"),
+])
+def test_optional_text_is_read_as_its_one_type(codec, content):
+    @dataclass
+    class Plain:
+        size: int
+
+    @dataclass
+    class Optional:
+        size: int | None = None
+
+    @dataclass
+    class Several:
+        size: int | float | None = None
+
+    value   = codec.decode(content, None)
+    adapter = StdlibAdapter()
+    row     = value[0] if isinstance(value, list) else value
+    assert adapter.convert(row, Optional).size == adapter.convert(row, Plain).size
+    with pytest.raises(ResponseValidationError):
+        adapter.convert(row, Several)
+    assert adapter.decode(b'{"size": 3}', Optional) == Optional(3)
+    assert adapter.decode(b'{"size": null}', Optional) == Optional(None)
+
+
+@dataclass
+class Cat:
+    name: str = ""
+    meow: int = 0
+
+
+@dataclass
+class Dog:
+    name: str = ""
+    bark: int = 0
+
+
+def test_a_union_takes_the_member_that_knows_the_most_keys():
+    decode = StdlibAdapter().decode
+    assert decode(b'{"bark": 3}', Cat | Dog) == Dog(bark=3)
+    assert decode(b'{"name": "a", "bark": 3}', Cat | Dog) == Dog("a", 3)
+    assert decode(b'{"name": "a"}', Cat | Dog) == Cat("a")
+    assert decode(b'{"name": "a"}', Dog | Cat) == Dog("a")

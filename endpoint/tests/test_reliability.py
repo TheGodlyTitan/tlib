@@ -3,6 +3,7 @@
 `clock` replaces time, so the waits are asserted and never made.
 """
 from __future__ import annotations
+from typing import Annotated
 
 import pytest
 
@@ -19,13 +20,18 @@ from endpoint import (
     RetryBudget,
     RetryPolicy,
     ApiKeyAuth,
+    AsyncNamespace,
     BearerAuth,
+    Namespace,
+    namespace,
+    operation,
     Response,
+    Header,
 )
 from endpoint.retry import policy as policy_module
 from endpoint.testing import Route
 
-from library import HOST, Book
+from library import BLOCKING, HOST, Book
 
 
 OK     = Route.json("GET", "/books/1", {"id": 1})
@@ -37,6 +43,14 @@ POLICY = RetryPolicy(max_attempts=4, base_delay=1.0, max_delay=3.0)
 def longest(monkeypatch):
     """Make every random wait its upper bound."""
     monkeypatch.setattr(policy_module, "uniform", lambda low, high: high)
+
+
+def mount(component):
+    """Return a mount of `component`, for a client made inside a test."""
+    def mounted(self): ...
+
+    mounted.__annotations__ = {"return": component}
+    return namespace()(mounted)
 
 
 def moved(location, status=302, path="/books/1", method="GET"):
@@ -233,6 +247,16 @@ def test_a_timeout_under_a_deadline_is_a_deadline_error(mode, clock):
     assert caught.value.__cause__ is slow
 
 
+def test_a_timeout_shorter_than_the_deadline_is_a_timeout_error(mode, clock):
+    library = mode.library(
+        mode.mock(EndpointTimeoutError("slow"), OK),
+        {"timeout": 0.1, "deadline": 60.0},
+    )
+    with pytest.raises(EndpointTimeoutError, match="slow") as caught:
+        mode.run(lambda: library.books.get(1))
+    assert not isinstance(caught.value, DeadlineExceededError)
+
+
 def test_a_lost_connection_under_a_deadline_stays_what_it_is(mode, clock):
     library = mode.library(
         mode.mock(TransportError("lost"), OK), {"deadline": 1.0},
@@ -376,6 +400,100 @@ def test_a_redirected_stream_is_closed_and_the_last_is_not(mode):
     assert [opened.closed for opened in transport.streams] == [True, False]
 
 
+class Finding(Namespace[dict]):
+    @operation.get("/found", status=302)
+    def found(self) -> Response: ...
+
+    @operation.get("/other", status=303)
+    def other(self) -> Response: ...
+
+
+class AsyncFinding(AsyncNamespace[dict]):
+    @operation.get("/found", status=302)
+    async def found(self) -> Response: ...
+
+    @operation.get("/other", status=303)
+    async def other(self) -> Response: ...
+
+
+@pytest.mark.parametrize("name, status", [("found", 302), ("other", 303)])
+def test_a_redirect_an_operation_accepts_is_returned(mode, name, status):
+    mounted   = Finding if mode is BLOCKING else AsyncFinding
+    transport = mode.mock(moved("/elsewhere", status, f"/{name}"))
+    library   = mode.library(transport, MAX_REDIRECTS=5, finding=mount(mounted))
+    reply     = mode.run(getattr(library.finding, name))
+    assert (reply.status_code, len(transport.calls)) == (status, 1)
+    assert reply.headers["location"] == "/elsewhere"
+
+
+def test_a_key_in_a_link_is_not_sent_twice(mode):
+    transport = mode.mock(
+        moved("/books/2?page=2&key=K"), Route.json("GET", "/books/2", {"id": 2}),
+        routes=[OK],
+    )
+    library = mode.library(
+        transport, {"auth": ApiKeyAuth("K", "key", "query")}, MAX_REDIRECTS=1,
+    )
+    mode.run(lambda: library.books.get(1))
+    assert transport.last.query == (("page", "2"), ("key", "K"))
+    mode.run(lambda: library.follow(f"{HOST}/books/1?key=K", dict))
+    assert transport.last.query == (("key", "K"),)
+
+
+# ── Idempotency Keys ─────────────────────────────────────────────────────────
+
+class Payments(Namespace[dict]):
+    @operation.post("/pay")
+    def pay(
+        self, key: Annotated[str | None, Header("idempotency-key")] = None,
+    ) -> dict: ...
+
+    @operation.post("/pay", headers={"idempotency-key": "k"})
+    def fixed_key(self) -> dict: ...
+
+
+class AsyncPayments(AsyncNamespace[dict]):
+    @operation.post("/pay")
+    async def pay(
+        self, key: Annotated[str | None, Header("idempotency-key")] = None,
+    ) -> dict: ...
+
+    @operation.post("/pay", headers={"idempotency-key": "k"})
+    async def fixed_key(self) -> dict: ...
+
+
+@pytest.mark.parametrize("call, attributes", [
+    (lambda api: api.payments.pay("k"), {}),
+    (lambda api: api.payments.fixed_key(), {}),
+    (lambda api: api.request(
+        "POST", "/pay", dict, headers={"idempotency-key": "k"},
+    ), {}),
+    (lambda api: api.request("POST", "/pay", dict, options=RequestOptions(
+        headers={"idempotency-key": "k"},
+    )), {}),
+    (lambda api: api.payments.pay(), {"HEADERS": {"idempotency-key": "k"}}),
+])
+def test_a_callers_own_idempotency_key_is_kept(mode, clock, call, attributes):
+    paid      = Route.json("POST", "/pay", {})
+    transport = mode.mock(Route.json("POST", "/pay", {}, 503), paid)
+    library   = mode.library(
+        transport,
+        {"retry": POLICY},
+        IDEMPOTENCY_HEADER = "Idempotency-Key",
+        payments           = mount(
+            Payments if mode is BLOCKING else AsyncPayments,
+        ),
+        **attributes,
+    )
+    mode.run(lambda: call(library))
+    sent = [
+        [value for name, value in made.headers.items()
+         if name.lower() == "idempotency-key"]
+        for made in transport.calls
+    ]
+    assert sent == [["k"], ["k"]]
+
+
 # ── Revalidation ─────────────────────────────────────────────────────────────
 
 TAGGED    = Route.json("GET", "/books/1", {"id": 1}, headers={"ETag": '"a"'})
@@ -454,3 +572,29 @@ def test_two_credentials_never_share_a_stored_body(mode):
         mode.run(lambda: library.books.get(1))
         assert "If-None-Match" not in transport.last.headers
     assert len(cache) == 2
+
+
+class Failing(MemoryCache):
+    """A store whose disk is full, or whose file is locked."""
+
+    def __init__(self, broken):
+        super().__init__()
+        self.broken = broken
+
+    def get(self, key):
+        if self.broken == "get":
+            raise OSError("locked")
+        return super().get(key)
+
+    def set(self, key, value, ttl=None):
+        if self.broken == "set":
+            raise OSError("full")
+        super().set(key, value, ttl)
+
+
+@pytest.mark.parametrize("broken", ["get", "set"])
+def test_a_failing_store_does_not_lose_a_response(mode, broken, caplog):
+    library = mode.library(mode.mock(TAGGED), {"cache": Failing(broken)})
+    assert mode.run(lambda: library.books.get(1)).id == 1
+    assert "OSError" in caplog.text
+    assert "locked" not in caplog.text and "full" not in caplog.text

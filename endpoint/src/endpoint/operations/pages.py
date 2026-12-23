@@ -1,11 +1,11 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 from dataclasses import replace
-from urllib.parse import urljoin
+from urllib.parse import parse_qsl, urlsplit, urljoin
+from uuid import uuid4
 
 from endpoint.errors import DefinitionError
 from endpoint.messages import (
-    RequestOptions,
     same_origin,
     OpMethod,
     Result,
@@ -19,9 +19,9 @@ if TYPE_CHECKING:
 
 __all__ = (
     "headers_without",
-    "forget_key",
     "page_token",
     "page_items",
+    "renew_key",
     "url_call",
     "NextPage",
 )
@@ -48,6 +48,11 @@ def url_call(first: Call, url: str, key_header: str | None) -> Call:
     key_header
         The header carrying an idempotency key, which belongs to the
         first page alone.
+
+    Raises
+    ------
+    `ValueError`
+        If `url` is not a URL.
     """
     request = first.request
     target  = urljoin(request.url, url)
@@ -69,12 +74,15 @@ def url_call(first: Call, url: str, key_header: str | None) -> Call:
 def page_token(request: Request, key_header: str | None) -> Hashable:
     """Return what tells one page's request from another's.
 
-    An idempotency key is left out, since each call may generate one.
+    An idempotency key is left out, since each call may generate one. A
+    query reads the same inside the URL as beside it, and in any order.
     """
+    split = urlsplit(request.url)
+    query = [*parse_qsl(split.query, keep_blank_values=True), *request.params]
     return (
         request.method,
-        request.url,
-        request.params,
+        split._replace(query="", fragment="").geturl(),
+        tuple(sorted(query, key=lambda pair: pair[0])),
         frozenset(headers_without(request, key_header).items()),
         request.content,
         repr(request.files),
@@ -116,12 +124,24 @@ def headers_without(request: Request, *names: str | None) -> dict[str, str]:
     }
 
 
-def forget_key(value: object) -> object:
-    """Return an argument, with no idempotency key if it is the options.
+def renew_key(call: Call, first: Call, key_header: str | None) -> Call:
+    """Return a later page's call without the first page's key.
 
     A key names one request, so sending the first page's again would
-    fail, or return that page a second time.
+    fail, or return that page a second time. A method unsafe to repeat is
+    given a new one.
     """
-    if isinstance(value, RequestOptions):
-        return replace(value, idempotency_key=None)
-    return value
+    request = call.request
+    key     = request.idempotency_key
+    if key is None or key != first.request.idempotency_key:
+        return call
+
+    headers = headers_without(request, key_header)
+    fresh   = None if request.is_idempotent else uuid4().hex
+    if key_header is not None and fresh is not None:
+        headers[key_header] = fresh
+    return replace(call, request=replace(
+        request,
+        headers         = headers,
+        idempotency_key = fresh,
+    ))

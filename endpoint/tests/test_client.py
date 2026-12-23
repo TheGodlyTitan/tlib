@@ -300,7 +300,7 @@ class Office(Client):
 def test_a_multipart_scalar_is_a_field_and_the_rest_are_files():
     transport = BLOCKING.mock(Route.json("POST", "/", {}))
     Office(transport=transport).forms.send({"copies": 2, "scan": b"raw"})
-    assert transport.last.files == {"copies": (None, "2"), "scan": b"raw"}
+    assert transport.last.files == (("copies", (None, "2")), ("scan", b"raw"))
 
 
 def test_mounts_and_operations_name_themselves(building):
