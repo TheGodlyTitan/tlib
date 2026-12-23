@@ -20,8 +20,8 @@ multiple values for keyword argument 'auth'".
 
 ## Examples affected
 
-[Congress](../../congress.md), [FRED](../../fred.md), [GitHub](../../github.md),
-[NWS](../../nws.md), [Scrydex](../../scrydex.md) and [Stripe](../../stripe.md):
+[Congress](../congress.md), [FRED](../fred.md), [GitHub](../github.md),
+[NWS](../nws.md), [Scrydex](../scrydex.md) and [Stripe](../stripe.md):
 every example that defines a constructor.
 
 ## Proposed change

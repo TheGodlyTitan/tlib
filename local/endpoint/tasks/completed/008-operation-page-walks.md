@@ -32,13 +32,13 @@ signed. Following a URL to page two raised a plain `NotFoundError`, unsigned.
 
 | Example | Today |
 |---|---|
-| [Congress](../../congress.md) | A 100-line module; the caller passes the model |
-| [FRED](../../fred.md) | `pages` lacks three filters |
-| [GitHub](../../github.md) | The caller passes the page type |
-| [Minecraft](../../minecraft.md) | One walk, without its filter; other listings have none |
-| [PokéAPI](../../pokemon.md) | One walk, on the client, for one collection |
-| [Scrydex](../../scrydex.md) | No walk; `Page.next_page` is unused |
-| [Stripe](../../stripe.md) | Works, but repeats `limit`. Would shrink; no improvement recorded |
+| [Congress](../congress.md) | A 100-line module; the caller passes the model |
+| [FRED](../fred.md) | `pages` lacks three filters |
+| [GitHub](../github.md) | The caller passes the page type |
+| [Minecraft](../minecraft.md) | One walk, without its filter; other listings have none |
+| [PokéAPI](../pokemon.md) | One walk, on the client, for one collection |
+| [Scrydex](../scrydex.md) | No walk; `Page.next_page` is unused |
+| [Stripe](../stripe.md) | Works, but repeats `limit`. Would shrink; no improvement recorded |
 
 ## Proposed change
 

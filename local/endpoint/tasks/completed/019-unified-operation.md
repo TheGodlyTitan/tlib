@@ -2,7 +2,7 @@
 
 - **Priority:** medium. Cheapest before `0.1.0`, because it removes public names.
 - **Status:** implemented 2026-12-21, with the defaults in §5 accepted. See "Result" under Remarks.
-- **Followed by:** [020, method decorators](../020-method-decorators/proposal.md)
+- **Followed by:** [020, method decorators](020-method-decorators.md)
 
 ## Overview
 

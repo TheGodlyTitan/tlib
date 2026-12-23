@@ -20,9 +20,9 @@ Which one wins depends on the server, so the caller's override may do nothing.
 
 ## Examples affected
 
-- [GitHub](../../github.md): `headers={"accept": ...}` does not replace the class's
+- [GitHub](../github.md): `headers={"accept": ...}` does not replace the class's
   `Accept`.
-- [NWS](../../nws.md): builds its own `User-Agent` the same way, so it repeats the
+- [NWS](../nws.md): builds its own `User-Agent` the same way, so it repeats the
   mistake.
 
 ## Proposed change

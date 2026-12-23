@@ -2,7 +2,7 @@
 
 - **Priority:** low. The gain is mostly cosmetic.
 - **Status:** implemented 2026-12-21, with the defaults in §5 accepted. See "Result" under Remarks.
-- **Follows:** [019, one decorator for both modes](../019-unified-operation/proposal.md)
+- **Follows:** [019, one decorator for both modes](019-unified-operation.md)
 
 ## Overview
 

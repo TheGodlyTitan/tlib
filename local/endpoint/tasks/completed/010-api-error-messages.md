@@ -32,10 +32,10 @@ its error class (`examples/fred/errors.py:22`), and handles `text/xml` but not
 
 ## Examples affected
 
-[Congress](../../congress.md), [FRED](../../fred.md), [GitHub](../../github.md),
-[Minecraft](../../minecraft.md), [NWS](../../nws.md),
-[Open-Meteo](../../open_meteo.md), [Scrydex](../../scrydex.md) and
-[Stripe](../../stripe.md).
+[Congress](../congress.md), [FRED](../fred.md), [GitHub](../github.md),
+[Minecraft](../minecraft.md), [NWS](../nws.md),
+[Open-Meteo](../open_meteo.md), [Scrydex](../scrydex.md) and
+[Stripe](../stripe.md).
 
 ## Proposed change
 

@@ -21,9 +21,9 @@ Enforcing it as it stands would break GitHub. There, `application/octet-stream` 
 
 ## Examples affected
 
-- [FRED](../../fred.md): `download` accepts an error page as CSV.
-- [Minecraft](../../minecraft.md): `export` declares `application/zip`, unchecked.
-- [GitHub](../../github.md): `download` asks for a type it must not require.
+- [FRED](../fred.md): `download` accepts an error page as CSV.
+- [Minecraft](../minecraft.md): `export` declares `application/zip`, unchecked.
+- [GitHub](../github.md): `download` asks for a type it must not require.
 
 ## Proposed change
 

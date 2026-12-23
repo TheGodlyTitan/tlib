@@ -28,7 +28,7 @@ api.n.go()    # None, though the API returned {"a": 1}
 
 Every example writes the type argument, so every example teaches it. None hits
 the bug, because all of them annotate every operation.
-[httpbin](../../httpbin.md) shows the confusion: `AsyncNamespace[Response]` is
+[httpbin](../httpbin.md) shows the confusion: `AsyncNamespace[Response]` is
 declared for components that return almost everything except a `Response`.
 
 ## Proposed change

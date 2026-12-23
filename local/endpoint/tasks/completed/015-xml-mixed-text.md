@@ -18,9 +18,9 @@ overwritten: `<a text="attr">body</a>` decodes to `{"text": "body"}`.
 
 ## Examples affected
 
-- [httpbin](../../httpbin.md): its real `/xml` document loses text. The test hides this
+- [httpbin](../httpbin.md): its real `/xml` document loses text. The test hides this
   by serving a simplified one.
-- [NWS](../../nws.md) and [FRED](../../fred.md) also decode XML. No loss was found in
+- [NWS](../nws.md) and [FRED](../fred.md) also decode XML. No loss was found in
   their fixtures or in the live NWS feed, so neither records an improvement.
 
 ## Proposed change

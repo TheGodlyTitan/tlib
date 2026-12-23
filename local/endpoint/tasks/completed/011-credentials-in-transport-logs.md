@@ -19,7 +19,7 @@ option, so an ordinary setup writes a live key to the log.
 
 ## Examples affected
 
-[FRED](../../fred.md) is the only example that sends its key in the query. This is
+[FRED](../fred.md) is the only example that sends its key in the query. This is
 still an Endpoint matter: `ApiKeyAuth(location="query")` and the transport are
 Endpoint's, and so is the promise in its guide. A signed URL that an API returns
 leaks the same way when it is followed.
