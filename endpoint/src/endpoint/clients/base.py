@@ -1,5 +1,6 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING, ClassVar
+import asyncio
 
 from endpoint.errors import ConfigurationError
 from endpoint.messages import (
@@ -10,7 +11,12 @@ from endpoint.messages import (
 )
 from endpoint.adapters import StdlibAdapter
 from endpoint.codecs import DEFAULT_CODECS
-from endpoint.engine import Runtime, direct_call
+from endpoint.transports import sends_coroutine
+from endpoint.engine import (
+    direct_call,
+    Renewal,
+    Runtime,
+)
 from endpoint.binding import declared_params
 
 from .checks import (
@@ -158,6 +164,8 @@ class BaseClient:
         self.transport = self.check_transport(chosen)
         self.bound: dict[str, object] = dict(bound or {})
 
+        lock = asyncio.Lock() if sends_coroutine(self.transport) else None
+
         self.runtime = Runtime(
             transport          = self.transport,
             base_url           = self.host,
@@ -177,6 +185,7 @@ class BaseClient:
             max_redirects      = type(self).MAX_REDIRECTS,
             idempotency_header = type(self).IDEMPOTENCY_HEADER,
             error_message      = self.error_message,
+            renewal            = Renewal(lock),
         )
 
     # ── Subclass Hooks ───────────────────────────────────────────────────────
@@ -279,7 +288,7 @@ class BaseClient:
         response:    Any,
         path_params: Mapping[str, object] | None,
         params:      Mapping[str, object] | None,
-        headers:     Mapping[str, str] | None,
+        headers:     Mapping[str, str | None] | None,
         body:        object,
         media_type:  str,
         options:     RequestOptions | None,

@@ -11,6 +11,7 @@ from endpoint.errors import (
 )
 from endpoint.messages import (
     AsyncStream,
+    Response,
     Stream,
 )
 
@@ -106,8 +107,9 @@ def open_attempts(
 
         if delay is None:
             if reply is not None and head is not None:
-                if call.is_stream and not call.accepts(head.status_code):
-                    return (yield reply.read)  # type: ignore[union-attr, no-any-return]
+                if not (isinstance(reply, Response)
+                        or call.accepts(head.status_code)):
+                    return (yield reply.read)  # type: ignore[no-any-return]
                 return reply
             if expires is not None and (
                 now >= expires

@@ -23,6 +23,39 @@ class SignedAuth:
 refreshed token is always current. It is synchronous in both modes: do not
 do I/O in it.
 
+## Renewing a token
+
+Add `refresh`, which runs when a signed request is answered with a 401. It may
+do I/O, and returns whether to send the request again:
+
+```python
+class OAuth:
+    def __init__(self, client_id: str, secret: str) -> None:
+        self.client_id = client_id
+        self.secret    = secret
+        self.token     = ""
+
+    def apply(self, request: Request) -> Request:
+        return request.with_headers({"Authorization": f"Bearer {self.token}"})
+
+    def refresh(self, response: Response) -> bool:
+        answer = httpx2.post(TOKEN_URL, auth=(self.client_id, self.secret))
+        self.token = answer.raise_for_status().json()["access_token"]
+        return True
+```
+
+With an `AsyncClient`, write `async def refresh`. A plain one works but blocks
+the event loop.
+
+- Calls refused at the same time renew once, and the rest use the new token.
+- Each attempt renews at most once. A second 401 raises
+  `AuthenticationError`.
+- A refused `POST` is sent again too, since the API did not act on it. One
+  uploading an open file is not.
+- This needs no retry policy and spends none of its budget. The deadline counts
+  the time taken but does not interrupt `refresh`.
+- A 401 from another origin renews nothing.
+
 ## Turning it off
 
 `auth=False` on an operation, or `AUTH = False` on a component, sends no

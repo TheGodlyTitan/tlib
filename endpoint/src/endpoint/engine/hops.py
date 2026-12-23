@@ -10,6 +10,7 @@ from endpoint.errors import (
     ConfigurationError,
     TransportError,
 )
+from endpoint.auth import RenewableAuth
 from endpoint.messages import (
     AsyncStream,
     same_origin,
@@ -55,6 +56,10 @@ def follow_hops(
     cacheable only if every hop's was. A redirect the call accepts as its
     success is returned.
 
+    A signed request answered with a 401 is sent once more, where the
+    credentials can be renewed and the body can be read again. The first was
+    refused, so a mutation is not made twice.
+
     Raises
     ------
     `ConfigurationError`
@@ -75,10 +80,12 @@ def follow_hops(
 
     remaining = runtime.max_redirects
     cacheable = True
+    renewed   = False
     while True:
         outgoing = limit_timeout(request, expires)
         if runtime.on_request is not None:
             runtime.on_request(outgoing)
+        seen = runtime.renewal.count
         if signed and runtime.auth is not None:
             outgoing = runtime.auth.apply(outgoing)
 
@@ -96,6 +103,17 @@ def follow_hops(
         )
         if runtime.on_response is not None:
             runtime.on_response(head)
+
+        if (head.status_code == 401 and signed and not renewed
+                and not call.accepts(401) and request.is_replayable
+                and isinstance(runtime.auth, RenewableAuth)):
+            if not isinstance(reply, Response):
+                reply = yield reply.read
+            renewed = yield from runtime.renewal.renew(
+                runtime.auth, reply, seen,
+            )
+            if renewed:
+                continue
 
         cacheable = cacheable and head.cacheable
         following = None

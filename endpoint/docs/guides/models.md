@@ -134,5 +134,16 @@ with api.worlds.export("srv_1", "wld_1") as stream:
         file.write(chunk)
 ```
 
+`iter_lines()` reads one by line, as newline-delimited JSON and server-sent
+events need. It decodes the text, joins lines cut in two, and yields an empty
+line as `""`:
+
+```python
+with api.worlds.watch("srv_1") as stream:
+    for line in stream.iter_lines():
+        if line.startswith("data:"):
+            handle(json.loads(line[5:]))
+```
+
 `bytes | None` gives `None` for an empty body, where `bytes` gives `b""`. `Result` must name
 what it holds, and may not hold a stream, which has its own `response`.

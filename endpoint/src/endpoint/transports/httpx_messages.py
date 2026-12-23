@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from urllib.parse import urlencode, quote
 from contextlib import contextmanager
+from math import isinf
 
 from endpoint.errors import (
     ConfigurationError,
@@ -160,6 +161,7 @@ def send_kwargs(request: Request) -> dict[str, Any]:
     if request.files is not None:
         kwargs["files"] = list(request.files)
     if request.timeout is not None:
-        kwargs["timeout"] = request.timeout
+        # HTTPX writes no limit as `None`, and a socket refuses infinity.
+        kwargs["timeout"] = None if isinf(request.timeout) else request.timeout
 
     return kwargs

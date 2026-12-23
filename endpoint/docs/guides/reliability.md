@@ -8,6 +8,16 @@ Nothing here is on by default.
 and waits included. An operation that declares
 `options: RequestOptions | None = None` lets a caller set either per call.
 
+Leave a setting out to use the client's. An explicit `None` turns it off for
+that call:
+
+```python
+RequestOptions(deadline=None, headers={"X-Team": None}, params={"page": None})
+```
+
+`timeout=None` leaves the limit to the transport, which has 30 seconds by
+default. `timeout=math.inf` sets no limit.
+
 An attempt that ran out of its own `timeout` raises `EndpointTimeoutError`.
 One the deadline cut short raises `DeadlineExceededError`.
 
@@ -44,8 +54,10 @@ What may be repeated is decided before the policy is asked:
 |---|---|
 | `GET`, `HEAD`, `PUT`, `DELETE`, `OPTIONS` | Yes |
 | `POST`, `PATCH` | Only with an idempotency key, or `retry=True` on the operation |
-| Any with `retry=False` on the operation | Never |
+| Any with `retry=False` on the operation | Not by a policy |
 | Any uploading an open file | Never, since the file is already read |
+
+A 401 is separate: see [Renewing a token](authentication.md#renewing-a-token).
 
 Subclass `RetryPolicy` and override `should_retry` to read an API's own
 signal, as `examples/stripe` does. Pass one `RetryBudget` to several

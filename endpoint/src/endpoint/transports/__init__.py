@@ -20,6 +20,7 @@ from .async_httpx import AsyncHTTPXTransport
 from .checks import (
     require_async,
     require_sync,
+    sends_coroutine,
 )
 
 
@@ -28,6 +29,7 @@ __all__ = (
     "AsyncTransport",
     "HTTPXTransport",
     "SyncTransport",
+    "sends_coroutine",
     "require_async",
     "require_sync",
 )

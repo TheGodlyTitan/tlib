@@ -71,6 +71,11 @@ Not published. Changes since the first pre-alpha state:
   retried. It raised `TransportError`.
 - `RetryPolicy` refuses a negative, infinite or NaN `base_delay` or `max_delay`
   with `ConfigurationError`. `RetryBudget` does the same for its two numbers.
+- A trailing slash in a path is sent as written. It was removed, so an API
+  requiring one could not be called. Remove it from any path that should not
+  have it.
+- `RequestOptions(timeout=None)` and `deadline=None` turn the client's off for
+  that call. `None` meant the client's; leave the setting out for that.
 - A client refuses a setting that could never work when it is made: a host that
   is not an `http` URL, an `ERRORS` key that is not an integer, credentials or an
   adapter of the wrong kind, a time limit that is not positive, and a name in
@@ -107,6 +112,12 @@ Not published. Changes since the first pre-alpha state:
 
 ### Added
 
+- `iter_lines()` on `Stream` and `AsyncStream`.
+- `RenewableAuth`: credentials with a `refresh` method are renewed after a 401,
+  once for all the calls refused together, and the request is sent again.
+- `RequestOptions(params=)`, and a `None` header or parameter there, or a `None`
+  header in `request`, which leaves out a default. A `timeout` of `math.inf`
+  sets no limit.
 - `host=` on a mock `Route`, `limit=`, `remaining=` and `reset=` on
   `RateLimit.read` and `RateLimitTracker`, and a positional path on `@namespace`
   and `@resource`, which frees the name `path` for a placeholder.

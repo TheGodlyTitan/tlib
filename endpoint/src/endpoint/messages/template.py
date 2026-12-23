@@ -39,8 +39,8 @@ class PathTemplate:
     Attributes
     ----------
     template : `str`
-        The path as declared, normalised to start with ``/`` and to drop
-        any trailing ``/`` other than the root's own.
+        The path as declared, normalised to start with ``/``. A trailing
+        ``/`` is kept, since some APIs require one and others refuse it.
     params : `frozenset[str]`
         Every placeholder name in `template`, each listed once.
     """
@@ -79,14 +79,15 @@ class PathTemplate:
 
     @staticmethod
     def _normalise(template: str) -> str:
-        """Return `template` with a leading slash and no trailing slash."""
+        """Return `template` with a leading slash, and at most one trailing."""
         text = template if template.startswith("/") else f"/{template}"
-        if len(text) > 1:
-            text = text.rstrip("/")
-        return text or "/"
+        return text.rstrip("/") + "/" if text.endswith("/") else text
 
     def join(self, other: PathTemplate) -> PathTemplate:
         """Return this template with `other` appended beneath it.
+
+        The result ends as `other` does. One that is ``/`` alone names this
+        template's own path, which is returned as it is.
 
         Raises
         ------
@@ -109,7 +110,7 @@ class PathTemplate:
             return other
 
         return PathTemplate(
-            template = f"{self.template}{other.template}",
+            template = self.template.rstrip("/") + other.template,
             params   = self.params | other.params,
         )
 

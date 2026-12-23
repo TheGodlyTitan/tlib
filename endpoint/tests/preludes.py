@@ -231,7 +231,11 @@ class ExportedWorlds(Namespace[World]):
     @operation.get("/{server_id}/{world_id}")
     def export(self, server_id: str, world_id: str) -> Stream: ...
 
-api = Shown()
+    @operation.get("/{server_id}/events")
+    def watch(self, server_id: str) -> Stream: ...
+
+handle = print
+api    = Shown()
 """,
     "docs/guides/pagination.md": """
 class Post(Model): ...

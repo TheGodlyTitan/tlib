@@ -2,6 +2,8 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Self
 from dataclasses import replace
 
+from .lines import LineReader
+
 if TYPE_CHECKING:
     from collections.abc import (
         AsyncIterable,
@@ -56,6 +58,28 @@ class AsyncStream:
         try:
             async for chunk in self._chunks:
                 yield chunk
+        finally:
+            await self.close()
+
+    async def iter_lines(self) -> AsyncIterator[str]:
+        """Yield the body as lines of text, each without its ending.
+
+        Reads newline-delimited JSON and server-sent events as they
+        arrive. An empty line is yielded too, since one ends an event.
+
+        Raises
+        ------
+        `ResponseDecodingError`
+            If the body is not valid in the charset it names, or in UTF-8
+            where it names none.
+        """
+        try:
+            lines = LineReader(self.response.charset)
+            async for chunk in self:
+                for line in lines.feed(chunk):
+                    yield line
+            for line in lines.feed(b"", final=True):
+                yield line
         finally:
             await self.close()
 

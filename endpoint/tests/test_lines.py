@@ -1,0 +1,81 @@
+"""Covers a stream read by line, in both modes."""
+from __future__ import annotations
+import asyncio
+import json
+
+import pytest
+
+from endpoint import ResponseDecodingError, Response
+
+from library import BLOCKING
+
+
+def read_lines(mode, chunks, kind="text/plain", stop=None):
+    """Return the lines one body gives, and whether its stream closed."""
+    head = Response(200, {"content-type": kind})
+
+    async def later():
+        for chunk in chunks:
+            yield chunk
+
+    async def close(): ...
+
+    async def go():
+        stream = mode.stream(head, later(), close)
+        lines  = stream.iter_lines()
+        found  = [line async for line in lines] if stop is None else [
+            await anext(lines) for _ in range(stop)
+        ]
+        await lines.aclose()
+        return found, stream.closed
+
+    if mode is not BLOCKING:
+        return asyncio.run(go())
+    stream = mode.stream(head, iter(chunks), lambda: None)
+    lines  = stream.iter_lines()
+    found  = list(lines) if stop is None else [next(lines) for _ in range(stop)]
+    lines.close()
+    return found, stream.closed
+
+
+BODY = "data: caf\u00e9\r\n\r\none\ntwo\rthree\u2028still\n\nlast".encode()
+
+
+@pytest.mark.parametrize("size", [1, 2, 3, 7, 100])
+def test_lines_do_not_depend_on_where_chunks_end(mode, size):
+    chunks = [BODY[at:at + size] for at in range(0, len(BODY), size)]
+    assert read_lines(mode, chunks) == ([
+        "data: caf\u00e9", "", "one", "two", "three\u2028still", "", "last",
+    ], True)
+
+
+@pytest.mark.parametrize("chunks, lines", [
+    ([], []), ([b""], []), ([b"\n"], [""]), ([b"a\n"], ["a"]),
+    ([b"a\r"], ["a"]), ([b"\xef\xbb", b"\xbfa\n"], ["a"]),
+])
+def test_an_ending_is_not_a_line_of_its_own(mode, chunks, lines):
+    assert read_lines(mode, chunks) == (lines, True)
+
+
+def test_the_charset_named_is_read(mode):
+    kind = "text/plain; charset=utf-16-le"
+    body = "\u010a\nb".encode("utf-16-le")
+    assert read_lines(mode, [body[:3], body[3:]], kind)[0] == ["\u010a", "b"]
+
+
+@pytest.mark.parametrize("chunks, kind", [
+    ([b"\xff\n"], "text/plain"), ([b"a\n\xc3"], "text/plain"),
+    ([b"a\n"], "text/plain; charset=nope"),
+])
+def test_a_body_that_is_not_text_is_an_endpoint_error(mode, chunks, kind):
+    with pytest.raises(ResponseDecodingError, match="not valid"):
+        read_lines(mode, chunks, kind)
+
+
+def test_a_line_arrives_before_the_body_ends_and_leaving_closes_it(mode):
+    def chunks():
+        yield b'{"a": 1}\n'
+        pytest.fail("read past the first line")
+
+    found, closed = read_lines(mode, chunks(), stop=1)
+    assert ([json.loads(line) for line in found], closed) == ([{"a": 1}], True)

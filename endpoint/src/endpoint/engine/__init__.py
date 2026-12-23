@@ -19,6 +19,7 @@ from .call import (
     Call,
 )
 from .runtime import Runtime
+from .renewal import Renewal
 from .bodies import to_builtins
 from .failures import status_failure
 from .responses import (
@@ -55,6 +56,7 @@ __all__ = (
     "is_stream",
     "run_async",
     "run_sync",
+    "Renewal",
     "Runtime",
     "Reply",
     "Call",

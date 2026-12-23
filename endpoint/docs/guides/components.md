@@ -22,6 +22,10 @@ A mount's path is the component's own `PATH`, unless the mount passes
 `path=`. One component may be mounted many times at different paths; the
 mounts share nothing.
 
+A path ends as it is written. For an API that needs a trailing slash, as
+Django's often do, write `"/{user_id}/"`. An operation at `"/"` has the
+component's own path, so `PATH = "/users/"` gives it the slash.
+
 Pass the path by position to fix a placeholder named `path` itself:
 `@resource("/{path}", path="readme")`.
 

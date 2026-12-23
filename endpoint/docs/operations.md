@@ -126,8 +126,8 @@ out, and a list repeats its name. A body no codec writes must be passed as
 ### Per-call options
 
 An operation that declares `options: RequestOptions | None = None` lets a
-caller set a timeout, deadline, idempotency key or extra headers for one
-call. The parameter is recognised by its type.
+caller set a timeout, deadline, idempotency key, headers or query parameters for
+one call. The parameter is recognised by its type.
 
 ### Query styles
 

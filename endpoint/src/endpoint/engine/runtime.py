@@ -15,6 +15,8 @@ from endpoint.messages import (
 )
 from endpoint.codecs import DEFAULT_CODECS
 
+from .renewal import Renewal
+
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
     from typing import Any
@@ -91,6 +93,8 @@ class Runtime:
     error_message : `Callable[[Any], str | None]` | `None`
         Finds the API's explanation in a decoded error body. `None`
         looks for none.
+    renewal : `Renewal`
+        What renews `auth` when the API refuses it.
     plans : `dict[Any, Any]`
         Plans already resolved for this client, filled as operations are
         first called. Kept here so two clients never share one. The
@@ -128,6 +132,11 @@ class Runtime:
         default_factory = lambda: DEFAULT_CODECS,
     )
     error_message: Callable[[Any], str | None] | None = None
+    renewal:      Renewal                      = field(
+        default_factory = Renewal,
+        repr            = False,
+        compare         = False,
+    )
     plans:        dict[Any, Any]               = field(
         default_factory = dict,
         repr            = False,

@@ -62,7 +62,7 @@ from endpoint.testing import AsyncMockTransport, MockTransport
 @pytest.mark.parametrize("declared, expected", [
     ("/servers",       "/servers"),
     ("servers",        "/servers"),
-    ("/servers/",      "/servers"),
+    ("/servers/",      "/servers/"),
     ("/",              "/"),
     ("",               "/"),
 ])

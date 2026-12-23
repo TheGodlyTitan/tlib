@@ -47,7 +47,7 @@ def build_call(
     method:    str,
     url:       str,
     query:     Sequence[tuple[str, str]]   = (),
-    headers:   Mapping[str, str]           = {},
+    headers:   Mapping[str, str | None]    = {},
     body:      object                      = None,
     media:     str                         = JSON_MEDIA,
     options:   RequestOptions | None       = None,
@@ -61,7 +61,9 @@ def build_call(
     """Return a call for an absolute URL, client configuration applied.
 
     A query parameter or header named here replaces the client's default
-    of the same name instead of being sent beside it. An idempotency key
+    of the same name instead of being sent beside it, and one in `options`
+    replaces both. A `None` there or in `headers` leaves out the one it
+    names. An idempotency key
     is the one in `options`, then one already among the headers, then a
     generated one where the method needs it.
 
@@ -81,11 +83,11 @@ def build_call(
         to carry it, or a header's value is not text.
     """
     options = options or RequestOptions()
-    merged  = merge_headers(runtime.headers, headers)
 
     content, files = encode_body(runtime, body, media)
-    if content is not None:
-        merged = merge_headers({"Content-Type": media}, merged)
+    typed  = {} if content is None else {"Content-Type": media}
+    merged = merge_headers(typed, runtime.headers)
+    merged = merge_headers(merged, headers)
     merged = merge_headers(merged, options.headers)
 
     key = options.idempotency_key
@@ -107,28 +109,31 @@ def build_call(
         pair for pair in runtime.query_params
         if defaults and pair[0] not in named
     ]
-    timeout  = options.timeout if options.timeout is not None else (
-        runtime.timeout
-    )
-    deadline = options.deadline if options.deadline is not None else (
-        runtime.deadline
-    )
+    extra = [
+        (name, value) for name, value in options.params.items()
+        if value is not None
+    ]
+    declared = [
+        pair for pair in (*base, *query) if pair[0] not in options.params
+    ]
+    timeout  = options.timeout
+    deadline = options.deadline
 
     return Call(
         request = Request(
             method          = method,
             url             = url,
-            params          = (*base, *query),
+            params          = (*declared, *extra),
             headers         = merged,
             content         = content,
             files           = files,
-            timeout         = timeout,
+            timeout         = runtime.timeout if timeout is ... else timeout,
             idempotency_key = key,
         ),
         accepts   = accepts,
         signed    = signed,
         retry     = retry,
-        deadline  = deadline,
+        deadline  = runtime.deadline if deadline is ... else deadline,
         is_stream = is_stream,
         errors    = runtime.errors if errors is None else errors,
     )
@@ -140,7 +145,7 @@ def direct_call(
     url:      str,
     response: Any,
     params:   Mapping[str, object] | None,
-    headers:  Mapping[str, str] | None,
+    headers:  Mapping[str, str | None] | None,
     body:     object,
     media:    str,
     options:  RequestOptions | None,

@@ -1,5 +1,6 @@
 """Covers what a client refuses to be made with, and how it reads a URL."""
 from __future__ import annotations
+from math import inf
 from typing import Any
 
 import httpx2
@@ -10,15 +11,20 @@ from endpoint import (
     AsyncHTTPXTransport,
     ConfigurationError,
     HTTPXTransport,
+    RequestOptions,
     StdlibAdapter,
     NotFoundError,
     RetryBudget,
     BearerAuth,
+    Resource,
     Namespace,
     operation,
+    resource,
+    Request,
     Client,
 )
 from endpoint.testing import Route
+from endpoint.transports.httpx_messages import send_kwargs
 
 from library import AWAITED, BLOCKING, HOST, serve
 
@@ -150,3 +156,85 @@ def test_a_closed_lent_client_is_an_endpoint_error(mode, transport, client):
     for call in (library.books.get, library.books.text):
         with pytest.raises(ConfigurationError, match="client is closed"):
             mode.run(lambda: call(1))
+
+
+# ── One Call Without A Default ───────────────────────────────────────────────
+
+def test_none_turns_a_client_default_off_for_one_call(mode):
+    transport = mode.mock(routes=[Route.json("POST", "/x", {})])
+    library   = mode.library(
+        transport,
+        {"timeout": 5, "deadline": 60},
+        HEADERS      = {"X-Team": "a", "X-Own": "b"},
+        QUERY_PARAMS = {"format": "json", "page": "1"},
+    )
+
+    def send(**settings):
+        mode.run(lambda: library.request("POST", "/x", dict, body={}, **settings))
+        return transport.last
+
+    plain = send()
+    assert 0 < plain.timeout <= 5
+    assert send(options=RequestOptions(timeout=None)).timeout > 5
+    bare = send(options=RequestOptions(
+        timeout  = None,
+        deadline = None,
+        headers  = {"x-team": None, "Content-Type": None, "X-New": "c"},
+        params   = {"format": None, "page": "2"},
+    ))
+    assert bare.timeout is None
+    assert dict(bare.headers) == {"X-Own": "b", "X-New": "c"}
+    assert bare.query == (("page", "2"),)
+    assert dict(send(headers={"X-Team": None}).headers) == {
+        "Content-Type": "application/json", "X-Own": "b",
+    }
+
+
+def test_infinity_is_no_limit_at_all():
+    assert send_kwargs(Request("GET", HOST, timeout=inf))["timeout"] is None
+    assert send_kwargs(Request("GET", HOST, timeout=3.0))["timeout"] == 3.0
+    assert "timeout" not in send_kwargs(Request("GET", HOST))
+
+
+# ── Trailing Slashes ─────────────────────────────────────────────────────────
+
+class Notes(Resource[dict]):
+    PATH = "/{id}/notes/"
+
+    @operation.get("/")
+    def list(self) -> dict: ...
+
+    @operation.get("/{note}/")
+    def get(self, note: int) -> dict: ...
+
+
+class Users(Namespace[dict]):
+    PATH = "/users/"
+
+    @operation.get("/")
+    def list(self) -> dict: ...
+
+    @operation.get("/{id}")
+    def bare(self, id: int) -> dict: ...
+
+    @operation.get("/{id}/")
+    def get(self, id: int) -> dict: ...
+
+    @resource()
+    def notes(self) -> Notes: ...
+
+
+def test_a_path_ends_as_it_is_written():
+    api = serve(Users)
+    api.c.list()
+    api.c.bare(1)
+    api.c.get(1)
+    api.c.bind(id=1).notes.list()
+    api.c.bind(id=1).notes.get(2)
+    api.c.request("GET", "/", dict)
+    api.request("POST", "/users/", dict)
+    api.request("POST", "/users", dict)
+    assert api.transport.paths() == [
+        "/users/", "/users/1", "/users/1/", "/users/1/notes/",
+        "/users/1/notes/2/", "/users/", "/users/", "/users",
+    ]

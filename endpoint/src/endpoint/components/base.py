@@ -220,7 +220,7 @@ class BaseComponent:
         response:    Any,
         path_params: Mapping[str, object] | None,
         params:      Mapping[str, object] | None,
-        headers:     Mapping[str, str] | None,
+        headers:     Mapping[str, str | None] | None,
         body:        object,
         media_type:  str,
         options:     RequestOptions | None,

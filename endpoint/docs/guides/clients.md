@@ -73,6 +73,9 @@ super().__init__(**options)
 Header names merge without regard to case, so the caller's `user-agent`
 replaces the wrapper's `User-Agent`.
 
+One call can leave a default out. See
+[Timeouts and deadlines](reliability.md#timeouts-and-deadlines).
+
 ## Lifetime
 
 Use `with` or `async with`. Closing a client closes its transport. To
