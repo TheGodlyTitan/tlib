@@ -72,8 +72,19 @@ def test_a_csv_quote_never_closed_is_refused(content):
         CSVCodec().decode(content)
 
 
+@pytest.mark.parametrize("content", [
+    b'a,b\n1,"x\n2,y\n3,"z"\n4,w\n', b'a,b\r\n1,"x\r\n2,y\r\n3,"z"\r\n',
+    b'a,b\n1,"x\n2,y\n3",z\n4,"w\nv"q\n',
+])
+def test_a_csv_quote_closed_by_a_later_cell_is_refused(content):
+    with pytest.raises(ResponseDecodingError, match="not valid CSV"):
+        CSVCodec().decode(content)
+
+
 @pytest.mark.parametrize("content, cell", [
     (b'a\n"x\ny"', "x\ny"),
+    (b'a\r\n"x\r\ny, ""z"""\r\n', 'x\r\ny, "z"'),
+    (b'a\n"x" \n', "x "),
     (b'a\n"x"y\n', "xy"),
     (b'a\n5" pipe\n', '5" pipe'),
     (b'a\n""""', '"'),

@@ -38,6 +38,20 @@ def leaves_quote_open(text: str) -> bool:
     return deque(csv.reader(lines), maxlen=1)[0] != ["end"]
 
 
+def check_spanning_records(text: str) -> None:
+    """Raise `csv.Error` if a record over several lines is malformed."""
+    # A stray quote closed by a later one takes in the rows between. Only
+    # records over several lines are read strictly, so `"x"y` still reads.
+    lines  = io.StringIO(text, newline="").readlines()
+    reader = csv.reader(lines)
+    start  = 0
+    for _ in reader:
+        record = lines[start:reader.line_num]
+        start  = reader.line_num
+        if len(record) > 1:
+            list(csv.reader(record, strict=True))
+
+
 class CSVCodec:
     """Reads a headed CSV document into one mapping per row."""
 
@@ -47,9 +61,9 @@ class CSVCodec:
         Raises
         ------
         `ResponseDecodingError`
-            If the document cannot be read, a quote is never closed, the header
-            names a column twice, or a row has more or fewer cells than the
-            header names.
+            If the document cannot be read, a quote is never closed or closes
+            badly over several lines, the header names a column twice, or a
+            row has more or fewer cells than the header names.
         """
         text = decode_text(content, charset)
         try:
@@ -57,6 +71,8 @@ class CSVCodec:
             names  = [name for name in reader.fieldnames or () if name]
             rows   = list(reader)
             opened = '"' in text and leaves_quote_open(text)
+            if '"' in text and not opened:
+                check_spanning_records(text)
         except csv.Error as exc:
             raise ResponseDecodingError(
                 f"response body is not valid CSV: {exc}",
