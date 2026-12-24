@@ -1170,6 +1170,20 @@ def test_a_spread_argument_left_none_sends_no_parameter_of_its_own():
     assert [call.query for call in api.transport.calls] == [(), ()]
 
 
+def test_send_none_sends_a_plain_name_empty():
+    class Items(Resource[dict]):
+        @operation.get("/")
+        def find(
+            self,
+            cursor: Annotated[str | None, Query(send_none=True)] = None,
+            size:   int | None                                  = None,
+        ) -> dict: ...
+
+    api = serve(Items)
+    api.c.find()
+    assert api.transport.last.query == (("cursor", ""),)
+
+
 @pytest.mark.parametrize("raw", [
     b"token=hunter2",
     b"\xff hunter2",
