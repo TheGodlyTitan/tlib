@@ -1,6 +1,4 @@
-# Endpoint - Ideas
-
-## Adapter Protocol
+# Adapter Protocol
 
 The adapters share a contract but almost no code: each has its own decoding, conversion and exceptions, and 
 only the empty-body and bytes checks repeat. A protocol also lets people write an adapter without importing 

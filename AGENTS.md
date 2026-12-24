@@ -12,6 +12,7 @@ lives in a directory below.
 | `endpoint`  | Reusable infrastructure for hand-written API clients.    |
 | `scrydex`   | Async Python SDK for the Scrydex API. Built on endpoint. |
 | `integrity` | Data-integrity checks for Scrydex API data, via scrydex. |
+| `icollect`  | A card collecting discord bot game.                      |
 
 The dependency direction is one way and never the other:
 `endpoint -> scrydex -> integrity`.
