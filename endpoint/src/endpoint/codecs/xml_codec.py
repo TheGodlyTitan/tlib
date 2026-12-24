@@ -39,7 +39,8 @@ class XMLCodec:
     ``text``: all of it in reading order, the children's included.
 
     A name that occurs twice becomes a list, whether it came from an
-    attribute, a child or the element's own ``text``.
+    attribute, a child or the element's own ``text``. Two attributes of
+    one name and one value, such as ``lang`` and ``xml:lang``, count once.
 
     Parameters
     ----------
@@ -89,9 +90,13 @@ class XMLCodec:
 
     def read_element(self, element: ElementTree.Element) -> Any:
         """Return one element as text or a mapping, children included."""
-        value: dict[str, Any] = {
-            local_name(name): item for name, item in element.attrib.items()
-        }
+        value: dict[str, Any] = {}
+        for name, item in element.attrib.items():
+            key = local_name(name)
+            if key not in value:
+                value[key] = item
+            elif value[key] != item:
+                self.add(value, key, item)
 
         for child in element:
             self.add(value, local_name(child.tag), self.read_element(child))

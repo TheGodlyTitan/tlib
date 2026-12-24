@@ -308,6 +308,17 @@ def test_a_name_used_twice_becomes_a_list(lists, content, expected):
     assert XMLCodec(lists=lists).decode(content.encode()) == expected
 
 
+@pytest.mark.parametrize("content, expected", [
+    (b'<a xmlns:x="urn:x" id="1" x:id="2"/>',         {"id": ["1", "2"]}),
+    (b'<a xmlns:x="urn:x" id="1" x:id="2"><id>3</id></a>',
+     {"id": ["1", "2", "3"]}),
+    (b'<p lang="en" xml:lang="en">hi</p>',
+     {"lang": "en", "text": "hi"}),
+])
+def test_attributes_differing_only_by_namespace_lose_no_value(content, expected):
+    assert XMLCodec().decode(content) == expected
+
+
 def test_a_document_type_is_refused():
     bomb = (
         b'<!DOCTYPE r [<!ENTITY a "aaaaaaaaaa"><!ENTITY b "&a;&a;&a;">]>'
