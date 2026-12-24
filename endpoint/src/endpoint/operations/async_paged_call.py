@@ -40,20 +40,21 @@ class AsyncPagedCall[**P, T](Protocol):
 
     @overload
     def items[ItemT](
-        self: AsyncPagedCall[P, list[ItemT]], *args: P.args, **kwargs: P.kwargs,
+        self: AsyncPagedCall[P, list[ItemT] | None], *args: P.args, **kwargs: P.kwargs,
     ) -> AsyncIterator[ItemT]: ...
     @overload
     def items[ItemT](
-        self: AsyncPagedCall[P, Result[list[ItemT]]],
+        self: AsyncPagedCall[P, Result[list[ItemT] | None]],
         *args: P.args, **kwargs: P.kwargs,
     ) -> AsyncIterator[ItemT]: ...
     @overload
     def items[ItemT](
-        self: AsyncPagedCall[P, ItemPage[ItemT]], *args: P.args, **kwargs: P.kwargs,
+        self: AsyncPagedCall[P, ItemPage[ItemT] | None],
+        *args: P.args, **kwargs: P.kwargs,
     ) -> AsyncIterator[ItemT]: ...
     @overload
     def items[ItemT](
-        self: AsyncPagedCall[P, Result[ItemPage[ItemT]]],
+        self: AsyncPagedCall[P, Result[ItemPage[ItemT] | None]],
         *args: P.args, **kwargs: P.kwargs,
     ) -> AsyncIterator[ItemT]: ...
     def items(self, *args: Any, **kwargs: Any) -> AsyncIterator[Any]:
