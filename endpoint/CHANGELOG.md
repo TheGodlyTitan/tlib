@@ -116,6 +116,75 @@ Not published. Changes since the first pre-alpha state:
 - `MockTransport` refuses a URL without an `http` scheme.
 - `endpoint.twin` refuses to write over its source, or to write what has no
   blocking form.
+- A cookie given to a transport that makes its own client goes only to the
+  client's own origin and to a `HOST` a component declares, whatever the
+  cookie's domain. A redirect or link could carry it to another site. A client
+  you lend sends its cookies as before.
+- Leaving a loop over a stream's chunks early leaves the stream open, so the
+  rest can be read. Close it, or use it in a `with` block, to free its
+  connection. Leaving `iter_lines` early still closes it.
+- A read after a failed read of a stream fails again. It returned nothing, as
+  if the body had ended.
+- NaN and infinity in a body raise `RequestEncodingError`. They were sent as
+  `null`, or as text that is not JSON. Pydantic still sends one in a field
+  typed `Any` as `null`. `DictAdapter` and `StdlibAdapter` refuse them in form,
+  CSV and spread query values too.
+- `StdlibAdapter` builds a mapping's keys as declared, such as `date`,
+  `Decimal` or an enum. They stayed text, as those declared `int` or `float`
+  still do. A key it cannot build is refused.
+- A mapping's keys in a query or form are written as its values are, so a
+  `None`, `bytes` or tuple key is refused.
+- `StdlibAdapter` refuses a named tuple, builds `Iterable`, `Set` and `deque`
+  as declared, and rules out a union member by its `Literal` tag.
+- A Pydantic dataclass is sent by alias, and `AdapterRegistry` gives it to
+  `PydanticAdapter`.
+- `AdapterRegistry` raises `RequestEncodingError` for a body that mixes
+  libraries, and `ConfigurationError` for an adapter with no `convert()`. Both
+  were `DefinitionError`.
+- A type that Pydantic or msgspec cannot build, or an annotation or alias that
+  cannot be resolved, raises `DefinitionError`.
+- `CSVCodec` writes cells as queries are written, heads the file with the keys
+  of every row, and refuses a row shorter than its header, a header that
+  repeats a name, a quote that is not closed properly, and a body that is one
+  mapping or string.
+- `XMLCodec` keeps both values of attributes that differ only by namespace, as
+  a list, and refuses `lists="name"`: pass a collection of names.
+- A client refuses more when it is made: a host with a bad port, a space or a
+  control character, `host=""`, a cache, retry policy or codec that lacks its
+  methods, `ADAPTER` set to an instance, an asynchronous observer, `apply` or
+  `refresh` on a blocking client, and a default with no text form.
+- A component's `HOST` and `ERRORS`, an operation's `errors=` and a mount's
+  path are checked when the class is defined.
+- `BasicAuth`, `BearerAuth` and `ApiKeyAuth` refuse `None`, `bytes` and masked
+  secrets, which were sent as text. A query API key replaces a parameter of its
+  name.
+- `@mount`, `@operation` and `@operation.get` written without parentheses raise
+  `DefinitionError`, as do a bare `Param`, a wire name given to `Body`, a
+  second request options parameter, and one whose default is not `None` or a
+  `RequestOptions`.
+- A placeholder in the query of a declared path is refused, and a complete
+  URL's placeholders are checked as a relative path's are.
+- A fixed path value given again must be written the same way: `Decimal("1")`
+  and `Decimal("1.0")` now differ.
+- `RequestOptions` checks `timeout` and `deadline`, and reads iterators in
+  `params`, when it is made.
+- A `Content-Length` that does not match the body raises
+  `RequestValidationError`, in the transports and in the mocks.
+- A relative next link is resolved against the page that gave it, not the first
+  page.
+- An enum used as a parameter name is sent as its value, and a `Flag` as one
+  number.
+- Relations in `Response.links` are in lower case, and `Response.media_type` is
+  `None` for an empty `Content-Type`.
+- The mocks refuse a request no real transport could send, refuse to read a
+  closed stream, and give a scripted answer before a plain route. A mock made
+  from a manifest serves the `content_type` it declares, not a guess from the
+  file name.
+- A transport class given in place of an instance raises `ConfigurationError`,
+  unless its `send` works without one.
+- `endpoint.twin` refuses a string, parameter or field it would rename,
+  `asyncio` imported under another name, and `aclosing`.
+- `status_error` takes no `overrides`. Nothing in Endpoint passed any.
 
 ### Added
 
@@ -172,6 +241,9 @@ Not published. Changes since the first pre-alpha state:
   explanation an API puts in an error body.
 - `python -m endpoint.twin`, which generates a blocking tree.
 - `MockTransport.script` for sequences and failures; `py.typed`.
+- `Request.is_foreign`, which says that a request leaves the origin its call
+  was addressed to. A transport that adds credentials of its own should hold
+  them back there.
 
 ### Fixed
 
@@ -249,3 +321,49 @@ Not published. Changes since the first pre-alpha state:
 - Two clients no longer share cached plans, and with them error maps.
 - Headers differing only by case are no longer sent twice, whether they come
   from a client's `HEADERS`, its `headers=` or one mapping holding both.
+- A cached body no longer answers for another URL or credential after a
+  redirect or a renewal, and a 304 keeps the stored body's `Content-Type`,
+  `Content-Length` and `Content-Encoding`. Entries cached before are fetched
+  again once.
+- Passwords and queries are hidden in more errors: a malformed URL's, a path's,
+  one about an unknown placeholder, and a refused URL's. The `repr` of
+  `BasicAuth` hides its username.
+- A body's own type wins over a client's `Content-Type`, so an upload keeps its
+  boundary.
+- A `bytearray` or `memoryview` inside a multipart file tuple is sent. It
+  raised `AttributeError`.
+- A call keeps its query where the `httpx2` client has parameters of its own.
+- A header or parameter given as a generator is sent on every page and retry.
+  Later ones were empty.
+- Client default query parameters and `RequestOptions(params=)` are written as
+  any query value is.
+- A `None` for `Query(spread=)` sends nothing, and spread `bytes` that are not
+  JSON raise `RequestValidationError`.
+- A mount follows a `type` alias to its component.
+- Generic classes are filled in more cases: a base argument written as text, a
+  variadic parameter, a parameter's default, and a subclass of a generic
+  Pydantic model.
+- An annotation naming a class in the component's body, an enclosing name not
+  yet assigned, or the operation's own type parameter is resolved.
+- Bodies that are nested too deeply, hold a lone surrogate, or start with a
+  byte order mark no longer raise another library's error.
+- An ordinary exception from a dataclass's `__post_init__` is a
+  `ResponseValidationError`.
+- An unknown charset, or a body its charset cannot read, raises
+  `ResponseDecodingError`, from `iter_lines` too. XML in a charset Expat does
+  not know is read.
+- `FormCodec` takes any mapping, and refuses text that is not UTF-8.
+- A `Link` header holding quoted commas or semicolons is read whole.
+- A fractional rate-limit reset is waited for in full, and ten successes earn
+  one retry.
+- A deadline that cuts off the body of a refused stream raises
+  `DeadlineExceededError`.
+- A redirect whose port is not a number is not followed.
+- A rejected response can be copied and pickled.
+- `SQLiteCache.close` waits for a call in progress, and a failed commit is
+  rolled back.
+- `Result` is covariant, and `.items(...)` is typed for a listing or page that
+  may be `None`.
+- The signature of an operation read from an instance no longer shows `self`.
+- `endpoint.twin` rewrites the awaited names of the standard library, such as
+  `asynccontextmanager` and `anext`, and reads a source with a byte order mark.
