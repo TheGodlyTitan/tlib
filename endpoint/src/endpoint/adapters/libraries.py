@@ -1,5 +1,5 @@
 from __future__ import annotations
-from typing import get_args, Any
+from typing import get_origin, get_args, Any
 from importlib import import_module
 
 from endpoint.errors import ConfigurationError
@@ -86,6 +86,10 @@ def model_libraries(target: Any, opened: tuple[Any, ...] = ()) -> frozenset[str]
         base.__module__.partition(".")[0]
         for base in getattr(target, "__mro__", ())
     }
+    # A Pydantic dataclass has no base from `pydantic`. `PD[int]` is no class.
+    kind = get_origin(target) or target
+    if isinstance(kind, type) and "__pydantic_validator__" in vars(kind):
+        found.add("pydantic")
     nested = [model_libraries(each, opened) for each in get_args(target)]
     return MODEL_LIBRARIES.intersection(found).union(*nested)
 

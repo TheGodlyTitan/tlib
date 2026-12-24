@@ -1,11 +1,14 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING, get_args
+from functools import partial
+from codecs import BOM_UTF8
 import json
 
 from endpoint.errors import (
     ResponseValidationError,
     ResponseDecodingError,
     RequestEncodingError,
+    DefinitionError,
 )
 
 from .libraries import require_library
@@ -63,14 +66,25 @@ class PydanticAdapter:
         if target is None:
             return parse_json(content)
 
-        from pydantic import ValidationError
+        from pydantic import (
+            PydanticUndefinedAnnotation,
+            PydanticUserError,
+            ValidationError,
+        )
+
+        if content[:3] == BOM_UTF8:
+            content = content[3:]
 
         try:
             return self.adapter_for(target).validate_json(content)
+        except (PydanticUserError, PydanticUndefinedAnnotation) as exc:
+            raise unbuildable(target, exc) from exc
         except ValidationError as exc:
             # A located one is a `Json` field: the body itself did parse.
+            # A top-level `Json` is unlocated too, but reads text.
             if any(
                 error["type"] == "json_invalid" and not error["loc"]
+                and not isinstance(error["input"], str)
                 for error in exc.errors()
             ):
                 raise ResponseDecodingError(
@@ -82,10 +96,16 @@ class PydanticAdapter:
 
     def convert(self, value: Any, target: Any) -> Any:
         """Return plain values validated against `target`."""
-        from pydantic import ValidationError
+        from pydantic import (
+            PydanticUndefinedAnnotation,
+            PydanticUserError,
+            ValidationError,
+        )
 
         try:
             return self.adapter_for(target).validate_python(value)
+        except (PydanticUserError, PydanticUndefinedAnnotation) as exc:
+            raise unbuildable(target, exc) from exc
         except ValidationError as exc:
             raise ResponseValidationError(
                 f"response does not satisfy {target!r}: {exc}",
@@ -96,12 +116,17 @@ class PydanticAdapter:
 
         A model's fields holding `None` are omitted. A plain mapping's
         are kept.
+
+        A NaN or infinity raises `RequestEncodingError`. On newer Pydantic,
+        one in an `Any` field of a model or Pydantic dataclass is sent as
+        ``null`` instead.
         """
         if isinstance(value, bytes):
             return value
         try:
-            return json.dumps(value, default=self.dump_model).encode("utf-8")
-        except (TypeError, ValueError) as exc:
+            content = json.dumps(value, default=self.dump_model, allow_nan=False)
+            return content.encode("utf-8")
+        except (TypeError, ValueError, RecursionError) as exc:
             raise RequestEncodingError(
                 f"cannot serialise {type(value).__name__} as JSON: {exc}",
             ) from exc
@@ -109,9 +134,21 @@ class PydanticAdapter:
     def dump_model(self, value: Any) -> Any:
         """Return one object `json` cannot write as plain values."""
         dump = getattr(value, "model_dump", None)
-        if dump is not None:
-            return dump(mode="json", by_alias=True, exclude_none=True)
-        return plain_value(value)
+        if dump is None:
+            # A Pydantic dataclass, whose aliases only Pydantic knows. `vars`,
+            # as an inherited serializer lacks a stdlib subclass's own fields.
+            serializer = vars(type(value)).get("__pydantic_serializer__")
+            if serializer is None:
+                return plain_value(value)
+            dump = partial(serializer.to_python, value)
+        # A NaN in an `Any` field arrives as `None`, as a null that a
+        # serializer chose does, so it is sent.
+        return dump(mode="json", by_alias=True, exclude_none=True)
+
+
+def unbuildable(target: Any, exc: Exception) -> DefinitionError:
+    """Return the error for a type Pydantic cannot build."""
+    return DefinitionError(f"PydanticAdapter cannot build {target!r}: {exc}")
 
 
 def member_order(target: Any) -> Any:

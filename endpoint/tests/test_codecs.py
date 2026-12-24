@@ -42,6 +42,58 @@ def test_a_csv_cell_with_no_text_form_is_refused(value):
         CSVCodec().encode([{"a": value}])
 
 
+@pytest.mark.parametrize("body", [{}, "", b"", bytearray(), {"a": 1}, "a\r\n1"])
+def test_a_csv_body_that_is_not_a_list_is_refused(body):
+    with pytest.raises(RequestEncodingError, match="list of mappings"):
+        CSVCodec().encode(body)
+
+
+@pytest.mark.parametrize("rows", [[{"a": "\ud800"}], [{"\ud800": 1}]])
+def test_a_csv_cell_utf8_cannot_hold_is_refused(rows):
+    with pytest.raises(RequestEncodingError, match="cannot write CSV"):
+        CSVCodec().encode(rows)
+
+
+@pytest.mark.parametrize("content", [b"a,a\n1,2\n", b'id,"id"\n'])
+def test_a_csv_column_named_twice_is_refused(content):
+    with pytest.raises(ResponseDecodingError, match="twice"):
+        CSVCodec().decode(content)
+
+
+def test_a_csv_header_may_end_in_unnamed_columns():
+    assert CSVCodec().decode(b"a,,\n1,,\n") == [{"a": "1", "": ""}]
+
+
+@pytest.mark.parametrize("content", [
+    b'a,b\n1,"x\n2,y\n3,z\n', b'a,b\n1,"x', b'a,"b\n1,2', b'a\n"', b'a\n"end',
+])
+def test_a_csv_quote_never_closed_is_refused(content):
+    with pytest.raises(ResponseDecodingError, match="never closed"):
+        CSVCodec().decode(content)
+
+
+@pytest.mark.parametrize("content", [
+    b'a,b\n1,"x\n2,y\n3,"z"\n4,w\n', b'a,b\r\n1,"x\r\n2,y\r\n3,"z"\r\n',
+    b'a,b\n1,"x\n2,y\n3",z\n4,"w\nv"q\n',
+])
+def test_a_csv_quote_closed_by_a_later_cell_is_refused(content):
+    with pytest.raises(ResponseDecodingError, match="not valid CSV"):
+        CSVCodec().decode(content)
+
+
+@pytest.mark.parametrize("content, cell", [
+    (b'a\n"x\ny"', "x\ny"),
+    (b'a\r\n"x\r\ny, ""z"""\r\n', 'x\r\ny, "z"'),
+    (b'a\n"x" \n', "x "),
+    (b'a\n"x"y\n', "xy"),
+    (b'a\n5" pipe\n', '5" pipe'),
+    (b'a\n""""', '"'),
+    (b'a\nend\n', "end"),
+])
+def test_a_csv_quote_that_swallows_nothing_is_read(content, cell):
+    assert CSVCodec().decode(content) == [{"a": cell}]
+
+
 @pytest.mark.parametrize("codec", [CSVCodec(), FormCodec()])
 def test_text_is_read_in_the_named_charset(codec):
     for charset in ("utf-8", "no-such-charset"):

@@ -4,7 +4,16 @@ from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
 from enum import Enum
-from typing import Annotated, Any, Generic, Literal, NewType, TypedDict, Unpack
+from typing import (
+    Annotated,
+    Any,
+    Generic,
+    Literal,
+    NewType,
+    TypedDict,
+    TypeVar,
+    Unpack,
+)
 import sys
 
 import typing_extensions
@@ -424,6 +433,159 @@ def test_a_union_is_validated_in_its_own_order(wrap):
     adapter.convert(value, wrap(Narrow | Wide))
     built = adapter.convert(value, wrap(Wide | Narrow))
     assert type(built[0] if isinstance(built, list) else built) is Wide
+
+
+@pydantic.dataclasses.dataclass
+class Aliased:
+    card_name: str        = pydantic.Field("unnamed", alias="cardName")
+    note:      str | None = None
+
+
+@dataclass
+class Restated(Aliased):
+    extra: int = 5
+
+
+def test_a_pydantic_dataclass_is_sent_by_alias():
+    sent = PydanticAdapter().encode([Aliased(cardName="x")])
+    assert sent == b'[{"cardName": "x"}]'
+
+
+def test_a_stdlib_subclass_of_a_pydantic_dataclass_keeps_its_own_fields():
+    sent = PydanticAdapter().encode(Restated(card_name="x"))
+    assert b'"extra": 5' in sent
+
+
+Held = TypeVar("Held")
+
+
+@pydantic.dataclasses.dataclass
+class Boxed(Generic[Held]):  # noqa: UP046  # Pydantic 2.4.2 cannot read `[T]`.
+    held_item: Held = pydantic.Field(alias="heldItem")
+
+
+@pytest.mark.parametrize("kind", [Aliased, list[Aliased], Aliased | None])
+def test_a_registry_reads_and_sends_a_pydantic_dataclass_by_alias(kind):
+    body    = b'{"cardName": "x"}'
+    body    = b"[" + body + b"]" if kind == list[Aliased] else body
+    adapter = AdapterRegistry()
+    assert adapter.encode(adapter.decode(body, kind)) == body
+
+
+def test_a_registry_finds_a_generic_pydantic_dataclass():
+    adapter = AdapterRegistry()
+    built   = adapter.decode(b'{"heldItem": "1"}', Boxed[int])
+    assert adapter.encode(built) == b'{"heldItem": 1}'
+
+
+def test_a_registry_leaves_a_stdlib_subclass_of_a_pydantic_dataclass():
+    adapter = AdapterRegistry()
+    built   = adapter.decode(b'{"card_name": "x", "extra": 2}', Restated)
+    assert adapter.encode(built) == b'{"card_name": "x", "extra": 2}'
+
+
+class Plain: ...
+
+
+@pytest.mark.parametrize("target", [Plain, Coin, list["Nope"]])  # noqa: F821
+def test_a_type_pydantic_cannot_build_is_a_definition_error(target):
+    with pytest.raises(DefinitionError):
+        PydanticAdapter().decode(b"{}", target)
+    with pytest.raises(DefinitionError):
+        PydanticAdapter().convert({}, target)
+
+
+def test_bad_text_in_a_top_level_json_is_not_a_bad_body():
+    with pytest.raises(ResponseValidationError):
+        PydanticAdapter().decode(b'"{bad"', pydantic.Json)
+    with pytest.raises(ResponseDecodingError):
+        PydanticAdapter().decode(bytearray(b"{bad"), pydantic.Json)
+
+
+def test_pydantic_reads_past_a_byte_order_mark():
+    assert PydanticAdapter().decode(b"\xef\xbb\xbf[1]", list[int]) == [1]
+    with pytest.raises(ResponseDecodingError):
+        PydanticAdapter().decode(b"\xef\xbb\xbf", list[int])
+
+
+@dataclass
+class Holder:
+    held: Any
+
+
+class Loose(pydantic.BaseModel):
+    value: float = 0
+    other: Any   = None
+
+
+@pydantic.dataclasses.dataclass
+class LooseData:
+    other: Any = None
+
+
+@pytest.mark.parametrize("value", [
+    {"a": float("nan")},
+    Loose(value=float("inf")),
+    Holder(Loose(value=float("nan"))),
+])
+def test_pydantic_refuses_a_float_json_cannot_hold(value):
+    with pytest.raises(RequestEncodingError, match="Out of range float"):
+        PydanticAdapter().encode(value)
+
+
+def nan_as_null(value: float) -> float | None:
+    return None if value != value else value
+
+
+class Serialized(pydantic.BaseModel):
+    value: Annotated[
+        float, pydantic.PlainSerializer(nan_as_null, when_used="json"),
+    ]
+
+
+def test_pydantic_sends_a_null_a_json_serializer_chose():
+    sent = PydanticAdapter().encode(Serialized(value=float("nan")))
+    assert sent == b'{"value": null}'
+
+
+@pytest.mark.filterwarnings("ignore:`json_encoders` is deprecated")
+def test_pydantic_sends_a_null_a_json_encoder_chose():
+    class Encoded(pydantic.BaseModel):
+        model_config = pydantic.ConfigDict(json_encoders={float: nan_as_null})
+
+        value: float
+
+    sent = PydanticAdapter().encode(Encoded(value=float("nan")))
+    assert sent == b'{"value": null}'
+
+
+# Newer Pydantic writes these as a null that cannot be told from a chosen one.
+@pytest.mark.parametrize("value", [
+    Loose(other=float("nan")), LooseData(float("inf")),
+])
+def test_pydantic_never_writes_the_word_nan_for_an_any_field(value):
+    try:
+        sent = PydanticAdapter().encode(value)
+    except RequestEncodingError:
+        return  # Older Pydantic keeps the number, so it is refused.
+    assert b'"other": null' in sent
+
+
+def test_pydantic_still_sends_a_null_beside_other_values():
+    value = [Loose(other=[None, "null", Decimal("NaN"), b"x", date(2026, 1, 2)]), None]
+    sent  = PydanticAdapter().encode(value)
+    assert sent == (
+        b'[{"value": 0.0, "other": [null, "null", "NaN", "x", "2026-01-02"]},'
+        b" null]"
+    )
+
+
+def test_a_body_too_deep_for_pydantic_to_write_is_an_encoding_error():
+    deep: list[Any] = []
+    for _ in range(100_000):
+        deep = [deep]
+    with pytest.raises(RequestEncodingError):
+        PydanticAdapter().encode(deep)
 
 
 # ── Generic Bases, Aliases And Unions ────────────────────────────────────────

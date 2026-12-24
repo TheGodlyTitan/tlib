@@ -1,5 +1,8 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
+from collections.abc import Mapping
+from collections import deque
+from itertools import chain
 import csv
 import io
 
@@ -27,6 +30,28 @@ def cell_text(value: object) -> str:
     return "" if value is None else query_scalar(value)
 
 
+def leaves_quote_open(text: str) -> bool:
+    """Return whether a quoted cell is still open where `text` ends."""
+    # An open cell takes in the line added here; `strict=True` would also
+    # refuse text after a closing quote, which this codec reads.
+    lines = chain(io.StringIO(text, newline=""), ("\n", "end"))
+    return deque(csv.reader(lines), maxlen=1)[0] != ["end"]
+
+
+def check_spanning_records(text: str) -> None:
+    """Raise `csv.Error` if a record over several lines is malformed."""
+    # A stray quote closed by a later one takes in the rows between. Only
+    # records over several lines are read strictly, so `"x"y` still reads.
+    lines  = io.StringIO(text, newline="").readlines()
+    reader = csv.reader(lines)
+    start  = 0
+    for _ in reader:
+        record = lines[start:reader.line_num]
+        start  = reader.line_num
+        if len(record) > 1:
+            list(csv.reader(record, strict=True))
+
+
 class CSVCodec:
     """Reads a headed CSV document into one mapping per row."""
 
@@ -36,16 +61,26 @@ class CSVCodec:
         Raises
         ------
         `ResponseDecodingError`
-            If the document cannot be read, or a row has more or fewer
-            cells than the header names.
+            If the document cannot be read, a quote is never closed or closes
+            badly over several lines, the header names a column twice, or a
+            row has more or fewer cells than the header names.
         """
         text = decode_text(content, charset)
         try:
-            rows = list(csv.DictReader(io.StringIO(text, newline="")))
+            reader = csv.DictReader(io.StringIO(text, newline=""))
+            names  = [name for name in reader.fieldnames or () if name]
+            rows   = list(reader)
+            opened = '"' in text and leaves_quote_open(text)
+            if '"' in text and not opened:
+                check_spanning_records(text)
         except csv.Error as exc:
             raise ResponseDecodingError(
                 f"response body is not valid CSV: {exc}",
             ) from exc
+        if opened:
+            raise ResponseDecodingError("CSV has a quote that is never closed")
+        if len(names) != len(set(names)):
+            raise ResponseDecodingError("CSV header names a column twice")
         for number, row in enumerate(rows, start=1):
             if None in row:
                 raise ResponseDecodingError(
@@ -65,8 +100,14 @@ class CSVCodec:
         Raises
         ------
         `RequestEncodingError`
-            If a row is not a mapping, or a cell has no text form.
+            If `value` is one mapping or one string, a row is not a mapping,
+            or a cell has no text form.
         """
+        if isinstance(value, (Mapping, str, bytes, bytearray)):
+            raise RequestEncodingError(
+                f"a CSV body must be a list of mappings, "
+                f"got {type(value).__name__}",
+            )
         buffer = io.StringIO(newline="")
         try:
             rows = list(value)
@@ -79,6 +120,7 @@ class CSVCodec:
                 {name: cell_text(item) for name, item in row.items()}
                 for row in rows
             )
+            return buffer.getvalue().encode("utf-8")
         except (
             RequestValidationError,
             AttributeError,
@@ -87,4 +129,3 @@ class CSVCodec:
             csv.Error,
         ) as exc:
             raise RequestEncodingError(f"cannot write CSV: {exc}") from exc
-        return buffer.getvalue().encode("utf-8")

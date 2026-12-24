@@ -26,7 +26,8 @@ dataclasses or `TypedDict` types, the one naming most of the object's keys is
 built, and the first of them on a tie.
 
 `StdlibAdapter` reads a wire name from `field(metadata={"alias": ...})`.
-The other libraries use their own aliases. When a model is sent, a
+The other libraries use their own aliases. A stdlib dataclass does not
+send an alias set with `pydantic.Field`; a Pydantic dataclass does. When a model is sent, a
 Pydantic or dataclass field holding `None` is omitted; use
 `omit_defaults=True` on a msgspec struct. `MsgspecAdapter` writes a dataclass
 as it does a struct, so there the field is sent as `null`.
@@ -40,7 +41,9 @@ as it does a struct, so there the field is sent as `null`.
 | `text/csv`, `application/csv` | `CSVCodec` |
 | `application/x-www-form-urlencoded` | `FormCodec` |
 
-A CSV row longer or shorter than its header is refused. A request body is
+A CSV row longer or shorter than its header is refused, as are a column
+named twice, a quote that is never closed, and text after a closing
+quote in a row that runs over several lines. A request body is
 written by the codec for its own media type, in the charset that type names.
 
 The response's `Content-Type` chooses. Name a format with `media_type=`,
