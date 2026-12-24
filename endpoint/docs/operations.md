@@ -122,8 +122,10 @@ belongs raises `RequestValidationError` naming the argument.
 
 In a multipart body, `bytes`, files open in binary mode and
 `(name, content)` tuples are files. Scalars are plain fields, `None` is left
-out, and a list repeats its name. A body no codec writes must be passed as
-`bytes`.
+out, and a list repeats its name. The `Content-Type` is written for you, with
+the boundary between the parts; one you set is used only if it is
+`multipart/form-data` and names a boundary. A body no codec writes must be
+passed as `bytes`.
 
 A model in a multipart body is read as its adapter writes it to JSON, so its
 `bytes` fields are not files. Pass a mapping to upload one.

@@ -15,6 +15,7 @@ from endpoint import (
     RequestValidationError,
     ResponseDecodingError,
     RequestEncodingError,
+    RequestOptions,
     DefinitionError,
     Resource,
     Query,
@@ -29,6 +30,7 @@ from endpoint import (
     Stream,
 )
 from endpoint.messages import encode_query
+from endpoint.testing import Route
 
 from library import Book, serve
 
@@ -178,6 +180,59 @@ def test_a_table_and_a_form_are_checked_like_text():
     assert "\u00e9".encode("latin-1") in sent.content
     with pytest.raises(RequestEncodingError, match="no text form"):
         FormCodec().encode({"a": b"x"})
+
+
+FORM = "multipart/form-data"
+
+
+@pytest.mark.parametrize("body, media, label, kept", [
+    ({"scan": b"x"}, FORM, FORM,                                  False),
+    ({"scan": b"x"}, FORM, "application/json",                    False),
+    ({"scan": b"x"}, FORM, "multipart/mixed; boundary=a",         False),
+    ({"scan": b"x"}, FORM, f"{FORM}; x-boundary=a",               False),
+    ({"scan": b"x"}, FORM, f'{FORM}; boundary=""',                False),
+    ({"scan": b"x"}, FORM, f"{FORM}; boundary=a",                 True),
+    ({"scan": b"x"}, FORM, f'{FORM};charset=utf-8; Boundary="a"', True),
+    ({},             FORM, FORM,                                  True),
+    (b"--a--", "multipart/related", "multipart/related; boundary=a", True),
+])
+def test_an_upload_keeps_only_a_label_its_parts_can_be_read_with(
+    mode, body, media, label, kept,
+):
+    """The transport writes one with the boundary where none is left."""
+    transport = mode.mock(Route.json("POST", "/up", {}))
+    library   = mode.library(transport)
+    mode.run(lambda: library.request(
+        "POST", "/up", dict,
+        body       = body,
+        media_type = media,
+        headers    = {"content-type": label},
+    ))
+    found = transport.last.headers.get("content-type")
+    assert found == (label if kept else None)
+
+
+def test_an_uploads_label_in_the_options_is_replaced_too(mode):
+    transport = mode.mock(Route.json("POST", "/up", {}))
+    options   = RequestOptions(headers={"Content-Type": FORM})
+    mode.run(lambda: mode.library(transport).request(
+        "POST", "/up", dict,
+        body       = {"scan": b"x"},
+        media_type = FORM,
+        options    = options,
+    ))
+    assert "Content-Type" not in transport.last.headers
+
+
+def test_an_uploads_label_that_is_not_text_is_refused():
+    api = serve(Items)
+    with pytest.raises(RequestValidationError, match="must be text"):
+        api.request(
+            "POST", "/up", dict,
+            body       = {"scan": b"x"},
+            media_type = FORM,
+            headers    = {"Content-Type": FORM.encode()},
+        )
 
 
 def test_multipart_values_become_fields_and_files():
