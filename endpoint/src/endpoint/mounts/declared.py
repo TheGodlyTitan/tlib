@@ -108,6 +108,13 @@ class Mount[CompT: BaseComponent](Declaration):
             )
         origin = get_origin(annotation)
         named  = annotation if origin is None else origin
+        # By name, since `typing_extensions` has an alias class of its own.
+        if type(named).__name__ == "TypeAliasType":
+            raise DefinitionError(
+                f"@mount {self.name!r} returns {annotation!r}, a `type` "
+                f"alias, which a mount does not follow; name the component "
+                f"class itself",
+            )
         if not (isinstance(named, type) and issubclass(named, BaseComponent)):
             raise DefinitionError(
                 f"@mount {self.name!r} returns {annotation!r}, which is "

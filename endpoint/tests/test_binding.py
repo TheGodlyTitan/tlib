@@ -941,3 +941,20 @@ def test_a_broken_mount_path_is_refused_with_its_class(path, match):
         class Api(Client):
             @mount(path=path)
             def entries(self) -> Entries: ...
+
+
+type EntriesAlias = Entries
+type GenericAlias[T] = Listed[T]
+
+
+class Listed[T](Resource[T]): ...
+
+
+@pytest.mark.parametrize("named", [EntriesAlias, GenericAlias[dict]])
+def test_a_mount_annotated_with_a_type_alias_says_so(named):
+    def entries(self): ...
+
+    entries.__annotations__ = {"return": named}
+    kind = type("Api", (Client,), {"HOST": HOST, "entries": mount()(entries)})
+    with pytest.raises(DefinitionError, match="a `type` alias"):
+        kind(transport=MockTransport()).entries
