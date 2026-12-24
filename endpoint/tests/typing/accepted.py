@@ -9,6 +9,7 @@ from operator import attrgetter
 from typing import Annotated, Unpack, assert_type
 
 from endpoint import (
+    AsyncCache,
     AsyncClient,
     AsyncResource,
     AsyncStream,
@@ -51,6 +52,18 @@ class Envelope[T]:
 
 
 FEED = Format("application/atom+xml", bytes)
+
+
+class RemoteStore:
+    """A caller's own awaited store."""
+
+    async def get(self, key: str) -> bytes | None: ...
+    async def set(self, key: str, value: bytes, ttl: int | None = None) -> None: ...
+    async def delete(self, key: str) -> None: ...
+    async def clear(self) -> None: ...
+
+
+remote: AsyncCache = RemoteStore()
 
 
 class Notes(Resource[Book]):
