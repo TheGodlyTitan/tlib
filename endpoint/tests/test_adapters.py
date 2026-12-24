@@ -447,6 +447,31 @@ def test_a_stdlib_subclass_of_a_pydantic_dataclass_keeps_its_own_fields():
     assert b'"extra": 5' in sent
 
 
+@pydantic.dataclasses.dataclass
+class Boxed[T]:
+    held_item: T = pydantic.Field(alias="heldItem")
+
+
+@pytest.mark.parametrize("kind", [Aliased, list[Aliased], Aliased | None])
+def test_a_registry_reads_and_sends_a_pydantic_dataclass_by_alias(kind):
+    body    = b'{"cardName": "x"}'
+    body    = b"[" + body + b"]" if kind == list[Aliased] else body
+    adapter = AdapterRegistry()
+    assert adapter.encode(adapter.decode(body, kind)) == body
+
+
+def test_a_registry_finds_a_generic_pydantic_dataclass():
+    adapter = AdapterRegistry()
+    built   = adapter.decode(b'{"heldItem": "1"}', Boxed[int])
+    assert adapter.encode(built) == b'{"heldItem": 1}'
+
+
+def test_a_registry_leaves_a_stdlib_subclass_of_a_pydantic_dataclass():
+    adapter = AdapterRegistry()
+    built   = adapter.decode(b'{"card_name": "x", "extra": 2}', Restated)
+    assert adapter.encode(built) == b'{"card_name": "x", "extra": 2}'
+
+
 # ── Generic Bases, Aliases And Unions ────────────────────────────────────────
 
 @dataclass
