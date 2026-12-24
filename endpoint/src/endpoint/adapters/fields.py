@@ -45,7 +45,9 @@ def member_types(target: Any, kind: type) -> dict[str, Any]:
         If an annotation names something not importable at runtime.
     """
     parameters = getattr(kind, "__parameters__", ())
-    filled     = bind_arguments(parameters, get_args(target))
+    if not parameters and not getattr(kind, "__orig_bases__", None):
+        return dict(declared_types(kind))
+    filled = bind_arguments(parameters, get_args(target))
     return {
         name: fill_type(hint, filled)
         for name, hint in declared_types(kind).items()
