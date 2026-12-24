@@ -33,10 +33,11 @@ class Request:
     ----------
     url : `str`
         The absolute URL, path parameters already substituted and
-        encoded. Query parameters are not in it; they are in `params`.
+        encoded. One an API or a caller supplied keeps the query it came
+        with.
     params : `tuple[tuple[str, str], ...]`
-        Query parameters as ordered pairs rather than a mapping, so a
-        repeated key survives.
+        Query parameters to send after any already in `url`. Ordered
+        pairs rather than a mapping, so a repeated key survives.
     headers : `Mapping[str, str]`
         Read-only. `with_headers` returns a copy that carries more.
     content : `bytes` | `None`
