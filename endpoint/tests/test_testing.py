@@ -1,5 +1,6 @@
 """Covers `endpoint.testing`, which an SDK's own tests rely on."""
 from __future__ import annotations
+from dataclasses import asdict
 import json
 
 import pytest
@@ -68,6 +69,18 @@ def test_a_route_added_later_replaces_the_one_before(mode):
     transport.add(Route.json("get", "/books/1", {"id": 2}))
     library = mode.library(transport)
     assert mode.run(lambda: library.books.get(1)).id == 2
+
+
+def test_a_recorded_header_is_found_in_any_case():
+    transport = MockTransport([Route("GET", "/x")])
+    sent      = {"x-Key": "k"}
+    transport.send(Request("GET", "https://h.test/x", headers=sent))
+    headers = transport.last.headers
+    assert "X-KEY" in headers and headers["X-Key"] == "k"
+    assert headers.get("X-KEY") == "k" and headers.get("Other", "-") == "-"
+    assert "Other" not in headers and list(headers) == ["x-Key"]
+    assert headers == sent and json.loads(json.dumps(headers)) == sent
+    assert asdict(transport.last)["headers"] == sent
 
 
 UNSENDABLE = (

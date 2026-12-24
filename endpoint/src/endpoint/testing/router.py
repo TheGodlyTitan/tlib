@@ -11,6 +11,7 @@ from endpoint.messages import (
 
 from .recorded_call import RecordedCall
 from .sendable import check_sendable
+from .sent_headers import SentHeaders
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
@@ -123,7 +124,7 @@ class MockRouter:
             url     = request.url,
             path    = split.path,
             query   = (*inline, *request.params),
-            headers = dict(request.headers),
+            headers = SentHeaders(request.headers),
             content = request.content,
             files   = request.files,
             timeout = request.timeout,
