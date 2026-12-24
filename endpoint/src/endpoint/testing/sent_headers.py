@@ -1,5 +1,6 @@
 """Holds a recorded call's headers, found whatever case names them."""
 from __future__ import annotations
+from collections.abc import ItemsView, KeysView
 from typing import Any
 
 
@@ -25,6 +26,22 @@ class SentHeaders(dict[str, str]):
     def get(self, name: str, default: Any = None) -> Any:
         """Return the value sent under `name` in any case, or `default`."""
         return super().get(self.spelling(name), default)
+
+    def keys(self) -> KeysView[str]:  # type: ignore[override]
+        """Return the names, a test for one ignoring case."""
+        return KeysView(self)
+
+    def items(self) -> ItemsView[str, str]:  # type: ignore[override]
+        """Return the pairs, a test for one ignoring the name's case."""
+        return ItemsView(self)
+
+    def copy(self) -> SentHeaders:
+        """Return a copy that ignores case too."""
+        return SentHeaders(self)
+
+    def pop(self, name: str, *default: Any) -> Any:
+        """Remove and return the value sent under `name` in any case."""
+        return super().pop(self.spelling(name), *default)
 
     def spelling(self, name: Any) -> Any:
         """Return `name` as it was sent, or unchanged if it was not."""

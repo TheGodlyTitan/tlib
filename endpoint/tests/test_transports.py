@@ -1,14 +1,17 @@
 """Covers both HTTPX transports over a loopback socket.
 
 A timeout has to be real to be tested at this level, so those tests wait a
-twentieth of a second. Every other wait is for an event.
+twentieth of a second. Every other wait is for an event, polled where the
+server sets none.
 """
 from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
+import functools
 import asyncio
 import traceback
 import logging
 import json
+import time
 
 import httpx2
 import pytest
@@ -187,6 +190,10 @@ def test_a_slow_answer_times_out_and_is_repeated(send, server):
             options  = RequestOptions(timeout=0.5),
         )
     assert "timed out" in str(caught.value)
+    # The server records each request in a thread that may not have run yet.
+    limit = time.monotonic() + 5
+    while len(server.requests) < 2 and time.monotonic() < limit:
+        time.sleep(0.01)
     assert len(server.requests) == 2
 
 
@@ -393,7 +400,41 @@ def test_a_transport_waits_half_a_minute_unless_told(kind):
     asyncio.run(go())
 
 
-@pytest.mark.parametrize("kind", [HTTPXTransport, AsyncHTTPXTransport])
+def logged(send):
+    @functools.wraps(send)
+    def inner(*args, **kwargs):
+        return send(*args, **kwargs)
+    return inner
+
+
+def logged_awaited(send):
+    @functools.wraps(send)
+    async def inner(*args, **kwargs):
+        return await send(*args, **kwargs)
+    return inner
+
+
+class LoggedSends:
+    @logged
+    def send(self, request):
+        return Response(200)
+
+    def close(self):
+        pass
+
+
+class LoggedSendsAwaited:
+    @logged_awaited
+    async def send(self, request):
+        return Response(200)
+
+    async def close(self):
+        pass
+
+
+@pytest.mark.parametrize("kind", [
+    HTTPXTransport, AsyncHTTPXTransport, LoggedSends, LoggedSendsAwaited,
+])
 def test_a_transport_class_is_refused(mode, kind):
     with pytest.raises(ConfigurationError, match=f"{kind.__name__} is a class"):
         mode.client(host="https://a.test", transport=kind)
@@ -419,8 +460,28 @@ class ClassSendsAwaited:
         pass
 
 
-def test_a_class_that_sends_without_an_instance_is_a_transport(mode):
-    kind = ClassSends if mode is BLOCKING else ClassSendsAwaited
+class PlainSends:
+    def send(request):
+        return Response(200)
+
+    def close():
+        pass
+
+
+class PlainSendsAwaited:
+    @logged_awaited
+    async def send(request):
+        return Response(200)
+
+    async def close():
+        pass
+
+
+@pytest.mark.parametrize("kinds", [
+    (ClassSends, ClassSendsAwaited), (PlainSends, PlainSendsAwaited),
+])
+def test_a_class_that_sends_without_an_instance_is_a_transport(mode, kinds):
+    kind = kinds[0] if mode is BLOCKING else kinds[1]
     api  = mode.client(host="https://a.test", transport=kind)
     assert mode.run(lambda: api.request("GET", "/", bytes)) == b""
 

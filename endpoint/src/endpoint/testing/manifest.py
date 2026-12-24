@@ -71,7 +71,7 @@ def from_manifest(
         else:
             content = (root / fixture).read_bytes()
             media   = response.get("content_type")
-            if not (media and isinstance(media, str)):
+            if not (isinstance(media, str) and media.split(";")[0].strip()):
                 media = media_type_of(fixture)
             headers = {"content-type": media}
 

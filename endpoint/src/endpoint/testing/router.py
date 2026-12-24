@@ -2,8 +2,9 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from dataclasses import replace
 from urllib.parse import parse_qsl, urlsplit
+import re
 
-from endpoint.errors import ConfigurationError
+from endpoint.errors import ConfigurationError, RequestValidationError
 from endpoint.messages import (
     hide_credentials,
     is_complete,
@@ -17,6 +18,7 @@ from .sent_headers import SentHeaders
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
     from typing import Any
+    from urllib.parse import SplitResult
     from endpoint.messages import (
         AsyncStream,
         Request,
@@ -117,7 +119,7 @@ class MockRouter:
                 f"http:// or https://, so no transport could send it",
             )
         check_sendable(request)
-        split  = urlsplit(request.url)
+        split  = split_url(request)
         inline = tuple(parse_qsl(split.query, keep_blank_values=True))
 
         call = RecordedCall(
@@ -145,9 +147,8 @@ class MockRouter:
             test expected.
         """
         call   = self.record(request)
-        split  = urlsplit(request.url)
-        host   = split.netloc.rpartition("@")[2]
-        origin = f"{split.scheme}://{host}".lower()
+        split  = split_url(request)
+        origin = f"{split.scheme}://{split.netloc}".lower()
         method = request.method.upper()
         keys   = ((method, f"{origin}{call.path}"), (method, call.path))
         # A scripted answer comes before any plain route, the host's included.
@@ -203,3 +204,22 @@ class MockRouter:
     def reset(self) -> None:
         """Discard every recorded call, keeping the routes."""
         self.calls.clear()
+
+
+def split_url(request: Request) -> SplitResult:
+    """Return the request's URL split, its user name and password left out.
+
+    Raises
+    ------
+    `RequestValidationError`
+        If the rest of the URL cannot be split.
+    """
+    # `urlsplit` refuses a "[" in a password, which HTTPX sends. Anchored, so
+    # that an "@" after a "//" in the path stays.
+    url = re.sub(r"\A([^/?#]*//)[^/?#]*@", r"\1", request.url)
+    try:
+        return urlsplit(url)
+    except ValueError:
+        raise RequestValidationError(
+            f"{request} is not sendable: its URL is not valid",
+        ) from None
