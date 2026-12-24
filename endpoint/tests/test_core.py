@@ -8,6 +8,7 @@ from __future__ import annotations
 from typing import Annotated
 from datetime import datetime, timedelta, UTC
 from email.utils import format_datetime
+from urllib.parse import unquote
 from functools import partial
 import inspect
 
@@ -174,6 +175,24 @@ def test_a_value_refused_as_a_segment_is_named():
 ])
 def test_segment_encoding(value, expected):
     assert encode_segment(value) == expected
+
+
+@pytest.mark.parametrize("value", [
+    "..\\admin", "a\\..\\b", "a/..\\b", ".\\a", "a\\..", "..;", "..;v=1", "..?",
+    "..#x", "a/.. ", ".. ", ". /a",
+])
+def test_a_segment_a_server_may_climb_on_is_refused(value):
+    """Some servers read a backslash as a slash, or cut a part short."""
+    with pytest.raises(RequestValidationError, match="not a path value"):
+        encode_segment(value)
+
+
+@pytest.mark.parametrize("value", [
+    "a\\b", "C:\\dir\\", "\\\\server\\share", "...", "..a", "a..", "v1;x=..", "a?b",
+    "..%5Cadmin", " a ",
+])
+def test_a_segment_no_server_climbs_on_reads_back(value):
+    assert unquote(encode_segment(value)) == value
 
 
 # ── Query Encoding ───────────────────────────────────────────────────────────
