@@ -6,7 +6,9 @@ server sets none.
 """
 from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
+from threading import Thread
 import asyncio
+import socket
 import traceback
 import logging
 import json
@@ -177,7 +179,62 @@ def test_a_broken_exchange_is_a_transport_error(mode, server, path, streamed):
             if streamed:
                 library.request("GET", path, mode.stream).read()
             library.request("GET", path, bytes)
-    assert isinstance(caught.value.__cause__, httpx2.HTTPError)
+    # These two are quoted by h11, so its own error is left out.
+    if path in ("/garbage", "/cut-chunk"):
+        assert caught.value.__cause__ is None
+    else:
+        assert isinstance(caught.value.__cause__, httpx2.HTTPError)
+
+
+OK      = b"HTTP/1.1 200 OK\r\n"
+CHUNKED = OK + b"Transfer-Encoding: chunked\r\n\r\n"
+
+
+@pytest.mark.parametrize("answer, kind", [
+    (OK + b"Set-Cookie: sid=SECRET\0\r\n\r\n",             "header line"),
+    (OK + b"X-Token : SECRET\r\n\r\n",                    "header line"),
+    (b"Set-Cookie: sid=SECRET\r\n\r\n",                   "status line"),
+    (CHUNKED + b"2\r\n{}\r\n0\r\nX-Token : SECRET\r\n\r\n", "header line"),
+    (CHUNKED + b'{"access_token": "SECRET"}\r\n\r\n',      "chunk header"),
+], ids=["value", "name", "status", "trailer", "chunk"])
+@pytest.mark.parametrize("streamed", [False, True], ids=["whole", "stream"])
+def test_a_malformed_answer_is_not_quoted(mode, answer, kind, streamed):
+    def talk():
+        peer, _ = listener.accept()
+        with peer:
+            peer.recv(65536)
+            peer.sendall(answer)
+
+    def ask(library):
+        if streamed:
+            return mode.read(lambda: library.request("GET", "/x", mode.stream))
+        return mode.run(lambda: library.request("GET", "/x", bytes))
+
+    with socket.create_server(("127.0.0.1", 0)) as listener:
+        thread = Thread(target=talk, daemon=True)
+        thread.start()
+        port    = listener.getsockname()[1]
+        library = mode.client(host=f"http://127.0.0.1:{port}", timeout=5.0)
+        with pytest.raises(TransportError, match=f"an illegal {kind}$") as caught:
+            ask(library)
+        thread.join()
+    # The traceback quotes lines of this test, none of which hold the answer.
+    assert "SECRET" not in "".join(traceback.format_exception(caught.value))
+    assert caught.value.__cause__ is None
+
+
+def test_a_redirect_to_a_malformed_url_does_not_show_it(mode):
+    """httpx2 2.0 quotes part of the ``Location``, a password included."""
+    def answer(request):
+        raise httpx2.RemoteProtocolError(
+            "Invalid URL in location header: Invalid port: 'SECRET'.",
+        )
+
+    kind      = HTTPXTransport if mode is BLOCKING else AsyncHTTPXTransport
+    transport = kind(transport=httpx2.MockTransport(answer))
+    with pytest.raises(TransportError, match="location header$") as caught:
+        mode.run(lambda: transport.send(Request("GET", "https://library.test/")))
+    assert caught.value.__cause__ is None
 
 
 def test_a_slow_answer_times_out_and_is_repeated(send, server):
@@ -247,6 +304,48 @@ def test_no_log_shows_a_query_or_a_password(send, server, caplog, path):
                 assert "s3cr3t" not in str(exc)
     assert caplog.records
     assert "s3cr3t" not in caplog.text
+
+
+@pytest.mark.parametrize("url, shown", [
+    # HTTPX drops an empty or default port, so its own URL tells less.
+    ("http://user:/SECRET@h.test/x",         "http://..."),
+    ("http://user:80/SECRET@h.test/x",       "http://..."),
+    ("https://user:443/SECRET@h.test/x",     "https://..."),
+    ("http://user:12/SECRET@h.test/x",       "http://..."),
+    ("http://u:p@ss/SECRET@h.test/x",        "http://..."),
+    ("http://user:SECRET@h.test/x",          "http://h.test/x"),
+    ("http://a.test:80/x?e=SECRET@b",        "http://a.test/x"),
+    ("https://a.test:8080/pkg?key=SECRET", "https://a.test:8080/pkg"),
+    ("https://a.test/pkg@1.2",               "https://a.test/pkg@1.2"),
+])
+@pytest.mark.parametrize("streamed", [False, True], ids=["whole", "stream"])
+def test_httpxs_log_hides_what_an_error_hides(mode, caplog, url, shown, streamed):
+    kind      = HTTPXTransport if mode is BLOCKING else AsyncHTTPXTransport
+    transport = kind(transport=httpx2.MockTransport(
+        lambda request: httpx2.Response(502),
+    ))
+    send = transport.stream if streamed else transport.send
+    with caplog.at_level(logging.INFO, logger="httpx2"):
+        mode.run(lambda: send(Request("GET", url)))
+    [line] = caplog.messages
+    assert line == f'HTTP Request: GET {shown} "HTTP/1.1 502 Bad Gateway"'
+
+
+def test_httpxs_log_hides_the_url_of_a_request_an_auth_makes(mode, caplog):
+    """An auth may send one of its own first, such as for a token."""
+    class Login(httpx2.Auth):
+        def auth_flow(self, request):
+            yield httpx2.Request("POST", "http://user:12/SECRET@h.test/x")
+            yield request
+
+    kind      = HTTPXTransport if mode is BLOCKING else AsyncHTTPXTransport
+    transport = kind(auth=Login(), transport=httpx2.MockTransport(
+        lambda request: httpx2.Response(200),
+    ))
+    with caplog.at_level(logging.INFO, logger="httpx2"):
+        mode.run(lambda: transport.send(Request("GET", "https://a.test/x")))
+    assert "SECRET" not in caplog.text
+    assert "https://a.test/x" in caplog.text
 
 
 def test_an_applications_own_use_of_httpx_is_logged_as_before(send, server, caplog):

@@ -5,6 +5,7 @@ from inspect import getattr_static, iscoroutinefunction
 
 from endpoint.errors import ConfigurationError
 from endpoint.messages import (
+    check_late_password,
     hide_credentials,
     is_complete,
 )
@@ -28,8 +29,10 @@ def check_host(host: str) -> str:
     `ConfigurationError`
         If it is not an ``http`` or ``https`` URL, names a port that is
         not a number up to 65535, has a space in its host name or at an
-        end, or a control character, or has a query or a fragment.
+        end, or a control character, or has a query or a fragment. Also if
+        it may hold a password with an unencoded ``/``.
     """
+    check_late_password("host", host)
     shown = hide_credentials(host)
     try:
         split = urlsplit(host)

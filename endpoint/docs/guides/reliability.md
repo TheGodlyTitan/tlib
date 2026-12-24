@@ -96,16 +96,21 @@ raises is logged and treated as empty, so it cannot lose a response.
 
 Entries are kept apart by every header and parameter sent, credentials
 included, so clients for different users may share a store. A header that
-changes on each call, such as a trace ID, prevents any reuse.
+changes on each call, such as a trace ID, prevents any reuse. So does a
+signature that covers `If-None-Match`: each 304 is then followed by a second,
+plain request.
 
-An `httpx2` client you pass in may add what Endpoint did not choose:
+An `httpx2` client you pass in may add what Endpoint did not choose. So may
+options given to `HTTPXTransport(...)` or `AsyncHTTPXTransport(...)`:
 
-- **Cookies.** A response to a request that carried one is not stored, and a
-  stored body is not used for it. A cookie in Endpoint's own `headers` is part
-  of the key, and is cached.
-- **Any other credential** set on that client, such as its own `auth` or an
-  `Authorization` header, is not seen. Pass it to Endpoint instead, or give
-  each such client its own store.
+- **A cookie or a login.** A response to a request that was given a `Cookie`,
+  `Authorization`, `Proxy-Authorization` or `X-Api-Key` header this way, by
+  `auth=` too, is not stored, and a stored body is not used for it. Pass the
+  credential to Endpoint instead: it is then part of the key, and the response
+  is cached.
+- **A key in any other header, or in `params=`,** is not seen, so one user can
+  be given another's page. Pass it to Endpoint instead, or give each such
+  client its own store.
 
 ## Streams
 

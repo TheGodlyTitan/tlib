@@ -166,13 +166,19 @@ def test_path_errors_hide_the_password():
     "https://user:SEC?RET@api.test", "https:/user:SECRET@api.test",
     "https:///user:SECRET@api.test", "user:SECRET@h.test:/x",
     "/a#token=SECRET", "https//user:SECRET@api.test",
+    "http://user:/SECRET@h.test/x", "http://user:12/SECRET@h.test/x",
+    "http:///SECRET/x@h.test/x", "http://u:p@ss/SECRET@h.test/x",
 ])
 def test_a_credential_in_a_malformed_url_is_hidden(url):
     assert "SEC" not in hide_credentials(url)
 
 
 @pytest.mark.parametrize("url, shown", [
-    ("https://a.test:/x@y", "https://a.test:/x@y"),
+    ("https://a.test:/x@y", "https://..."),
+    ("https://a.test/@me", "https://a.test/@me"),
+    ("https://a.test:80/x?e=a@b", "https://a.test:80/x"),
+    ("https://me:pw@a.test:80/x", "https://a.test:80/x"),
+    ("/@me", "/@me"),
     ("items:search?email=a@b.test&key=k", "items:search"),
     ("https://a.test:{port}?email=a@b.test&key=k", "https://a.test:{port}"),
 ])

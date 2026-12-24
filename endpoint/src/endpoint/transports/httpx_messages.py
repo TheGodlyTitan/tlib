@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from urllib.parse import urlencode, quote
 from contextlib import contextmanager
+from base64 import b64encode
 from math import isinf
 
 from endpoint.errors import (
@@ -11,7 +12,7 @@ from endpoint.errors import (
     EndpointTimeoutError,
     TransportError,
 )
-from endpoint.messages import Headers, Response
+from endpoint.messages import CREDENTIAL_HEADERS, Headers, Response
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -23,10 +24,11 @@ if TYPE_CHECKING:
 __all__ = (
     "translate_errors",
     "build_response",
-    "adds_cookie",
+    "adds_credential",
     "complete_url",
     "read_elapsed",
     "send_kwargs",
+    "choose_auth",
     "build_call",
     "build_head",
     "check_open",
@@ -54,18 +56,34 @@ def build_response(raw: httpx2.Response, request: Request) -> Response:
         request     = request,
         raw         = raw,
         elapsed     = read_elapsed(raw),
-        cacheable   = not adds_cookie(raw, request),
+        cacheable   = not adds_credential(raw, request),
     )
 
 
-def adds_cookie(raw: httpx2.Response, request: Request) -> bool:
-    """Return whether HTTPX sent a cookie `request` does not name.
+def adds_credential(raw: httpx2.Response, request: Request) -> bool:
+    """Return whether HTTPX sent a credential `request` does not name.
 
-    Read from what was sent, so it covers a cookie the client kept, one set
-    on it as a header, and one an event hook added.
+    Only `CREDENTIAL_HEADERS` count. Read from what was sent, so it covers a
+    cookie the client kept, its ``auth``, a header set on it, and one an
+    event hook added.
     """
-    own = Headers(request.headers).get("cookie")
-    return raw.request.headers.get("cookie", own) != own
+    import httpx2
+
+    # HTTPX joins two spellings of one name, so both sides are read alike.
+    own  = httpx2.Headers(dict(request.headers))
+    sent = raw.request.headers
+    added = {
+        name for name in CREDENTIAL_HEADERS
+        if name in sent and sent[name] != own.get(name)
+    }
+    url = raw.request.url
+    if "authorization" in added and url.userinfo:
+        # HTTPX signs with a login in the URL, which `request` names.
+        pair  = f"{url.username}:{url.password}".encode()
+        login = b64encode(pair).decode("ascii")
+        if sent["authorization"] == f"Basic {login}":
+            added.remove("authorization")
+    return bool(added)
 
 
 def read_elapsed(raw: httpx2.Response) -> float | None:
@@ -108,7 +126,9 @@ def translate_errors(request: Request) -> Iterator[None]:
     -----
     HTTPX quotes a header it refuses, value included, so neither its text
     nor its exception is passed on for those. Nor for a URL it refuses
-    that may hold a password, since it quotes the part it cannot read.
+    that may hold a password, since it quotes the part it cannot read, nor
+    for a malformed response, since it quotes the line, which may hold a
+    cookie or a token.
     """
     import httpx2
 
@@ -142,6 +162,13 @@ def translate_errors(request: Request) -> Iterator[None]:
         if isinstance(exc, httpx2.UnsupportedProtocol) and "@" in request.url:
             raise TransportError(
                 f"{request} failed: its protocol is not supported",
+            ) from None
+        # What the server sent is quoted after the colon.
+        kind = str(exc).partition(":")[0]
+        if kind.lower().startswith(("illegal ", "invalid url in location")):
+            raise TransportError(
+                f"{request} failed: the server sent an "
+                f"{kind[0].lower()}{kind[1:]}",
             ) from None
         raise TransportError(f"{request} failed: {exc}") from exc
     except httpx2.InvalidURL as exc:
@@ -207,18 +234,42 @@ def build_call(
     ----------
     owned
         Whether Endpoint made `client`. A foreign request then goes without
-        the client's cookies, keeping only a ``Cookie`` header it names.
+        the client's params, cookies and `CREDENTIAL_HEADERS`, keeping only
+        those it names.
     """
     import httpx2
 
-    built = client.build_request(**send_kwargs(request))
+    built   = client.build_request(**send_kwargs(request))
+    is_away = owned and request.is_foreign
     if client.params:
         named = httpx2.URL(complete_url(request)).params
         extra = [
-            pair for pair in client.params.multi_items() if pair[0] not in named
+            pair for pair in client.params.multi_items()
+            if not is_away and pair[0] not in named
         ]
-        whole     = httpx2.URL(complete_url(request.with_params(extra)))
-        built.url = built.url.copy_with(query=whole.query)
-    if owned and request.is_foreign and "cookie" not in Headers(request.headers):
-        built.headers.pop("cookie", None)
+        whole = httpx2.URL(complete_url(request.with_params(extra)))
+        # An empty query and none at all are different URLs.
+        query     = whole.query if b"?" in whole.raw_path else None
+        built.url = built.url.copy_with(query=query)
+    if is_away:
+        given = Headers(request.headers)
+        for name in CREDENTIAL_HEADERS:
+            if name not in given:
+                built.headers.pop(name, None)
     return built
+
+
+def choose_auth(request: Request, owned: bool) -> Any:
+    """Return the ``auth=`` HTTPX sends with: the client's own, or none.
+
+    With none, HTTPX still signs with a login in the URL.
+
+    Parameters
+    ----------
+    owned
+        Whether Endpoint made the client. A foreign request then goes
+        without the client's ``auth``.
+    """
+    import httpx2
+
+    return None if owned and request.is_foreign else httpx2.USE_CLIENT_DEFAULT

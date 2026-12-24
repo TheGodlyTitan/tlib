@@ -947,7 +947,8 @@ def test_a_header_named_in_two_cases_does_not_stop_caching(mode):
     assert "If-None-Match" in transport.last.headers
 
 
-def test_a_signature_covering_the_validator_still_revalidates(mode):
+def test_a_signature_covering_the_validator_reuses_nothing(mode):
+    """Each 304 answers a request signed otherwise, so it is asked again."""
     transport = numbered(mode, lambda request: (200, b'{"id": 1}'))
     library   = mode.library(
         transport, {"cache": MemoryCache(), "auth": CoveringSignature()},
@@ -955,7 +956,42 @@ def test_a_signature_covering_the_validator_still_revalidates(mode):
     def get():
         return library.request("GET", "/x", dict)
     assert [mode.run(get), mode.run(get), mode.run(get)] == [{"id": 1}] * 3
-    assert len(transport.calls) == 3
+    assert ["If-None-Match" in call.headers for call in transport.calls] == [
+        False, True, False, True, False,
+    ]
+
+
+class Pool:
+    """Signs with the next of several credentials."""
+
+    def __init__(self, *tokens):
+        self.tokens = iter(tokens)
+
+    def apply(self, request):
+        return request.with_headers({"Authorization": next(self.tokens)})
+
+
+def test_an_auth_with_several_keys_never_stores_one_users_page_as_anothers(mode):
+    cache = MemoryCache()
+
+    def page(request):
+        return b'{"owner": "%s"}' % request.headers["Authorization"].encode()
+
+    def read(auth, etag):
+        def respond(request):
+            if request.headers.get("If-None-Match") == etag:
+                return Response(304, {"ETag": etag}, b"", request)
+            return Response(200, {"ETag": etag}, page(request), request)
+
+        library = mode.library(
+            mode.transport(fallback=respond), {"cache": cache, "auth": auth},
+        )
+        return mode.run(lambda: library.request("GET", "/me", dict))["owner"]
+
+    assert read(Pool("ada", "ada"), '"1"') == "ada"
+    # The key is ada's and the request bob's, however often `apply` runs.
+    assert read(Pool("ada", "bob", "bob", "ada"), '"2"') == "bob"
+    assert read(Pool(*["ada"] * 4), '"2"') == "ada"
 
 
 def test_a_renewed_calls_answer_is_not_kept_for_the_refused_credential(mode):

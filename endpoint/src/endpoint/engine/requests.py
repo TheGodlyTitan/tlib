@@ -68,7 +68,8 @@ def build_call(
     replaces both. A `None` there or in `headers` leaves out the one it
     names. An idempotency key
     is the one in `options`, then one already among the headers, then a
-    generated one where the method needs it.
+    generated one where the method needs it. A ``Content-Type`` that names no
+    boundary is left out of a multipart call, as the transport writes it.
 
     Parameters
     ----------
@@ -103,6 +104,10 @@ def build_call(
         merged = merge_headers(runtime.headers, typed)
     merged = merge_headers(merged, headers)
     merged = merge_headers(merged, options.headers)
+    label  = Headers(merged).get("Content-Type")
+    # One that is not text is left for `Request` to refuse.
+    if files and isinstance(label, str) and not names_boundary(label):
+        merged = merge_headers(merged, {"Content-Type": None})
 
     key = options.idempotency_key
     if runtime.idempotency_header is not None:
@@ -153,6 +158,21 @@ def build_call(
         deadline  = runtime.deadline if deadline is ... else deadline,
         is_stream = is_stream,
         errors    = runtime.errors if errors is None else errors,
+    )
+
+
+def names_boundary(label: str) -> bool:
+    """Return whether a ``Content-Type`` names the boundary of its parts.
+
+    Read as HTTPX reads it, which else writes the parts with a boundary of
+    its own.
+    """
+    kind, *settings = label.split(";")
+    pairs = (setting.strip().partition("=") for setting in settings)
+    named = [value for name, _, value in pairs if name.lower() == "boundary"]
+    return (
+        kind.startswith("multipart/form-data")
+        and bool(named and named[0].strip('"'))
     )
 
 

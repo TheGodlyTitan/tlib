@@ -58,10 +58,15 @@ HOST = "https://library.test"
 @example("..")
 @example("a/../b")
 @example("a/b?c#d%2F")
+@example("..\\a")
+@example("..;")
+@example(".. ")
 def test_any_text_is_one_segment_that_reads_back_or_is_refused(value):
     """Checked on the URL HTTPX would send, which it normalises itself."""
     template = PathTemplate.parse("/books/{id}/text")
-    if {"", ".", ".."} & set(value.split("/")):
+    # What some server may take a part for, once it has cut it short.
+    read = {re.split("[;?#]", part)[0].rstrip() for part in re.split(r"[/\\]", value)}
+    if "" in value.split("/") or read & {".", ".."}:
         with pytest.raises(RequestValidationError):
             template.render({"id": value})
         return

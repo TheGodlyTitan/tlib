@@ -1,5 +1,6 @@
 from __future__ import annotations
 from urllib.parse import quote
+import re
 
 from endpoint.errors import RequestValidationError
 
@@ -27,8 +28,12 @@ colon produces a path the API does not recognise.
 segment rather than widening the path it is substituted into.
 """
 
-UNSAFE_PARTS = frozenset({"", ".", ".."})
-"""Segments that name no resource, or climb to another path."""
+CLIMBS = re.compile(r"(?:^|[/\\])\.\.?\s*(?:[/\\;?#]|$)")
+"""Matches a part that is ``.`` or ``..``, or that a server may read as one.
+
+Some read a backslash as a slash, drop a trailing space, or decode the text
+before they cut it at a ``;``, ``?`` or ``#``.
+"""
 
 
 def encode_segment(value: object) -> str:
@@ -43,13 +48,16 @@ def encode_segment(value: object) -> str:
     `RequestValidationError`
         If the value has no text form, or text UTF-8 cannot write, or if
         it is empty, ``.`` or ``..``, or has such a part between slashes. A
-        server that decodes the path would read one as another path.
+        server that decodes the path would read one as another path. The same
+        goes for a dot part beside a backslash, or before a ``;``, ``?``,
+        ``#`` or trailing space.
     """
     text = query_scalar(value)
-    if not UNSAFE_PARTS.isdisjoint(text.split("/")):
+    if "" in text.split("/") or CLIMBS.search(text):
         raise RequestValidationError(
             f"{text!r} is not a path value: it is empty, '.' or '..', or has "
-            f"such a part between slashes",
+            f"such a part between slashes or backslashes, or before a space, "
+            f"';', '?' or '#'",
         )
     try:
         return quote(text, safe=SEGMENT_SAFE)

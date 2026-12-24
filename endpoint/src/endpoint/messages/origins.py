@@ -2,13 +2,15 @@ from __future__ import annotations
 from urllib.parse import urlsplit
 import re
 
-from endpoint.errors import RequestValidationError
+from endpoint.errors import ConfigurationError, RequestValidationError
 
 
 __all__ = (
     "CREDENTIAL_HEADERS",
+    "check_late_password",
     "hide_credentials",
     "USER_INFORMATION",
+    "LATE_PASSWORD",
     "DEFAULT_PORTS",
     "same_origin",
     "origin_of",
@@ -40,14 +42,25 @@ USER_INFORMATION = re.compile(
 )
 """Matches a URL up to the end of its username and password."""
 
+LATE_PASSWORD = re.compile(
+    # The address is empty, or has a port, a user name or an IPv6 host.
+    r"^((?:[^/?#@:]*:)?//)(?=/|[^/?#]*[:@])[^/?#]*/[^?#]*@",
+)
+"""Matches a URL whose path holds an ``@`` that may end a password."""
+
 
 def hide_credentials(url: str) -> str:
     """Return `url` as it may be logged.
 
     Its query, fragment and password are left out. A signed URL carries a
     credential in its query. The text need not be a valid URL, since the
-    error reporting a bad one shows it too.
+    error reporting a bad one shows it too. Only the scheme is shown of one
+    such as ``http://a.test:80/@me``, which has the form of a password with
+    an unencoded ``/``.
     """
+    unsure = LATE_PASSWORD.match(url)
+    if unsure:
+        return f"{unsure[1]}..."
     found = USER_INFORMATION.match(url)
     if found and ("?" in found[0] or "#" in found[0]):
         # A password holding "?" or "#", or a query or fragment holding "@"
@@ -55,6 +68,33 @@ def hide_credentials(url: str) -> str:
         return found[1] or found[2] or ""
     shown = USER_INFORMATION.sub(r"\1\2", url)
     return shown.partition("?")[0].partition("#")[0]
+
+
+def check_late_password(setting: str, host: str) -> None:
+    """Raise if a host may hold a password with an unencoded ``/``.
+
+    What comes before the slash then reads as a host and port, and an ``@``
+    follows. ``http://a.test:8080/@me`` has the same form.
+
+    Parameters
+    ----------
+    setting
+        What the error calls `host`, whose text it leaves out.
+
+    Raises
+    ------
+    `ConfigurationError`
+        If the address is empty or has a ``:`` or an ``@``, and an ``@``
+        comes after it.
+    """
+    address       = re.sub("^[^/?#@:]*://", "", host)
+    name, *beyond = re.split("[/?#]", address, maxsplit=1)
+    if (not name or ":" in name or "@" in name) and "@" in "".join(beyond):
+        raise ConfigurationError(
+            f"{setting} is not a URL such as https://api.example.com: it has "
+            f"an '@' after a '/', '?' or '#'; percent-encode the user name "
+            f"and password, or write %40 in the path",
+        )
 
 
 def same_origin(first: str, second: str) -> bool:
