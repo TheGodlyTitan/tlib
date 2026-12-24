@@ -86,6 +86,7 @@ class CSVCodec:
                 {name: cell_text(item) for name, item in row.items()}
                 for row in rows
             )
+            return buffer.getvalue().encode("utf-8")
         except (
             RequestValidationError,
             AttributeError,
@@ -94,4 +95,3 @@ class CSVCodec:
             csv.Error,
         ) as exc:
             raise RequestEncodingError(f"cannot write CSV: {exc}") from exc
-        return buffer.getvalue().encode("utf-8")

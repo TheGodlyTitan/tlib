@@ -48,6 +48,12 @@ def test_a_csv_body_that_is_not_a_list_is_refused(body):
         CSVCodec().encode(body)
 
 
+@pytest.mark.parametrize("rows", [[{"a": "\ud800"}], [{"\ud800": 1}]])
+def test_a_csv_cell_utf8_cannot_hold_is_refused(rows):
+    with pytest.raises(RequestEncodingError, match="cannot write CSV"):
+        CSVCodec().encode(rows)
+
+
 @pytest.mark.parametrize("codec", [CSVCodec(), FormCodec()])
 def test_text_is_read_in_the_named_charset(codec):
     for charset in ("utf-8", "no-such-charset"):
