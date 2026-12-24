@@ -22,9 +22,15 @@ from endpoint import (
     PydanticAdapter,
     StdlibAdapter,
     DictAdapter,
+    operation,
+    Resource,
     CSVCodec,
     XMLCodec,
+    Response,
+    Client,
+    mount,
 )
+from endpoint.testing import MockTransport
 from endpoint.adapters import fields
 
 
@@ -200,6 +206,11 @@ def test_a_key_that_is_not_its_type_is_refused():
         StdlibAdapter().convert({"x": 1}, dict[Size, int])
 
 
+def test_a_new_type_is_read_as_the_type_it_names():
+    built = StdlibAdapter().convert("2026-01-02", NewType("Day", date))
+    assert built == date(2026, 1, 2)
+
+
 # ── Pydantic And The Registry ────────────────────────────────────────────────
 
 class Card(pydantic.BaseModel):
@@ -222,6 +233,36 @@ def test_one_registry_builds_and_writes_each_librarys_models():
         assert type(built) is kind
         assert adapter.convert({"id": 1}, kind) == built
         assert DictAdapter().decode(adapter.encode(built), None) == {"id": 1}
+
+
+@pytest.mark.parametrize("model", [Card, Coin])
+def test_a_registry_finds_the_model_behind_a_new_type(model):
+    named = NewType("Named", model)
+    assert type(AdapterRegistry().decode(b'{"id": 1}', named)) is model
+
+
+Text = NewType("Text", str)
+
+
+class Texts(Resource):
+    @operation("GET", "/text")
+    def read(self) -> Text: ...
+
+
+class TextApi(Client):
+    HOST = "https://api.test"
+
+    @mount()
+    def texts(self) -> Texts: ...
+
+
+def test_an_operation_returning_a_new_type_of_text_gives_the_body():
+    def answer(request):
+        sent = {"content-type": "application/json"}
+        return Response(200, sent, b'"abc"', request)
+
+    api = TextApi(transport=MockTransport(fallback=answer))
+    assert api.texts.read() == '"abc"'
 
 
 class Fixed:

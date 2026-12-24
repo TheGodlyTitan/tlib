@@ -6,6 +6,7 @@ from typing import (
     get_origin,
     get_args,
     TypeVar,
+    NewType,
     Any,
 )
 from functools import lru_cache
@@ -85,12 +86,15 @@ def declared_types(kind: type) -> Mapping[str, Any]:
 
 
 def open_alias(target: Any) -> Any:
-    """Return what a ``type`` alias stands for, its arguments filled in.
+    """Return what a ``type`` alias or a `NewType` stands for.
 
-    An alias of an alias is opened too. Anything else is returned
-    unchanged.
+    A generic alias has its arguments filled in, and an alias of an alias
+    is opened too. Anything else is returned unchanged.
     """
     while True:
+        if isinstance(target, NewType):
+            target = target.__supertype__
+            continue
         origin = get_origin(target)
         if hasattr(origin, "__value__"):
             filled = dict(zip(origin.__type_params__, get_args(target)))
