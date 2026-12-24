@@ -690,9 +690,8 @@ def test_a_break_leaves_a_stream_open_until_the_block_ends():
     # A generator of chunks, as a real transport gives, not the mock list.
     released = []
     with pytest.raises(KeyError):
-        with Stream(
-            Response(200), (c for c in [b"a", b"b"]), lambda: released.append(1),
-        ) as other:
+        chunks = (c for c in [b"a", b"b"])
+        with Stream(Response(200), chunks, lambda: released.append(1)) as other:
             next(iter(other))
             assert other.read().content == b"b"
             raise KeyError
