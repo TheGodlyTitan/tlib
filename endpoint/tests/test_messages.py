@@ -175,6 +175,7 @@ def test_an_origin_is_a_scheme_a_host_and_a_port(url, origin):
 @pytest.mark.parametrize("other", [
     "http://a.test", "https://a.test:8443", "https://b.test", "https://a.test.b",
     "https://a.test@b.test", "//a.test", "https://a.test:port",
+    "http://a.test:443",
 ])
 def test_any_other_scheme_host_or_port_is_another_origin(other):
     assert not same_origin("https://a.test", other)
