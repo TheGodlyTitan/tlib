@@ -31,6 +31,7 @@ from endpoint import (
 from endpoint.binding import plan_binding
 from endpoint.clients import CLIENT_NAMES
 from endpoint.components import COMPONENT_NAMES
+from endpoint.operations.pages import page_items
 from endpoint.testing import MockTransport, check_operations, Route
 
 from library import BLOCKING, HOST, serve
@@ -700,3 +701,14 @@ def test_a_relative_next_link_is_resolved_against_the_page_that_gave_it(mode):
         f"{HOST}/v2/items/p3",
         f"{HOST}/v2/items/p3?cursor=4",
     ]
+
+
+def test_an_items_property_that_fails_keeps_its_error():
+    class Page:
+        @property
+        def items(self) -> list[int]:
+            return self.dta
+
+    with pytest.raises(DefinitionError, match="items are") as caught:
+        page_items(Page())
+    assert "dta" in str(caught.value.__cause__)

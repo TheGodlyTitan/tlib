@@ -108,13 +108,19 @@ def page_items(page: Any) -> Iterable[Any]:
         page = page.value
     if page is None or isinstance(page, list):
         return page or ()
-    found = getattr(page, "items", ...)
+    # Not `getattr` with a default, which loses the error a property raised.
+    found: Any = ...
+    cause      = None
+    try:
+        found = page.items
+    except AttributeError as exc:
+        cause = exc
     if found is ... or callable(found):
         raise DefinitionError(
             f"{type(page).__name__} does not say where its items are; "
             f"add a property named `items` that returns them, or read "
             f".pages()",
-        )
+        ) from cause
     return found or ()
 
 
