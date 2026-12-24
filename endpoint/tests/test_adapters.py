@@ -909,3 +909,95 @@ def test_a_variadic_given_one_type_is_that_type(value):
 def test_a_variadic_given_several_types_has_no_one_argument(value):
     with pytest.raises(DefinitionError, match="does not say what fills"):
         type_argument(value, Linked)
+
+
+Texted   = typing_extensions.TypeVar("Texted", default="Dot")
+Unfound  = typing_extensions.TypeVar("Unfound", default="Nowhere")  # noqa: F821
+Narrowed = typing_extensions.TypeVar("Narrowed", default=Dot)
+
+
+class Records[T](Resource[T]):
+    PATH = "/r"
+
+    @operation("GET", "/one")
+    def one(self) -> T: ...
+
+
+class NamedByText(Records[Texted], Generic[Texted]): ...  # noqa: UP046
+
+
+class NamedByNothing(Records[Unfound], Generic[Unfound]): ...  # noqa: UP046
+
+
+class Narrowing(Records[Narrowed], Generic[Narrowed]): ...  # noqa: UP046
+
+
+class OwnText(Resource[Texted], Generic[Texted]):  # noqa: UP046
+    PATH = "/r"
+
+    @operation("GET", "/one")
+    def one(self) -> Texted: ...
+
+
+class OwnNothing(Resource[Unfound], Generic[Unfound]):  # noqa: UP046
+    PATH = "/r"
+
+    @operation("GET", "/one")
+    def one(self) -> Unfound: ...
+
+
+class DefaultsApi(Client):
+    HOST = "https://api.test"
+
+    @mount()
+    def text(self) -> NamedByText: ...
+
+    @mount()
+    def nothing(self) -> NamedByNothing: ...
+
+    @mount()
+    def narrowing(self) -> Narrowing: ...
+
+    @mount()
+    def own_text(self) -> OwnText: ...
+
+    @mount()
+    def own_nothing(self) -> OwnNothing: ...
+
+
+def defaults_api() -> DefaultsApi:
+    route = Route.json("GET", "/r/one", {"id": 1})
+    return DefaultsApi(transport=MockTransport([route]))
+
+
+@pytest.mark.parametrize("name", ["text", "narrowing", "own_text"])
+def test_a_component_mounted_bare_fills_its_bases_from_its_default(name):
+    assert getattr(defaults_api(), name).one() == Dot(1)
+
+
+def test_a_default_that_names_nothing_never_returns_unbuilt_data():
+    for name in ("nothing", "own_nothing"):
+        with pytest.raises(DefinitionError, match="does not fill"):
+            getattr(defaults_api(), name).one()
+
+
+@dataclass(slots=True)
+class Slotted(Generic[Narrowed]):  # noqa: UP046
+    url: str = ""
+
+
+class Struct(msgspec.Struct, Generic[Narrowed]):
+    url: str = ""
+
+
+@pytest.mark.parametrize("value", [Slotted[int](), Struct[int](), Slotted()])
+def test_a_default_does_not_stand_in_for_an_argument_that_may_be_lost(value):
+    with pytest.raises(DefinitionError, match="does not say what fills"):
+        type_argument(value, type(value))
+
+
+def test_an_unreadable_default_does_not_hide_a_written_argument(unreadable):
+    names = dict(unreadable)
+    exec("class Sole[D = Ghost]: pass", names)  # noqa: S102 -- fixed text
+    sole = names["Sole"]
+    assert type_argument(sole[int](), sole) is int

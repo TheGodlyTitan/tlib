@@ -86,8 +86,8 @@ def with_defaults(kind: type, given: dict[Any, Any]) -> dict[Any, Any]:
         if isinstance(parameter, TypeVarTuple) or not has_default(parameter):
             continue
         try:
-            default = parameter.__default__
-        except UNRESOLVED:
+            [default] = written_arguments(kind, (parameter.__default__,))
+        except (*UNRESOLVED, DefinitionError):
             # Only a type checker can read it. Left out, so whatever needs
             # it finds the parameter unfilled.
             continue
