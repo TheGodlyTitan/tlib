@@ -173,3 +173,13 @@ def test_a_name_that_leads_nowhere_is_refused():
 def test_a_value_with_no_such_parameter_is_refused(value, generic):
     with pytest.raises(DefinitionError, match="one type parameter"):
         type_argument(value, generic)
+
+
+@dataclass
+class Pair[A, B]:
+    a: int = 0
+
+
+def test_a_class_with_two_parameters_is_refused():
+    with pytest.raises(DefinitionError, match="one type parameter"):
+        type_argument(Pair[int, str](), Pair)
