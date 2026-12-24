@@ -81,6 +81,10 @@ def test_a_recorded_header_is_found_in_any_case():
     assert "Other" not in headers and list(headers) == ["x-Key"]
     assert headers == sent and json.loads(json.dumps(headers)) == sent
     assert asdict(transport.last)["headers"] == sent
+    assert "X-KEY" in headers.keys() and ("X-KEY", "k") in headers.items()
+    assert ("X-KEY", "other") not in headers.items()
+    assert "X-KEY" in headers.copy()
+    assert headers.pop("X-KEY") == "k" and headers.pop("X-KEY", None) is None
 
 
 def test_a_scripted_answer_comes_before_a_hosts_plain_route():
