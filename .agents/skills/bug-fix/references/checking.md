@@ -1,0 +1,25 @@
+# Checking a batch
+
+You did not write these fixes. Try to show they are wrong. Read the findings
+with `findings.py show <findings.md> <ID>...`. Work in a scratch copy of the
+batch branch and change nothing else.
+
+For each finding:
+
+1. Read its commit. Does it fix the cause, and only that? Does it follow the
+   owner's `answer`?
+2. Undo only the source change. Its test must fail.
+3. Run the finding's evidence. The problem must be gone.
+4. Try unusual input that works before the fix, and both the blocking and async
+   forms. Look for other callers with the same fault.
+5. Check that docs and public interface files still match.
+6. For `stale`, `blocked` or `question`, check that the reason holds.
+
+Then run every **Baseline** command once on the whole batch.
+
+Reply with one line per finding, and one for the batch:
+
+```
+<ID> | pass or fail | <reason, with output for a failure>
+batch | pass or fail | <reason>
+```
