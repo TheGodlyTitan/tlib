@@ -16,6 +16,7 @@ from endpoint import (
     RequestEncodingError,
     DefinitionError,
     Resource,
+    Query,
     operation,
     FormCodec,
     CSVCodec,
@@ -271,3 +272,24 @@ def test_a_mapping_key_is_written_as_a_value_is():
     assert api.transport.last.query == (("ids[gte]", "5"), ("ids[true]", "1"))
     with pytest.raises(RequestValidationError, match="'ids' cannot be sent"):
         api.c.get(0, {b"x": 1})
+
+
+class Older(Enum):
+    MOST = "lte"
+
+
+class Bounded(Resource[dict]):
+    @operation.get("/b")
+    def get(
+        self,
+        low:  Annotated[Any, Query(Bound.LEAST, send_none=True)] = None,
+        high: Annotated[Any, Query(Older.MOST, send_none=True)]  = None,
+    ) -> dict: ...
+
+
+def test_an_empty_parameter_with_an_enum_name_is_named_by_its_value():
+    api = serve(Bounded)
+    api.c.get(None, None)
+    assert [(str(k), v) for k, v in api.transport.last.query] == [
+        ("gte", ""), ("lte", ""),
+    ]
