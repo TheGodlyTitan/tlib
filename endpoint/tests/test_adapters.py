@@ -266,6 +266,22 @@ def test_a_body_that_is_not_utf_8_is_a_decoding_error():
         MsgspecAdapter().decode(b'{"page": "\xff"}', dict)
 
 
+class Deleted(msgspec.Struct):
+    id: str
+
+
+class Broken(msgspec.Struct):
+    size: "Missing"  # noqa: F821 -- the missing name is the test
+
+
+@pytest.mark.parametrize("target", [Coin | Deleted, Broken])
+def test_a_type_msgspec_cannot_build_is_a_definition_error(target):
+    with pytest.raises(DefinitionError, match="cannot build"):
+        MsgspecAdapter().decode(b"{}", target)
+    with pytest.raises(DefinitionError, match="cannot build"):
+        MsgspecAdapter().convert({}, target)
+
+
 # ── Generic Bases, Aliases And Unions ────────────────────────────────────────
 
 @dataclass

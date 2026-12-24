@@ -5,6 +5,7 @@ from endpoint.errors import (
     ResponseValidationError,
     ResponseDecodingError,
     RequestEncodingError,
+    DefinitionError,
 )
 
 from .libraries import require_library
@@ -46,6 +47,8 @@ class MsgspecAdapter:
 
         try:
             return msgspec.json.decode(content, type=target)
+        except (TypeError, NameError) as exc:
+            raise unbuildable(target, exc) from exc
         except msgspec.ValidationError as exc:
             raise ResponseValidationError(
                 f"response does not satisfy {target!r}: {exc}",
@@ -61,6 +64,8 @@ class MsgspecAdapter:
 
         try:
             return msgspec.convert(value, type=target, strict=False)
+        except (TypeError, NameError) as exc:
+            raise unbuildable(target, exc) from exc
         except msgspec.ValidationError as exc:
             raise ResponseValidationError(
                 f"response does not satisfy {target!r}: {exc}",
@@ -79,3 +84,8 @@ class MsgspecAdapter:
             raise RequestEncodingError(
                 f"cannot serialise {type(value).__name__} as JSON: {exc}",
             ) from exc
+
+
+def unbuildable(target: Any, exc: Exception) -> DefinitionError:
+    """Return the error for a type msgspec cannot build."""
+    return DefinitionError(f"MsgspecAdapter cannot build {target!r}: {exc}")
