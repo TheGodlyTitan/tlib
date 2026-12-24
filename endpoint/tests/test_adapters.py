@@ -635,6 +635,18 @@ def test_a_float_json_cannot_hold_is_not_sent_as_null(value):
         MsgspecAdapter().encode(value)
 
 
+class Rate(Enum):
+    HALF = 0.5
+
+
+def test_an_enum_msgspec_may_not_write_is_sent_or_an_encoding_error():
+    try:
+        sent = MsgspecAdapter().encode({"rate": Rate.HALF})
+    except RequestEncodingError:
+        return                  # msgspec 0.18.4 writes no enum of floats.
+    assert sent == b'{"rate":0.5}'
+
+
 def test_a_null_beside_finite_floats_is_still_sent():
     sent = MsgspecAdapter().encode([Reading(1.5), msgspec.Raw(b"null")])
     assert sent == b'[{"value":1.5,"note":null},null]'

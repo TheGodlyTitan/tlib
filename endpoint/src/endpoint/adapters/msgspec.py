@@ -97,7 +97,9 @@ class MsgspecAdapter:
                 )
                 json.dumps(plain, allow_nan=False, default=str)
             return content
-        except (TypeError, ValueError, RecursionError) as exc:
+        except (
+            msgspec.MsgspecError, TypeError, ValueError, RecursionError,
+        ) as exc:
             raise RequestEncodingError(
                 f"cannot serialise {type(value).__name__} as JSON: {exc}",
             ) from exc
