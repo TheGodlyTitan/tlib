@@ -151,7 +151,7 @@ def resolve_marker(
 
     An explicit marker inside `Annotated` is returned unchanged, wherever a
     ``type`` alias or a union with `None` puts it. Anything
-    else is inferred by the rule this module's docstring states.
+    else is inferred by the rule the `endpoint.binding` docstring states.
 
     Raises
     ------
