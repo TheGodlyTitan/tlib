@@ -2,6 +2,7 @@
 from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
 from threading import Thread
+import json
 import sqlite3
 
 import pytest
@@ -15,6 +16,7 @@ from endpoint import (
 )
 from endpoint.cache import memory, request_key, sqlite
 from endpoint.engine.entries import read_entry, write_entry
+from endpoint.testing import Route
 
 
 class Clock:
@@ -279,6 +281,30 @@ def test_an_entry_gives_back_the_response_without_its_cookies():
 ])
 def test_an_entry_that_cannot_be_used_reads_as_absent(stored):
     assert read_entry(stored) is None
+
+
+def test_an_entry_of_the_previous_format_is_fetched_anew(mode):
+    """It may hold another user's page, stored under this user's key."""
+    held = {}
+
+    class Store(MemoryCache):
+        def set(self, key, value, ttl=None):
+            held[key] = value
+            super().set(key, value, ttl)
+
+    cache     = Store()
+    route     = Route.json("GET", "/me", {"id": 1}, headers={"ETag": '"1"'})
+    transport = mode.mock(route, route, route)
+    library   = mode.library(transport, {"cache": cache})
+
+    def ask():
+        mode.run(lambda: library.request("GET", "/me", dict))
+        return "If-None-Match" in transport.last.headers
+
+    assert [ask(), ask()] == [False, True]
+    [(key, value)] = held.items()
+    cache.set(key, json.dumps({**json.loads(value), "format": 2}).encode())
+    assert ask() is False
 
 
 def test_the_body_of_a_get_is_part_of_its_key():

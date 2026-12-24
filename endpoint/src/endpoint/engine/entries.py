@@ -13,11 +13,13 @@ __all__ = (
 )
 
 
-ENTRY_FORMAT = 2
+ENTRY_FORMAT = 3
 """Marks what an entry may be trusted for.
 
-An entry written before it may hold the body of a redirect's target, or one
-fetched with renewed credentials, so it reads as absent.
+An entry of an earlier format may hold the body of a redirect's target, or
+one fetched with other credentials than its key names: renewed ones, those of
+an auth that picks between several, or those an HTTPX client added. So it
+reads as absent.
 """
 
 
