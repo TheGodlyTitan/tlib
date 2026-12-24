@@ -366,6 +366,13 @@ def test_a_charset_xml_cannot_be_read_in_is_a_decoding_error(charset):
         XMLCodec().decode("<a>\u65e5\u672c</a>".encode(), charset)
 
 
+@pytest.mark.parametrize("charset", ["punycode", "idna"])
+def test_xml_is_never_decoded_with_a_quadratic_codec(charset):
+    content = "<a>\u00e9</a>".encode(charset)
+    with pytest.raises(ResponseDecodingError):
+        XMLCodec().decode(content, charset)
+
+
 def test_a_utf_16_body_labelled_with_one_byte_charset_is_refused():
     content = "<a>\u00e9\u00e9</a>".encode("utf-16-le")
     with pytest.raises(ResponseDecodingError):
