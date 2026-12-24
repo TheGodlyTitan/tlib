@@ -689,6 +689,75 @@ def test_an_unreadable_entry_costs_a_request_not_a_failure():
     assert api.items.get(1) == {"id": 1}
 
 
+class Rotating:
+    """A pool of credentials that moves on when one is refused."""
+
+    token = "A"
+
+    def apply(self, request):
+        return request.with_headers({"Authorization": self.token})
+
+    def refresh(self, response):
+        self.token = "B"
+        return True
+
+
+class CoveringSignature:
+    """Signs every header of the request, the validator included."""
+
+    def apply(self, request):
+        covered = ",".join(sorted(request.headers))
+        return request.with_headers({"X-Signature": covered})
+
+
+def numbered(mode, answer):
+    """Return a transport whose answers all carry the ETag ``"1"``."""
+    def respond(request):
+        status, body = answer(request)
+        if status == 200 and "If-None-Match" in request.headers:
+            status, body = 304, b""
+        headers = {"ETag": '"1"', "Content-Type": "application/json"}
+        if status == 302:
+            headers["Location"] = body.decode()
+        return Response(status, headers, body, request)
+
+    return mode.transport(fallback=respond)
+
+
+@pytest.mark.parametrize("first", ["/v/1", None])
+def test_a_redirects_target_is_never_answered_with_another_body(mode, first):
+    """The second target, or the first redirect, carries the same ETag."""
+    latest = [first]
+
+    def answer(request):
+        path = request.url.removeprefix("https://library.test")
+        if path == "/latest" and latest[0]:
+            return 302, latest[0].encode()
+        return 200, b'{"at": "%s"}' % path.encode()
+
+    transport = numbered(mode, answer)
+    library   = mode.library(
+        transport, {"cache": MemoryCache()}, MAX_REDIRECTS=1,
+    )
+    def get():
+        return library.request("GET", "/latest", dict)
+    seen = [mode.run(get)["at"]]
+    latest[0] = "/v/2"
+    seen += [mode.run(get)["at"], mode.run(get)["at"]]
+    assert seen == [first or "/latest", "/v/2", "/v/2"]
+
+
+def test_a_signature_covering_the_validator_still_revalidates(mode):
+    transport = numbered(mode, lambda request: (200, b'{"id": 1}'))
+    library   = mode.library(
+        transport, {"cache": MemoryCache(), "auth": CoveringSignature()},
+    )
+    def get():
+        return library.request("GET", "/x", dict)
+    assert [mode.run(get), mode.run(get), mode.run(get)] == [{"id": 1}] * 3
+    assert len(transport.calls) == 3
+
+
 # ── Streaming ────────────────────────────────────────────────────────────────
 
 BLOB = Route("GET", "/items/raw", content=b"x" * 3000)

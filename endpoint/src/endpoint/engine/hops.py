@@ -88,6 +88,8 @@ def follow_hops(
         seen = runtime.renewal.count
         if signed and runtime.auth is not None:
             outgoing = runtime.auth.apply(outgoing)
+        if call.sent is not None:
+            call.sent[:] = (outgoing,)
 
         started = time.monotonic()
         try:
