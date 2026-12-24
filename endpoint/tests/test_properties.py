@@ -5,6 +5,7 @@ from datetime import date, datetime
 from dataclasses import dataclass
 from string import ascii_letters
 from typing import Any, Literal
+from fractions import Fraction
 from decimal import Decimal
 from random import Random
 from enum import Enum
@@ -18,6 +19,7 @@ import pytest
 
 from endpoint import (
     RequestValidationError,
+    RequestEncodingError,
     AdapterRegistry,
     PydanticAdapter,
     MsgspecAdapter,
@@ -296,8 +298,6 @@ def test_options_raise_only_our_own_errors(value):
 @pytest.mark.parametrize("call", [
     lambda: StdlibAdapter().convert(10 ** 5000, date),
     lambda: MsgspecAdapter().convert(10 ** 5000, Rank),
-    lambda: FormCodec().encode({"a": 10 ** 5000}),
-    lambda: PathTemplate.parse("/{a}").render({"a": 10 ** 5000}),
     lambda: StdlibAdapter().convert(Decimal("sNaN"), Literal["a", 1]),
     lambda: PydanticAdapter().convert(Decimal("sNaN"), Rank),
     lambda: MsgspecAdapter().convert(Decimal("sNaN"), float),
@@ -306,3 +306,13 @@ def test_options_raise_only_our_own_errors(value):
 def test_a_value_that_still_escapes(call):
     """Known faults. Once one is fixed, delete it and let ``ODD`` make it."""
     refuse(call)
+
+
+@pytest.mark.parametrize(
+    "number", [10 ** 5000, Fraction(10 ** 5000, 3)], ids=["int", "fraction"],
+)
+def test_a_number_too_long_to_write_is_refused(number):
+    with pytest.raises(RequestEncodingError, match="no text form"):
+        FormCodec().encode({"a": number})
+    with pytest.raises(RequestValidationError, match="no text form"):
+        PathTemplate.parse("/{a}").render({"a": number})

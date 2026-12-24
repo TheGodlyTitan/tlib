@@ -266,8 +266,9 @@ def query_scalar(value: object) -> str:
     Raises
     ------
     `RequestValidationError`
-        If the value is `None`, bytes, or iterable and not text, or its
-        class defines no ``__str__``.
+        If the value is `None`, bytes, or iterable and not text, its
+        class defines no ``__str__``, or writing it raises `ValueError`,
+        as a number of over 4,300 digits does.
     """
     if isinstance(value, Enum):
         value = value.value
@@ -277,14 +278,18 @@ def query_scalar(value: object) -> str:
         return "false"
     if isinstance(value, (date, time)):
         return value.isoformat()
-    if isinstance(value, (str, int, float)):
-        return str(value)
 
     kind = type(value)
-    if (isinstance(value, (bytes, bytearray, memoryview))
+    if not isinstance(value, (str, int, float)) and (
+            isinstance(value, (bytes, bytearray, memoryview))
             or hasattr(kind, "__iter__") or kind.__str__ is object.__str__):
         raise RequestValidationError(
             f"a value of type {kind.__name__} has no text form; pass text, "
             f"or set encoder= on its marker",
         )
-    return str(value)
+    try:
+        return str(value)
+    except ValueError as exc:  # Python writes at most 4,300 digits.
+        raise RequestValidationError(
+            f"a value of type {kind.__name__} has no text form: {exc}",
+        ) from exc
