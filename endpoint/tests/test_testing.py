@@ -212,6 +212,8 @@ def test_a_manifests_fixtures_sit_beside_it_by_default(tmp_path):
     ("application/problem+json", "application/problem+json"),
     (None,                       "application/json"),
     ("",                         "application/json"),
+    ("   ",                      "application/json"),
+    (";charset=utf-8",           "application/json"),
     (["text/csv"],               "application/json"),
 ])
 def test_a_manifests_content_type_is_served(tmp_path, declared, served):
