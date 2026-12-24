@@ -47,7 +47,8 @@ def type_arguments(owner: type, declaring: type) -> dict[Any, Any]:
     Parameters
     ----------
     owner
-        `declaring` or a class derived from it.
+        `declaring` or a class derived from it. Its own parameters are never
+        filled, so `declaring` itself gives nothing.
 
     Raises
     ------

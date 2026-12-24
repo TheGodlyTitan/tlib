@@ -18,6 +18,7 @@ from .generics import (
     fill_parameters,
     type_arguments,
     bind_arguments,
+    bind_defaults,
     own_parameters,
 )
 from .fields import open_alias
@@ -34,6 +35,7 @@ __all__ = (
     "fill_parameters",
     "type_arguments",
     "bind_arguments",
+    "bind_defaults",
     "own_parameters",
     "AdapterRegistry",
     "PydanticAdapter",

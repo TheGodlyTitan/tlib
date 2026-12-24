@@ -29,6 +29,7 @@ from endpoint.binding import (
     open_parameters,
     type_arguments,
     own_parameters,
+    bind_defaults,
     plan_binding,
     Declaration,
     check_name,
@@ -186,6 +187,8 @@ class BaseOperation[OwnerT: BaseComponent, **P, T](Declaration):
     def fill_response(self, model: Any, component: type[Any]) -> Any:
         """Return `model` with the parameters `component` fills replaced.
 
+        One it leaves open is replaced by its default.
+
         Raises
         ------
         `DefinitionError`
@@ -195,6 +198,10 @@ class BaseOperation[OwnerT: BaseComponent, **P, T](Declaration):
         if self.owner is None:
             return model
         model = fill_parameters(model, type_arguments(component, self.owner))
+        # One mounted as it is has nothing but its own defaults.
+        own = bind_defaults(component, own_parameters(component), ())
+        if own:
+            model = fill_parameters(model, own)
         names = open_parameters(model, own_parameters(self.owner))
         if names:
             listed = ", ".join(dict.fromkeys(names))

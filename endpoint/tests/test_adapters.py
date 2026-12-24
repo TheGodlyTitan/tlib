@@ -38,6 +38,7 @@ from endpoint import (
     RequestEncodingError,
     ConfigurationError,
     AdapterRegistry,
+    AsyncResource,
     DefinitionError,
     MsgspecAdapter,
     PydanticAdapter,
@@ -52,8 +53,10 @@ from endpoint import (
     Client,
     mount,
 )
-from endpoint.testing import MockTransport
+from endpoint.testing import MockTransport, Route
 from endpoint.adapters import fields, open_alias, type_arguments
+
+from library import BLOCKING
 
 
 ADAPTERS = (
@@ -1337,6 +1340,94 @@ def test_a_variadic_base_does_not_shift_the_parameters_after_it(kind):
     body  = {"cells": [1, "a"], "last": {"id": 1}}
     built = StdlibAdapter().convert(body, kind)
     assert built == kind((1, "a"), Dot(1))
+
+
+def mounted_bare(mode, component, *arguments):
+    """Return a client with `component` mounted, given any `arguments`."""
+    def c(self): ...
+
+    named = component[arguments] if arguments else component
+
+    c.__annotations__ = {"return": named}
+
+    transport = mode.mock(routes=[Route.json("GET", "/r/1", {"id": 1})])
+    return mode.library(transport, c=mount()(c))
+
+
+def record_classes(mode, parameter):
+    """Return a component, and a generic subclass, whose model is open."""
+    base = Resource if mode is BLOCKING else AsyncResource
+
+    class Records(base, Generic[parameter]):
+        PATH = "/r"
+
+        def one(self): ...
+
+        one.__annotations__ = {"return": parameter}
+
+        one = operation("GET", "/1")(one)
+
+    class Narrowed(Records[parameter], Generic[parameter]): ...
+
+    return Records, Narrowed
+
+
+@dataclass
+class OtherDot:
+    id: int
+
+
+@pytest.mark.parametrize("parameter", [Kept, Texted])
+def test_a_component_mounted_bare_answers_with_its_default_model(
+    mode, parameter,
+):
+    for component in record_classes(mode, parameter):
+        bare = mounted_bare(mode, component)
+        assert mode.run(lambda: bare.c.one()) == Dot(1)  # noqa: B023
+        named = mounted_bare(mode, component, OtherDot)
+        assert mode.run(lambda: named.c.one()) == OtherDot(1)  # noqa: B023
+
+
+@pytest.mark.parametrize("parameter", [First, Unfound])
+def test_a_component_mounted_bare_with_no_default_to_read_is_refused(
+    mode, parameter,
+):
+    for component in record_classes(mode, parameter):
+        api = mounted_bare(mode, component)
+        with pytest.raises(DefinitionError, match="does not fill"):
+            mode.run(lambda: api.c.one())  # noqa: B023
+
+
+@dataclass
+class PlainLink(Generic[Kept]):  # noqa: UP046
+    url: str = ""
+
+
+@dataclass(slots=True)
+class SlottedLink(Generic[Kept]):  # noqa: UP046
+    url: str = ""
+
+
+@dataclass(frozen=True)
+class FrozenLink(Generic[Kept]):  # noqa: UP046
+    url: str = ""
+
+
+class StructLink(msgspec.Struct, Generic[Kept]):
+    url: str = ""
+
+
+@pytest.mark.parametrize("value", [
+    PlainLink(),
+    SlottedLink[int](),
+    FrozenLink[int](),
+    StructLink[int](),
+    PydanticAdapter().convert({}, PlainLink[int]),
+    MsgspecAdapter().convert({}, PlainLink[int]),
+])
+def test_a_default_does_not_stand_in_for_an_argument_that_was_lost(value):
+    with pytest.raises(DefinitionError, match="does not say what fills"):
+        type_argument(value, type(value))
 
 
 @dataclass
