@@ -21,9 +21,10 @@ class Body(Param):
     ----------
     media_type : `str`
         The ``Content-Type`` to send. The default encodes the value as
-        JSON; ``multipart/form-data`` sends it as files; any type with a
-        registered codec goes through that. A `bytes` value is sent as
-        it is under every type but multipart.
+        JSON; ``multipart/form-data`` sends it as parts, which are files
+        or plain fields; any type with a registered codec goes through
+        that. A `bytes` value is sent as it is under every type but
+        multipart.
     """
 
     media_type: str = JSON_MEDIA
