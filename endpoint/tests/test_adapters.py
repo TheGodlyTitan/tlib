@@ -531,24 +531,32 @@ class Serialized(pydantic.BaseModel):
     ]
 
 
-class Encoded(pydantic.BaseModel):
-    model_config = pydantic.ConfigDict(json_encoders={float: nan_as_null})
-
-    value: float
-
-
-@pytest.mark.parametrize("model", [Serialized, Encoded])
-def test_pydantic_sends_a_null_a_json_serializer_chose(model):
-    sent = PydanticAdapter().encode(model(value=float("nan")))
+def test_pydantic_sends_a_null_a_json_serializer_chose():
+    sent = PydanticAdapter().encode(Serialized(value=float("nan")))
     assert sent == b'{"value": null}'
 
 
-# Pydantic writes these itself, and its null cannot be told from a chosen one.
+@pytest.mark.filterwarnings("ignore:`json_encoders` is deprecated")
+def test_pydantic_sends_a_null_a_json_encoder_chose():
+    class Encoded(pydantic.BaseModel):
+        model_config = pydantic.ConfigDict(json_encoders={float: nan_as_null})
+
+        value: float
+
+    sent = PydanticAdapter().encode(Encoded(value=float("nan")))
+    assert sent == b'{"value": null}'
+
+
+# Newer Pydantic writes these as a null that cannot be told from a chosen one.
 @pytest.mark.parametrize("value", [
     Loose(other=float("nan")), LooseData(float("inf")),
 ])
-def test_pydantic_sends_a_nan_in_an_any_field_as_null(value):
-    assert b'"other": null' in PydanticAdapter().encode(value)
+def test_pydantic_never_writes_the_word_nan_for_an_any_field(value):
+    try:
+        sent = PydanticAdapter().encode(value)
+    except RequestEncodingError:
+        return  # Older Pydantic keeps the number, so it is refused.
+    assert b'"other": null' in sent
 
 
 def test_pydantic_still_sends_a_null_beside_other_values():
