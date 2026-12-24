@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 from http import HTTPStatus
 from typing import Annotated, Any
+import asyncio
 
 import pytest
 
@@ -30,9 +31,9 @@ from endpoint import (
 from endpoint.binding import plan_binding
 from endpoint.clients import CLIENT_NAMES
 from endpoint.components import COMPONENT_NAMES
-from endpoint.testing import MockTransport, check_operations
+from endpoint.testing import MockTransport, check_operations, Route
 
-from library import HOST, serve
+from library import BLOCKING, HOST, serve
 
 
 type Size    = Annotated[int, Query("pageSize")]
@@ -660,3 +661,42 @@ def test_a_header_encoder_taking_one_item_a_page_goes_on_through_a_walk():
     api = serve(Items)
     assert len([*api.c.list.pages(marks=iter("ab"))]) == 2
     assert [sent.headers["X-Mark"] for sent in api.transport.calls] == ["a", "b"]
+
+
+def test_a_relative_next_link_is_resolved_against_the_page_that_gave_it(mode):
+    base = Resource if mode is BLOCKING else AsyncResource
+
+    def listed(self): ...
+
+    listed.__annotations__ = {"return": dict}
+    listing = operation.get("/", next_page=lambda page, sent: page.get("next"))
+    items   = type("Items", (base,), {"PATH": "/items", "list": listing(listed)})
+
+    def c(self): ...
+
+    c.__annotations__ = {"return": items}
+    transport = mode.mock(*(
+        Route.json("GET", path, {"next": link})
+        for path, link in (
+            ("/items",       "/v2/items/p2"),
+            ("/v2/items/p2", "p3"),
+            ("/v2/items/p3", "?cursor=4"),
+            ("/v2/items/p3", None),
+        )
+    ))
+    api = mode.library(transport, c=mount()(c))
+
+    async def walk() -> None:
+        async for _ in api.c.list.pages():
+            pass
+
+    if mode is BLOCKING:
+        list(api.c.list.pages())
+    else:
+        asyncio.run(walk())
+    assert [sent.url for sent in transport.calls] == [
+        f"{HOST}/items",
+        f"{HOST}/v2/items/p2",
+        f"{HOST}/v2/items/p3",
+        f"{HOST}/v2/items/p3?cursor=4",
+    ]

@@ -90,8 +90,8 @@ Later pages raise the operation's own errors, and keep the call's headers and
 `RequestOptions`. A timeout or deadline covers one page, not the walk. An
 idempotency key covers the first page only, however it was given.
 
-A URL may be relative to the first page's. One on another origin is sent
-without credentials.
+A URL may be relative to the page that gave it. One on another origin than
+the first page's is sent without credentials.
 
 ## Stopping
 

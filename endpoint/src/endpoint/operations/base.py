@@ -2,6 +2,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Concatenate, Self
 from collections.abc import Iterator, Mapping
 from copy import copy
+from urllib.parse import urljoin
 
 from endpoint.errors import (
     ResponseValidationError,
@@ -361,13 +362,16 @@ class BaseOperation[OwnerT: BaseComponent, **P, T](Declaration):
         guard  = PageGuard(self.page_limit)
         guard.start(page_token(first.request, header))
         page = yield plan, runtime, first
+        call = first
         while page is not None:
             following = self.read_next(page, sent)
             if following is None or following == "":
                 return
             if isinstance(following, str):
                 try:
-                    call = url_call(first, following, header)
+                    # A relative link is relative to the page that gave it.
+                    target = urljoin(call.request.url, following)
+                    call   = url_call(first, target, header)
                 except ValueError:
                     raise PaginationError(
                         f"{self.fn.__qualname__!r} was given a next page "
