@@ -1,7 +1,8 @@
 """Covers both HTTPX transports over a loopback socket.
 
 A timeout has to be real to be tested at this level, so those tests wait a
-twentieth of a second. Every other wait is for an event.
+twentieth of a second. Every other wait is for an event, polled where the
+server sets none.
 """
 from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
@@ -10,6 +11,7 @@ import asyncio
 import traceback
 import logging
 import json
+import time
 
 import httpx2
 import pytest
@@ -188,6 +190,10 @@ def test_a_slow_answer_times_out_and_is_repeated(send, server):
             options  = RequestOptions(timeout=0.5),
         )
     assert "timed out" in str(caught.value)
+    # The server records each request in a thread that may not have run yet.
+    limit = time.monotonic() + 5
+    while len(server.requests) < 2 and time.monotonic() < limit:
+        time.sleep(0.01)
     assert len(server.requests) == 2
 
 
