@@ -23,6 +23,7 @@ from typing import (
     Unpack,
     runtime_checkable,
 )
+import json
 import sys
 import re
 
@@ -239,6 +240,23 @@ def test_a_registry_needs_neither_library_until_a_model_does(monkeypatch, librar
 
 class Size(Enum):
     SMALL = "s"
+
+
+class AnyCase(Enum):
+    RED = "red"
+
+    @classmethod
+    def _missing_(cls, value):
+        text = value.lower()
+        return next((member for member in cls if member.value == text), None)
+
+
+class Renamed(Enum):
+    RED = "red"
+
+    @classmethod
+    def _missing_(cls, value):
+        return {"crimson": cls.RED}[value]
 
 
 @dataclass
@@ -669,6 +687,46 @@ def test_a_type_pydantic_cannot_build_is_a_definition_error(target):
         PydanticAdapter().convert({}, target)
 
 
+class Trimmed(pydantic.BaseModel):
+    name: str
+
+    @pydantic.field_validator("name", mode="before")
+    @classmethod
+    def trim(cls, value):
+        return value.strip()
+
+
+class Tinted(pydantic.BaseModel):
+    tint: AnyCase
+
+
+@dataclass
+class Costed:
+    amount: str
+
+    def __post_init__(self):
+        Decimal(self.amount)
+
+
+@pytest.mark.parametrize("body, target, error", [
+    (b'{"name": null}', Trimmed, AttributeError),
+    (b'{"tint": null}', Tinted, AttributeError),
+    (b'{"tint": 3}', dict[str, Renamed], KeyError),
+    (b'{"tint": []}', dict[str, Renamed], TypeError),
+    (b'{"amount": "n/a"}', Costed, ArithmeticError),
+])
+def test_an_ordinary_error_from_a_pydantic_models_code_is_a_validation_error(
+    body, target, error,
+):
+    adapter = PydanticAdapter()
+    with pytest.raises(ResponseValidationError) as told:
+        adapter.decode(body, target)
+    assert isinstance(told.value.__cause__, error)
+    with pytest.raises(ResponseValidationError) as told:
+        adapter.convert(json.loads(body), target)
+    assert isinstance(told.value.__cause__, error)
+
+
 def test_bad_text_in_a_top_level_json_is_not_a_bad_body():
     with pytest.raises(ResponseValidationError):
         PydanticAdapter().decode(b'"{bad"', pydantic.Json)
@@ -1028,23 +1086,6 @@ def test_any_ordinary_error_from_post_init_is_a_validation_error(sent, error):
     assert StdlibAdapter().convert({"amount": sent}, Priced | dict) == {
         "amount": sent,
     }
-
-
-class AnyCase(Enum):
-    RED = "red"
-
-    @classmethod
-    def _missing_(cls, value):
-        text = value.lower()
-        return next((member for member in cls if member.value == text), None)
-
-
-class Renamed(Enum):
-    RED = "red"
-
-    @classmethod
-    def _missing_(cls, value):
-        return {"crimson": cls.RED}[value]
 
 
 class Ranked(list[str]):

@@ -17,6 +17,7 @@ from hypothesis import example, given, settings, strategies as st
 import pytest
 
 from endpoint import (
+    ResponseValidationError,
     RequestValidationError,
     AdapterRegistry,
     PydanticAdapter,
@@ -292,6 +293,14 @@ def test_options_raise_only_our_own_errors(value):
     refuse(lambda: RequestOptions(deadline=value))
 
 
+@pytest.mark.parametrize("adapter, value, kind", [
+    (PydanticAdapter(), Decimal("sNaN"), Rank),
+])
+def test_a_value_a_library_fails_on_is_a_validation_error(adapter, value, kind):
+    with pytest.raises(ResponseValidationError):
+        adapter.convert(value, kind)
+
+
 @pytest.mark.xfail(strict=True, raises=(ValueError, ArithmeticError))
 @pytest.mark.parametrize("call", [
     lambda: StdlibAdapter().convert(10 ** 5000, date),
@@ -299,7 +308,6 @@ def test_options_raise_only_our_own_errors(value):
     lambda: FormCodec().encode({"a": 10 ** 5000}),
     lambda: PathTemplate.parse("/{a}").render({"a": 10 ** 5000}),
     lambda: StdlibAdapter().convert(Decimal("sNaN"), Literal["a", 1]),
-    lambda: PydanticAdapter().convert(Decimal("sNaN"), Rank),
     lambda: MsgspecAdapter().convert(Decimal("sNaN"), float),
     lambda: MsgspecAdapter().convert("\ud800", int),
 ])
