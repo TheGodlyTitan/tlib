@@ -693,15 +693,19 @@ def test_an_error_map_that_works_stays_accepted(errors):
 
 @pytest.mark.parametrize("host", [
     "", "files.test", "https://files.test?k=1", "https://files.test#top",
+    "https://user:/SEC@h.test", "https://user:12/SEC@h.test",
+    "https://u:p@ss/SEC@h.test", "user:SEC/x@h.test", "https:///SEC/x@h.test",
 ])
 def test_a_components_host_is_checked(host):
-    with pytest.raises(ConfigurationError, match="HOST"):
+    with pytest.raises(ConfigurationError, match="HOST") as error:
         type("T", (Resource,), {"HOST": host})
+    assert "SEC" not in str(error.value)
 
 
 @pytest.mark.parametrize("host", [
     None, "HTTPS://files.test", "https://files.test/v2/",
-    "https://{region}.files.test",
+    "https://{region}.files.test", "https://files.test/pkg@1.2",
+    "https://files.test:80/%40me",
 ])
 def test_a_components_host_that_works_stays_accepted(host):
     type("T", (Resource,), {"HOST": host})
