@@ -17,6 +17,7 @@ from endpoint.messages import (
     hide_credentials,
     fill_address,
     same_origin,
+    decode_text,
     ROOT_PATH,
 )
 from endpoint.messages.origins import origin_of
@@ -229,3 +230,59 @@ def test_an_origin_is_a_scheme_a_host_and_a_port(url, origin):
 ])
 def test_any_other_scheme_host_or_port_is_another_origin(other):
     assert not same_origin("https://a.test", other)
+
+
+URL = "https://a.test/2"
+
+
+@pytest.mark.parametrize("header, links", [
+    (f'<{URL}>; rel = "next"', {"next": URL}),
+    (f'<{URL}>; REL="Next"', {"next": URL}),
+    (f'<{URL}>; title="a<b"; rel="next"', {"next": URL}),
+    (f'<{URL}>; title="x; rel=prev"; rel="next"', {"next": URL}),
+    (f'<{URL}>; rel="next"; rel="prev"', {"next": URL}),
+    (f'<{URL}>; rel=next, </3>; rel=next', {"next": URL}),
+    (f'<{URL}?q=<x>; rel="next"', {"next": URL + "?q=<x"}),
+    (f'<{URL}>; title=5" disk; rel=next', {"next": URL}),
+    (f'<{URL}>; title="bad, </3>; rel=next', {"next": "/3"}),
+])
+def test_links_follow_the_header_grammar(header, links):
+    assert Response(200, {"Link": header}).links == links
+
+
+def test_a_link_header_of_unclosed_urls_is_read_at_once():
+    assert Response(200, {"Link": "<" * 100_000}).links == {}
+
+
+@pytest.mark.parametrize("value", [
+    "Mon, 01 Jan 99999999999 00:00:00 GMT",
+    "Mon, 01 Jan 2024 00:00:00 +9999999999999999",
+])
+def test_a_date_too_large_reads_as_absent(value):
+    assert Response(429, {"retry-after": value}).retry_after is None
+    dated = {"retry-after": "Mon, 01 Jan 2024 00:00:00 GMT", "date": value}
+    assert Response(429, dated).retry_after == 0.0
+
+
+@pytest.mark.parametrize("header", ["", "  ", "; charset=utf-8"])
+def test_an_empty_content_type_is_unlabelled(header):
+    assert Response(200, {"content-type": header}).media_type is None
+
+
+@pytest.mark.parametrize("charset, content", [
+    ("undefined", b"x"),
+    ("punycode", b"YWI=\n"),
+    ("a\0b", b"x"),
+])
+def test_a_codec_that_fails_outright_is_a_decoding_error(charset, content):
+    with pytest.raises(ResponseDecodingError):
+        decode_text(content, charset)
+
+
+@pytest.mark.parametrize("charset", ["undefined", "a\0b"])
+def test_an_unusable_charset_is_a_decoding_error(charset):
+    with pytest.raises(ResponseDecodingError):
+        Response(200, {}, b"x").text(charset)
+    labelled = {"content-type": f"text/plain; charset={charset}"}
+    with pytest.raises(ResponseDecodingError):
+        Response(200, labelled, b"x").text()
