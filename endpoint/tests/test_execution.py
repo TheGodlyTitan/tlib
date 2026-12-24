@@ -717,6 +717,15 @@ def test_a_caller_revalidating_itself_sees_the_304():
     assert transport.last.headers["if-none-match"] == '"mine"'
 
 
+def test_a_callers_validator_in_capitals_is_never_replaced():
+    transport = MockTransport([FRESH])
+    api       = Api(transport=transport, cache=MemoryCache())
+    options   = RequestOptions(headers={"If-None-Match": '"mine"'})
+    for _ in range(2):
+        api.items.get(1, options=options)
+    assert transport.last.headers["If-None-Match"] == '"mine"'
+
+
 def test_representations_are_stored_apart():
     cache     = MemoryCache()
     transport = MockTransport([FRESH])
@@ -735,6 +744,30 @@ def test_an_unreadable_entry_costs_a_request_not_a_failure():
 
     api = Api(transport=MockTransport([FRESH]), cache=Garbage())
     assert api.items.get(1) == {"id": 1}
+
+
+def test_a_304s_headers_replace_the_stored_ones():
+    first = Route.json(
+        "GET", "/x", {"id": 1}, headers={"ETag": '"v1"', "X-Left": "9"},
+    )
+    transport = MockTransport()
+    transport.script(first, Route("GET", "/x", 304, b"", {"X-Left": "8"}))
+    api = Api(transport=transport, cache=MemoryCache())
+    api.request("GET", "/x", dict)
+    assert api.request("GET", "/x", Response).headers["x-left"] == "8"
+
+
+def test_an_unsigned_call_is_keyed_without_credentials():
+    elsewhere = Route.json("GET", "/y", {}, headers={"ETag": '"v1"'})
+    cache     = MemoryCache()
+    signing   = Api(
+        transport=MockTransport([elsewhere]), cache=cache,
+        auth=BearerAuth("ada"),
+    )
+    signing.follow("https://b.test/y", dict)
+    transport = MockTransport([elsewhere])
+    Api(transport=transport, cache=cache).follow("https://b.test/y", dict)
+    assert transport.last.headers["If-None-Match"] == '"v1"'
 
 
 # ── Streaming ────────────────────────────────────────────────────────────────
