@@ -196,6 +196,34 @@ def test_a_username_with_a_colon_is_refused_unseen():
     BasicAuth("key", "")
 
 
+class Masked:
+    """Reads as a mask, the way pydantic's `SecretStr` does."""
+
+    def get_secret_value(self):
+        return SECRET
+
+    def __str__(self):
+        return "**********"
+
+
+@pytest.mark.parametrize("make", [
+    lambda value: BearerAuth(value),
+    lambda value: ApiKeyAuth(value, "key", "query"),
+    lambda value: BasicAuth(value, "p"),
+    lambda value: BasicAuth("me", value),
+])
+@pytest.mark.parametrize("value", [
+    None, b"real", bytearray(b"real"), memoryview(b"real"), Masked(),
+])
+def test_a_credential_that_would_be_sent_as_something_else_is_refused(
+    make, value,
+):
+    with pytest.raises(ConfigurationError) as caught:
+        make(value)
+    assert "real" not in str(caught.value)
+    assert SECRET not in str(caught.value)
+
+
 def test_an_observer_cannot_change_a_request():
     def meddle(request):
         request.headers["X-Added"] = "1"
