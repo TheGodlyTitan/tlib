@@ -29,7 +29,8 @@ class FormCodec:
     """Reads and writes ``application/x-www-form-urlencoded``.
 
     A nested mapping becomes ``parent[key]`` and a list becomes
-    ``parent[0]``, which is the convention Stripe, PHP and Rails share.
+    ``parent[0]``, which Stripe and PHP read as a list. Rails reads
+    ``parent[0]`` as a mapping keyed ``"0"``, not as a list.
     """
 
     def decode(self, content: bytes, charset: str | None = None) -> Any:
