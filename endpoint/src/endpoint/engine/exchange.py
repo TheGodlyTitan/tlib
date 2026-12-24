@@ -29,8 +29,17 @@ if TYPE_CHECKING:
 
 
 __all__ = (
+    "BODY_HEADERS",
     "exchange",
 )
+
+
+BODY_HEADERS: frozenset[str] = frozenset({
+    "content-encoding",
+    "content-length",
+    "content-type",
+})
+"""Headers describing the stored body, which a 304 does not replace."""
 
 
 def exchange(
@@ -43,7 +52,8 @@ def exchange(
     A cache is consulted for GET requests alone, and never answers by
     itself: the stored validator is sent, and the stored body is used
     only when the API replies 304. A caller sending its own
-    ``If-None-Match`` bypasses the cache and sees the 304. A store that
+    ``If-None-Match`` bypasses the cache and sees the 304. A 304's headers
+    replace the stored ones, except those in `BODY_HEADERS`. A store that
     raises is logged and treated as empty. Time spent in it counts towards
     the deadline.
 
@@ -92,9 +102,13 @@ def exchange(
                 and answers_key(runtime, call, request, key, sent[0])):
             fresh = replace(call, request=request)
             return (yield from open_attempts(runtime, fresh, sleep, started))
+        updated = {
+            name: value for name, value in head.headers.items()
+            if name not in BODY_HEADERS
+        }
         return replace(
             saved,
-            headers = {**saved.headers, **head.headers},
+            headers = {**saved.headers, **updated},
             request = head.request,
             elapsed = head.elapsed,
         )

@@ -781,6 +781,32 @@ def test_a_renewed_calls_answer_is_not_kept_for_the_refused_credential(mode):
     assert mode.run(get) == {"owner": "A"}
 
 
+def test_a_304_does_not_relabel_the_stored_body(mode):
+    stored = Route.json("GET", "/x", {"a": 1}, headers={
+        "ETag": '"1"', "Content-Length": "8", "X-Left": "3",
+    })
+    relabelled = Route("GET", "/x", 304, headers={
+        "Content-Type":     "text/xml",
+        "Content-Length":   "0",
+        "Content-Encoding": "gzip",
+        "X-Left":           "2",
+    })
+    library = mode.library(
+        mode.mock(stored, relabelled), {"cache": MemoryCache()},
+    )
+
+    def get():
+        return library.request("GET", "/x", Result[dict])
+
+    mode.run(get)
+    result = mode.run(get)
+    assert result.value == {"a": 1}
+    assert result.response.headers == {
+        "content-type": "application/json", "content-length": "8",
+        "etag":         '"1"',              "x-left":         "2",
+    }
+
+
 # ── Streaming ────────────────────────────────────────────────────────────────
 
 BLOB = Route("GET", "/items/raw", content=b"x" * 3000)
