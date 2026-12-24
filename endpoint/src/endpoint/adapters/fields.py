@@ -16,7 +16,13 @@ from inspect import get_annotations
 
 from endpoint.errors import DefinitionError
 
-from .generics import fill_parameters, has_default, type_arguments
+from .generics import (
+    written_arguments,
+    fill_parameters,
+    type_arguments,
+    has_default,
+    UNRESOLVED,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -30,10 +36,6 @@ __all__ = (
     "fill_type",
     "wire_name",
 )
-
-
-UNRESOLVED = (NameError, TypeError, AttributeError, SyntaxError)
-"""What evaluating an annotation raises where it cannot be resolved."""
 
 
 def member_types(target: Any, kind: type) -> dict[str, Any]:
@@ -83,7 +85,10 @@ def declared_types(kind: type) -> Mapping[str, Any]:
         for base in reversed(getattr(kind, "__orig_bases__", ())):
             origin: Any = get_origin(base) or base
             if is_typeddict(origin):
-                hints.update(member_types(base, origin))
+                args = written_arguments(kind, get_args(base))
+                hints.update(
+                    member_types(origin[args] if args else origin, origin),
+                )
         return hints
 
     for name, hint in hints.items():

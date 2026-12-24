@@ -407,6 +407,45 @@ def test_a_typed_dict_fills_and_joins_a_union_like_a_dataclass():
 
 
 @dataclass
+class Boxed[T]:
+    item: T
+
+
+@dataclass
+class LaterBox(Boxed["Later"]): ...
+
+
+@dataclass
+class LaterList(Boxed[list["Later"]]): ...
+
+
+class LaterPaged(Paged["Later"]): ...
+
+
+@dataclass
+class Later:
+    id: int
+
+
+@dataclass
+class NowhereBox(Boxed["Nowhere"]): ...  # noqa: F821 -- the missing name
+
+
+@pytest.mark.parametrize("value, target, expected", [
+    ({"item": {"id": 1}}, LaterBox, LaterBox(Later(1))),
+    ({"item": [{"id": 1}]}, LaterList, LaterList([Later(1)])),
+    ({"items": [{"id": 1}]}, LaterPaged, {"items": [Later(1)]}),
+])
+def test_a_type_a_base_names_as_text_is_built(value, target, expected):
+    assert StdlibAdapter().convert(value, target) == expected
+
+
+def test_a_name_a_base_cannot_resolve_is_a_definition_error():
+    with pytest.raises(DefinitionError, match="cannot be resolved"):
+        StdlibAdapter().convert({"item": 1}, NowhereBox)
+
+
+@dataclass
 class Row[*Ts]:
     cells: tuple[*Ts]
 

@@ -2,6 +2,7 @@
 from __future__ import annotations
 from typing import (
     TYPE_CHECKING,
+    get_type_hints,
     get_origin,
     Annotated,
     get_args,
@@ -9,7 +10,10 @@ from typing import (
     TypeVar,
     Union,
 )
-from types import UnionType
+from types import SimpleNamespace, UnionType
+import sys
+
+from endpoint.errors import DefinitionError
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -23,6 +27,10 @@ __all__ = (
 )
 
 
+UNRESOLVED = (NameError, TypeError, AttributeError, SyntaxError)
+"""What evaluating an annotation raises where it cannot be resolved."""
+
+
 def type_arguments(owner: type, declaring: type) -> dict[Any, Any]:
     """Return what `owner` fills each type parameter of `declaring` with.
 
@@ -34,6 +42,11 @@ def type_arguments(owner: type, declaring: type) -> dict[Any, Any]:
     ----------
     owner
         `declaring` or a class derived from it.
+
+    Raises
+    ------
+    `DefinitionError`
+        If a base names a type that is not importable at runtime.
     """
     if owner is declaring:
         return {}
@@ -43,7 +56,8 @@ def type_arguments(owner: type, declaring: type) -> dict[Any, Any]:
         origin = get_origin(base) or base
         if not issubclass(origin, declaring):
             continue
-        given = dict(zip(own_parameters(origin), get_args(base)))
+        args  = written_arguments(owner, get_args(base))
+        given = dict(zip(own_parameters(origin), args))
         for parameter in own_parameters(origin):
             if parameter not in given and has_default(parameter):
                 given[parameter] = parameter.__default__
@@ -55,6 +69,37 @@ def type_arguments(owner: type, declaring: type) -> dict[Any, Any]:
             }
         filled = {**given, **filled}
     return filled
+
+
+def written_arguments(
+    owner: type,
+    args:  tuple[Any, ...],
+) -> tuple[Any, ...]:
+    """Return the arguments `owner` wrote in a base, those as text resolved.
+
+    Raises
+    ------
+    `DefinitionError`
+        If one names something not importable at runtime.
+    """
+    written = {str(place): given for place, given in enumerate(args)}
+    module  = sys.modules.get(owner.__module__)
+    local   = {
+        each.__name__: each for each in getattr(owner, "__type_params__", ())
+    }
+    try:
+        found = get_type_hints(
+            SimpleNamespace(__annotations__=written),
+            globalns=getattr(module, "__dict__", {}),
+            localns=local,
+            include_extras=True,
+        )
+    except UNRESOLVED as exc:
+        raise DefinitionError(
+            f"{owner.__qualname__} names a type that cannot be resolved at "
+            f"runtime: {exc}",
+        ) from exc
+    return tuple(found[place] for place in written)
 
 
 def fill_parameters(annotation: Any, filled: Mapping[Any, Any]) -> Any:
