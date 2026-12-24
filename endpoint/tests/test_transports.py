@@ -6,6 +6,7 @@ twentieth of a second. Every other wait is for an event.
 from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
 import asyncio
+import traceback
 import logging
 import json
 
@@ -398,6 +399,29 @@ def test_a_wrong_content_length_is_refused(mode, server, length, streamed):
             with HTTPXTransport() as transport:
                 send = transport.stream if streamed else transport.send
                 send(request)
+
+
+@pytest.mark.parametrize("url", [
+    "http://user:sesame/x@h.test/x",
+    "http://user:sesame#x@h.test/x",
+    "http://user:sesame?x@h.test/x",
+    "sesame:x@h.test/x",
+])
+def test_a_refused_url_does_not_show_its_credentials(mode, url):
+    async def awaited() -> None:
+        async with AsyncHTTPXTransport() as transport:
+            await transport.send(Request("GET", url))
+
+    with pytest.raises((RequestValidationError, TransportError)) as caught:
+        if mode is AWAITED:
+            asyncio.run(awaited())
+        else:
+            with HTTPXTransport() as transport:
+                transport.send(Request("GET", url))
+    # The traceback quotes lines of this test, none of which hold the URL.
+    shown = "".join(traceback.format_exception(caught.value))
+    assert "sesame" not in shown.lower()
+    assert caught.value.__cause__ is None
 
 
 def test_a_url_httpx_cannot_send_is_refused(send):
