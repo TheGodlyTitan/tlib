@@ -4,6 +4,7 @@ from urllib.parse import parse_qsl, urlencode
 
 from endpoint.errors import (
     RequestValidationError,
+    ResponseDecodingError,
     RequestEncodingError,
 )
 from endpoint.messages import (
@@ -36,7 +37,15 @@ class FormCodec:
     def decode(self, content: bytes, charset: str | None = None) -> Any:
         """Return the pairs as a mapping; a repeated key keeps its last."""
         text = decode_text(content, charset)
-        return dict(parse_qsl(text, keep_blank_values=True))
+        # Escapes are UTF-8 whatever the charset, as WHATWG reads them.
+        try:
+            return dict(parse_qsl(
+                text, keep_blank_values=True, errors="strict",
+            ))
+        except UnicodeDecodeError as exc:
+            raise ResponseDecodingError(
+                "response body has an escaped byte that is not UTF-8",
+            ) from exc
 
     def encode(self, value: Any) -> bytes:
         """Return one mapping as form pairs, nesting written in brackets."""

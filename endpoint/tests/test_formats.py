@@ -309,6 +309,14 @@ def test_a_form_body_must_be_a_mapping():
         FormCodec().encode([1])
 
 
+def test_a_form_escape_is_read_as_utf_8_or_refused():
+    assert FormCodec().decode(b"a=%C3%A9", "us-ascii") == {"a": "\u00e9"}
+    assert FormCodec().decode(b"a=%C3%A9", "latin-1") == {"a": "\u00e9"}
+    for body, charset in ((b"a=%E9", "latin-1"), (b"%FF=1", None)):
+        with pytest.raises(ResponseDecodingError, match="UTF-8"):
+            FormCodec().decode(body, charset)
+
+
 # ── The Response Decides ─────────────────────────────────────────────────────
 
 class Api(Client):
