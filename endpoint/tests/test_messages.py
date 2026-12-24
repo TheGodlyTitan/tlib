@@ -178,3 +178,21 @@ def test_an_origin_is_a_scheme_a_host_and_a_port(url, origin):
 ])
 def test_any_other_scheme_host_or_port_is_another_origin(other):
     assert not same_origin("https://a.test", other)
+
+
+URL = "https://a.test/2"
+
+
+@pytest.mark.parametrize("header, links", [
+    (f'<{URL}>; rel = "next"', {"next": URL}),
+    (f'<{URL}>; REL="Next"', {"next": URL}),
+    (f'<{URL}>; title="a<b"; rel="next"', {"next": URL}),
+    (f'<{URL}>; title="x; rel=prev"; rel="next"', {"next": URL}),
+    (f'<{URL}>; rel="next"; rel="prev"', {"next": URL}),
+    (f'<{URL}>; rel=next, </3>; rel=next', {"next": URL}),
+    (f'<{URL}?q=<x>; rel="next"', {"next": URL + "?q=<x"}),
+    (f'<{URL}>; title=5" disk; rel=next', {"next": URL}),
+    (f'<{URL}>; title="bad, </3>; rel=next', {"next": "/3"}),
+])
+def test_links_follow_the_header_grammar(header, links):
+    assert Response(200, {"Link": header}).links == links

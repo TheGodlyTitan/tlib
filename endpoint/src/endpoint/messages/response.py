@@ -30,6 +30,7 @@ __all__ = (
     "EMPTY_STATUSES",
     "read_http_date",
     "LINK_PATTERN",
+    "LINK_PARAMETER",
     "Response",
 )
 
@@ -38,10 +39,17 @@ EMPTY_STATUSES: frozenset[int] = frozenset({204, 205, 304})
 """Statuses whose responses carry no body by definition."""
 
 LINK_PATTERN = re.compile(
-    r"<([^>]*)>[^<]*?;\s*rel=(?:\"([^\"]*)\"|([^\s;,\"]+))",
-    re.IGNORECASE,
+    r'<([^>]*)(?:>((?:=\s*"(?:[^"\\]|\\.)*"|[^<])*)|$)',
 )
-"""Matches one ``<url>; rel=name`` entry of a ``Link`` header."""
+"""Matches one entry of a ``Link`` header: its URL, then its parameters.
+
+A ``<`` inside a quoted value does not start the next entry.
+"""
+
+LINK_PARAMETER = re.compile(
+    r';\s*([^\s=;,"]+)\s*=\s*(?:"((?:[^"\\]|\\.)*)"|([^\s;,"]*))',
+)
+"""Matches one ``; name=value`` of an entry, its value quoted or bare."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -142,18 +150,22 @@ class Response:
         """Return the ``Link`` header's URLs, keyed by relation.
 
         A relative URL is resolved against the request's own, and one that
-        is not a URL is left out.
+        is not a URL is left out. Relations are in lowercase.
         """
         base  = self.request.url if self.request is not None else ""
         found: dict[str, str] = {}
         for match in LINK_PATTERN.finditer(self.headers.get("link", "")):
-            url, quoted, bare = match.groups()
+            url, parameters = match.groups()
             try:
                 resolved = urljoin(base, url)
             except ValueError:
                 continue
-            for relation in (quoted or bare or "").split():
-                found.setdefault(relation, resolved)
+            for name, quoted, bare in LINK_PARAMETER.findall(parameters or ""):
+                # The first ``rel`` with a value counts.
+                if name.lower() == "rel" and (quoted or bare):
+                    for relation in (quoted or bare).lower().split():
+                        found.setdefault(relation, resolved)
+                    break
         return found
 
     def text(self, encoding: str | None = None) -> str:
