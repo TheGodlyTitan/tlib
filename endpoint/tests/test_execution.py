@@ -1343,6 +1343,19 @@ def test_a_file_tuple_takes_text_and_no_more_than_four_items():
         send(("n", b"x", "text/plain", {}, "extra"))
 
 
+def test_a_relative_link_stays_under_the_hosts_path():
+    transport = MockTransport([Route.json("GET", "/api/x", {})])
+    Client(f"{HOST}/api", transport=transport).follow("x", dict)
+    assert transport.last.path == "/api/x"
+
+
+def test_a_bad_link_is_reported_without_its_password():
+    api = Client(HOST, transport=MockTransport())
+    with pytest.raises(RequestValidationError) as caught:
+        api.follow("//user:hunter2@[", dict)
+    assert "hunter2" not in str(caught.value)
+
+
 # ── Accepted Decisions ───────────────────────────────────────────────────────
 
 @pytest.mark.parametrize("ada, bob", [
