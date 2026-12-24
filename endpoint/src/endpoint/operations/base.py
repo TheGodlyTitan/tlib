@@ -370,7 +370,8 @@ class BaseOperation[OwnerT: BaseComponent, **P, T](Declaration):
                 return
             if isinstance(following, str):
                 try:
-                    # A relative link is relative to the page that gave it.
+                    # Relative to the URL requested for the page that gave
+                    # it, not to the one a redirect ended at.
                     target = urljoin(call.request.url, following)
                     call   = url_call(first, target, header)
                 except ValueError:
