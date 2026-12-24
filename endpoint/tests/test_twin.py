@@ -8,7 +8,7 @@ import pytest
 from endpoint.twin import main, write_twin
 
 
-AWAITED = '''"""Holds `AsyncThing`."""
+AWAITED = '''"""Holds `AsyncThing`, the async way of MyAsyncThing and Asynchronous é."""
 from endpoint import AsyncClient, AsyncStream, paginate_async
 
 
@@ -17,11 +17,11 @@ class AsyncThing(AsyncClient):
         async with self.lock:
             async for page in paginate_async(first, token, fetch):
                 await page.read()
-        return asynchronous
+        return asynchronous  # xawait y
 '''
 
 BLOCKING = '''# Generated from aio.py by endpoint.twin. Edit that file instead.
-"""Holds `Thing`."""
+"""Holds `Thing`, the async way of MyAsyncThing and Asynchronous é."""
 from endpoint import Client, Stream, paginate
 
 
@@ -30,7 +30,7 @@ class Thing(Client):
         with self.lock:
             for page in paginate(first, token, fetch):
                 page.read()
-        return asynchronous
+        return asynchronous  # xawait y
 '''
 
 
@@ -78,6 +78,17 @@ def test_the_module_runs_from_a_command_line(files, monkeypatch):
     ("await(f())", "async or await"),
     ("x: Awaitable[a[b[c[d]]]]", "Awaitable"),
     ("x = (", "not valid Python"),
+    ("async  def g(): pass", "async or await"),
+    ("import asyncio as aio", "asyncio"),
+    ("from contextlib import aclosing", "aclosing"),
+    ("with contextlib.aclosing(x): pass", "aclosing"),
+    ('get("/exports/generate_async")', "rename '/exports/generate_async'"),
+    ('q(alias="mode_async")', "rename 'mode_async'"),
+    ('x = f"{y}/run_async"', "rename '/run_async'"),
+    ("def g(run_async: bool = True): pass", "rename 'run_async'"),
+    ("run_async: bool = True", "rename 'run_async'"),
+    ("dict(run_async=True)", "rename 'run_async'"),
+    ('raise ValueError("please await approval")', "rename 'please await approval'"),
 ])
 def test_what_has_no_blocking_form_is_refused_with_its_line(files, capsys, line, said):
     source, target = files
@@ -97,8 +108,79 @@ def test_a_name_is_never_made_a_keyword_and_a_nested_type_is_opened():
     )
 
 
-def test_a_source_is_not_written_over(files):
+@pytest.mark.parametrize("kept", [
+    'def f():\n    """Reads fetch_async, await it."""\n',
+    'LIMIT = 1\n"""Bounds fetch_async."""\n',
+    'def g(is_async=False, **more):\n    g(is_async=True, **more)\n',
+    'h = "respond-async"\n',
+    'import asyncio\n',
+    'import asyncio as asyncio\n',
+])
+def test_a_docstring_or_a_keyword_name_is_not_refused(kept):
+    assert write_twin(kept, "aio.py").startswith("# Generated from aio.py ")
+
+
+@pytest.mark.parametrize("listed", [
+    '__all__ = ("fetch_async",)\n',
+    '__all__: tuple[str, ...] = ("fetch_async",)\n',
+    '__all__ += ["fetch_async"]\n',
+])
+def test_the_names_a_module_exports_are_renamed(listed):
+    body = write_twin(listed, "aio.py")
+    assert body.endswith(listed.replace("fetch_async", "fetch"))
+
+
+@pytest.mark.parametrize("source, result", [
+    (
+        "from contextlib import asynccontextmanager\n"
+        "@asynccontextmanager\n"
+        "async def s():\n"
+        "    yield 1\n"
+        "def go():\n"
+        "    with s() as v:\n"
+        "        return v\n",
+        1,
+    ),
+    ("async def go():\n    return await anext(aiter([1]))\n", 1),
+    (
+        "class C:\n"
+        "    def __aiter__(self): return self\n"
+        "    async def __anext__(self): raise StopAsyncIteration\n"
+        "async def go():\n"
+        "    async for x in C(): pass\n"
+        "    return 'ok'\n",
+        "ok",
+    ),
+    (
+        "class P:\n"
+        "    def anext(self): return 1\n"
+        "def go():\n"
+        "    return P().anext()\n",
+        1,
+    ),
+])
+def test_the_twin_of_an_awaited_library_name_runs(source, result):
+    made = {"__name__": "made"}
+    exec(write_twin(source, "aio.py"), made)
+    assert made["go"]() == result
+
+
+@pytest.mark.parametrize("dotted", ["typing.Awaitable", "collections.abc.Awaitable"])
+def test_a_dotted_awaitable_is_opened_whole(dotted):
+    body = write_twin(f"def go() -> {dotted}[int]: return 1\n", "aio.py")
+    assert body.endswith("\ndef go() -> int: return 1\n")
+
+
+def test_a_source_with_a_byte_order_mark_is_read(files):
+    source, target = files
+    source.write_text(AWAITED, encoding="utf-8-sig")
+    assert main([str(source), str(target)]) == 0
+    assert target.read_bytes() == BLOCKING.encode()
+
+
+def test_a_source_is_not_written_over(files, monkeypatch):
     source, _ = files
+    monkeypatch.chdir(source.parent)
     with pytest.raises(SystemExit):
-        main([str(source), str(source.parent / "." / source.name)])
+        main([str(source), source.name])
     assert source.read_text(encoding="utf-8") == AWAITED
