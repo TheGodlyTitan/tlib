@@ -10,7 +10,10 @@ from endpoint import (
     CSVCodec,
     XMLCodec,
 )
-from endpoint.codecs import find_codec
+from endpoint.codecs import (
+    DEFAULT_CODECS,
+    find_codec,
+)
 
 
 def test_a_media_type_is_looked_up_exactly_then_by_its_last_suffix():
@@ -18,6 +21,11 @@ def test_a_media_type_is_looked_up_exactly_then_by_its_last_suffix():
     codecs      = {"application/atom+xml": own, "+xml": family}
     assert find_codec(codecs, "application/atom+xml") is own
     assert find_codec(codecs, "application/a+b+xml")  is family
+
+
+@pytest.mark.parametrize("media", ["text/csv", "application/csv"])
+def test_both_csv_types_have_a_codec(media):
+    assert isinstance(find_codec(DEFAULT_CODECS, media), CSVCodec)
 
 
 def test_a_form_is_read_back_as_text():
