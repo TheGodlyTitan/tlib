@@ -2,6 +2,7 @@
 from __future__ import annotations
 from datetime import datetime, timedelta, timezone, UTC
 from decimal import Decimal
+from enum import Enum
 
 import pytest
 
@@ -304,3 +305,19 @@ NOON = datetime(2026, 1, 1, 12, tzinfo=UTC)
 def test_equal_values_written_differently_are_not_alike(first, second):
     assert first == second
     assert not same_segment(first, second)
+
+
+class Department(Enum):
+    HR = "hr"
+
+
+def test_values_are_alike_when_written_alike():
+    assert same_segment(Department.HR, "hr")
+    assert same_segment(119, "119")
+    assert not same_segment(1, True)
+
+
+def test_values_with_no_path_text_are_alike_when_equal_and_of_one_type():
+    assert same_segment([1, 2], [1, 2])
+    with pytest.raises(RequestValidationError, match="no text form"):
+        same_segment({1}, frozenset({1}))
