@@ -758,6 +758,29 @@ def test_a_signature_covering_the_validator_still_revalidates(mode):
     assert len(transport.calls) == 3
 
 
+def test_a_renewed_calls_answer_is_not_kept_for_the_refused_credential(mode):
+    revoked = {"A"}
+
+    def answer(request):
+        token = request.headers["Authorization"]
+        if token in revoked:
+            return 401, b"{}"
+        return 200, b'{"owner": "%s"}' % token.encode()
+
+    auth    = Rotating()
+    library = mode.library(
+        numbered(mode, answer), {"cache": MemoryCache(), "auth": auth},
+    )
+
+    def get():
+        return library.request("GET", "/me", dict)
+
+    assert mode.run(get) == {"owner": "B"}
+    auth.token = "A"
+    revoked.clear()
+    assert mode.run(get) == {"owner": "A"}
+
+
 # ── Streaming ────────────────────────────────────────────────────────────────
 
 BLOB = Route("GET", "/items/raw", content=b"x" * 3000)
