@@ -293,23 +293,23 @@ def test_options_raise_only_our_own_errors(value):
     refuse(lambda: RequestOptions(deadline=value))
 
 
-@pytest.mark.parametrize("adapter, value, kind", [
-    (PydanticAdapter(), Decimal("sNaN"), Rank),
+@pytest.mark.parametrize("call", [
+    lambda: PydanticAdapter().convert(Decimal("sNaN"), Rank),
+    lambda: MsgspecAdapter().convert(Decimal("sNaN"), float),
+    lambda: MsgspecAdapter().convert(10 ** 5000, Rank),
+    lambda: MsgspecAdapter().convert("\ud800", int),
 ])
-def test_a_value_a_library_fails_on_is_a_validation_error(adapter, value, kind):
+def test_a_value_a_library_fails_on_is_a_validation_error(call):
     with pytest.raises(ResponseValidationError):
-        adapter.convert(value, kind)
+        call()
 
 
 @pytest.mark.xfail(strict=True, raises=(ValueError, ArithmeticError))
 @pytest.mark.parametrize("call", [
     lambda: StdlibAdapter().convert(10 ** 5000, date),
-    lambda: MsgspecAdapter().convert(10 ** 5000, Rank),
     lambda: FormCodec().encode({"a": 10 ** 5000}),
     lambda: PathTemplate.parse("/{a}").render({"a": 10 ** 5000}),
     lambda: StdlibAdapter().convert(Decimal("sNaN"), Literal["a", 1]),
-    lambda: MsgspecAdapter().convert(Decimal("sNaN"), float),
-    lambda: MsgspecAdapter().convert("\ud800", int),
 ])
 def test_a_value_that_still_escapes(call):
     """Known faults. Once one is fixed, delete it and let ``ODD`` make it."""

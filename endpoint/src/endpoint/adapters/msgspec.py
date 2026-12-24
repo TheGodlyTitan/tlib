@@ -11,6 +11,7 @@ from endpoint.errors import (
 )
 
 from .libraries import require_library
+from .structure import REFUSALS
 from .parsing import parse_json
 
 if TYPE_CHECKING:
@@ -62,6 +63,10 @@ class MsgspecAdapter:
             raise ResponseDecodingError(
                 f"response body is not valid JSON: {exc}",
             ) from exc
+        except REFUSALS as exc:
+            raise ResponseValidationError(
+                f"response does not satisfy {target!r}: {exc}",
+            ) from exc
 
     def convert(self, value: Any, target: Any) -> Any:
         """Return plain values converted to `target`."""
@@ -71,7 +76,7 @@ class MsgspecAdapter:
             return msgspec.convert(value, type=target, strict=False)
         except (TypeError, NameError) as exc:
             raise unbuildable(target, exc) from exc
-        except (msgspec.ValidationError, RecursionError) as exc:
+        except (msgspec.ValidationError, RecursionError, *REFUSALS) as exc:
             raise ResponseValidationError(
                 f"response does not satisfy {target!r}: {exc}",
             ) from exc

@@ -585,6 +585,41 @@ def test_a_value_nested_too_deeply_to_convert_is_a_validation_error():
         MsgspecAdapter().convert(deep, Link)
 
 
+def look_up_amount(model):
+    {"1": 1}[str(Decimal(model.amount.strip()))]
+
+
+class PricedStruct(msgspec.Struct):
+    amount: str | None
+
+    __post_init__ = look_up_amount
+
+
+@dataclass
+class PricedData:
+    amount: str | None
+
+    __post_init__ = look_up_amount
+
+
+@pytest.mark.parametrize("target", [PricedStruct, PricedData])
+@pytest.mark.parametrize("body, error", [
+    (b'{"amount": "n/a"}', ArithmeticError),
+    (b'{"amount": null}', AttributeError),
+    (b'{"amount": "7"}', KeyError),
+])
+def test_an_ordinary_error_from_a_msgspec_models_code_is_a_validation_error(
+    target, body, error,
+):
+    adapter = MsgspecAdapter()
+    with pytest.raises(ResponseValidationError) as told:
+        adapter.decode(body, target)
+    assert isinstance(told.value.__cause__, error)
+    with pytest.raises(ResponseValidationError) as told:
+        adapter.convert(json.loads(body), target)
+    assert isinstance(told.value.__cause__, error)
+
+
 class Reading(msgspec.Struct):
     value: float
     note: str | None = None
