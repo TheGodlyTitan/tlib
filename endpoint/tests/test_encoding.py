@@ -20,6 +20,7 @@ from endpoint import (
     Query,
     operation,
     QueryStyle,
+    RequestOptions,
     FormCodec,
     CSVCodec,
     Client,
@@ -121,6 +122,17 @@ def test_a_flag_is_sent_as_one_number(flag, text):
     assert parts == (("a", (None, text)),)
 
 
+def test_a_mapping_that_holds_itself_is_refused():
+    ring: dict[str, Any] = {}
+    ring["self"] = ring
+    with pytest.raises(RequestValidationError, match="holds itself"):
+        RequestOptions(params=ring)
+    with pytest.raises(RequestValidationError, match="holds itself"):
+        serve(Items).request("GET", "/x", dict, params=ring)
+    with pytest.raises(RequestEncodingError, match="holds itself"):
+        FormCodec().encode(ring)
+
+
 # ── Body Formats ─────────────────────────────────────────────────────────────
 
 class Tabled(Client):
@@ -202,6 +214,19 @@ def test_multipart_values_become_fields_and_files():
 ])
 def test_a_multipart_value_that_cannot_be_sent_is_refused(part):
     with pytest.raises(RequestEncodingError, match="multipart .*'part'"):
+        send({"part": part}, "multipart/form-data")
+
+
+class Awaited:
+    async def read(self, size: int = -1) -> bytes:
+        return b"x"
+
+
+@pytest.mark.parametrize("part", [
+    Awaited(), ("a.bin", Awaited()), [Awaited()],
+])
+def test_a_file_that_must_be_awaited_is_refused_before_sending(part):
+    with pytest.raises(RequestEncodingError, match="'part'.*`await`"):
         send({"part": part}, "multipart/form-data")
 
 

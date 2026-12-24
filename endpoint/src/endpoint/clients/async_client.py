@@ -29,9 +29,9 @@ __all__ = (
 class AsyncClient(BaseClient):
     """A client whose operations are awaited.
 
-    Never creates or manages an event loop. Closing it closes the
-    transport, unless the transport was handed an externally managed
-    HTTPX client.
+    Never creates or manages an event loop. Use an `AsyncClient` in one
+    event loop only. Closing it closes the transport, unless the transport
+    was handed an externally managed HTTPX client.
 
     Examples
     --------
