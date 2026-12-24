@@ -10,6 +10,7 @@ from endpoint import (
     RequestValidationError,
     ConfigurationError,
     DefinitionError,
+    ForbiddenError,
     NotFoundError,
     RequestOptions,
     AsyncResource,
@@ -675,3 +676,16 @@ def test_the_nearest_host_auth_and_errors_win():
     assert type(caught.value) is Nearest
     assert api.transport.last.url == "https://inner.test/in"
     assert api.transport.last.headers["Authorization"] == "Bearer secret"
+
+
+def test_an_error_map_adds_to_the_one_it_inherits():
+    class Outdated(NotFoundError): ...
+    class Current(NotFoundError): ...
+
+    class Parent(Resource[dict]):
+        ERRORS = {404: Outdated, 403: ForbiddenError}
+
+    class Child(Parent):
+        ERRORS = {404: Current}
+
+    assert Child.error_map() == {404: Current, 403: ForbiddenError}
