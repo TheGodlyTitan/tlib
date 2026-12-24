@@ -217,6 +217,11 @@ class BaseClient:
         """
         declared = type(self).ADAPTER
         if declared is not None:
+            if not callable(declared):
+                raise ConfigurationError(
+                    f"{type(self).__name__}.ADAPTER takes a class, such as "
+                    f"StdlibAdapter; pass an instance as adapter=",
+                )
             return declared()
         return StdlibAdapter()
 

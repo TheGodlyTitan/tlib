@@ -8,6 +8,7 @@ from __future__ import annotations
 from typing import Annotated
 from datetime import datetime, timedelta, UTC
 from email.utils import format_datetime
+from functools import partial
 import inspect
 
 import pytest
@@ -27,6 +28,7 @@ from endpoint import (
     ApiKeyAuth,
     XMLCodec,
     CSVCodec,
+    StdlibAdapter,
     BasicAuth,
     QueryStyle,
     Resource,
@@ -489,6 +491,17 @@ def test_a_subclass_codec_wins_in_any_case():
 def test_an_empty_host_is_not_replaced_by_the_class_host(mode):
     with pytest.raises(ConfigurationError, match="no host"):
         mode.library(mode.mock(), {"host": ""})
+
+
+def test_an_adapter_class_attribute_must_be_a_class(mode):
+    with pytest.raises(ConfigurationError, match="takes a class"):
+        mode.library(mode.mock(), ADAPTER=StdlibAdapter())
+
+
+def test_an_adapter_class_attribute_may_be_a_factory(mode):
+    factory = partial(StdlibAdapter)
+    library = mode.library(mode.mock(), ADAPTER=factory)
+    assert isinstance(library.runtime.adapter, StdlibAdapter)
 
 
 def test_client_options_match_the_constructor():
