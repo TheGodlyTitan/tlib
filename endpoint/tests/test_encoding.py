@@ -15,7 +15,6 @@ from endpoint import (
     RequestValidationError,
     ResponseDecodingError,
     RequestEncodingError,
-    RequestOptions,
     DefinitionError,
     Resource,
     Query,
