@@ -1,6 +1,7 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING, cast
 
+from endpoint.binding import check_called
 from endpoint.messages import OpMethod
 from endpoint.pagination import PAGE_CEILING
 
@@ -113,6 +114,9 @@ class OperationDecorator:
                 @operation.get("/{server_id}")
                 def retrieve(self, server_id: str) -> Server: ...
         """
+        check_called("operation", method)
+        check_called(f"operation.{str(method).lower()}", path)
+
         def decorate(fn: Callable[..., Any]) -> Operation[Any, ..., Any]:
             return Operation(
                 method     = method,

@@ -11,6 +11,7 @@ if TYPE_CHECKING:
 __all__ = (
     "declared_members",
     "declared_params",
+    "check_called",
     "Declaration",
     "check_name",
 )
@@ -58,6 +59,24 @@ def declared_params(
         if isinstance(value, Declaration):
             names |= value.placeholders(seen | {kind})
     return frozenset(names)
+
+
+def check_called(decorator: str, argument: object) -> None:
+    """Raise if a decorator was written without parentheses.
+
+    Parameters
+    ----------
+    argument
+        What the decorator was given where a string or `None` belongs. A
+        function there is the declaration itself.
+
+    Raises
+    ------
+    `DefinitionError`
+        If `argument` is callable.
+    """
+    if callable(argument):
+        raise DefinitionError(f"write @{decorator}() with parentheses")
 
 
 def check_name(owner: type[Any], name: str, reserved: Container[str]) -> None:

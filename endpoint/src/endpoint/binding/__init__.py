@@ -26,6 +26,7 @@ from .declaration import (
     declared_members,
     declared_params,
     Declaration,
+    check_called,
     check_name,
 )
 from .argument import ArgumentSpec
@@ -52,6 +53,7 @@ __all__ = (
     "type_argument",
     "ArgumentSpec",
     "plan_binding",
+    "check_called",
     "BindingPlan",
     "Declaration",
     "check_name",

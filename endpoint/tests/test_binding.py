@@ -495,6 +495,20 @@ def test_the_kept_names_are_every_attribute_there_is():
             assert not missed - kept, cls
 
 
+@pytest.mark.parametrize(("written", "decorator"), [
+    ("mount", mount),
+    ("operation", operation),
+    ("operation.get", operation.get),
+    ("operation.post", operation.post),
+    ("operation.put", operation.put),
+    ("operation.patch", operation.patch),
+    ("operation.delete", operation.delete),
+])
+def test_a_decorator_without_parentheses_is_refused(written, decorator):
+    with pytest.raises(DefinitionError, match=f"write @{written}\\(.*parentheses"):
+        decorator(stub)
+
+
 @pytest.mark.parametrize("base", [Client, AsyncClient])
 def test_an_operation_on_a_client_is_refused(base):
     with pytest.raises(DefinitionError, match="declare it on a Resource"):
