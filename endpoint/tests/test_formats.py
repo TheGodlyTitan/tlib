@@ -313,7 +313,9 @@ def test_a_document_type_is_refused():
         b'<!DOCTYPE r [<!ENTITY a "aaaaaaaaaa"><!ENTITY b "&a;&a;&a;">]>'
         b"<r>&b;</r>"
     )
-    for content in (bomb, bomb.decode().encode("utf-16")):
+    system = b'<!DOCTYPE r SYSTEM "r.dtd"><r/>'
+    public = b'<!DOCTYPE r PUBLIC "p" "r.dtd"><r/>'
+    for content in (bomb, bomb.decode().encode("utf-16"), system, public):
         with pytest.raises(ResponseDecodingError, match="document type"):
             XMLCodec().decode(content)
 
