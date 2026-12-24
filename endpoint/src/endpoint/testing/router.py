@@ -1,5 +1,6 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
+from dataclasses import replace
 from urllib.parse import parse_qsl, urlsplit
 
 from endpoint.errors import ConfigurationError
@@ -159,7 +160,12 @@ class MockRouter:
 
         if route is None:
             if self.fallback is not None:
-                return self.fallback(request)
+                built = self.fallback(request)
+                # Only a plain `Response` is rebuilt: a subclass or a stand-in
+                # may not take `replace`.
+                if type(built) is Response and built.request is None:
+                    return replace(built, request=request)
+                return built
             known = "\n  ".join(
                 f"{method} {path}" for method, path in sorted(self.routes)
             ) or "none"

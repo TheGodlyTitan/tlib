@@ -95,6 +95,22 @@ def test_a_scripted_answer_comes_before_a_hosts_plain_route():
     assert given == [502, 503, 200]
 
 
+def test_a_fallbacks_response_names_its_request():
+    link      = {"Link": "</x?page=2>; rel=next"}
+    transport = MockTransport(fallback=lambda request: Response(200, link))
+    request   = Request("GET", "https://h.test/x")
+    answer    = transport.send(request)
+    assert answer.request is request
+    assert answer.links == {"next": "https://h.test/x?page=2"}
+
+
+def test_a_fallbacks_own_request_is_kept():
+    other     = Request("GET", "https://other.test")
+    canned    = Response(200, request=other)
+    transport = MockTransport(fallback=lambda request: canned)
+    assert transport.send(Request("GET", "https://h.test/x")) is canned
+
+
 UNSENDABLE = (
     ("https://h.test/x",     {"headers": {"X-A": "t\n"}}),
     ("https://h.test/x",     {"headers": {"X-A": " t"}}),
