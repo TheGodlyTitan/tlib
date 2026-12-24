@@ -237,3 +237,16 @@ def test_a_path_ends_as_it_is_written():
         "/users/", "/users/1", "/users/1/", "/users/1/notes/",
         "/users/1/notes/2/", "/users/", "/users/", "/users",
     ]
+
+
+def test_options_hide_what_may_be_a_credential():
+    secrets = {
+        "idempotency_key": "k-secret",
+        "headers":         {"Authorization": "h-secret"},
+        "params":          {"key": "p-secret"},
+    }
+    options = RequestOptions(**secrets)
+    with pytest.raises(RequestValidationError) as refused:
+        RequestOptions(timeout=-1, **secrets)
+    for text in (repr(options), str(options), str(refused.value)):
+        assert "secret" not in text

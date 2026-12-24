@@ -7,6 +7,8 @@ an awaited client over the same scripted answers.
 from __future__ import annotations
 from typing import Annotated, Any
 from dataclasses import dataclass
+from fractions import Fraction
+from decimal import Decimal
 from enum import Enum, auto
 import asyncio
 import io
@@ -1400,3 +1402,36 @@ def test_only_the_named_query_parameter_keeps_the_key_off(query, added):
     request = Request("GET", f"https://a.test/?{query}")
     applied = ApiKeyAuth("K", "key", "query").apply(request)
     assert (("key", "K") in applied.params) is added
+
+
+@pytest.mark.parametrize("limits", [
+    {"timeout": -1}, {"timeout": 0}, {"timeout": False},
+    {"timeout": float("nan")}, {"timeout": -float("inf")}, {"timeout": "5"},
+    {"timeout": Decimal("NaN")}, {"timeout": (1.0, 2.0)},
+    {"deadline": float("nan")}, {"deadline": "5"}, {"deadline": b"5"},
+])
+def test_a_per_call_limit_that_is_no_number_of_seconds_is_refused(limits):
+    with pytest.raises(RequestValidationError, match="of seconds"):
+        RequestOptions(**limits)
+
+
+class FloatOnlySeconds:
+    """Stands for another library's scalar, which only converts."""
+
+    def __float__(self) -> float:
+        return 5.0
+
+
+@pytest.mark.parametrize("given", [
+    5, 5.0, True, float("inf"), Fraction(5), Decimal(5), FloatOnlySeconds(),
+])
+def test_a_per_call_limit_of_any_number_type_is_held_as_one(given):
+    options = RequestOptions(timeout=given, deadline=given)
+    assert isinstance(options.timeout, (int, float))
+    assert isinstance(options.deadline, (int, float))
+
+
+def test_a_spent_deadline_and_no_limit_are_accepted():
+    for spent in (0, -1, -float("inf")):
+        assert RequestOptions(deadline=spent).deadline == spent
+    assert RequestOptions(timeout=None, deadline=None).timeout is None

@@ -321,3 +321,36 @@ def test_values_with_no_path_text_are_alike_when_equal_and_of_one_type():
     assert same_segment([1, 2], [1, 2])
     with pytest.raises(RequestValidationError, match="no text form"):
         same_segment({1}, frozenset({1}))
+
+
+def test_space_before_a_parameter_is_not_part_of_the_value():
+    label    = 'text/plain ; charset="latin-1" ; a=1'
+    response = Response(200, {"content-type": label})
+    assert (response.media_type, response.charset) == ("text/plain", "latin-1")
+
+
+@pytest.mark.parametrize("zone", ["", " -0000"])
+def test_a_date_without_a_zone_is_utc(zone):
+    response = Response(429, {
+        "retry-after": f"Wed, 21 Oct 2026 07:28:00{zone}",
+        "date":        "Wed, 21 Oct 2026 07:27:30 GMT",
+    })
+    assert response.retry_after == 30
+
+
+def test_bound_values_fill_a_path_and_values_win():
+    root = PathTemplate.parse("/")
+    assert fill_address(root, "/{a}", {"a": 1, "unused": 2}, {}) == "/1"
+    assert fill_address(root, "/{a}", {"a": 1}, {"a": 2}) == "/2"
+
+
+def test_only_an_http_scheme_makes_a_url_complete():
+    root   = PathTemplate.parse("/")
+    secure = "HTTPS://a.test/{a}"
+    assert fill_address(root, "httpbin/get", {}, {}) == "/httpbin/get"
+    assert fill_address(root, secure, {}, {"a": 1}) == "HTTPS://a.test/1"
+
+
+def test_a_fragment_of_a_complete_url_is_returned_as_given():
+    url = "https://a.test/x#{y}"
+    assert fill_address(PathTemplate.parse("/"), url, {}, {}) == url
