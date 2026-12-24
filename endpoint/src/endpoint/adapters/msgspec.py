@@ -1,5 +1,6 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
+from codecs import BOM_UTF8
 import json
 
 from endpoint.errors import (
@@ -45,6 +46,9 @@ class MsgspecAdapter:
             return parse_json(content)
 
         import msgspec
+
+        if content[:3] == BOM_UTF8:
+            content = content[3:]
 
         try:
             return msgspec.json.decode(content, type=target)

@@ -314,6 +314,10 @@ def test_a_null_beside_finite_floats_is_still_sent():
     assert sent == b'[{"value":1.5,"note":null},null]'
 
 
+def test_a_byte_order_mark_is_read_past_when_a_type_is_declared():
+    assert MsgspecAdapter().decode(b"\xef\xbb\xbf[1]", list[int]) == [1]
+
+
 # ── Generic Bases, Aliases And Unions ────────────────────────────────────────
 
 @dataclass
