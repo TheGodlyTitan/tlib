@@ -78,6 +78,13 @@ def test_the_module_runs_from_a_command_line(files, monkeypatch):
     ("await(f())", "async or await"),
     ("x: Awaitable[a[b[c[d]]]]", "Awaitable"),
     ("x = (", "not valid Python"),
+    ('get("/exports/generate_async")', "rename '/exports/generate_async'"),
+    ('q(alias="mode_async")', "rename 'mode_async'"),
+    ('x = f"{y}/run_async"', "rename '/run_async'"),
+    ("def g(run_async: bool = True): pass", "rename 'run_async'"),
+    ("run_async: bool = True", "rename 'run_async'"),
+    ("dict(run_async=True)", "rename 'run_async'"),
+    ('raise ValueError("please await approval")', "rename 'please await approval'"),
 ])
 def test_what_has_no_blocking_form_is_refused_with_its_line(files, capsys, line, said):
     source, target = files
@@ -95,6 +102,26 @@ def test_a_name_is_never_made_a_keyword_and_a_nested_type_is_opened():
     assert body.endswith(
         "\nis_async = 1\ndef f() -> dict[str, list[int]]: ...\n",
     )
+
+
+@pytest.mark.parametrize("kept", [
+    'def f():\n    """Reads fetch_async, await it."""\n',
+    'LIMIT = 1\n"""Bounds fetch_async."""\n',
+    'def g(is_async=False, **more):\n    g(is_async=True, **more)\n',
+    'h = "respond-async"\n',
+])
+def test_a_docstring_or_a_keyword_name_is_not_refused(kept):
+    assert write_twin(kept, "aio.py").startswith("# Generated from aio.py ")
+
+
+@pytest.mark.parametrize("listed", [
+    '__all__ = ("fetch_async",)\n',
+    '__all__: tuple[str, ...] = ("fetch_async",)\n',
+    '__all__ += ["fetch_async"]\n',
+])
+def test_the_names_a_module_exports_are_renamed(listed):
+    body = write_twin(listed, "aio.py")
+    assert body.endswith(listed.replace("fetch_async", "fetch"))
 
 
 def test_a_source_is_not_written_over(files):
