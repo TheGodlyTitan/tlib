@@ -26,15 +26,22 @@ def check_host(host: str) -> str:
     Raises
     ------
     `ConfigurationError`
-        If it is not an ``http`` or ``https`` URL, or has a query or a
-        fragment.
+        If it is not an ``http`` or ``https`` URL, names a port that is
+        not a number up to 65535, has a space in its host name or at an
+        end, or a control character, or has a query or a fragment.
     """
     shown = hide_credentials(host)
     try:
         split = urlsplit(host)
+        split.port  # Raises where it is not a number up to 65535.
     except ValueError:
         split = None
-    if split is None or not is_complete(host) or not split.hostname:
+    # `urlsplit` drops a tab or a newline, so the text is read as given.
+    unsendable = host != host.strip() or any(
+        char.isascii() and not char.isprintable() for char in host
+    )
+    if (split is None or unsendable or not is_complete(host)
+            or not split.hostname or " " in split.hostname):
         raise ConfigurationError(
             f"host {shown!r} is not a URL such as https://api.example.com",
         )
