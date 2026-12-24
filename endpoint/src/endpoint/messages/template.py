@@ -32,7 +32,7 @@ __all__ = (
 
 
 PARAM_PATTERN = re.compile(r"\{([A-Za-z_][A-Za-z0-9_]*)\}")
-"""Matches one ``{name}`` placeholder. Names follow Python identifiers."""
+"""Matches one ``{name}`` placeholder. Names are ASCII identifiers."""
 
 
 def check_query(path: str) -> None:
