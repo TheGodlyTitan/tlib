@@ -61,6 +61,9 @@ SCALARS = (str, int, float, bool)
 PARSED = (Decimal, UUID)
 """Types constructed from their text."""
 
+REFUSALS = (ValueError, TypeError, ArithmeticError, AttributeError, LookupError)
+"""What a model raises when it cannot take the values it is given."""
+
 
 def build_value(value: Any, target: Any, at: str = "$") -> Any:
     """Return `value` built into `target`.
@@ -75,6 +78,10 @@ def build_value(value: Any, target: Any, at: str = "$") -> Any:
     `Mismatch`
         If the value's structure is not the type's.
     """
+    # Most values are plain scalars, so they skip the dispatch below, which
+    # still has to catch one behind an alias or a note.
+    if target in SCALARS:
+        return value
     target = open_alias(target)
     origin = get_origin(target)
 
@@ -123,7 +130,7 @@ def build_dataclass(value: Any, target: Any, kind: type, at: str) -> Any:
     ------
     `Mismatch`
         If a field with no default is absent, or ``__post_init__`` raises
-        `ValueError` or `TypeError`.
+        one of `REFUSALS`.
 
     Notes
     -----
@@ -150,7 +157,7 @@ def build_dataclass(value: Any, target: Any, kind: type, at: str) -> Any:
         raise Mismatch(f"{at}: {kind.__name__} is missing {listed}")
     try:
         made = kind(**built)
-    except (ValueError, TypeError) as exc:
+    except REFUSALS as exc:
         raise Mismatch(f"{at}: {kind.__name__} refused it: {exc}") from exc
     if target is not kind:
         with suppress(AttributeError):
