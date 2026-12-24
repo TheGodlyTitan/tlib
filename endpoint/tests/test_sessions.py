@@ -181,6 +181,24 @@ def test_cookies_given_to_endpoints_transport_are_sent_but_not_added_to(
     assert [cookie.name for cookie in jar] == ["theme"]
 
 
+@pytest.mark.parametrize("domain, kept", [("", "sid=ada"), ("library.test", None)])
+def test_a_response_can_expire_only_a_given_cookie_that_has_a_domain(
+    mode, wire, domain, kept,
+):
+    jar = httpx2.Cookies()
+    jar.set("sid", "ada", domain=domain)
+    seen = []
+
+    def answer(request):
+        seen.append(request.headers.get("cookie"))
+        return httpx2.Response(200, headers={"Set-Cookie": "sid=; Max-Age=0; Path=/"})
+
+    transport = wire(transport=httpx2.MockTransport(answer), cookies=jar)
+    for _ in range(2):
+        mode.run(lambda: transport.send(Request("GET", HOST)))
+    assert seen == ["sid=ada", kept]
+
+
 def test_asking_again_stays_within_the_deadline(mode, wire, site, session, clock):
     cache = MemoryCache()
     mode.run(lambda: mode.library(

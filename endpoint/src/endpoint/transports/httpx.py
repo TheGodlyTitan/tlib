@@ -48,6 +48,7 @@ class HTTPXTransport:
     options
         Passed to the new client. ``cookies`` are sent with every request,
         and no cookie a server sets is kept: pass a `client` to keep them.
+        A response can still expire one given with a domain.
 
     Raises
     ------
