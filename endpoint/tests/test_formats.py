@@ -237,6 +237,21 @@ def test_an_alias_of_a_model_goes_to_its_library():
     assert isinstance(AdapterRegistry().adapter_for(CardAlias), MsgspecAdapter)
 
 
+class FrozenRef(msgspec.Struct, frozen=True):
+    name: str
+
+
+@pytest.mark.parametrize("value", [
+    {"a": FrozenRef("x")},
+    (FrozenRef("x"),),
+    {FrozenRef("x")},
+    frozenset({FrozenRef("x")}),
+    [1, FrozenRef("x")],
+])
+def test_a_model_is_found_in_any_container(value):
+    assert b'"name":"x"' in AdapterRegistry().encode(value)
+
+
 def test_one_type_cannot_mix_two_libraries():
     with pytest.raises(DefinitionError, match="msgspec and pydantic"):
         AdapterRegistry().adapter_for(PydanticRef | StructRef)
