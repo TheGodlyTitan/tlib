@@ -362,6 +362,17 @@ def test_a_mount_does_not_replace_a_value_already_bound():
     assert api.transport.last.path == "/data/us"
 
 
+class Numbered(Resource[dict]):
+    @mount(region="5")
+    def data(self) -> Data: ...
+
+
+def test_a_mount_may_fix_a_value_written_as_the_one_already_bound():
+    api = serve(Numbered, bound={"region": 5})
+    api.c.data.get()
+    assert api.transport.last.path == "/data/5"
+
+
 def test_an_overridden_path_no_longer_counts():
     class Old(Resource[dict]):
         @operation.get("/{old_id}")
