@@ -32,9 +32,9 @@ from endpoint import (
 from endpoint.binding import plan_binding
 from endpoint.clients import CLIENT_NAMES
 from endpoint.components import COMPONENT_NAMES
-from endpoint.testing import MockTransport, check_operations
+from endpoint.testing import MockTransport, Route, check_operations
 
-from library import HOST, serve
+from library import BLOCKING, HOST, serve
 
 
 type Size    = Annotated[int, Query("pageSize")]
@@ -689,3 +689,33 @@ def test_an_error_map_adds_to_the_one_it_inherits():
         ERRORS = {404: Current}
 
     assert Child.error_map() == {404: Current, 403: ForbiddenError}
+
+
+def test_a_components_own_request_sends_what_it_is_given(mode):
+    class Absent(NotFoundError): ...
+
+    class Posted(Resource[dict] if mode is BLOCKING else AsyncResource[dict]):
+        PATH   = "/items"
+        ERRORS = {404: Absent}
+
+    def items(self) -> Posted: ...
+    items.__annotations__ = {"return": Posted}
+
+    transport = mode.mock(routes=[Route.json("POST", "/items/x", {}, 404)])
+    api       = mode.library(
+        transport, IDEMPOTENCY_HEADER="Idempotency-Key", items=mount()(items),
+    )
+    with pytest.raises(Absent):
+        mode.run(lambda: api.items.request(
+            "POST", "/x", dict,
+            params     = {"q": 1},
+            headers    = {"X-Trace": "t"},
+            body       = {"a": 1},
+            media_type = "application/x-www-form-urlencoded",
+            options    = RequestOptions(idempotency_key="k"),
+        ))
+    sent = transport.last
+    assert sent.query == (("q", "1"),)
+    assert sent.headers["X-Trace"] == "t"
+    assert sent.headers["Idempotency-Key"] == "k"
+    assert sent.content == b"a=1"
