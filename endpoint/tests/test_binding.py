@@ -969,3 +969,18 @@ def test_a_mount_annotated_with_a_type_alias_says_so(named):
     kind = type("Api", (Client,), {"HOST": HOST, "entries": mount()(entries)})
     with pytest.raises(DefinitionError, match="a `type` alias"):
         kind(transport=MockTransport()).entries
+
+
+class Sifted(Resource[dict]):
+    @operation.get("/")
+    def get(
+        self,
+        filters: Annotated[Any, Query(spread=True, send_none=True)] = None,
+    ) -> dict: ...
+
+
+def test_a_spread_argument_left_none_sends_no_parameter_of_its_own():
+    api = serve(Sifted)
+    api.c.get()
+    api.c.get(None)
+    assert [call.query for call in api.transport.calls] == [(), ()]

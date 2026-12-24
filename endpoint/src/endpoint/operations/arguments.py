@@ -156,7 +156,9 @@ def encode_argument(
     assert isinstance(marker, Query)
 
     if value is None:
-        return [(name_text(spec.wire), "")] if marker.send_none else []
+        # A spread argument has no name of its own to send empty.
+        empty = marker.send_none and not marker.spread
+        return [(name_text(spec.wire), "")] if empty else []
     if not marker.spread:
         return encode_query(spec.wire, value, marker.style, marker.render)
 
