@@ -13,8 +13,10 @@ import pytest
 
 from endpoint import (
     DefinitionError,
+    ConfigurationError,
     AsyncResource,
     operation,
+    Response,
     Resource,
     mount,
 )
@@ -138,3 +140,40 @@ def test_a_walk_is_described_where_a_type_is_not_there(mode):
         "size":   "int",
         "return": f"collections.abc.{kind.__name__}[list[Book]]",
     }
+
+
+@pytest.mark.skipif(sys.version_info < (3, 14), reason="evaluated at once")
+def test_a_transport_class_is_read_without_its_annotations(mode):
+    if TYPE_CHECKING:
+        from nowhere import Absent
+
+    class Static:
+        @staticmethod
+        def send(request: Absent) -> Absent:
+            return Response(200)
+
+        @staticmethod
+        def close():
+            pass
+
+    class StaticAwaited:
+        @staticmethod
+        async def send(request: Absent) -> Absent:
+            return Response(200)
+
+        @staticmethod
+        async def close():
+            pass
+
+    class Plain:
+        def send(self, request: Absent) -> Absent:
+            return Response(200)
+
+        def close(self):
+            pass
+
+    kind = StaticAwaited if mode is AWAITED else Static
+    api  = mode.client(host="https://a.test", transport=kind)
+    assert mode.run(lambda: api.request("GET", "/", bytes)) == b""
+    with pytest.raises(ConfigurationError, match="Plain is a class"):
+        mode.client(host="https://a.test", transport=Plain)
