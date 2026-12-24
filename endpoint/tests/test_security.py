@@ -76,6 +76,13 @@ def test_a_fixed_path_value_may_be_repeated_but_not_changed():
             check_fixed("id", "a/b", other)
 
 
+@pytest.mark.parametrize("supplied", [None, "", "..", object()])
+def test_a_fixed_path_value_refused_for_its_form_names_the_parameter(supplied):
+    with pytest.raises(RequestValidationError, match="'id' is fixed") as info:
+        check_fixed("id", SECRET, supplied)
+    assert SECRET not in str(info.value)
+
+
 # ── Headers ──────────────────────────────────────────────────────────────────
 
 @pytest.mark.parametrize("break_", ["\n", "\r\nX-Evil: 1", "\0"])

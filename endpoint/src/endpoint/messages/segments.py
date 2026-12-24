@@ -78,7 +78,14 @@ def same_segment(first: object, second: object) -> bool:
 
 def check_fixed(name: str, declared: object, supplied: object) -> None:
     """Raise if a call contradicts a value its mount fixed."""
-    if not same_segment(declared, supplied):
+    try:
+        same = same_segment(declared, supplied)
+    except RequestValidationError as exc:
+        # `declared` is left out: the refusal did not print it before.
+        raise RequestValidationError(
+            f"path parameter {name!r} is fixed by the mount: {exc}",
+        ) from exc
+    if not same:
         raise RequestValidationError(
             f"path parameter {name!r} is fixed to {declared!r} by the mount "
             f"and cannot be {supplied!r}",
