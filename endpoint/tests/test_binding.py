@@ -31,6 +31,7 @@ from endpoint import (
     Query,
     Body,
     Path,
+    Location,
 )
 from endpoint.binding import plan_binding
 from endpoint.clients import CLIENT_NAMES
@@ -55,6 +56,15 @@ type Options = RequestOptions | None
 
 
 # ── Markers ──────────────────────────────────────────────────────────────────
+
+def test_a_location_reads_as_the_request_part_it_names():
+    assert {each.name: each.value for each in Location} == {
+        "PATH":   "path",
+        "QUERY":  "query",
+        "HEADER": "header",
+        "BODY":   "body",
+    }
+
 
 def test_a_marker_is_found_in_a_union_an_alias_and_both():
     class Items(Resource[dict]):
