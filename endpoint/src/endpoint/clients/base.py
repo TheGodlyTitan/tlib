@@ -23,6 +23,7 @@ from endpoint.binding import declared_params
 
 from .checks import (
     check_observer,
+    check_methods,
     check_adapter,
     check_seconds,
     check_errors,
@@ -98,11 +99,11 @@ class BaseClient:
     ------
     `ConfigurationError`
         If a setting could never work: no host or one that is not a URL,
-        `ERRORS` keyed by anything but integers, credentials or an adapter
-        of the wrong kind, a time limit that is not positive, a name in
-        `bound` that no path beneath the client declares, an observer or
-        `apply` that would need awaiting, or an async `refresh` on a
-        blocking client.
+        `ERRORS` keyed by anything but integers, credentials, an adapter, a
+        cache, a retry policy or a codec of the wrong kind, a time limit
+        that is not positive, a name in `bound` that no path beneath the
+        client declares, an observer or `apply` that would need awaiting,
+        or an async `refresh` on a blocking client.
     """
 
     HOST:         ClassVar[str | None]                    = None
@@ -151,6 +152,33 @@ class BaseClient:
         check_seconds("timeout", timeout)
         check_seconds("deadline", deadline)
         check_bound(type(self), bound or {})
+        if retry is not None:
+            check_methods("retry=", retry, "next_delay", "should_retry_error")
+        cache = self.check_cache(cache)
+        if cache is not None:
+            check_methods("cache=", cache, "get", "set")
+
+        # Within one class, a bare key wins over one with parameters.
+        codecs = {
+            bare_media(media): codec
+            for mapping in inherited_maps(type(self), "CODECS")
+            for media, codec in sorted(
+                mapping.items(),
+                key=lambda item: item[0] == bare_media(item[0]),
+            )
+        }
+        for media, codec in codecs.items():
+            if codec is None:  # None switches a built-in codec off.
+                continue
+            # One direction is enough: a response may never be sent back.
+            # Text and bytes have one of the two, and are no codec.
+            ways = ("decode", "encode")
+            used = [
+                way for way in ways
+                if callable(getattr(codec, way, None))
+                and not isinstance(codec, (str, bytes, bytearray))
+            ]
+            check_methods(f"CODECS[{media!r}]", codec, *(used or ways))
 
         chosen = transport if transport is not None else (
             self.default_transport()
@@ -160,16 +188,6 @@ class BaseClient:
         declared: dict[str, str] = {}
         for each in inherited_maps(kind, "HEADERS"):
             declared = merge_headers(declared, each)
-
-        # Within one class, a bare key wins over one with parameters.
-        codecs = {
-            bare_media(media): codec
-            for mapping in inherited_maps(kind, "CODECS")
-            for media, codec in sorted(
-                mapping.items(),
-                key=lambda item: item[0] == bare_media(item[0]),
-            )
-        }
 
         self.host      = host
         self.closed    = False
@@ -191,7 +209,7 @@ class BaseClient:
             headers            = merge_headers(declared, headers or {}),
             query_params       = tuple(defaults.items()),
             timeout            = timeout,
-            cache              = self.check_cache(cache),
+            cache              = cache,
             on_response        = on_response,
             on_request         = on_request,
             errors             = errors,

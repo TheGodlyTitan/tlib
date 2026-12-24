@@ -7,11 +7,15 @@ import pytest
 
 from endpoint import (
     RequestValidationError,
+    ConfigurationError,
     DefinitionError,
     RequestOptions,
     AsyncResource,
     PathTemplate,
     AsyncClient,
+    MemoryCache,
+    RetryPolicy,
+    CSVCodec,
     operation,
     Resource,
     Client,
@@ -425,3 +429,40 @@ def test_an_operation_on_a_client_is_refused(base):
 def test_a_loose_brace_is_refused(path):
     with pytest.raises(DefinitionError, match="malformed"):
         operation.get(path)(stub)
+
+
+# ── Client Settings ──────────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("attributes, options", [
+    ({}, {"cache": MemoryCache}),
+    ({}, {"cache": object()}),
+    ({}, {"retry": RetryPolicy}),
+    ({}, {"retry": 3}),
+    ({"CODECS": {"text/csv": CSVCodec}}, {}),
+    ({"CODECS": {"text/csv": "csv"}}, {}),
+    ({"CODECS": {"text/csv": b"csv"}}, {}),
+])
+def test_an_object_of_the_wrong_shape_is_refused(mode, attributes, options):
+    with pytest.raises(ConfigurationError):
+        mode.library(mode.mock(), options, **attributes)
+
+
+class DecodeOnly:
+    def decode(self, content, charset=None):
+        return content
+
+
+class Static:
+    @staticmethod
+    def decode(content, charset=None):
+        return content
+
+    @staticmethod
+    def encode(value):
+        return value
+
+
+@pytest.mark.parametrize("codec", [None, DecodeOnly(), Static])
+def test_a_codec_that_can_be_called_as_it_is_stays_accepted(mode, codec):
+    library = mode.library(mode.mock(), CODECS={"text/x": codec})
+    assert library.runtime.codecs["text/x"] is codec

@@ -2,7 +2,7 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
 from urllib.parse import urlsplit
-from inspect import iscoroutinefunction
+from inspect import getattr_static, iscoroutinefunction
 
 from endpoint.errors import ConfigurationError
 from endpoint.messages import (
@@ -17,6 +17,7 @@ if TYPE_CHECKING:
 
 __all__ = (
     "check_observer",
+    "check_methods",
     "check_adapter",
     "check_seconds",
     "check_errors",
@@ -68,6 +69,31 @@ def check_errors(rules: Mapping[Any, Any]) -> None:
             raise ConfigurationError(
                 f"ERRORS maps {status} to {rule!r}, which is neither an "
                 f"exception class nor a function",
+            )
+
+
+def check_methods(setting: str, value: object, *names: str) -> None:
+    """Raise if a setting cannot be called the way it will be.
+
+    A class is accepted only where each method is static or a class method.
+
+    Raises
+    ------
+    `ConfigurationError`
+        If a method is missing, or needs an instance and `value` is a class.
+    """
+    for name in names:
+        if not callable(getattr(value, name, None)):
+            raise ConfigurationError(
+                f"{setting} was given {type(value).__name__}, which has no "
+                f"{name}()",
+            )
+        if isinstance(value, type) and not isinstance(
+            getattr_static(value, name), (staticmethod, classmethod),
+        ):
+            raise ConfigurationError(
+                f"{setting} was given the class {value.__name__}; pass an "
+                f"instance",
             )
 
 

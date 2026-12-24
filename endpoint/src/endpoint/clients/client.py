@@ -65,7 +65,7 @@ class Client(BaseClient):
         `ConfigurationError`
             If it does, since nothing here can await it.
         """
-        if cache is not None and iscoroutinefunction(cache.get):
+        if iscoroutinefunction(getattr(cache, "get", None)):
             raise ConfigurationError(
                 f"{type(cache).__name__}.get() is a coroutine function; a "
                 f"blocking client needs a cache satisfying Cache",
