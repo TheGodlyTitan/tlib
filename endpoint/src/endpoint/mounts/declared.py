@@ -12,6 +12,7 @@ from endpoint.binding import (
     written_annotations,
     open_parameters,
     Declaration,
+    UNRESOLVED,
     check_name,
     type_hints,
 )
@@ -59,7 +60,8 @@ class Mount[CompT: BaseComponent](Declaration):
         self.name     = fn.__name__
         self.owner: type[Any] | None   = None
         self.child: type[CompT] | None = None
-        self.path: PathTemplate | None = None
+        # Parsed here, so that a malformed one fails with the class.
+        self.path = None if path is None else PathTemplate.parse(path)
 
     def __set_name__(self, owner: type[Any], name: str) -> None:
         """Record the declared name and check Endpoint does not use it."""
@@ -78,14 +80,16 @@ class Mount[CompT: BaseComponent](Declaration):
         """Return the component class this mount yields.
 
         Read from the declaration's return annotation, since the body is
-        never called. A generic component named with its arguments, such
+        never called. A ``type`` alias is followed to what it names, unless
+        it is generic. A generic component named with its arguments, such
         as ``Listing[ActionsPage]``, is given a subclass of its own.
 
         Raises
         ------
         `DefinitionError`
             If the return annotation is missing, cannot be resolved, is
-            not a component, or names a type parameter.
+            a generic ``type`` alias, is not a component, or names a type
+            parameter.
         """
         if self.child is not None:
             return self.child
@@ -105,8 +109,32 @@ class Mount[CompT: BaseComponent](Declaration):
                 f"@mount {self.name!r} has no return annotation; it "
                 f"must name the component class it mounts",
             )
-        origin = get_origin(annotation)
-        named  = annotation if origin is None else origin
+        target = annotation
+        seen: set[object] = set()
+        # By name, since `typing_extensions` has an alias class of its own.
+        # One already seen names only itself, and is left to be refused.
+        while type(target).__name__ == "TypeAliasType" and target not in seen:
+            if target.__type_params__:
+                break
+            seen.add(target)
+            try:
+                target = target.__value__
+            except UNRESOLVED as exc:
+                raise DefinitionError(
+                    f"@mount {self.name!r} returns {annotation!r}, a `type` "
+                    f"alias which cannot be resolved at runtime: {exc}",
+                ) from exc
+        origin = get_origin(target)
+        named  = target if origin is None else origin
+        if (
+            type(named).__name__ == "TypeAliasType"
+            and getattr(named, "__type_params__", None)
+        ):
+            raise DefinitionError(
+                f"@mount {self.name!r} returns {annotation!r}, which goes "
+                f"through a generic `type` alias; a mount does not follow "
+                f"one, so name the component class itself",
+            )
         if not (isinstance(named, type) and issubclass(named, BaseComponent)):
             raise DefinitionError(
                 f"@mount {self.name!r} returns {annotation!r}, which is "
@@ -114,26 +142,22 @@ class Mount[CompT: BaseComponent](Declaration):
             )
 
         if origin is not None:
-            listed = ", ".join(open_parameters(annotation, ()))
+            listed = ", ".join(open_parameters(target, ()))
             if listed:
                 raise DefinitionError(
                     f"@mount {self.name!r} mounts {named.__name__} with "
                     f"{listed} left open; name a model for it",
                 )
-            annotation = new_class(named.__name__, (annotation,))
+            target = new_class(named.__name__, (target,))
 
-        child      = cast("type[CompT]", annotation)
+        child      = cast("type[CompT]", target)
         self.child = child
         return child
 
     def template(self) -> PathTemplate:
         """Return the path this mount declares, or its child's own."""
         if self.path is None:
-            child     = self.resolve_child()
-            self.path = (
-                child.path_template() if self.declared is None
-                else PathTemplate.parse(self.declared)
-            )
+            self.path = self.resolve_child().path_template()
         return self.path
 
     def placeholders(self, seen: frozenset[type]) -> frozenset[str]:

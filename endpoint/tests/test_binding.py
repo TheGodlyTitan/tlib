@@ -36,7 +36,13 @@ from endpoint.binding import plan_binding
 from endpoint.clients import CLIENT_NAMES
 from endpoint.components import COMPONENT_NAMES
 from endpoint.operations.pages import page_items
-from endpoint.testing import MockTransport, Route, check_operations
+from endpoint.testing import (
+    AsyncMockTransport,
+    check_operations,
+    list_operations,
+    MockTransport,
+    Route,
+)
 
 from library import BLOCKING, HOST, serve
 
@@ -362,6 +368,17 @@ def test_a_mount_does_not_replace_a_value_already_bound():
     assert api.transport.last.path == "/data/us"
 
 
+class Numbered(Resource[dict]):
+    @mount(region="5")
+    def data(self) -> Data: ...
+
+
+def test_a_mount_may_fix_a_value_written_as_the_one_already_bound():
+    api = serve(Numbered, bound={"region": 5})
+    api.c.data.get()
+    assert api.transport.last.path == "/data/5"
+
+
 def test_an_overridden_path_no_longer_counts():
     class Old(Resource[dict]):
         @operation.get("/{old_id}")
@@ -465,13 +482,17 @@ class Browser(Resource[dict]):
     @mount()
     def plain(self) -> Entries: ...
 
+    @mount("/elsewhere")
+    def elsewhere(self) -> Entries: ...
+
 
 def test_a_mount_can_fix_a_placeholder_named_path():
     api = serve(Browser)
     api.c.inner.get()
     api.c.named.get()
     api.c.plain.get()
-    assert api.transport.paths() == ["/x", "/named", "/"]
+    api.c.elsewhere.get()
+    assert api.transport.paths() == ["/x", "/named", "/", "/elsewhere"]
 
 
 class Inherited(Resource[dict]):
@@ -500,7 +521,7 @@ def test_a_second_read_of_a_mount_parses_no_path(monkeypatch):
         return parse(template)
 
     monkeypatch.setattr(PathTemplate, "parse", counting)
-    for expected in (["/inherited", "/passed"], []):
+    for expected in (["/inherited"], []):
         parsed.clear()
         assert (api.inherited.prefix.template, api.passed.prefix.template) == (
             "/inherited", "/passed",
@@ -931,3 +952,120 @@ def test_a_components_own_request_sends_what_it_is_given(mode):
     assert sent.content == b"a=1"
 
 
+@pytest.mark.parametrize("path, match", [
+    ("/{bad", "malformed"),
+    ("/{a}/{a}", "repeats"),
+    ("/x?y={z}", "query"),
+])
+def test_a_broken_mount_path_is_refused_with_its_class(path, match):
+    with pytest.raises(DefinitionError, match=match):
+        class Api(Client):
+            @mount(path=path)
+            def entries(self) -> Entries: ...
+
+
+class Listed[T](Resource[T]):
+    @operation.get("/listed")
+    def get(self) -> dict: ...
+
+
+class AwaitedEntries(AsyncResource[dict]):
+    @operation.get("/")
+    async def get(self) -> dict: ...
+
+
+type EntriesAlias = Entries
+type AliasOfAlias = EntriesAlias
+type FilledAlias  = Listed[dict]
+type AwaitedAlias = AwaitedEntries
+
+
+@pytest.mark.parametrize("named, path", [
+    (EntriesAlias, "/a"),
+    (AliasOfAlias, "/a"),
+    (FilledAlias, "/a/listed"),
+    (AwaitedAlias, "/a"),
+])
+def test_a_mount_follows_a_type_alias_to_its_component(named, path):
+    def entries(self): ...
+
+    entries.__annotations__ = {"return": named}
+    awaited   = named is AwaitedAlias
+    base      = AsyncClient if awaited else Client
+    declared  = mount(path="/a")(entries)
+    kind      = type("Api", (base,), {"HOST": HOST, "entries": declared})
+    answer    = Route.json("GET", path, {})
+    transport = AsyncMockTransport([answer]) if awaited else MockTransport([answer])
+    api       = kind(transport=transport)
+    check_operations(api)
+    assert [each.path for each in list_operations(api)] == [path]
+    call = api.entries.get()
+    if awaited:
+        asyncio.run(call)
+    assert transport.paths() == [path]
+
+
+type SelfAlias          = SelfAlias
+type UnionAlias         = Entries | None
+type NoneAlias          = None
+type UnknownAlias       = NoSuchComponent  # noqa: F821
+type GenericAlias[T]    = Listed[T]
+type AliasOfGenericUsed = GenericAlias[dict]
+
+
+@pytest.mark.parametrize("named, match", [
+    (SelfAlias, "returns SelfAlias, which is not a Resource"),
+    (UnionAlias, "returns UnionAlias, which is not a Resource"),
+    (NoneAlias, "returns NoneAlias, which is not a Resource"),
+    (UnknownAlias, "cannot be resolved at runtime"),
+    (GenericAlias, "generic `type` alias"),
+    (GenericAlias[dict], "generic `type` alias"),
+    (AliasOfGenericUsed, "generic `type` alias"),
+])
+def test_a_type_alias_a_mount_cannot_follow_is_refused(named, match):
+    def entries(self): ...
+
+    entries.__annotations__ = {"return": named}
+    kind = type("Api", (Client,), {"HOST": HOST, "entries": mount()(entries)})
+    with pytest.raises(DefinitionError, match=match):
+        kind(transport=MockTransport()).entries
+
+
+class Sifted(Resource[dict]):
+    @operation.get("/")
+    def get(
+        self,
+        filters: Annotated[Any, Query(spread=True, send_none=True)] = None,
+    ) -> dict: ...
+
+
+def test_a_spread_argument_left_none_sends_no_parameter_of_its_own():
+    api = serve(Sifted)
+    api.c.get()
+    api.c.get(None)
+    assert [call.query for call in api.transport.calls] == [(), ()]
+
+
+@pytest.mark.parametrize("raw", [b"token=hunter2", b"\xff hunter2", b""])
+def test_spread_bytes_that_are_not_json_are_refused_without_their_text(raw):
+    api = serve(Sifted)
+    with pytest.raises(RequestValidationError, match="got bytes") as caught:
+        api.c.get(raw)
+    assert "hunter2" not in str(caught.value)
+    assert caught.value.__context__ is caught.value.__cause__ is None
+    api.c.get(b'{"x": 1}')
+    assert [call.query for call in api.transport.calls] == [(("x", "1"),)]
+
+
+class Encoded(Resource[dict]):
+    @operation.get("/")
+    def get(
+        self,
+        filters: Annotated[Any, Query(spread=True, encoder="<{}>".format)] = None,
+    ) -> dict: ...
+
+
+def test_a_spread_argument_omits_none_fields_and_encodes_the_rest():
+    api = serve(Encoded)
+    api.c.get({"a": 1, "b": None})
+    assert api.transport.last.query == (("a", "<1>"),)
