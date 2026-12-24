@@ -4,10 +4,14 @@ import csv
 import io
 
 from endpoint.errors import (
+    RequestValidationError,
     ResponseDecodingError,
     RequestEncodingError,
 )
-from endpoint.messages import decode_text
+from endpoint.messages import (
+    query_scalar,
+    decode_text,
+)
 
 if TYPE_CHECKING:
     from typing import Any
@@ -16,6 +20,11 @@ if TYPE_CHECKING:
 __all__ = (
     "CSVCodec",
 )
+
+
+def cell_text(value: object) -> str:
+    """Return one cell as its text, `None` as an empty cell."""
+    return "" if value is None else query_scalar(value)
 
 
 class CSVCodec:
@@ -27,8 +36,8 @@ class CSVCodec:
         Raises
         ------
         `ResponseDecodingError`
-            If the document cannot be read, or a row has more cells than
-            the header names.
+            If the document cannot be read, or a row has more or fewer
+            cells than the header names.
         """
         text = decode_text(content, charset)
         try:
@@ -42,18 +51,40 @@ class CSVCodec:
                 raise ResponseDecodingError(
                     f"CSV row {number} has more cells than the header",
                 )
+            if None in row.values():
+                raise ResponseDecodingError(
+                    f"CSV row {number} has fewer cells than the header",
+                )
         return rows
 
     def encode(self, value: Any) -> bytes:
-        """Return a list of mappings as CSV, headed by the first one's keys."""
+        """Return a list of mappings as CSV, headed by all of their keys.
+
+        A cell is written as a query writes it, and `None` as an empty one.
+
+        Raises
+        ------
+        `RequestEncodingError`
+            If a row is not a mapping, or a cell has no text form.
+        """
         buffer = io.StringIO(newline="")
         try:
             rows = list(value)
             if not rows:
                 return b""
-            writer = csv.DictWriter(buffer, fieldnames=list(rows[0]))
+            names  = dict.fromkeys(name for row in rows for name in row)
+            writer = csv.DictWriter(buffer, fieldnames=list(names))
             writer.writeheader()
-            writer.writerows(rows)
-        except (AttributeError, TypeError, ValueError, csv.Error) as exc:
+            writer.writerows(
+                {name: cell_text(item) for name, item in row.items()}
+                for row in rows
+            )
+        except (
+            RequestValidationError,
+            AttributeError,
+            TypeError,
+            ValueError,
+            csv.Error,
+        ) as exc:
             raise RequestEncodingError(f"cannot write CSV: {exc}") from exc
         return buffer.getvalue().encode("utf-8")

@@ -70,14 +70,43 @@ def test_a_value_json_cannot_hold_is_an_encoding_error(kind):
         kind().encode({"a": object()})
 
 
-@pytest.mark.parametrize("kind", [
-    DictAdapter, StdlibAdapter, PydanticAdapter, MsgspecAdapter,
-])
+@each_adapter
 def test_a_value_holding_itself_is_an_encoding_error(kind):
     circle: list[Any] = []
     circle.append(circle)
     with pytest.raises(RequestEncodingError):
         kind().encode(circle)
+
+
+def test_the_advice_to_use_a_registry_says_what_it_does_not_read():
+    @dataclass
+    class Box:
+        card: Card
+
+    body = Box(Card(id=1))
+    with pytest.raises(RequestEncodingError, match="inside a dataclass"):
+        AdapterRegistry().encode(body)
+    with pytest.raises(DefinitionError, match="inside a dataclass"):
+        AdapterRegistry().decode(b'{"card":{"id":1}}', Box)
+
+
+def test_a_registry_neither_hashes_nor_compares_a_body_class():
+    class Meta(type):
+        def __eq__(cls, other):
+            raise AssertionError("a body class was compared")
+
+    @dataclass
+    class Unhashable(metaclass=Meta):
+        id: int
+
+    assert AdapterRegistry().encode([Unhashable(1)]) == b'[{"id": 1}]'
+
+
+def test_a_registry_writes_a_deeply_nested_body():
+    deep: list[Any] = []
+    for _ in range(2000):
+        deep = [deep]
+    assert AdapterRegistry().encode(deep) == StdlibAdapter().encode(deep)
 
 
 def test_a_dict_adapter_converts_nothing():

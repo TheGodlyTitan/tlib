@@ -26,6 +26,14 @@ OWNING_ADAPTERS: dict[str, str] = {
 MODEL_LIBRARIES: frozenset[str] = frozenset(OWNING_ADAPTERS)
 """Packages whose types only their own adapter can build."""
 
+PLAIN_LEAF_IDS: frozenset[int] = frozenset(
+    map(id, (str, int, float, bool, type(None))),
+)
+"""Ids of the classes most of a body is made of, none from a model library.
+
+Ids, so that no metaclass is asked to hash or compare a body's class.
+"""
+
 
 def require_library(name: str) -> None:
     """Raise if an adapter's model library cannot be imported.
@@ -51,7 +59,8 @@ def adapter_advice(kind: type) -> str | None:
         if owner is not None:
             return (
                 f"{kind.__name__}; set ADAPTER = {owner} on the client, or "
-                f"AdapterRegistry to mix model libraries"
+                f"AdapterRegistry to mix model libraries, which does not look "
+                f"inside a dataclass"
             )
     return None
 
@@ -83,10 +92,15 @@ def model_libraries(target: Any, opened: tuple[Any, ...] = ()) -> frozenset[str]
 
 def value_libraries(value: Any) -> frozenset[str]:
     """Return which of `MODEL_LIBRARIES` a value's own models come from."""
-    if isinstance(value, dict):
-        items = list(value.values())
-    elif isinstance(value, (list, tuple, set, frozenset)):
-        items = list(value)
-    else:
-        return model_libraries(type(value))
-    return frozenset().union(*(value_libraries(item) for item in items))
+    found: set[str]       = set()
+    seen:  dict[int, Any] = {}  # Holds each container, so no id is reused.
+    pending = [value]
+    while pending:
+        item = pending.pop()
+        if not isinstance(item, (dict, list, tuple, set, frozenset)):
+            if id(type(item)) not in PLAIN_LEAF_IDS:
+                found |= model_libraries(type(item))
+        elif id(item) not in seen:
+            seen[id(item)] = item
+            pending += item.values() if isinstance(item, dict) else item
+    return frozenset(found)

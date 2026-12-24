@@ -26,12 +26,39 @@ def test_rows_survive_a_round_trip():
     assert CSVCodec().encode([]) == b""
 
 
+def test_a_csv_cell_is_written_as_a_query_writes_it():
+    encoded = CSVCodec().encode([{"a": True, "b": False, "c": None, "d": 1.5}])
+    assert encoded == b"a,b,c,d\r\ntrue,false,,1.5\r\n"
+
+
+def test_a_csv_is_headed_by_the_keys_of_every_row():
+    encoded = CSVCodec().encode([{"a": 1}, {"a": 2, "b": 3}, {"c": 4}])
+    assert encoded == b"a,b,c\r\n1,,\r\n2,3,\r\n,,4\r\n"
+
+
+@pytest.mark.parametrize("value", [[1], [], {"k": None}, {1}, b"x", object()])
+def test_a_csv_cell_with_no_text_form_is_refused(value):
+    with pytest.raises(RequestEncodingError, match="no text form"):
+        CSVCodec().encode([{"a": value}])
+
+
 @pytest.mark.parametrize("codec", [CSVCodec(), FormCodec()])
 def test_text_is_read_in_the_named_charset(codec):
     for charset in ("utf-8", "no-such-charset"):
         with pytest.raises(ResponseDecodingError, match=charset):
             codec.decode(b"a=\xff", charset)
     assert "ÿ" in str(codec.decode(b"a=\xff\nb=\xff", "latin-1"))
+
+
+@pytest.mark.parametrize("content", [b"a,b\n1\n", b"a,b\n1,2\nTotal\n"])
+def test_a_csv_row_shorter_than_its_header_is_refused(content):
+    with pytest.raises(ResponseDecodingError, match="fewer cells"):
+        CSVCodec().decode(content)
+
+
+def test_a_blank_csv_line_and_an_empty_cell_are_not_a_short_row():
+    rows = CSVCodec().decode(b"a,b\n\n1,\n")
+    assert rows == [{"a": "1", "b": ""}]
 
 
 def test_a_byte_order_mark_is_not_part_of_the_first_name():
