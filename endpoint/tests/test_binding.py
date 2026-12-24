@@ -265,6 +265,25 @@ def test_a_marker_that_names_no_place_is_refused(component):
         api.c.get()
 
 
+class Filter(Param):
+    @property
+    def location(self) -> Location:
+        return Location.QUERY
+
+
+class Filtered(Resource[dict]):
+    @operation.get("/a")
+    def get(self, q: Annotated[str | None, Filter()] = None) -> dict: ...
+
+
+def test_a_query_marker_that_is_not_a_query_is_refused():
+    api = serve(Filtered)
+    with pytest.raises(DefinitionError, match="does not subclass Query"):
+        check_operations(api)
+    with pytest.raises(DefinitionError, match="does not subclass Query"):
+        api.c.get("v")
+
+
 # ── Arguments ────────────────────────────────────────────────────────────────
 
 class Things(Resource[dict]):
@@ -902,6 +921,41 @@ def test_a_header_encoder_taking_part_of_a_generator_a_page_does_not_start_over(
     ]
 
 
+def other_options(page, sent):
+    """Return the second page's arguments, with a header in the options."""
+    if sent["n"] == 1:
+        return {"n": 2, "options": RequestOptions(headers={"X-Fields": "new"})}
+    return None
+
+
+def other_fields(page, sent):
+    """Return the second page's arguments, with another header argument."""
+    return {"n": 2, "fields": ["z"]} if sent["n"] == 1 else None
+
+
+@pytest.mark.parametrize("following, second", [
+    (other_options, "new"),
+    (other_fields, "z"),
+])
+def test_a_header_next_page_chose_is_not_replaced_by_the_first_page_s(
+    following, second,
+):
+    class Items(Resource[dict]):
+        @operation.get("/", next_page=following)
+        def list(
+            self,
+            fields:  Annotated[Any, Header("X-Fields", encoder=",".join)],
+            n:       int     = 1,
+            options: Options = None,
+        ) -> dict: ...
+
+    api = serve(Items)
+    assert len([*api.c.list.pages(fields=(x for x in "ab"))]) == 2
+    assert [sent.headers["X-Fields"] for sent in api.transport.calls] == [
+        "a,b", second,
+    ]
+
+
 def test_a_relative_next_link_is_resolved_against_the_page_that_gave_it(mode):
     base = Resource if mode is BLOCKING else AsyncResource
 
@@ -1120,7 +1174,27 @@ def test_a_spread_argument_left_none_sends_no_parameter_of_its_own():
     assert [call.query for call in api.transport.calls] == [(), ()]
 
 
-@pytest.mark.parametrize("raw", [b"token=hunter2", b"\xff hunter2", b""])
+def test_send_none_sends_a_plain_name_empty():
+    class Items(Resource[dict]):
+        @operation.get("/")
+        def find(
+            self,
+            cursor: Annotated[str | None, Query(send_none=True)] = None,
+            size:   int | None                                  = None,
+        ) -> dict: ...
+
+    api = serve(Items)
+    api.c.find()
+    assert api.transport.last.query == (("cursor", ""),)
+
+
+@pytest.mark.parametrize("raw", [
+    b"token=hunter2",
+    b"\xff hunter2",
+    b"",
+    b"9" * 5000,
+    b"[" * 100000,
+], ids=["text", "undecodable", "empty", "digits", "nested"])
 def test_spread_bytes_that_are_not_json_are_refused_without_their_text(raw):
     api = serve(Sifted)
     with pytest.raises(RequestValidationError, match="got bytes") as caught:

@@ -157,9 +157,9 @@ def resolve_marker(
     ------
     `DefinitionError`
         If an explicit `Path` marker names a placeholder `path` does not
-        declare, which would silently become a query parameter, if two
-        members of a union each carry a marker, or if a ``type`` alias
-        cannot be resolved.
+        declare, which would silently become a query parameter, if a
+        marker for the query is not a `Query`, if two members of a union
+        each carry a marker, or if a ``type`` alias cannot be resolved.
     """
     try:
         explicit = annotated_marker(annotation)
@@ -183,6 +183,14 @@ def resolve_marker(
                     f"{path.template!r} declares no {{{wire}}}; it declares: "
                     f"{declared}",
                 )
+        # Only a `Query` says how a list or a `None` is written.
+        elif explicit.location is Location.QUERY and not isinstance(
+            explicit, Query,
+        ):
+            raise DefinitionError(
+                f"{qualname!r} annotates {name!r} with {explicit!r}, a query "
+                f"marker which does not subclass Query",
+            )
         return explicit
 
     if name in path.params:

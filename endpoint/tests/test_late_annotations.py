@@ -3,14 +3,26 @@
 This module leaves it out on purpose, as an SDK may. Python 3.14 then reads
 each annotation late, in the class's own scope.
 """
-from typing import TYPE_CHECKING
+from collections.abc import AsyncIterator, Iterator
+from inspect import signature
+from typing import TYPE_CHECKING, Any, get_type_hints
+import pydoc
 import sys
 
 import pytest
 
-from endpoint import DefinitionError, operation, Resource
+from endpoint import (
+    DefinitionError,
+    AsyncResource,
+    operation,
+    Resource,
+    mount,
+)
 
-from library import Book, serve
+from library import AWAITED, Book, serve
+
+if sys.version_info >= (3, 14):
+    from annotationlib import Format, get_annotations
 
 
 def test_an_operation_named_after_a_type_does_not_hide_it():
@@ -89,3 +101,40 @@ def test_a_class_in_the_body_survives_a_hidden_type():
     api = serve(Books, b"[]")
     assert api.c.search([1], Books.Filter("x")) == []
     assert api.transport.last.query == (("ids", "1"), ("f", "x"))
+
+
+@pytest.mark.skipif(sys.version_info < (3, 14), reason="evaluated at once")
+def test_a_walk_is_described_where_a_type_is_not_there(mode):
+    is_async = mode is AWAITED
+    base     = AsyncResource if is_async else Resource
+    kind     = AsyncIterator if is_async else Iterator
+
+    if TYPE_CHECKING:
+        from nowhere import Absent
+
+    class Books(base):
+        @operation.get("/")
+        def find(self, key: Absent, size: int = 1) -> list[Book]: ...
+
+    def books(self) -> Books: ...
+
+    find = mode.library(mode.mock(), books=mount()(books)).books.find
+    for walk, page in ((find.pages, list[Book]), (find.items, Any)):
+        for form in (Format.FORWARDREF, Format.STRING):
+            shown = signature(walk, annotation_format=form)
+            assert list(shown.parameters) == ["key", "size"]
+            assert shown.return_annotation == kind[page]
+        read = get_annotations(walk, format=Format.FORWARDREF)
+        assert read["key"].__forward_arg__ == "Absent"
+        assert (read["size"], read["return"]) == (int, kind[page])
+        assert "(key: Absent, size: int = 1) -> " in pydoc.render_doc(
+            walk, renderer=pydoc.plaintext,
+        )
+        with pytest.raises(NameError, match="Absent"):
+            get_type_hints(walk)
+    written = get_annotations(find.pages, format=Format.STRING)
+    assert written == {
+        "key":    "Absent",
+        "size":   "int",
+        "return": f"collections.abc.{kind.__name__}[list[Book]]",
+    }
