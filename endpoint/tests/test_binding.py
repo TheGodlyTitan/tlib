@@ -132,6 +132,14 @@ def test_two_parameters_may_not_share_a_wire_name(path, first, second):
         serve(Items).c.get("1", "2")
 
 
+@pytest.mark.parametrize("given", [
+    {"alias": "wrapper"}, {"alias": ""}, {"alias": "multipart/form-data"},
+])
+def test_a_body_refuses_a_wire_name(given):
+    with pytest.raises(DefinitionError, match="no wire name"):
+        Body(**given)
+
+
 # ── Arguments ────────────────────────────────────────────────────────────────
 
 class Things(Resource[dict]):

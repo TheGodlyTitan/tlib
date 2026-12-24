@@ -1,6 +1,7 @@
 from __future__ import annotations
 from dataclasses import dataclass
 
+from endpoint.errors import DefinitionError
 from endpoint.messages import JSON_MEDIA
 
 from .location import Location
@@ -26,6 +27,15 @@ class Body(Param):
     """
 
     media_type: str = JSON_MEDIA
+
+    def __post_init__(self) -> None:
+        # The first positional argument is ``alias``, so ``Body(FORM_MEDIA)``
+        # would otherwise send JSON without a word.
+        if self.alias is not None:
+            raise DefinitionError(
+                f"a body has no wire name, but Body was given {self.alias!r}; "
+                f"pass the format as Body(media_type=...)",
+            )
 
     @property
     def location(self) -> Location:
