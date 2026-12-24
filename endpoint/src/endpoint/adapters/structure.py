@@ -21,7 +21,8 @@ from typing import (
     Any,
 )
 from dataclasses import is_dataclass, MISSING, fields
-from collections.abc import Collection, Iterable, Mapping
+from collections.abc import Collection, Iterable, Mapping, MutableSet, Set
+from collections import deque
 from contextlib import suppress
 from types import UnionType, NoneType
 from datetime import date, time
@@ -109,7 +110,7 @@ def build_value(value: Any, target: Any, at: str = "$") -> Any:
     if issubclass(kind, Mapping):
         return build_mapping(value, get_args(target), at)
     # A list is already an ``Iterable``, so would pass with nothing built.
-    listed = issubclass(kind, Collection) or issubclass(list, kind)
+    listed = issubclass(kind, Collection) or kind is Iterable
     if listed and not issubclass(kind, (str, bytes)):
         return build_items(value, kind, get_args(target), at)
     return build_scalar(value, kind, at)
@@ -312,14 +313,15 @@ def build_items(
         build_value(item, member, f"{at}[{index}]")
         for index, item in enumerate(value)
     ]
-    # An abstract kind a list satisfies, such as ``Sequence``, stays one.
-    if issubclass(list, kind):
-        return built
-    if issubclass(set, kind):
+    if kind in (Set, MutableSet):
         kind = set
+    # Anything else stays a list: ``Sequence`` is one, and a class such as
+    # `range` is not made from one.
+    if kind is not tuple and not issubclass(kind, (list, set, frozenset, deque)):
+        return built
     try:
         return kind(built)
-    except TypeError as exc:
+    except (TypeError, ValueError) as exc:
         raise Mismatch(f"{at}: {exc}") from exc
 
 

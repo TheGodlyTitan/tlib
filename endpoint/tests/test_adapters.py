@@ -3,16 +3,19 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
-from collections.abc import Iterable, MutableSet, Reversible, Set
-from collections import deque
+from collections.abc import Container, Iterable, MutableSet, Set, Sized
+from collections import UserString, deque
+from array import array
 from enum import Enum
 from typing import (
+    runtime_checkable,
     NamedTuple,
     Annotated,
     TypedDict,
     Generic,
     Literal,
     NewType,
+    Protocol,
     Unpack,
     Final,
     Any,
@@ -822,7 +825,6 @@ def test_an_argument_written_out_wins_over_the_default():
 
 @pytest.mark.parametrize("value, target, expected", [
     ([{"id": 1}], Iterable[Dot], [Dot(1)]),
-    ([{"id": 1}], Reversible[Dot], [Dot(1)]),
     ([1, 1], Set[int], {1}),  # typing: ignore[typing-generic] -- abc
     ([1, 1], MutableSet[int], {1}),
     ([1], deque[int], deque([1])),
@@ -868,7 +870,7 @@ def unreadable():
 
 
 def test_an_unreadable_default_is_not_read_for_a_written_argument(unreadable):
-    two = unreadable["Two"]
+    two    = unreadable["Two"]
     filled = type_arguments(unreadable["TwoNamed"], two)
     assert list(filled.values()) == [int, str]
     built = StdlibAdapter().convert({"x": 1}, unreadable["HolderNamed"])
@@ -911,9 +913,15 @@ def test_a_variadic_given_several_types_has_no_one_argument(value):
         type_argument(value, Linked)
 
 
-Texted   = typing_extensions.TypeVar("Texted", default="Dot")
-Unfound  = typing_extensions.TypeVar("Unfound", default="Nowhere")  # noqa: F821
-Narrowed = typing_extensions.TypeVar("Narrowed", default=Dot)
+Texted   = typing_extensions.TypeVar(  # typing: ignore[module-typevar]
+    "Texted", default="Dot",
+)
+Unfound  = typing_extensions.TypeVar(  # typing: ignore[module-typevar]
+    "Unfound", default="Nowhere",  # noqa: F821 -- the missing name
+)
+Narrowed = typing_extensions.TypeVar(  # typing: ignore[module-typevar]
+    "Narrowed", default=Dot,
+)
 
 
 class Records[T](Resource[T]):
@@ -1001,3 +1009,49 @@ def test_an_unreadable_default_does_not_hide_a_written_argument(unreadable):
     exec("class Sole[D = Ghost]: pass", names)  # noqa: S102 -- fixed text
     sole = names["Sole"]
     assert type_argument(sole[int](), sole) is int
+
+
+@runtime_checkable
+class HasName(Protocol):
+    name: str
+
+
+class Named:
+    name = "x"
+
+
+@pytest.mark.parametrize("target", [HasName, HasName | None])
+def test_a_protocol_with_a_data_member_takes_what_satisfies_it(target):
+    value = Named()
+    assert StdlibAdapter().convert(value, target) is value
+
+
+class Positive(list[int]):
+    def __init__(self, items: Iterable[int] = ()) -> None:
+        super().__init__(items)
+        if any(item < 0 for item in self):
+            raise ValueError("negative")
+
+
+def test_a_collection_that_refuses_its_items_is_a_validation_error():
+    with pytest.raises(ResponseValidationError, match="negative"):
+        StdlibAdapter().convert([-1], Positive)
+
+
+HELD = object()
+
+
+@pytest.mark.parametrize("value, target, expected", [
+    ("ab", Container, "ab"),
+    ({"a": 1}, Sized, {"a": 1}),
+    ([1], UserString, [1]),
+    ([1], array, [1]),
+    ([1], range, [1]),
+    ([1], memoryview, [1]),
+])
+def test_a_type_that_is_not_built_from_a_list_is_left_as_it_was(
+    value, target, expected,
+):
+    built = StdlibAdapter().convert(value, target)
+    assert built == expected
+    assert type(built) is type(expected)

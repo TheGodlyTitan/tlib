@@ -113,7 +113,7 @@ def type_argument(value: object, generic: type) -> Any:
 
 
 def unfilled(kind: type, generic: type, parameter: Any) -> DefinitionError:
-    """Return the error for a value that does not say what fills a parameter."""
+    """Return the error for a value not saying what fills `parameter`."""
     return DefinitionError(
         f"this {kind.__name__} does not say what fills "
         f"{generic.__name__}[{parameter}]; name it on the field, or in a "
