@@ -309,6 +309,12 @@ def test_a_form_body_must_be_a_mapping():
         FormCodec().encode([1])
 
 
+@pytest.mark.parametrize("body", [{"a": "\ud800"}, {"\ud800": 1}])
+def test_a_form_body_that_cannot_be_written_is_refused(body):
+    with pytest.raises(RequestEncodingError, match="utf-8: surrogates"):
+        FormCodec().encode(body)
+
+
 def test_a_form_escape_is_read_as_utf_8_or_refused():
     assert FormCodec().decode(b"a=%C3%A9", "us-ascii") == {"a": "\u00e9"}
     assert FormCodec().decode(b"a=%C3%A9", "latin-1") == {"a": "\u00e9"}

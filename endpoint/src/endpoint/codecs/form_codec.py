@@ -60,4 +60,9 @@ class FormCodec:
             ]
         except RequestValidationError as exc:
             raise RequestEncodingError(str(exc)) from exc
-        return urlencode(pairs).encode("ascii")
+        try:
+            return urlencode(pairs).encode("ascii")
+        except UnicodeEncodeError as exc:
+            raise RequestEncodingError(
+                f"the body cannot be written as {exc.encoding}: {exc.reason}",
+            ) from exc
