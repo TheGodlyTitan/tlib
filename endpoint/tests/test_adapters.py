@@ -318,6 +318,24 @@ def test_a_byte_order_mark_is_read_past_when_a_type_is_declared():
     assert MsgspecAdapter().decode(b"\xef\xbb\xbf[1]", list[int]) == [1]
 
 
+class Narrow(pydantic.BaseModel):
+    x: int
+
+
+class Wide(pydantic.BaseModel):
+    x: int
+    y: int = 0
+
+
+@pytest.mark.parametrize("wrap", [lambda union: union, lambda union: list[union]])
+def test_a_union_is_validated_in_its_own_order(wrap):
+    adapter = PydanticAdapter()
+    value   = [{"x": 1}] if wrap(int) == list[int] else {"x": 1}
+    adapter.convert(value, wrap(Narrow | Wide))
+    built = adapter.convert(value, wrap(Wide | Narrow))
+    assert type(built[0] if isinstance(built, list) else built) is Wide
+
+
 # ── Generic Bases, Aliases And Unions ────────────────────────────────────────
 
 @dataclass

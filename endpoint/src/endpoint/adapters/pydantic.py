@@ -1,5 +1,5 @@
 from __future__ import annotations
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, get_args
 import json
 
 from endpoint.errors import (
@@ -43,13 +43,14 @@ class PydanticAdapter:
     def adapter_for(self, target: Any) -> Any:
         """Return the cached ``TypeAdapter`` for one target type."""
         try:
-            cached = self.cache.get(target)
+            key    = member_order(target)
+            cached = self.cache.get(key)
         except TypeError:
             return self.type_adapter(target)
 
         if cached is None:
             cached = self.type_adapter(target)
-            self.cache[target] = cached
+            self.cache[key] = cached
         return cached
 
     def decode(self, content: bytes, target: Any) -> Any:
@@ -111,3 +112,14 @@ class PydanticAdapter:
         if dump is not None:
             return dump(mode="json", by_alias=True, exclude_none=True)
         return plain_value(value)
+
+
+def member_order(target: Any) -> Any:
+    """Return a cache key that keeps the order of a type's arguments.
+
+    ``A | B`` equals ``B | A``, but the two validate differently.
+    """
+    args = get_args(target)
+    if not args:
+        return target
+    return (target, *map(member_order, args))
