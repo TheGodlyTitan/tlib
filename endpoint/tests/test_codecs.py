@@ -10,6 +10,14 @@ from endpoint import (
     CSVCodec,
     XMLCodec,
 )
+from endpoint.codecs import find_codec
+
+
+def test_a_media_type_is_looked_up_exactly_then_by_its_last_suffix():
+    own, family = XMLCodec(lists=("entry",)), XMLCodec()
+    codecs      = {"application/atom+xml": own, "+xml": family}
+    assert find_codec(codecs, "application/atom+xml") is own
+    assert find_codec(codecs, "application/a+b+xml")  is family
 
 
 def test_a_form_is_read_back_as_text():
