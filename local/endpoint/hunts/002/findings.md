@@ -6,7 +6,7 @@
 - Approved: 2026-12-24
 - Focus: problems left over from the fixes of hunt 001
 - Combined run: in groups only, on both Pythons: each area's fixes together, then most of the later source fixes together. All pass but one test case, which messages.origins-02 changes on purpose. All findings at once was not run
-- Count: 93 findings: 70 open, 20 fixed, 1 unverified, 1 waiting, 1 declined
+- Count: 95 findings: 70 open, 20 fixed, 3 unverified, 1 waiting, 1 declined
 
 ## Baseline
 
@@ -82,11 +82,13 @@ evidence and the fix.
 | [adapters.msgspec-02](modules/adapters.msgspec.md) | On the oldest supported msgspec, sending an enum of floats raises a raw `EncodeError` | low | open | none | none | none | none |
 | [adapters.msgspec-03](modules/adapters.msgspec.md) | With `MsgspecAdapter`, a typing mistake in a model's annotation raises a raw `SyntaxError` | low | open | none | adapters.msgspec-01 | none | none |
 | [adapters.msgspec-04](modules/adapters.msgspec.md) | On the oldest supported msgspec, a huge whole number for a `float` field raises a raw `SystemError` | low | open | none | adapters.msgspec-01 | none | none |
+| [adapters.msgspec-05](modules/adapters.msgspec.md) | `MsgspecAdapter` reports some types it cannot build as a raw error or a bad response | low | unverified | adapters.msgspec-01 | adapters.msgspec-03, adapters.msgspec-04 | none | The second case is the trade-off adapters.msgspec-01 names and accepts. The first is not covered by any finding. |
 | [adapters.pydantic-02](modules/adapters.pydantic.md) | With `PydanticAdapter`, a type that cannot be built can let a raw Python error out | low | open | none | adapters.pydantic-01 | none | Put the errors only in the clause around `adapter_for`. In the one that validates, they would blame the model for a bad value. |
 | [adapters.registry-01](modules/adapters.registry.md) | A Pydantic dataclass inside a standard dataclass silently loses its aliased values | low | open | none | none | none | none |
 | [adapters.stdlib-01](modules/adapters.stdlib.md) | `StdlibAdapter` lets a raw error out for a number of over 4,300 digits or a signalling NaN | low | open | none | adapters.structure-01 | none | none |
 | [adapters.structure-02](modules/adapters.structure.md) | `StdlibAdapter` accepts items for a type that says the list is empty | low | open | none | none | none | Legitimate: the result breaks the declared type, and the other two adapters refuse it |
 | [adapters.structure-03](modules/adapters.structure.md) | `StdlibAdapter` returns a plain `dict` for `Counter`, `OrderedDict` and `defaultdict`, and leaves a `Counter`'s keys as text | low | open | none | none | none | Legitimate: the result is not the declared class, and a Counter's keys have the wrong type with no error |
+| [adapters.structure-04](modules/adapters.structure.md) | `StdlibAdapter` refuses every valid `Flag` value, and accepts a list in its place | low | unverified | none | adapters.structure-01 | none | none |
 | [auth.api_key-01](modules/auth.api_key.md) | An API key named by an enum member is sent under the wrong query name | low | fixed | none | none | 7f83365 | none |
 | [auth.renewable-01](modules/auth.renewable.md) | A timeout while renewing a token is reported as the call's deadline | low | fixed | none | none | 5335c67 | none |
 | [binding.generics-01](modules/binding.generics.md) | A `type` alias declared in a generic class gives plain dictionaries instead of models | low | open | none | adapters.generics-02 | none | none |

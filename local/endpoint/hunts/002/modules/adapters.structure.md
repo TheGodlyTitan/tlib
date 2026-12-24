@@ -1,6 +1,6 @@
 # Module: adapters.structure
 
-- Stage: verified
+- Stage: hunted
 - File: endpoint/src/endpoint/adapters/structure.py
 
 ## adapters.structure-01: An enum or list class that refuses a value lets a raw error out, and can break a valid response
@@ -286,6 +286,84 @@ In `endpoint/tests/test_adapters.py`: each class comes back as declared, with it
 - Ran the script on 3.14.3, on 3.12.10 and with the oldest dependencies on 3.12: the output is as shown.
 - Nobody had tried the fix. The sketch failed for a bare `dict`, which has no arguments. Corrected it and tried it: every class of the script comes back as declared, and `dict`, `Mapping`, `MutableMapping` and `ChainMap` are unchanged. Tried with this area's other fixes in one scratch copy, the eight known faults of `tests/test_properties.py` turned into ordinary tests: the full suite passes on 3.14 (3038 passed) and 3.12 (3030 passed) but for the one test messages.origins-02 changes on purpose. ruff and mypy are clean.
 - Changed: the fix, the question, and Files, since `adapters/stdlib.py` needs no change.
+
+## adapters.structure-04: `StdlibAdapter` refuses every valid `Flag` value, and accepts a list in its place
+
+- Severity: low
+- Type: bug
+- Where: `endpoint/src/endpoint/adapters/structure.py:122`, `build_value`
+- Files: `endpoint/src/endpoint/adapters/structure.py`, `endpoint/tests/test_adapters.py`
+- Depends: none
+- After: adapters.structure-01
+- Question: none
+- Note: none
+- Verdict: none
+
+### Problem
+
+A model has a field typed as an `IntFlag` or `Flag`, such as file permissions. The default adapter refuses the number the server sends. If the server sends a list instead, it is returned as a plain list.
+
+- **Actual:** `3` raises `ResponseValidationError: expected a list, got int`. `[3]` gives `File(perm=[3])`.
+- **Expected:** `3` gives `Perm.READ|WRITE` and `[3]` is refused, as with the other two adapters. The docstring of `structure.py` says "enums and dates are read from their wire form".
+- **Who meets it:** anyone who types a response field with a flag and uses `StdlibAdapter`. No example does, and the valid case fails visibly, so low.
+
+### Evidence
+
+```python
+from enum import IntFlag
+from dataclasses import dataclass
+from endpoint import StdlibAdapter, PydanticAdapter, MsgspecAdapter
+
+class Perm(IntFlag):
+    READ  = 1
+    WRITE = 2
+
+@dataclass
+class File:
+    perm: Perm
+
+for adapter in (StdlibAdapter(), PydanticAdapter(), MsgspecAdapter()):
+    for body in (b'{"perm": 3}', b'{"perm": [3]}'):
+        try: print(type(adapter).__name__, "->", adapter.decode(body, File))
+        except Exception as exc: print(type(adapter).__name__, "->", type(exc).__name__, "|", str(exc).splitlines()[0])
+```
+
+```text
+StdlibAdapter -> ResponseValidationError | response does not satisfy <class '__main__.File'>: $.perm: expected a list, got int
+StdlibAdapter -> File(perm=[3])
+PydanticAdapter -> File(perm=<Perm.READ|WRITE: 3>)
+PydanticAdapter -> ResponseValidationError | response does not satisfy <class '__main__.File'>: 1 validation error for File
+MsgspecAdapter -> File(perm=<Perm.READ|WRITE: 3>)
+MsgspecAdapter -> ResponseValidationError | response does not satisfy <class '__main__.File'>: Expected `int`, got `array` - at `$.perm`
+```
+
+The same on Python 3.14, on 3.12, and on 3.12 with the oldest dependencies. The code before this batch gives the same, so no fix here caused it.
+
+### Cause
+
+A flag's members have `__iter__`, `__len__` and `__contains__`, so `issubclass(kind, Collection)` is true for the class. `build_value` sends it to `build_items` before `build_scalar`, which reads enums, is reached.
+
+### Context
+
+- **Callers:** `StdlibAdapter.convert`, and `AdapterRegistry`, which picks `StdlibAdapter` for a dataclass
+- **Same fault elsewhere:** hunt 001 fixed the same mistake for query values (messages.query-01, 3f8ee37). The other two adapters are right
+- **Must keep working:** a list, set or deque subclass, and a plain enum
+- **Useful:** `Enum` is already imported in `structure.py`
+
+### Fix
+
+```python
+    if listed and not issubclass(kind, (str, bytes, Enum)):
+```
+
+- **Tried:** yes, in a scratch copy of this batch with the fix of adapters.msgspec-00. `StdlibAdapter` then agrees with the other two in the script. The tests in `endpoint/tests` pass on 3.14, 3.12 and the oldest dependencies. ruff and mypy are clean.
+- **Behavior changes:** a flag field accepts its number, and refuses a list it returned unbuilt before
+- **Trade-offs:** none
+- **Rejected:** none
+
+### Test
+
+In `endpoint/tests/test_adapters.py`: `3` as an `IntFlag` and as a `Flag` gives the combined member, and `[3]` raises `ResponseValidationError`.
 
 ## Checked
 

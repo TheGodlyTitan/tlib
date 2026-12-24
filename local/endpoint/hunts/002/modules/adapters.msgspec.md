@@ -1,6 +1,6 @@
 # Module: adapters.msgspec
 
-- Stage: verified
+- Stage: hunted
 - File: endpoint/src/endpoint/adapters/msgspec.py
 
 ## adapters.msgspec-01: With `MsgspecAdapter`, a value the model or msgspec refuses can let a raw Python error out
@@ -359,6 +359,100 @@ In `endpoint/tests/test_adapters.py`, the msgspec section: `convert(10 ** 400, f
 - Ran the property test for this adapter with the oldest dependencies and no saved examples: 3 of 8 runs failed. Later runs show this `SystemError`, with `10 ** 400` and `float`.
 - With the fix the oldest dependencies give `ResponseValidationError` for `float`, `list[float]`, `dict[str, float]` and `float | None`. Tried with this area's other fixes in one scratch copy, the eight known faults of `tests/test_properties.py` turned into ordinary tests: the full suite passes on 3.14 (3038 passed) and 3.12 (3030 passed) but for the one test messages.origins-02 changes on purpose. ruff and mypy are clean.
 - Changed: the title said a decimal field, but `Decimal` works and only `float` fails. Added how often the property test fails.
+
+## adapters.msgspec-05: `MsgspecAdapter` reports some types it cannot build as a raw error or a bad response
+
+- Severity: low
+- Type: contract
+- Where: `endpoint/src/endpoint/adapters/msgspec.py:55`, `MsgspecAdapter.decode`; `endpoint/src/endpoint/adapters/msgspec.py:76`, `MsgspecAdapter.convert`
+- Files: `endpoint/src/endpoint/adapters/msgspec.py`, `endpoint/tests/test_adapters.py`
+- Depends: adapters.msgspec-01
+- After: adapters.msgspec-03, adapters.msgspec-04
+- Question: none
+- Note: The second case is the trade-off adapters.msgspec-01 names and accepts. The first is not covered by any finding.
+- Verdict: none
+
+### Problem
+
+A model has an enum or `Literal` with a whole number above 2**63 - 1, which msgspec does not support, or an annotation that names something its module does not have.
+
+- **Actual:** the first raises a raw `NotImplementedError`. The second is a `ResponseValidationError`, which blames the server.
+- **Expected:** `DefinitionError`, which the adapter raises for every other type it cannot build, and which `StdlibAdapter` raises for the second. `endpoint/docs/guides/errors.md:3` says "Every exception derives from `EndpointError`".
+- **Who meets it:** someone writing a new model, on its first use. It fails visibly, so low.
+
+### Evidence
+
+```python
+import json
+from dataclasses import dataclass
+from enum import IntEnum
+from endpoint import MsgspecAdapter, StdlibAdapter
+
+class Big(IntEnum):
+    TOP = 2 ** 63
+
+@dataclass
+class Row:
+    size: Big
+
+@dataclass
+class Missing:
+    title: "json.Missing"  # a name the module does not have
+
+for adapter in (StdlibAdapter(), MsgspecAdapter()):
+    for body, kind in ((b'{"size": 9223372036854775808}', Row), (b'{"title": "Dune"}', Missing)):
+        for call in (adapter.decode, lambda body, kind: adapter.convert(json.loads(body), kind)):
+            try: print(type(adapter).__name__, "->", call(body, kind))
+            except Exception as exc: print(type(adapter).__name__, kind.__name__, "->", type(exc).__name__)
+```
+
+```text
+StdlibAdapter -> Row(size=<Big.TOP: 9223372036854775808>)
+StdlibAdapter -> Row(size=<Big.TOP: 9223372036854775808>)
+StdlibAdapter Missing -> DefinitionError
+StdlibAdapter Missing -> DefinitionError
+MsgspecAdapter Row -> NotImplementedError
+MsgspecAdapter Row -> NotImplementedError
+MsgspecAdapter Missing -> ResponseValidationError
+MsgspecAdapter Missing -> ResponseValidationError
+```
+
+The same on Python 3.14 and 3.12 with msgspec 0.23.0, and on 3.12 with 0.18.4. Before this batch the last two were a raw `AttributeError`, and the `NotImplementedError` was the same.
+
+### Cause
+
+`decode` and `convert` build the type and read the value in one call, in one `try`. An `AttributeError` may come from either, and adapters.msgspec-01 takes it for a bad value. `NotImplementedError` is named in no clause.
+
+### Context
+
+- **Callers:** `engine/responses.py`, for every body
+- **Same fault elsewhere:** `PydanticAdapter` builds first, in a `try` of its own, since adapters.pydantic-01
+- **Must keep working:** an ordinary error from `__post_init__` stays `ResponseValidationError`
+- **Useful:** `msgspec.json.Decoder(target)` builds a type without reading a value
+
+### Fix
+
+Build the type first, in a `try` of its own, as `PydanticAdapter` does. Call this before the `try` in both methods.
+
+```python
+def check_type(target: Any) -> None:
+    """Raise `DefinitionError` for a type msgspec cannot build."""
+    import msgspec
+
+    try:
+        msgspec.json.Decoder(target)
+    except (NameError, SyntaxError, NotImplementedError, *REFUSALS) as exc:
+        raise unbuildable(target, exc) from exc
+```
+
+- **Tried:** yes, in a scratch copy of this batch with the fix of adapters.structure-00. All four msgspec lines become `DefinitionError`. The tests in `endpoint/tests` pass on 3.14, 3.12 and the oldest dependencies. ruff and mypy are clean.
+- **Behavior changes:** the class of these errors only. A body that is not JSON, read into such a type, now names the type instead of the body.
+- **Trade-offs:** about 2 microseconds more for each body, measured with `list[Struct]`
+- **Rejected:** adding only `NotImplementedError` to the present clause. It leaves the second case, and blames the type for one raised in `__post_init__`.
+
+### Test
+
+In `endpoint/tests/test_adapters.py`, add both types to `test_a_type_msgspec_cannot_build_is_a_definition_error`.
 
 ## Checked
 
