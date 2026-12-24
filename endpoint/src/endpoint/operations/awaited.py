@@ -1,6 +1,7 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING, cast
 from functools import update_wrapper
+from types import MethodType
 
 from endpoint.errors import ResponseDecodingError
 from endpoint.messages import AsyncStream
@@ -47,8 +48,10 @@ class AsyncCaller[**P, T]:
             decoded = await self.send(*self.op.prepare(self.obj, args, kwargs))
             return cast("T", self.op.open_result(decoded))
 
-        declared = self.op.fn
-        update_wrapper(call, declared)
+        # Bound, so the signature it reports leaves `self` out.
+        update_wrapper(call, MethodType(self.op.fn, self.obj))
+        # One the declaration set on itself was copied, and still has `self`.
+        call.__dict__.pop("__signature__", None)
         setattr(call, "pages", self.walk)
         setattr(call, "items", self.walk_items)
         setattr(call, "using", self.using)
