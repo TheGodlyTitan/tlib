@@ -50,7 +50,7 @@ class MsgspecAdapter:
             raise ResponseValidationError(
                 f"response does not satisfy {target!r}: {exc}",
             ) from exc
-        except (msgspec.DecodeError, RecursionError) as exc:
+        except (msgspec.DecodeError, UnicodeDecodeError, RecursionError) as exc:
             raise ResponseDecodingError(
                 f"response body is not valid JSON: {exc}",
             ) from exc

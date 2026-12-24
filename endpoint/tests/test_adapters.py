@@ -259,6 +259,13 @@ def test_a_registered_adapter_serves_only_the_types_it_matches():
         adapter.convert("1", complex)
 
 
+# ── msgspec ──────────────────────────────────────────────────────────────────
+
+def test_a_body_that_is_not_utf_8_is_a_decoding_error():
+    with pytest.raises(ResponseDecodingError):
+        MsgspecAdapter().decode(b'{"page": "\xff"}', dict)
+
+
 # ── Generic Bases, Aliases And Unions ────────────────────────────────────────
 
 @dataclass
