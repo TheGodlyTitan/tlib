@@ -254,11 +254,12 @@ def build_items(
 
 
 def build_mapping(value: Any, members: tuple[Any, ...], at: str) -> Any:
-    """Return a dictionary with every value built."""
-    source = expect_mapping(value, at)
-    member = members[1] if len(members) == 2 else Any
+    """Return a dictionary with every key and value built."""
+    source        = expect_mapping(value, at)
+    named, member = members if len(members) == 2 else (Any, Any)
     return {
-        key: build_value(item, member, f"{at}.{key}")
+        build_value(key, named, f"{at}.{key}"):
+            build_value(item, member, f"{at}.{key}")
         for key, item in source.items()
     }
 

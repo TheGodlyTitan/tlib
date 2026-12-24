@@ -185,6 +185,21 @@ def test_a_body_nested_deeper_than_its_type_can_follow_is_refused():
         StdlibAdapter().decode(body, Nested)
 
 
+@pytest.mark.parametrize("value, target, expected", [
+    ({"s": 1}, dict[Size, int], {Size.SMALL: 1}),
+    ({"2026-01-02": 1}, dict[date, int], {date(2026, 1, 2): 1}),
+    ({"1": 1}, dict[int, int], {"1": 1}),
+    ({"a": 1}, dict[str, int], {"a": 1}),
+])
+def test_a_mapping_builds_its_keys(value, target, expected):
+    assert StdlibAdapter().convert(value, target) == expected
+
+
+def test_a_key_that_is_not_its_type_is_refused():
+    with pytest.raises(ResponseValidationError, match="not a valid Size"):
+        StdlibAdapter().convert({"x": 1}, dict[Size, int])
+
+
 # ── Pydantic And The Registry ────────────────────────────────────────────────
 
 class Card(pydantic.BaseModel):
