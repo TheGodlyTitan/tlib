@@ -599,3 +599,30 @@ def test_a_lower_case_method_is_sent_in_upper_case():
     api.c.list()
     assert api.transport.last.method == "GET"
     assert Items.list.method == "GET"
+
+
+@pytest.mark.parametrize("errors, match", [
+    ({"404": NotFoundError}, "integer"),
+    ({404: "Missing"}, "neither"),
+    ({"404": None}, "integer"),
+])
+def test_an_operations_error_map_is_checked(errors, match):
+    with pytest.raises(ConfigurationError, match=match):
+        operation.get("/", errors=errors)(stub)
+
+
+@pytest.mark.parametrize("errors", [
+    {404: None},
+    {HTTPStatus.NOT_FOUND: NotFoundError},
+    {404: lambda response: None},
+    [(404, NotFoundError)],
+])
+def test_an_operations_error_map_that_works_stays_accepted(errors):
+    class Items(Resource[dict]):
+        ERRORS = {404: KeyError}
+
+        @operation.get("/", errors=errors)
+        def list(self) -> dict: ...
+
+    with pytest.raises(NotFoundError):
+        serve(Items, status=404).c.list()
