@@ -86,6 +86,17 @@ def test_a_call_still_refused_raises_after_one_renewal(mode, renews, attempts):
     assert (len(transport.calls), len(auth.refused)) == (attempts, 1)
 
 
+def test_each_expiry_renews_again(mode):
+    auth      = Token()
+    transport = mode.mock(REFUSED, OK, REFUSED, OK)
+    library   = mode.library(transport, {"auth": auth})
+    for _ in range(2):
+        assert mode.run(lambda: library.books.get(1)).id == 1
+    assert sent_tokens(transport) == [
+        "Bearer 0", "Bearer 1", "Bearer 1", "Bearer 2",
+    ]
+
+
 def test_a_mutation_refused_is_sent_again(mode):
     transport = mode.mock(
         Route("POST", "/books", 401), Route.json("POST", "/books", {"id": 1}),

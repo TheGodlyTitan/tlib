@@ -1,9 +1,11 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
 from urllib.parse import parse_qsl, urlencode
+from collections.abc import Mapping
 
 from endpoint.errors import (
     RequestValidationError,
+    ResponseDecodingError,
     RequestEncodingError,
 )
 from endpoint.messages import (
@@ -29,17 +31,26 @@ class FormCodec:
     """Reads and writes ``application/x-www-form-urlencoded``.
 
     A nested mapping becomes ``parent[key]`` and a list becomes
-    ``parent[0]``, which is the convention Stripe, PHP and Rails share.
+    ``parent[0]``, which Stripe and PHP read as a list. Rails reads
+    ``parent[0]`` as a mapping keyed ``"0"``, not as a list.
     """
 
     def decode(self, content: bytes, charset: str | None = None) -> Any:
         """Return the pairs as a mapping; a repeated key keeps its last."""
         text = decode_text(content, charset)
-        return dict(parse_qsl(text, keep_blank_values=True))
+        # Escapes are UTF-8 whatever the charset, as WHATWG reads them.
+        try:
+            return dict(parse_qsl(
+                text, keep_blank_values=True, errors="strict",
+            ))
+        except UnicodeDecodeError as exc:
+            raise ResponseDecodingError(
+                "response body has an escaped byte that is not UTF-8",
+            ) from exc
 
     def encode(self, value: Any) -> bytes:
         """Return one mapping as form pairs, nesting written in brackets."""
-        if not isinstance(value, dict):
+        if not isinstance(value, Mapping):
             raise RequestEncodingError(
                 f"a form body must be a mapping, got {type(value).__name__}",
             )
@@ -50,4 +61,9 @@ class FormCodec:
             ]
         except RequestValidationError as exc:
             raise RequestEncodingError(str(exc)) from exc
-        return urlencode(pairs).encode("ascii")
+        try:
+            return urlencode(pairs).encode("ascii")
+        except UnicodeEncodeError as exc:
+            raise RequestEncodingError(
+                f"the body cannot be written as {exc.encoding}: {exc.reason}",
+            ) from exc

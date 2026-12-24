@@ -1,6 +1,8 @@
 """Covers both built-in stores, their keys and what an entry keeps."""
 from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
+from threading import Thread
+import sqlite3
 
 import pytest
 
@@ -144,6 +146,38 @@ def test_a_sqlite_store_survives_being_reopened(tmp_path):
     second = SQLiteCache(path)
     assert second.get("a") == b"1"
     second.close()
+
+
+def test_closing_waits_for_the_call_in_progress(tmp_path):
+    store  = SQLiteCache(str(tmp_path / "cache.db"))
+    closer = Thread(target=store.close)
+    with store._lock:
+        closer.start()
+        closer.join(0.2)
+        assert closer.is_alive()
+    closer.join()
+
+
+@pytest.mark.parametrize("write", [
+    lambda store: store.set("b", b"2"),
+    lambda store: store.delete("a"),
+    lambda store: store.clear(),
+], ids=["set", "delete", "clear"])
+def test_a_failed_commit_leaves_no_transaction_open(tmp_path, write):
+    path  = str(tmp_path / "cache.db")
+    store = SQLiteCache(path)
+    store.set("a", b"1")
+    store.connection.execute("PRAGMA busy_timeout=50")
+    other = sqlite3.connect(path, isolation_level=None)
+    other.execute("BEGIN")
+    other.execute("SELECT * FROM response_cache").fetchall()
+    with pytest.raises(sqlite3.OperationalError):
+        write(store)
+    other.execute("COMMIT")
+    other.close()
+    assert not store.connection.in_transaction
+    assert (store.get("a"), store.get("b")) == (b"1", None)
+    store.close()
 
 
 def test_a_sqlite_store_has_a_path_of_its_own(tmp_path, monkeypatch):
