@@ -26,8 +26,13 @@ OWNING_ADAPTERS: dict[str, str] = {
 MODEL_LIBRARIES: frozenset[str] = frozenset(OWNING_ADAPTERS)
 """Packages whose types only their own adapter can build."""
 
-PLAIN_LEAVES: frozenset[type] = frozenset({str, int, float, bool, type(None)})
-"""Classes a body is mostly made of, none from a model library."""
+PLAIN_LEAF_IDS: frozenset[int] = frozenset(
+    map(id, (str, int, float, bool, type(None))),
+)
+"""Ids of the classes most of a body is made of, none from a model library.
+
+Ids, so that no metaclass is asked to hash or compare a body's class.
+"""
 
 
 def require_library(name: str) -> None:
@@ -93,7 +98,7 @@ def value_libraries(value: Any) -> frozenset[str]:
     while pending:
         item = pending.pop()
         if not isinstance(item, (dict, list, tuple, set, frozenset)):
-            if type(item) not in PLAIN_LEAVES:
+            if id(type(item)) not in PLAIN_LEAF_IDS:
                 found |= model_libraries(type(item))
         elif id(item) not in seen:
             seen[id(item)] = item

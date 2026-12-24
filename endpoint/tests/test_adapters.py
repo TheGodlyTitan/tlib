@@ -90,6 +90,18 @@ def test_the_advice_to_use_a_registry_says_what_it_does_not_read():
         AdapterRegistry().decode(b'{"card":{"id":1}}', Box)
 
 
+def test_a_registry_neither_hashes_nor_compares_a_body_class():
+    class Meta(type):
+        def __eq__(cls, other):
+            raise AssertionError("a body class was compared")
+
+    @dataclass
+    class Unhashable(metaclass=Meta):
+        id: int
+
+    assert AdapterRegistry().encode([Unhashable(1)]) == b'[{"id": 1}]'
+
+
 def test_a_registry_writes_a_deeply_nested_body():
     deep: list[Any] = []
     for _ in range(2000):
