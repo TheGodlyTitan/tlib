@@ -27,6 +27,7 @@ from endpoint import (
     Body,
     Path,
 )
+from endpoint.binding import plan_binding
 from endpoint.clients import CLIENT_NAMES
 from endpoint.components import COMPONENT_NAMES
 from endpoint.testing import MockTransport, check_operations
@@ -136,6 +137,37 @@ def test_two_parameters_may_not_share_a_wire_name(path, first, second):
     )
     with pytest.raises(DefinitionError, match="both 'a' and 'b'"):
         serve(Items).c.get("1", "2")
+
+def plan_for(fn):
+    return plan_binding(fn, PathTemplate.parse("/"))
+
+
+def test_var_keyword_is_refused():
+    def op(self, **extra: str) -> None: ...
+
+    with pytest.raises(DefinitionError, match="must each be named"):
+        plan_for(op)
+
+
+def test_query_names_differ_by_case():
+    def op(self, q: str, Q: str) -> None: ...
+
+    assert [spec.wire for spec in plan_for(op).query] == ["q", "Q"]
+
+
+def test_a_marker_class_and_a_note_around_an_alias_count():
+    def op(
+        self,
+        a:       Annotated[str, Header],
+        c:       Annotated[str, Query("x"), Query("y")],
+        b:       Annotated[Annotated[str, Query("bee")] | None, "note"] = None,
+        options: Annotated[RequestOptions | None, "note"] = None,
+    ) -> None: ...
+
+    plan  = plan_for(op)
+    specs = (*plan.query, *plan.headers)
+    assert [spec.wire for spec in specs] == ["x", "bee", "a"]
+    assert plan.options == "options"
 
 
 @pytest.mark.parametrize("given", [
