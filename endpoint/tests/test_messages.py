@@ -286,3 +286,9 @@ def test_an_unusable_charset_is_a_decoding_error(charset):
     labelled = {"content-type": f"text/plain; charset={charset}"}
     with pytest.raises(ResponseDecodingError):
         Response(200, labelled, b"x").text()
+
+
+def test_space_before_a_parameter_is_not_part_of_the_value():
+    label    = 'text/plain ; charset="latin-1" ; a=1'
+    response = Response(200, {"content-type": label})
+    assert (response.media_type, response.charset) == ("text/plain", "latin-1")
