@@ -474,6 +474,29 @@ def test_a_registered_adapter_serves_only_the_types_it_matches():
         adapter.convert("1", complex)
 
 
+class Answering:
+    """An adapter that answers with its own name."""
+
+    def __init__(self, name):
+        self.name = name
+
+    def decode(self, content, target):
+        return self.name
+
+    def encode(self, value):
+        return self.name.encode()
+
+
+def test_the_latest_registration_wins_and_older_ones_still_apply():
+    registry = AdapterRegistry()
+    registry.register(lambda kind: kind in (complex, range), Answering("old"))
+    registry.register(lambda kind: kind is complex, Answering("new"))
+    assert registry.decode(b"1", complex) == "new"
+    assert registry.encode(1j)            == b"new"
+    assert registry.decode(b"1", range)   == "old"
+    assert registry.encode(range(1))      == b"old"
+
+
 # ── msgspec ──────────────────────────────────────────────────────────────────
 
 def test_a_body_that_is_not_utf_8_is_a_decoding_error():
