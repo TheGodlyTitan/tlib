@@ -5,6 +5,8 @@ from urllib.parse import parse_qsl, urlsplit
 
 from endpoint.errors import ConfigurationError
 
+from .base import check_credential
+
 if TYPE_CHECKING:
     from endpoint.messages import Request
 
@@ -28,8 +30,8 @@ class ApiKeyAuth:
     Raises
     ------
     `ConfigurationError`
-        If the key is empty, or `location` is neither ``header`` nor
-        ``query``.
+        If the key is empty or is `None`, bytes or a masked secret rather
+        than text, or `location` is neither ``header`` nor ``query``.
     """
 
     key:      str
@@ -39,6 +41,7 @@ class ApiKeyAuth:
     def __post_init__(self) -> None:
         if not self.key:
             raise ConfigurationError("ApiKeyAuth was given an empty key")
+        check_credential("ApiKeyAuth", "key", self.key)
         if self.location not in ("header", "query"):
             raise ConfigurationError(
                 f"ApiKeyAuth location must be 'header' or 'query', got "

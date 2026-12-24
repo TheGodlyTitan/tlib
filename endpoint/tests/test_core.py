@@ -8,6 +8,7 @@ from __future__ import annotations
 from typing import Annotated
 from datetime import datetime, timedelta, UTC
 from email.utils import format_datetime
+from functools import partial
 import inspect
 
 import pytest
@@ -25,6 +26,9 @@ from endpoint import (
     RateLimitError,
     BearerAuth,
     ApiKeyAuth,
+    XMLCodec,
+    CSVCodec,
+    StdlibAdapter,
     BasicAuth,
     QueryStyle,
     Resource,
@@ -454,6 +458,84 @@ def test_a_client_without_a_host_is_rejected():
 
     with pytest.raises(ConfigurationError, match="no host"):
         Hostless(transport=MockTransport())
+
+
+def test_a_codec_key_is_matched_without_its_parameters(mode):
+    codec   = XMLCodec()
+    library = mode.library(mode.mock(), CODECS={"Text/X; charset=utf-8": codec})
+    assert library.runtime.codecs["text/x"] is codec
+
+
+def test_a_bare_codec_key_wins_over_one_with_parameters(mode):
+    bare, long = XMLCodec(), XMLCodec()
+    codecs     = {"text/x": bare, "text/x; version=1": long}
+    library    = mode.library(mode.mock(), CODECS=codecs)
+    assert library.runtime.codecs["text/x"] is bare
+
+
+@pytest.mark.parametrize("bare", ["text/x", "Text/X", "text/x "])
+@pytest.mark.parametrize("bare_first", [True, False])
+def test_a_bare_codec_key_wins_however_it_is_written(mode, bare, bare_first):
+    wanted, other = XMLCodec(), XMLCodec()
+    pairs         = [(bare, wanted), ("text/x; v=1", other)]
+    codecs        = dict(pairs if bare_first else reversed(pairs))
+    library       = mode.library(mode.mock(), CODECS=codecs)
+    assert library.runtime.codecs["text/x"] is wanted
+
+
+@pytest.mark.parametrize("exact_first", [True, False])
+def test_an_exact_codec_key_wins_over_a_padded_one(mode, exact_first):
+    wanted, other = XMLCodec(), XMLCodec()
+    pairs         = [("Text/X", wanted), ("text/x ", other)]
+    codecs        = dict(pairs if exact_first else reversed(pairs))
+    library       = mode.library(mode.mock(), CODECS=codecs)
+    assert library.runtime.codecs["text/x"] is wanted
+
+
+@pytest.mark.parametrize("parent, child", [
+    ("text/x", "Text/X; v=1"), ("Text/X; v=1", "text/x"), ("text/x", "text/x "),
+])
+def test_a_subclass_codec_key_replaces_a_parents(parent, child):
+    old, new = CSVCodec(), CSVCodec()
+
+    class One(Client):
+        HOST, CODECS = "https://a.test", {parent: old}
+
+    class Two(One):
+        CODECS = {child: new}
+
+    assert Two(transport=MockTransport()).runtime.codecs["text/x"] is new
+
+
+def test_a_subclass_codec_wins_in_any_case():
+    a, b, c = CSVCodec(), CSVCodec(), CSVCodec()
+
+    class One(Client):
+        HOST, CODECS = "https://a.test", {"text/x": a}
+
+    class Two(One):
+        CODECS = {"Text/X": b}
+
+    class Three(Two):
+        CODECS = {"text/x": c}
+
+    assert Three(transport=MockTransport()).runtime.codecs["text/x"] is c
+
+
+def test_an_empty_host_is_not_replaced_by_the_class_host(mode):
+    with pytest.raises(ConfigurationError, match="no host"):
+        mode.library(mode.mock(), {"host": ""})
+
+
+def test_an_adapter_class_attribute_must_be_a_class(mode):
+    with pytest.raises(ConfigurationError, match="takes a class"):
+        mode.library(mode.mock(), ADAPTER=StdlibAdapter())
+
+
+def test_an_adapter_class_attribute_may_be_a_factory(mode):
+    factory = partial(StdlibAdapter)
+    library = mode.library(mode.mock(), ADAPTER=factory)
+    assert isinstance(library.runtime.adapter, StdlibAdapter)
 
 
 def test_client_options_match_the_constructor():

@@ -1,17 +1,23 @@
 """Covers where an argument goes, and which declarations are refused."""
 from __future__ import annotations
 from datetime import date
+from http import HTTPStatus
 from typing import Annotated, Any
 
 import pytest
 
 from endpoint import (
     RequestValidationError,
+    ConfigurationError,
     DefinitionError,
+    NotFoundError,
     RequestOptions,
     AsyncResource,
     PathTemplate,
     AsyncClient,
+    MemoryCache,
+    RetryPolicy,
+    CSVCodec,
     operation,
     Resource,
     Client,
@@ -425,3 +431,118 @@ def test_an_operation_on_a_client_is_refused(base):
 def test_a_loose_brace_is_refused(path):
     with pytest.raises(DefinitionError, match="malformed"):
         operation.get(path)(stub)
+
+
+# ── Client Settings ──────────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("attributes, options", [
+    ({}, {"cache": MemoryCache}),
+    ({}, {"cache": object()}),
+    ({}, {"retry": RetryPolicy}),
+    ({}, {"retry": 3}),
+    ({"CODECS": {"text/csv": CSVCodec}}, {}),
+    ({"CODECS": {"text/csv": "csv"}}, {}),
+    ({"CODECS": {"text/csv": b"csv"}}, {}),
+])
+def test_an_object_of_the_wrong_shape_is_refused(mode, attributes, options):
+    with pytest.raises(ConfigurationError):
+        mode.library(mode.mock(), options, **attributes)
+
+
+class DecodeOnly:
+    def decode(self, content, charset=None):
+        return content
+
+
+class Static:
+    @staticmethod
+    def decode(content, charset=None):
+        return content
+
+    @staticmethod
+    def encode(value):
+        return value
+
+
+@pytest.mark.parametrize("codec", [None, DecodeOnly(), Static])
+def test_a_codec_that_can_be_called_as_it_is_stays_accepted(mode, codec):
+    library = mode.library(mode.mock(), CODECS={"text/x": codec})
+    assert library.runtime.codecs["text/x"] is codec
+
+
+# ── Component Settings ───────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("errors, match", [
+    ({"404": NotFoundError}, "integer"),
+    ({404: "Missing"}, "neither"),
+    ({"404": None}, "integer"),
+])
+def test_a_components_error_map_is_checked(errors, match):
+    mixin = type("Mixin", (), {"ERRORS": errors})
+    for base in (Resource, AsyncResource):
+        with pytest.raises(ConfigurationError, match=match):
+            type("T", (base,), {"ERRORS": errors})
+        with pytest.raises(ConfigurationError, match=match):
+            type("T", (mixin, base), {})
+
+
+@pytest.mark.parametrize("errors", [
+    None,
+    {404: None},
+    {HTTPStatus.NOT_FOUND: NotFoundError},
+    {404: lambda response: None},
+    [(404, NotFoundError)],
+])
+def test_an_error_map_that_works_stays_accepted(errors):
+    type("T", (Resource,), {"ERRORS": errors})
+
+
+@pytest.mark.parametrize("host", [
+    "", "files.test", "https://files.test?k=1", "https://files.test#top",
+])
+def test_a_components_host_is_checked(host):
+    with pytest.raises(ConfigurationError, match="HOST"):
+        type("T", (Resource,), {"HOST": host})
+
+
+@pytest.mark.parametrize("host", [
+    None, "HTTPS://files.test", "https://files.test/v2/",
+    "https://{region}.files.test",
+])
+def test_a_components_host_that_works_stays_accepted(host):
+    type("T", (Resource,), {"HOST": host})
+
+
+@pytest.mark.parametrize("base", [Resource, AsyncResource])
+@pytest.mark.parametrize("value", [None, "", "..", b"y"])
+def test_binding_a_fixed_name_to_an_unwritable_value_names_it(base, value):
+    class Things(base):
+        PATH = "/{kind}"
+
+    things = Things(bound={"kind": "x"}, fixed=frozenset({"kind"}),
+                    prefix=PathTemplate.parse("/{kind}"))
+    with pytest.raises(DefinitionError, match="kind is fixed"):
+        things.bind(kind=value)
+
+
+class Unbudgeted:
+    def next_delay(self, attempt, response):
+        return None
+
+    def should_retry_error(self, response, error):
+        return False
+
+
+class Budgeted(Unbudgeted):
+    budget = None
+
+
+def test_a_retry_policy_without_a_budget_is_refused(mode):
+    with pytest.raises(ConfigurationError, match="budget"):
+        mode.library(mode.mock(), {"retry": Unbudgeted()})
+
+
+@pytest.mark.parametrize("policy", [RetryPolicy(budget=None), Budgeted()])
+def test_a_retry_policy_with_a_budget_of_none_is_accepted(mode, policy):
+    library = mode.library(mode.mock(), {"retry": policy})
+    assert library.runtime.retry is policy

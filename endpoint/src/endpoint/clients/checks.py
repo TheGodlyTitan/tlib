@@ -1,8 +1,7 @@
 """Refuses a client setting that no request could be sent with."""
 from __future__ import annotations
-from typing import TYPE_CHECKING
 from urllib.parse import urlsplit
-from inspect import iscoroutinefunction
+from inspect import getattr_static, iscoroutinefunction
 
 from endpoint.errors import ConfigurationError
 from endpoint.messages import (
@@ -10,16 +9,12 @@ from endpoint.messages import (
     is_complete,
 )
 
-if TYPE_CHECKING:
-    from collections.abc import Mapping
-    from typing import Any
-
 
 __all__ = (
     "check_observer",
+    "check_methods",
     "check_adapter",
     "check_seconds",
-    "check_errors",
     "check_auth",
     "check_host",
 )
@@ -51,23 +46,28 @@ def check_host(host: str) -> str:
     return host.rstrip("/")
 
 
-def check_errors(rules: Mapping[Any, Any]) -> None:
-    """Raise if an error map could never match, or names no exception.
+def check_methods(setting: str, value: object, *names: str) -> None:
+    """Raise if a setting cannot be called the way it will be.
+
+    A class is accepted only where each method is static or a class method.
 
     Raises
     ------
     `ConfigurationError`
-        If a key is not an integer, or a value cannot be called.
+        If a method is missing, or needs an instance and `value` is a class.
     """
-    for status, rule in rules.items():
-        if not isinstance(status, int):
+    for name in names:
+        if not callable(getattr(value, name, None)):
             raise ConfigurationError(
-                f"ERRORS names the status {status!r}; write it as an integer",
+                f"{setting} was given {type(value).__name__}, which has no "
+                f"{name}()",
             )
-        if not callable(rule):
+        if isinstance(value, type) and not isinstance(
+            getattr_static(value, name), (staticmethod, classmethod),
+        ):
             raise ConfigurationError(
-                f"ERRORS maps {status} to {rule!r}, which is neither an "
-                f"exception class nor a function",
+                f"{setting} was given the class {value.__name__}; pass an "
+                f"instance",
             )
 
 
