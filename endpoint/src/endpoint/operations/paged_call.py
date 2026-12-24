@@ -28,8 +28,9 @@ class PagedCall[**P, T](Protocol):
         `DefinitionError`
             If the operation declares no `next_page`.
         `PaginationError`
-            If a page names one already visited, or the operation's
-            `page_limit` is reached.
+            If `next_page` fails or returns something else, a page names
+            one already visited, or the operation's `page_limit` is
+            reached.
         """
         ...
 
