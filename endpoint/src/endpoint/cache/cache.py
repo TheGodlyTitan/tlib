@@ -9,7 +9,7 @@ __all__ = (
 
 
 DEFAULT_TTL = 300
-"""Seconds an entry lives when neither the caller nor the store says."""
+"""Seconds a built-in store keeps an entry when nothing else is said."""
 
 
 @runtime_checkable
@@ -28,7 +28,11 @@ class Cache(Protocol):
         ...
 
     def set(self, key: str, value: bytes, ttl: int | None = None) -> None:
-        """Store `value` under `key` for `ttl` seconds."""
+        """Store `value` under `key` for `ttl` seconds.
+
+        A client passes no `ttl`, so `None` must work: the store then
+        chooses how long to keep the entry.
+        """
         ...
 
     def delete(self, key: str) -> None:
