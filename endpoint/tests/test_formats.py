@@ -314,6 +314,14 @@ def test_a_name_used_twice_becomes_a_list(lists, content, expected):
      {"id": ["1", "2", "3"]}),
     (b'<p lang="en" xml:lang="en">hi</p>',
      {"lang": "en", "text": "hi"}),
+    (b'<a xmlns:x="u:x" xmlns:y="u:y" id="1" x:id="2" y:id="1"/>',
+     {"id": ["1", "2"]}),
+    (b'<a xmlns:x="u:x" xmlns:y="u:y" id="1" x:id="2" y:id="2"/>',
+     {"id": ["1", "2"]}),
+    (b'<a xmlns:x="u:x" xmlns:y="u:y" id="1" x:id="1" y:id="2"/>',
+     {"id": ["1", "2"]}),
+    (b'<a xmlns:x="u:x" xmlns:y="u:y" id="12" x:id="1" y:id="2"/>',
+     {"id": ["12", "1", "2"]}),
 ])
 def test_attributes_differing_only_by_namespace_lose_no_value(content, expected):
     assert XMLCodec().decode(content) == expected
