@@ -710,12 +710,19 @@ class DotList(Listed[Dot]): ...
 class DotPage(Counted[Dot]): ...
 
 
+class Unfilled(Listed): ...
+
+
+@dataclass
+class DotMixed(DotList, Unfilled): ...
+
+
 type Tree  = dict[str, Tree] | list[Tree] | int
 type Left  = Dot | list[Right]
 type Right = Dot | list[Left]
 
 
-@pytest.mark.parametrize("kind", [DotList, DotPage])
+@pytest.mark.parametrize("kind", [DotList, DotPage, DotMixed])
 def test_a_dataclass_fills_the_generic_one_it_extends(kind):
     built = StdlibAdapter().decode(b'{"items": [{"id": 1}]}', kind)
     assert built == kind([Dot(1)])
