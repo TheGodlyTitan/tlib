@@ -14,7 +14,9 @@ class DefinitionError(EndpointError):
 
     Raised while a client or component subclass is being defined, or on
     the first call that reaches a broken declaration. A malformed path
-    template or an annotation that cannot be resolved lands here.
+    template or an annotation that cannot be resolved lands here. So does a
+    `bind` that names a parameter no path declares, or changes one a mount
+    fixed.
     """
 
 

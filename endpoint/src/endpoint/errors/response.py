@@ -21,6 +21,6 @@ class ResponseDecodingError(ResponseError):
 class ResponseValidationError(ResponseError):
     """A decoded body did not satisfy the operation's response model.
 
-    Wraps whatever the model adapter raised, which stays available as
-    `__cause__`.
+    Also raised when the operation's `unwrap` could not read the model.
+    What the adapter or `unwrap` raised stays available as `__cause__`.
     """

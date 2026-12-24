@@ -11,7 +11,11 @@ __all__ = (
 
 
 class RequestError(EndpointError):
-    """A request could not be built or sent."""
+    """A request could not be built, or the client refused to send it.
+
+    A refused or dropped connection is a `TransportError`, which is not a
+    `RequestError`.
+    """
 
 
 class RequestValidationError(RequestError):

@@ -57,6 +57,11 @@ def test_an_ending_is_not_a_line_of_its_own(mode, chunks, lines):
     assert read_lines(mode, chunks) == (lines, True)
 
 
+def test_a_mark_is_dropped_however_utf_8_is_spelled(mode):
+    kind = "text/plain; charset=UTF-8"
+    assert read_lines(mode, [b"\xef\xbb\xbfa\n"], kind)[0] == ["a"]
+
+
 def test_the_charset_named_is_read(mode):
     kind = "text/plain; charset=utf-16-le"
     body = "\u010a\nb".encode("utf-16-le")
@@ -135,3 +140,19 @@ def test_a_break_out_of_the_lines_closes_the_stream(mode):
     for _ in stream.iter_lines():
         break
     assert stream.closed
+
+
+@pytest.mark.parametrize("charset", [
+    "base64", "hex", "rot13", "zip", "bz2", "uu", "quopri", "undefined", "a\0b",
+])
+def test_a_charset_that_reads_no_text_is_an_endpoint_error(mode, charset):
+    kind = f"text/plain; charset={charset}"
+    with pytest.raises(ResponseDecodingError, match="not valid"):
+        read_lines(mode, [b"a\n"], kind)
+
+
+@pytest.mark.parametrize("charset", ["utf-16", "utf-32"])
+def test_a_missing_byte_order_mark_is_an_endpoint_error(mode, charset):
+    kind = f"text/plain; charset={charset}"
+    with pytest.raises(ResponseDecodingError, match="not valid"):
+        read_lines(mode, [b"a\0\0\0"], kind)
