@@ -8,6 +8,7 @@ from typing import (
     TypeVarTuple,
     TypeVar,
     NewType,
+    Unpack,
     Any,
 )
 from functools import lru_cache
@@ -136,16 +137,12 @@ def fill_type(hint: Any, filled: Mapping[Any, Any]) -> Any:
     parameters = getattr(hint, "__parameters__", ())
     if not parameters or isinstance(hint, type):
         return hint
-    if any(
-        isinstance(name, TypeVarTuple) and name not in filled
-        for name in parameters
-    ):
-        # ``tuple[*Ts]`` with nothing for `Ts`: ``tuple[Any]`` is one item.
-        return tuple if get_origin(hint) is tuple else Any
     given: list[Any] = []
     for name in parameters:
         if isinstance(name, TypeVarTuple):
-            given.extend(filled[name])
+            # Nothing for `Ts` means any number of items: ``tuple[Any]`` would
+            # be one, and the rest of the hint has to stand.
+            given.extend(filled.get(name, (Unpack[tuple[Any, ...]],)))
         else:
             given.append(argument_for(name, filled))
     return hint[tuple(given)]

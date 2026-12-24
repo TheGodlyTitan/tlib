@@ -15,6 +15,7 @@ from typing import (
     get_args,
     Literal,
     TypeVar,
+    Unpack,
     Union,
     Any,
 )
@@ -280,6 +281,7 @@ def build_items(
         raise Mismatch(f"{at}: expected a list, got {type(value).__name__}")
 
     if kind is tuple and members and members[-1] is not Ellipsis:
+        members = spread_members(members, len(value))
         if len(members) != len(value):
             raise Mismatch(
                 f"{at}: expected {len(members)} item(s), got {len(value)}",
@@ -300,6 +302,29 @@ def build_items(
         return kind(built)
     except TypeError as exc:
         raise Mismatch(f"{at}: {exc}") from exc
+
+
+def spread_members(members: tuple[Any, ...], count: int) -> tuple[Any, ...]:
+    """Return a tuple's member types, an unpacked one repeated to fit `count`.
+
+    ``tuple[int, *tuple[str, ...]]`` with three items gives `int`, `str`,
+    `str`.
+    """
+    for index, member in enumerate(members):
+        # Written ``Unpack[...]`` or with a star, which `typing` keeps apart.
+        if get_origin(member) is Unpack:
+            member = get_args(member)[0]
+        elif not getattr(member, "__unpacked__", False):
+            continue
+        args = get_args(member)
+        if get_origin(member) is tuple and args[-1:] == (Ellipsis,):
+            repeats = max(count - len(members) + 1, 0)
+            return (
+                *members[:index],
+                *(args[0],) * repeats,
+                *members[index + 1:],
+            )
+    return members
 
 
 def build_mapping(value: Any, members: tuple[Any, ...], at: str) -> Any:

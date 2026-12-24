@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
 from enum import Enum
-from typing import Annotated, Any, Generic, Literal, NewType, TypedDict
+from typing import Annotated, Any, Generic, Literal, NewType, TypedDict, Unpack
 import sys
 
 import typing_extensions
@@ -426,6 +426,62 @@ def test_a_dataclass_names_a_class_of_its_own():
 
     built = StdlibAdapter().convert({"kind": "a"}, Owner)
     assert built.kind is Owner.Kind.A
+
+
+@dataclass
+class Nests[*Ts]:
+    keyed:  dict[str, tuple[Dot, *Ts]] = field(default_factory=dict)
+    rows:   list[tuple[date, *Ts]]     = field(default_factory=list)
+    lists:  list[tuple[*Ts]]           = field(default_factory=list)
+    maybe:  tuple[*Ts] | None          = None
+    led:    tuple[date, *Ts]           = ()
+    closed: tuple[*Ts, date]           = ()
+
+
+type Listing[*Ts] = list[tuple[*Ts]]
+type Perhaps[*Ts] = tuple[*Ts] | None
+
+
+@pytest.mark.parametrize("name, sent, built", [
+    ("keyed", {"k": [{"id": 1}, "x"]}, {"k": (Dot(1), "x")}),
+    ("rows", [["2026-01-02", 1]], [(date(2026, 1, 2), 1)]),
+    ("lists", [[1, "a"]], [(1, "a")]),
+    ("maybe", [1, "a"], (1, "a")),
+    ("led", ["2026-01-02", "a", "b"], (date(2026, 1, 2), "a", "b")),
+    ("led", ["2026-01-02"], (date(2026, 1, 2),)),
+    ("closed", ["a", "2026-01-02"], ("a", date(2026, 1, 2))),
+])
+def test_an_unfilled_variadic_keeps_the_rest_of_its_annotation(
+    name, sent, built,
+):
+    made = StdlibAdapter().convert({name: sent}, Nests)
+    assert getattr(made, name) == built
+
+
+@pytest.mark.parametrize("value, target", [
+    ({"lists": "nope"}, Nests),
+    ({"maybe": "nope"}, Nests),
+    ({"led": ["no"]}, Nests),
+    ({"led": []}, Nests),
+    ({"closed": ["2026-01-02", "a"]}, Nests),
+    ("nope", Listing),
+    ("nope", Perhaps),
+])
+def test_an_unfilled_variadic_still_refuses_another_shape(value, target):
+    with pytest.raises(ResponseValidationError):
+        StdlibAdapter().convert(value, target)
+
+
+@pytest.mark.parametrize("target", [
+    tuple[int, *tuple[str, ...]],
+    tuple[int, Unpack[tuple[str, ...]]],
+])
+def test_a_written_unpacked_tuple_takes_any_number_of_items(target):
+    convert = StdlibAdapter().convert
+    assert convert([1], target) == (1,)
+    assert convert([1, "a", "b"], target) == (1, "a", "b")
+    with pytest.raises(ResponseValidationError):
+        convert([], target)
 
 
 def test_annotations_are_resolved_once_for_a_class(monkeypatch):
