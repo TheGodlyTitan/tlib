@@ -1,6 +1,6 @@
 # Module: messages.origins
 
-- Stage: verified
+- Stage: hunted
 - File: endpoint/src/endpoint/messages/origins.py
 
 ## messages.origins-01: A host whose password has an unencoded slash is accepted, and the password is printed
@@ -198,6 +198,90 @@ In `endpoint/tests/test_messages.py`: add the second, third and fourth addresses
 - Severity raised from `low` to `serious`, as for messages.origins-01: it is the same password in the same form, given to a call and not to the client, and the table puts any reachable use that weakens security there, however rare. The problem had said only a hand-made `Request` meets it, which is wrong.
 - Nobody had tried a fix, and there was only a comment. Wrote one and tried it: the first four addresses show no `SECRET`. The full suite on 3.14 and 3.12 fails only the case of `test_an_at_sign_after_the_host_hides_no_more` that the question is about. With the oldest dependencies the examples `stripe` and `congress` fail too, with or without the fix. ruff and mypy are clean.
 - Changed: title, severity, problem, evidence, cause, fix, test and the question, whose recommendation is now to hide it.
+
+## messages.origins-03: A long hostile link takes seconds to be refused
+
+- Severity: medium
+- Type: security
+- Where: `endpoint/src/endpoint/messages/origins.py:36`, `USER_INFORMATION`
+- Files: `endpoint/src/endpoint/messages/origins.py`, `endpoint/tests/test_messages.py`
+- Depends: none
+- After: none
+- Question: none
+- Note: none
+- Verdict: none
+
+### Problem
+
+An API returns a link made of `http://` and thousands of colons. The client follows it, and the link is refused, but writing the error takes time that grows with the square of its length.
+
+- **Actual:** a 20 KB link holds the CPU for about 4 seconds.
+- **Expected:** it is refused at once. `follow_call` says "a response body is data and may name any host it likes".
+- **Who meets it:** `client.follow` with a link from a hostile or broken API. In async mode nothing else runs meanwhile. No known API sends one, and the result is right in the end, only late. The scale names no case for this; the main agent should check the severity.
+
+### Evidence
+
+```python
+import json, time, httpx2
+from endpoint import Client, RequestValidationError
+from endpoint.transports import HTTPXTransport
+
+def server(request):  # a page whose link to the next one is hostile
+    return httpx2.Response(200, json={"next": "http://" + ":" * size})
+
+for size in (5_000, 10_000, 20_000):
+    wire = httpx2.MockTransport(server)
+    api  = Client("https://api.test", transport=HTTPXTransport(transport=wire))
+    page = api.request("GET", "/items", dict)
+    started = time.perf_counter()
+    try:
+        api.follow(page["next"], dict)
+    except RequestValidationError as exc:
+        kind = type(exc).__name__
+    print(f"{size:6} colons: {time.perf_counter() - started:5.2f} s, {kind}")
+```
+
+```text
+  5000 colons:  0.22 s, RequestValidationError
+ 10000 colons:  0.84 s, RequestValidationError
+ 20000 colons:  3.77 s, RequestValidationError
+```
+
+Python 3.14 with httpx2 2.18.1. On 3.12: 0.25, 1.03 and 4.08 s. The code before this batch gives 0.25, 0.91 and 4.07 s on 3.14, so no fix here caused it. A redirect to the same address was tried and is not slow, since its port is refused first.
+
+### Cause
+
+- `client.follow` sends the request, HTTPX refuses the URL, and `translate_errors` writes `str(request)`, which calls `hide_credentials`.
+- `USER_INFORMATION` looks for `:` and then `[^@]*@`. With no `@`, or one the next part refuses, it goes back to each earlier colon and reads the rest of the text again.
+
+### Context
+
+- **Callers:** `Request.__str__`, `origin_of`, `fill_address`, `PathTemplate`, `follow_call`, `check_host`, `BaseComponent.__init_subclass__` and the test router
+- **Same fault elsewhere:** `LATE_PASSWORD` in the same file reads the text once and is not slow: with the fix below, both patterns together take under 0.01 s on each hostile text tried
+- **Must keep working:** every text `hide_credentials` gives today, which the tests in `endpoint/tests/test_messages.py` cover in part
+- **Useful:** the first `@` is the same whichever colon the search starts from, so it needs to be found only once
+
+### Fix
+
+Look for the `@` once, before the colons are tried.
+
+```python
+    # The first "@" is looked for once here, not again after each ":".
+    r"^(?:([^/?#@:]*:/+|[^/?#@]*//)(?=[^/?#@\[]*:)"
+    r"(?=[^@]*@[^/?#&=]*(?:[/?#]|$))"
+    # the rest of the pattern is unchanged
+```
+
+- **Tried:** yes, on top of this batch: the script prints 0.00, 0.00 and 0.01 s. `hide_credentials` gives the same text as before for all 599,186 texts of up to six characters from `a:/@?1=[`, with and without `http://`. Six hostile texts of 30,000 to 120,000 characters each take under 0.01 s. `tests/` passes on 3.14 (2783 passed); the examples, linters and 3.12 were not run with it.
+- **Behavior changes:** none but the time
+- **Trade-offs:** none
+- **Rejected:** returning early where the text has no `@`: one in the query, as in `http://:::?a@b=c`, is still slow
+
+### Test
+
+In `endpoint/tests/test_messages.py`: `hide_credentials("http://" + ":" * 50_000)`, and the same with `?a@b=c` after it, each in well under a second.
+
+### Verified
 
 ## Checked
 

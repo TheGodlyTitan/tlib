@@ -6,7 +6,7 @@
 - Approved: 2026-12-24
 - Focus: problems left over from the fixes of hunt 001
 - Combined run: in groups only, on both Pythons: each area's fixes together, then most of the later source fixes together. All pass but one test case, which messages.origins-02 changes on purpose. All findings at once was not run
-- Count: 92 findings: 75 open, 16 fixed, 1 declined
+- Count: 93 findings: 75 open, 16 fixed, 1 unverified, 1 declined
 
 ## Baseline
 
@@ -68,6 +68,7 @@ evidence and the fix.
 | [engine.exchange-03](modules/engine.exchange.md) | With a cache, answers of "not modified" never refill the retry budget, so after an outage retries can stay switched off | medium | fixed | none | none | 56ad28f | none |
 | [engine.requests-01](modules/engine.requests.md) | Setting `Content-Type` on an upload makes the API receive no files | medium | open | none | none | none | none |
 | [messages.options-01](modules/messages.options.md) | An empty idempotency key makes a payment repeat with no protection | medium | open | operations.pages-01 | none | none | none |
+| [messages.origins-03](modules/messages.origins.md) | A long hostile link takes seconds to be refused | medium | unverified | none | none | none | none |
 | [messages.text-01](modules/messages.text.md) | A 230-byte answer from a server can freeze the whole program for seconds or hours | medium | fixed | none | none | 5bcd2c7 0cc86b1 | none |
 | [operations.base-01](modules/operations.base.md) | After a redirect, a relative next link asks for the wrong address | medium | open | none | none | none | none |
 | [operations.pages-01](modules/operations.pages.md) | A walk can drop, or wrongly repeat, a header built from a one-shot iterator | medium | open | none | none | none | none |
