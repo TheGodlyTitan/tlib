@@ -2,6 +2,7 @@
 from __future__ import annotations
 from copy import deepcopy
 from dataclasses import FrozenInstanceError
+from io import BytesIO
 from traceback import format_exception
 import asyncio
 import pickle
@@ -167,6 +168,7 @@ def test_a_key_used_as_a_username_is_not_shown():
     (BasicAuth("me", SECRET), "password"),
     (ApiKeyAuth(SECRET), "key"),
     (RetryPolicy(), "max_attempts"),
+    (Request("GET", HOST), "url"),
 ])
 def test_what_clients_share_cannot_be_changed(shared, name):
     with pytest.raises(FrozenInstanceError):
@@ -261,3 +263,34 @@ def test_basic_auth_sends_any_password_as_utf_8(password, header):
 def test_bearer_auth_sends_the_scheme_it_was_given():
     applied = BearerAuth("t", scheme="token").apply(Request("GET", HOST))
     assert applied.headers["Authorization"] == "token t"
+
+
+# ── What a request holds ─────────────────────────────────────────────────────
+
+def test_a_request_keeps_its_own_copy_of_the_headers():
+    given   = {"a": "1"}
+    request = Request("GET", HOST, headers=given)
+    given["b"] = "2"
+    assert dict(request.headers) == {"a": "1"}
+
+
+@pytest.mark.parametrize("part, again", [
+    ((None, "2"), True),
+    (("a.txt", b"x", "text/plain", {"X-A": "1"}), True),
+    (("a.txt", BytesIO(b"x")), False),
+])
+def test_a_named_part_is_replayable_unless_it_is_an_open_file(part, again):
+    assert Request("PUT", HOST, files=(("f", part),)).is_replayable is again
+
+
+def test_a_pickled_request_keeps_every_field():
+    request = Request(
+        "POST", HOST, (("q", "1"),), {"a": "1"}, b"x", (("f", b"y"),), 2.0, "k",
+    )
+    assert pickle.loads(pickle.dumps(request)) == request
+
+
+def test_with_headers_replaces_a_name_in_any_case():
+    request = Request("GET", HOST, headers={"x-key": "old"})
+    merged  = request.with_headers({"X-Key": "new"})
+    assert dict(merged.headers) == {"X-Key": "new"}
