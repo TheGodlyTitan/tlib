@@ -501,3 +501,22 @@ def test_a_class_in_the_body_fills_only_a_name_the_module_lacks():
     assert type_hints(books.go, books) == {
         "f": books.Filter, "g": source.Local,
     }
+
+
+@pytest.mark.parametrize("name, annotation", [
+    ("list", "list[int]"),
+    ("dict", "dict[str, int]"),
+    ("type", "type[int]"),
+    ("int", "int"),
+])
+def test_a_class_in_the_body_does_not_hide_a_builtin(name, annotation):
+    source = ModuleType("nested_builtin")
+    exec(
+        "from __future__ import annotations\n"
+        "class Books:\n"
+        f"    class {name}: pass\n"
+        f"    def go(self, x: {annotation}) -> Missing: ...\n",
+        source.__dict__,
+    )
+    books = source.Books
+    assert type_hints(books.go, books) == {"x": eval(annotation)}

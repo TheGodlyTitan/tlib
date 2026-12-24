@@ -2,6 +2,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, get_type_hints, get_origin, Annotated, get_args
 from contextlib import suppress
 from inspect import signature, unwrap
+import builtins
 import sys
 
 from endpoint.errors import DefinitionError
@@ -70,10 +71,11 @@ def type_hints(
     # the type. The text is then read in the module's. A decorator's module is
     # read too, and the module of the function it wraps wins. A class declared
     # in the owner's body fills a name that none of these has, and only its
-    # classes do, so an operation hides nothing.
+    # classes do, so an operation hides nothing. A builtin's name is not one
+    # that none has.
     nested   = {
         name: value for name, value in getattr(owner, "__dict__", {}).items()
-        if isinstance(value, type)
+        if isinstance(value, type) and not hasattr(builtins, name)
     }
     known    = {
         **nested,
