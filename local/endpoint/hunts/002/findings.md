@@ -6,7 +6,7 @@
 - Approved: 2026-12-24
 - Focus: problems left over from the fixes of hunt 001
 - Combined run: in groups only, on both Pythons: each area's fixes together, then most of the later source fixes together. All pass but one test case, which messages.origins-02 changes on purpose. All findings at once was not run
-- Count: 98 findings: 36 fixed, 60 open, 1 waiting, 1 declined
+- Count: 98 findings: 43 fixed, 52 open, 1 blocked, 1 waiting, 1 declined
 
 ## Baseline
 
@@ -64,8 +64,8 @@ evidence and the fix.
 | [transports.httpx-01](modules/transports.httpx.md) | Credentials set on Endpoint's own HTTPX transport are sent to other hosts | serious | fixed | none | none | 82a92c1 | The change is in `transports.httpx_messages`, called from both transports |
 | [transports.httpx_messages-01](modules/transports.httpx_messages.md) | A cookie or token in a malformed response is shown in the error | serious | fixed | none | none | 7df74f0 | none |
 | [transports.log_filter-01](modules/transports.log_filter.md) | HTTPX's request log shows a URL's fragment, and a token or password in it | serious | open | none | messages.origins-02 | none | Three docstrings in the file name only the query and user information; correct them too, as **Fix** says. |
-| [adapters.pydantic-01](modules/adapters.pydantic.md) | With `PydanticAdapter`, a null or odd value in an enum, validator or dataclass can let a raw Python error out | medium | open | adapters.structure-01 | none | none | none |
-| [adapters.structure-01](modules/adapters.structure.md) | An enum or list class that refuses a value lets a raw error out, and can break a valid response | medium | open | none | none | none | none |
+| [adapters.pydantic-01](modules/adapters.pydantic.md) | With `PydanticAdapter`, a null or odd value in an enum, validator or dataclass can let a raw Python error out | medium | fixed | adapters.structure-01 | none | dad6661 | none |
+| [adapters.structure-01](modules/adapters.structure.md) | An enum or list class that refuses a value lets a raw error out, and can break a valid response | medium | fixed | none | none | 574a6ea | none |
 | [engine.exchange-03](modules/engine.exchange.md) | With a cache, answers of "not modified" never refill the retry budget, so after an outage retries can stay switched off | medium | fixed | none | none | 56ad28f | none |
 | [engine.requests-01](modules/engine.requests.md) | Setting `Content-Type` on an upload makes the API receive no files | medium | fixed | none | none | e400edb | none |
 | [messages.options-01](modules/messages.options.md) | An empty idempotency key makes a payment repeat with no protection | medium | open | operations.pages-01 | none | none | none |
@@ -75,16 +75,16 @@ evidence and the fix.
 | [operations.pages-01](modules/operations.pages.md) | A walk can drop, or wrongly repeat, a header built from a one-shot iterator | medium | open | none | none | none | none |
 | [operations.pages-02](modules/operations.pages.md) | Pages reached through a next link are sent without the client's query parameters | medium | fixed | none | none | 7c4bdd6 | none |
 | [adapters.fields-01](modules/adapters.fields.md) | A `type` alias that names itself makes a call hang for ever | low | open | none | none | none | none |
-| [adapters.fields-02](modules/adapters.fields.md) | A field typed as an ordinary `Protocol` raises a bare `TypeError` | low | open | adapters.structure-01 | none | none | none |
+| [adapters.fields-02](modules/adapters.fields.md) | A field typed as an ordinary `Protocol` raises a bare `TypeError` | low | fixed | adapters.structure-01 | none | 3de525d | none |
 | [adapters.generics-01](modules/adapters.generics.md) | A type parameter's default can leave a field as plain dictionaries, or refuse a class that never uses it | low | open | none | none | none | none |
 | [adapters.generics-02](modules/adapters.generics.md) | A component mounted as it is does not use its own default model | low | open | adapters.generics-01 | none | none | Read binding.generics-01 before fixing: whichever lands second needs `if own:` before the second `fill_parameters` |
 | [adapters.generics-03](modules/adapters.generics.md) | A subclass of a generic model with a `Final` or open-ended tuple field raises a bare `TypeError` | low | open | none | none | none | Not the blocked adapters.generics-03 of hunt 001, which is adapters.generics-02 here |
-| [adapters.msgspec-01](modules/adapters.msgspec.md) | With `MsgspecAdapter`, a value the model or msgspec refuses can let a raw Python error out | low | open | adapters.structure-01 | none | none | none |
-| [adapters.msgspec-02](modules/adapters.msgspec.md) | On the oldest supported msgspec, sending an enum of floats raises a raw `EncodeError` | low | open | none | none | none | none |
-| [adapters.msgspec-03](modules/adapters.msgspec.md) | With `MsgspecAdapter`, a typing mistake in a model's annotation raises a raw `SyntaxError` | low | open | none | adapters.msgspec-01 | none | none |
-| [adapters.msgspec-04](modules/adapters.msgspec.md) | On the oldest supported msgspec, a huge whole number for a `float` field raises a raw `SystemError` | low | open | none | adapters.msgspec-01 | none | none |
+| [adapters.msgspec-01](modules/adapters.msgspec.md) | With `MsgspecAdapter`, a value the model or msgspec refuses can let a raw Python error out | low | fixed | adapters.structure-01 | none | fba8be5 | none |
+| [adapters.msgspec-02](modules/adapters.msgspec.md) | On the oldest supported msgspec, sending an enum of floats raises a raw `EncodeError` | low | fixed | none | none | a993c1d | none |
+| [adapters.msgspec-03](modules/adapters.msgspec.md) | With `MsgspecAdapter`, a typing mistake in a model's annotation raises a raw `SyntaxError` | low | fixed | none | adapters.msgspec-01 | 925596b | none |
+| [adapters.msgspec-04](modules/adapters.msgspec.md) | On the oldest supported msgspec, a huge whole number for a `float` field raises a raw `SystemError` | low | fixed | none | adapters.msgspec-01 | a1dd616 | none |
 | [adapters.msgspec-05](modules/adapters.msgspec.md) | `MsgspecAdapter` reports some types it cannot build as a raw error or a bad response | low | open | adapters.msgspec-01 | adapters.msgspec-03, adapters.msgspec-04 | none | Check the type only after a failure. Building it first, as first proposed, let a raw `RecursionError` out for a recursive `type` alias. The second case is the trade-off adapters.msgspec-01 accepted; this replaces it. |
-| [adapters.pydantic-02](modules/adapters.pydantic.md) | With `PydanticAdapter`, a type that cannot be built can let a raw Python error out | low | open | none | adapters.pydantic-01 | none | Put the errors only in the clause around `adapter_for`. In the one that validates, they would blame the model for a bad value. |
+| [adapters.pydantic-02](modules/adapters.pydantic.md) | With `PydanticAdapter`, a type that cannot be built can let a raw Python error out | low | blocked | none | adapters.pydantic-01 | none | Failed its check twice; not merged (09a7cc9 and d1083c5 on endpoint-002/adapters.structure-01). First, a model with defer_build was still blamed on the response. Then the repair called model_rebuild on any class with an attribute of that name, which breaks a dataclass with such a field. The checker's correction, limited to BaseModel and Pydantic dataclasses, passed in a scratch copy. Errors go only in the clause around adapter_for |
 | [adapters.pydantic-03](modules/adapters.pydantic.md) | Sending a Pydantic model whose own code fails, or that could not be built, raises a raw error | low | open | none | adapters.pydantic-02 | none | Wider than first reported: a computed field on an ordinary, valid model fails the same way. Catch `NameError` and `SyntaxError` too. |
 | [adapters.registry-01](modules/adapters.registry.md) | A Pydantic dataclass inside a standard dataclass silently loses its aliased values | low | open | none | none | none | none |
 | [adapters.stdlib-01](modules/adapters.stdlib.md) | `StdlibAdapter` lets a raw error out for a number of over 4,300 digits or a signalling NaN | low | open | none | adapters.structure-01 | none | none |
