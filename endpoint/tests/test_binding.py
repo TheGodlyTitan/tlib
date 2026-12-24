@@ -995,3 +995,17 @@ def test_spread_bytes_that_are_not_json_are_refused_without_their_text(raw):
     assert caught.value.__context__ is caught.value.__cause__ is None
     api.c.get(b'{"x": 1}')
     assert [call.query for call in api.transport.calls] == [(("x", "1"),)]
+
+
+class Encoded(Resource[dict]):
+    @operation.get("/")
+    def get(
+        self,
+        filters: Annotated[Any, Query(spread=True, encoder="<{}>".format)] = None,
+    ) -> dict: ...
+
+
+def test_a_spread_argument_omits_none_fields_and_encodes_the_rest():
+    api = serve(Encoded)
+    api.c.get({"a": 1, "b": None})
+    assert api.transport.last.query == (("a", "<1>"),)
