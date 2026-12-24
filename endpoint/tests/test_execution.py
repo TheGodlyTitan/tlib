@@ -866,6 +866,28 @@ def test_read_keeps_the_status_and_headers(mode):
     assert (whole.elapsed, whole.cacheable) == (0.5, False)
 
 
+def test_closing_twice_releases_once(mode):
+    released = []
+    stream   = counted_stream(mode, lambda: released.append(1))
+    mode.run(stream.close)
+    mode.run(stream.close)
+    assert released == [1]
+
+
+def test_a_closer_that_fails_is_not_run_again(mode):
+    calls = []
+
+    def release():
+        calls.append(1)
+        raise OSError("release failed")
+
+    stream = counted_stream(mode, release)
+    with pytest.raises(OSError, match="release failed"):
+        mode.run(stream.close)
+    mode.run(stream.close)
+    assert calls == [1]
+
+
 def test_a_closed_mock_stream_cannot_be_read():
     transport = MockTransport([BLOB, Route("GET", "/items/none", content=b"")])
     for path, chunks in [("raw", 0), ("raw", 1), ("none", 0)]:
