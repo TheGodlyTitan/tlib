@@ -64,6 +64,25 @@ def test_a_csv_header_may_end_in_unnamed_columns():
     assert CSVCodec().decode(b"a,,\n1,,\n") == [{"a": "1", "": ""}]
 
 
+@pytest.mark.parametrize("content", [
+    b'a,b\n1,"x\n2,y\n3,z\n', b'a,b\n1,"x', b'a,"b\n1,2', b'a\n"', b'a\n"end',
+])
+def test_a_csv_quote_never_closed_is_refused(content):
+    with pytest.raises(ResponseDecodingError, match="never closed"):
+        CSVCodec().decode(content)
+
+
+@pytest.mark.parametrize("content, cell", [
+    (b'a\n"x\ny"', "x\ny"),
+    (b'a\n"x"y\n', "xy"),
+    (b'a\n5" pipe\n', '5" pipe'),
+    (b'a\n""""', '"'),
+    (b'a\nend\n', "end"),
+])
+def test_a_csv_quote_that_swallows_nothing_is_read(content, cell):
+    assert CSVCodec().decode(content) == [{"a": cell}]
+
+
 @pytest.mark.parametrize("codec", [CSVCodec(), FormCodec()])
 def test_text_is_read_in_the_named_charset(codec):
     for charset in ("utf-8", "no-such-charset"):

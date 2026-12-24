@@ -1,6 +1,8 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
 from collections.abc import Mapping
+from collections import deque
+from itertools import chain
 import csv
 import io
 
@@ -28,6 +30,14 @@ def cell_text(value: object) -> str:
     return "" if value is None else query_scalar(value)
 
 
+def leaves_quote_open(text: str) -> bool:
+    """Return whether a quoted cell is still open where `text` ends."""
+    # An open cell takes in the line added here; `strict=True` would also
+    # refuse text after a closing quote, which this codec reads.
+    lines = chain(io.StringIO(text, newline=""), ("\n", "end"))
+    return deque(csv.reader(lines), maxlen=1)[0] != ["end"]
+
+
 class CSVCodec:
     """Reads a headed CSV document into one mapping per row."""
 
@@ -37,18 +47,22 @@ class CSVCodec:
         Raises
         ------
         `ResponseDecodingError`
-            If the document cannot be read, the header names a column twice,
-            or a row has more or fewer cells than the header names.
+            If the document cannot be read, a quote is never closed, the header
+            names a column twice, or a row has more or fewer cells than the
+            header names.
         """
         text = decode_text(content, charset)
         try:
             reader = csv.DictReader(io.StringIO(text, newline=""))
             names  = [name for name in reader.fieldnames or () if name]
             rows   = list(reader)
+            opened = '"' in text and leaves_quote_open(text)
         except csv.Error as exc:
             raise ResponseDecodingError(
                 f"response body is not valid CSV: {exc}",
             ) from exc
+        if opened:
+            raise ResponseDecodingError("CSV has a quote that is never closed")
         if len(names) != len(set(names)):
             raise ResponseDecodingError("CSV header names a column twice")
         for number, row in enumerate(rows, start=1):
