@@ -5,6 +5,7 @@ from copy import copy
 
 from endpoint.errors import (
     ConfigurationError,
+    RequestValidationError,
     DefinitionError,
     HTTPStatusError,
     check_errors,
@@ -167,7 +168,11 @@ class BaseComponent:
             )
 
         for name in self.fixed & set(params):
-            if not same_segment(params[name], self.bound[name]):
+            try:
+                same = same_segment(params[name], self.bound[name])
+            except RequestValidationError:  # It has no text to compare.
+                same = False
+            if not same:
                 raise DefinitionError(
                     f"{type(self).__name__}.{name} is fixed to "
                     f"{self.bound[name]!r} by its mount and cannot be bound "

@@ -511,3 +511,15 @@ def test_a_components_host_is_checked(host):
 ])
 def test_a_components_host_that_works_stays_accepted(host):
     type("T", (Resource,), {"HOST": host})
+
+
+@pytest.mark.parametrize("base", [Resource, AsyncResource])
+@pytest.mark.parametrize("value", [None, "", "..", b"y"])
+def test_binding_a_fixed_name_to_an_unwritable_value_names_it(base, value):
+    class Things(base):
+        PATH = "/{kind}"
+
+    things = Things(bound={"kind": "x"}, fixed=frozenset({"kind"}),
+                    prefix=PathTemplate.parse("/{kind}"))
+    with pytest.raises(DefinitionError, match="kind is fixed"):
+        things.bind(kind=value)
