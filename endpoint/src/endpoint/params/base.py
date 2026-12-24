@@ -2,6 +2,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from dataclasses import dataclass, field
 
+from endpoint.errors import DefinitionError
 from endpoint.messages import query_scalar
 
 if TYPE_CHECKING:
@@ -41,7 +42,10 @@ class Param:
         bare `Param` names no destination.
         """
         # style: ignore[property-io] -- an abstract hook, not I/O
-        raise NotImplementedError
+        raise DefinitionError(
+            f"{self!r} names no place in a request; mark the argument with "
+            f"Path, Query, Header or Body",
+        )
 
     def wire_name(self, python_name: str) -> str:
         """Return the name to send `python_name` under."""

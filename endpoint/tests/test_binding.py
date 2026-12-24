@@ -23,6 +23,7 @@ from endpoint import (
     Resource,
     Client,
     Header,
+    Param,
     mount,
     Query,
     Body,
@@ -220,6 +221,27 @@ def test_a_marker_class_and_a_note_around_an_alias_count():
 def test_a_body_refuses_a_wire_name(given):
     with pytest.raises(DefinitionError, match="no wire name"):
         Body(**given)
+
+
+class BareMarkerClass(Resource[dict]):
+    @operation.get("/a")
+    def get(self, size: Annotated[int, Param] = 1) -> dict: ...
+
+
+class BareMarkerInstance(Resource[dict]):
+    @operation.get("/a")
+    def get(
+        self, size: Annotated[int, Param(alias="per_page")] = 1,
+    ) -> dict: ...
+
+
+@pytest.mark.parametrize("component", [BareMarkerClass, BareMarkerInstance])
+def test_a_marker_that_names_no_place_is_refused(component):
+    api = serve(component)
+    with pytest.raises(DefinitionError, match="Param.*names no place"):
+        check_operations(api)
+    with pytest.raises(DefinitionError, match="Param.*names no place"):
+        api.c.get()
 
 
 # ── Arguments ────────────────────────────────────────────────────────────────
