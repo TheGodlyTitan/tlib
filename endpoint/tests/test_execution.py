@@ -9,6 +9,7 @@ from typing import Annotated, Any
 import asyncio
 import io
 
+import httpx2
 import pytest
 
 from endpoint import (
@@ -21,6 +22,7 @@ from endpoint import (
     HTTPStatusError,
     AsyncResource,
     DefinitionError,
+    HTTPXTransport,
     RateLimitError,
     RequestOptions,
     TransportError,
@@ -973,3 +975,27 @@ def test_a_response_header_is_found_in_any_case():
     assert "missing" not in reply.headers
     assert reply.headers == {"etag": '"1"', "x-left": "3"}
     assert reply.etag == '"1"'
+
+
+@pytest.mark.parametrize("body, media, sent", [
+    ({"a": 1},     "application/x-www-form-urlencoded", "application/x-www-form"),
+    ({"a": 1},     "application/merge-patch+json",      "application/merge-patch"),
+    (b"x",         "image/png",                         "image/png"),
+    ({"f": b"x"},  "multipart/form-data",               "multipart/form-data; b"),
+    ({"a": 1},     "application/json",                  "application/vnd.api+json"),
+])
+def test_a_bodys_own_type_wins_over_a_client_header(body, media, sent):
+    seen = []
+
+    def answer(request):
+        seen.append(request.headers["content-type"])
+        return httpx2.Response(200, json={})
+
+    session = httpx2.Client(transport=httpx2.MockTransport(answer))
+    client  = Client(
+        host      = "https://a.test",
+        headers   = {"content-type": "application/vnd.api+json"},
+        transport = HTTPXTransport(session),
+    )
+    client.request("POST", "/x", dict, body=body, media_type=media)
+    assert seen[0].startswith(sent)
