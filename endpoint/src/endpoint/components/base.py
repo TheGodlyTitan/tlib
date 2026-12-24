@@ -5,9 +5,13 @@ from copy import copy
 
 from endpoint.errors import (
     ConfigurationError,
+    RequestValidationError,
     DefinitionError,
+    HTTPStatusError,
+    check_errors,
 )
 from endpoint.messages import (
+    hide_credentials,
     same_segment,
     fill_address,
     PathTemplate,
@@ -60,6 +64,16 @@ class BaseComponent:
         The host this component and its children are served from, where
         an API splits itself over several. `None` inherits. Credentials
         are sent to it, since the SDK named it.
+
+    Raises
+    ------
+    `ConfigurationError`
+        When a subclass is defined, if its `ERRORS` is keyed by anything
+        but integers or names something that cannot be called. A value of
+        `None` restores the framework's own class for that status. Also if
+        its `HOST` has no ``http`` or ``https`` scheme, or has a query or a
+        fragment. Less is checked than for a client's host: ``https://``
+        alone is accepted here.
     """
 
     PATH:   ClassVar[str]                     = "/"
@@ -67,6 +81,22 @@ class BaseComponent:
     ERRORS: ClassVar[Mapping[int, ErrorRule]] = {}
     AUTH:   ClassVar[bool | None]             = None
     HOST:   ClassVar[str | None]              = None
+
+    def __init_subclass__(cls, **kwargs: object) -> None:
+        """Refuse a class setting that could never work."""
+        super().__init_subclass__(**kwargs)
+        check_errors({
+            status: HTTPStatusError if rule is None else rule
+            for status, rule in cls.error_map().items()
+        })
+        host = cls.HOST
+        if host is not None and (
+            not is_complete(host) or "?" in host or "#" in host
+        ):
+            raise ConfigurationError(
+                f"{cls.__name__}.HOST {hide_credentials(host)!r} is not a URL "
+                f"such as https://api.example.com, without a query",
+            )
 
     def __init__(
         self,
@@ -138,7 +168,11 @@ class BaseComponent:
             )
 
         for name in self.fixed & set(params):
-            if not same_segment(params[name], self.bound[name]):
+            try:
+                same = same_segment(params[name], self.bound[name])
+            except RequestValidationError:  # It has no text to compare.
+                same = False
+            if not same:
                 raise DefinitionError(
                     f"{type(self).__name__}.{name} is fixed to "
                     f"{self.bound[name]!r} by its mount and cannot be bound "

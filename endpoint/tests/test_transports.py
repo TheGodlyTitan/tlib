@@ -6,13 +6,16 @@ twentieth of a second. Every other wait is for an event.
 from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
 import asyncio
+import traceback
 import logging
+import json
 
 import httpx2
 import pytest
 
 from endpoint import (
     RequestValidationError,
+    ConfigurationError,
     ResponseDecodingError,
     EndpointTimeoutError,
     DeadlineExceededError,
@@ -30,6 +33,7 @@ from endpoint import (
     Request,
 )
 from endpoint.transports.httpx_messages import read_elapsed
+from endpoint.transports.log_filter import FILTER
 
 from library import AWAITED, BLOCKING
 from loopback import LoopbackServer
@@ -71,6 +75,42 @@ def test_a_query_joins_one_already_in_the_url(send, server):
     url  = f"{server.url}/get?a=1#part"
     echo = send("GET", url, params={"b": "2"})
     assert echo["args"] == {"a": "1", "b": "2"}
+
+
+@pytest.mark.parametrize("lent", [True, False])
+def test_a_client_with_params_keeps_the_query(mode, server, lent):
+    options = {"params": {"a": "lost", "v": "2"}, "base_url": server.url}
+    calls   = [
+        Request("GET", url, params=(("b", "3"),))
+        for url in (f"{server.url}/get?a=1", "/get?a=1")
+    ]
+
+    def blocking():
+        with httpx2.Client(**options) as session:
+            wire = HTTPXTransport(session) if lent else HTTPXTransport(**options)
+            for request in calls:
+                yield wire.send(request)
+                yield wire.stream(request).read()
+            wire.close()
+
+    async def awaited():
+        async with httpx2.AsyncClient(**options) as session:
+            wire = (
+                AsyncHTTPXTransport(session) if lent
+                else AsyncHTTPXTransport(**options)
+            )
+            found = []
+            for request in calls:
+                found.append(await wire.send(request))
+                found.append(await (await wire.stream(request)).read())
+            await wire.close()
+            return found
+
+    found = list(blocking()) if mode is BLOCKING else asyncio.run(awaited())
+    for response in found:
+        assert json.loads(response.content)["args"] == {
+            "a": "1", "b": "3", "v": "2",
+        }
 
 
 @pytest.mark.parametrize("body, media, field, expected", [
@@ -227,6 +267,23 @@ def test_a_cached_body_is_revalidated(send, server):
 ONE = httpx2.Limits(max_connections=1)
 
 
+def test_the_head_of_a_stream_has_the_headers_that_came(mode, server):
+    request = Request("GET", f"{server.url}/get")
+
+    async def awaited() -> str:
+        async with AsyncHTTPXTransport() as transport:
+            async with await transport.stream(request) as stream:
+                return stream.response.headers["content-type"]
+
+    if mode is AWAITED:
+        found = asyncio.run(awaited())
+    else:
+        with HTTPXTransport() as transport:
+            with transport.stream(request) as stream:
+                found = stream.response.headers["content-type"]
+    assert found.startswith("application/json")
+
+
 def test_a_stream_left_early_releases_its_connection(server):
     transport = HTTPXTransport(limits=ONE, timeout=2.0)
     with BLOCKING.client(host=server.url, transport=transport) as api:
@@ -307,6 +364,23 @@ def test_an_awaited_transport_closes_only_the_client_it_made():
     asyncio.run(go())
 
 
+def test_a_closed_transport_does_not_ask_for_a_lent_client(mode):
+    request = Request("GET", "https://a.test/")
+
+    async def awaited() -> None:
+        transport = AsyncHTTPXTransport()
+        await transport.close()
+        await transport.send(request)
+
+    with pytest.raises(ConfigurationError, match="closed$"):
+        if mode is AWAITED:
+            asyncio.run(awaited())
+        else:
+            transport = HTTPXTransport()
+            transport.close()
+            transport.send(request)
+
+
 @pytest.mark.parametrize("kind", [HTTPXTransport, AsyncHTTPXTransport])
 def test_a_transport_waits_half_a_minute_unless_told(kind):
     async def go():
@@ -317,6 +391,57 @@ def test_a_transport_waits_half_a_minute_unless_told(kind):
             if closed is not None:
                 await closed
     asyncio.run(go())
+
+
+@pytest.mark.parametrize("kind", [HTTPXTransport, AsyncHTTPXTransport])
+def test_a_transport_class_is_refused(mode, kind):
+    with pytest.raises(ConfigurationError, match=f"{kind.__name__} is a class"):
+        mode.client(host="https://a.test", transport=kind)
+
+
+class ClassSends:
+    @staticmethod
+    def send(request):
+        return Response(200)
+
+    @staticmethod
+    def close():
+        pass
+
+
+class ClassSendsAwaited:
+    @classmethod
+    async def send(cls, request):
+        return Response(200)
+
+    @classmethod
+    async def close(cls):
+        pass
+
+
+def test_a_class_that_sends_without_an_instance_is_a_transport(mode):
+    kind = ClassSends if mode is BLOCKING else ClassSendsAwaited
+    api  = mode.client(host="https://a.test", transport=kind)
+    assert mode.run(lambda: api.request("GET", "/", bytes)) == b""
+
+
+@pytest.mark.parametrize("kind", [HTTPXTransport, AsyncHTTPXTransport])
+def test_each_transport_adds_the_log_filter(kind):
+    logger = logging.getLogger("httpx2")
+    logger.removeFilter(FILTER)
+    transport = kind()
+    assert FILTER in logger.filters
+    closed = transport.close()
+    if closed is not None:
+        asyncio.run(closed)
+
+
+def test_many_transports_add_one_log_filter():
+    logger = logging.getLogger("httpx2")
+    HTTPXTransport().close()
+    before = len(logger.filters)
+    HTTPXTransport().close()
+    assert len(logger.filters) == before
 
 
 def test_a_requests_own_timeout_replaces_the_clients():
@@ -339,6 +464,51 @@ def test_a_response_with_no_time_reads_as_none():
     """HTTPX raises for one still open."""
     unread = httpx2.Response(200, stream=httpx2.ByteStream(b""))
     assert read_elapsed(unread) is None
+
+
+@pytest.mark.parametrize("streamed", [False, True])
+@pytest.mark.parametrize("length", ["1", "100", "x", "6, 7"])
+def test_a_wrong_content_length_is_refused(mode, server, length, streamed):
+    request = Request(
+        "POST", f"{server.url}/post", content=b"abcdef",
+        headers={"Content-Length": length},
+    )
+
+    async def awaited() -> None:
+        async with AsyncHTTPXTransport() as transport:
+            send = transport.stream if streamed else transport.send
+            await send(request)
+
+    with pytest.raises(RequestValidationError, match="Content-Length"):
+        if mode is AWAITED:
+            asyncio.run(awaited())
+        else:
+            with HTTPXTransport() as transport:
+                send = transport.stream if streamed else transport.send
+                send(request)
+
+
+@pytest.mark.parametrize("url", [
+    "http://user:sesame/x@h.test/x",
+    "http://user:sesame#x@h.test/x",
+    "http://user:sesame?x@h.test/x",
+    "sesame:x@h.test/x",
+])
+def test_a_refused_url_does_not_show_its_credentials(mode, url):
+    async def awaited() -> None:
+        async with AsyncHTTPXTransport() as transport:
+            await transport.send(Request("GET", url))
+
+    with pytest.raises((RequestValidationError, TransportError)) as caught:
+        if mode is AWAITED:
+            asyncio.run(awaited())
+        else:
+            with HTTPXTransport() as transport:
+                transport.send(Request("GET", url))
+    # The traceback quotes lines of this test, none of which hold the URL.
+    shown = "".join(traceback.format_exception(caught.value))
+    assert "sesame" not in shown.lower()
+    assert caught.value.__cause__ is None
 
 
 def test_a_url_httpx_cannot_send_is_refused(send):

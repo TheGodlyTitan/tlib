@@ -1,10 +1,13 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
+from codecs import BOM_UTF8
+import json
 
 from endpoint.errors import (
     ResponseValidationError,
     ResponseDecodingError,
     RequestEncodingError,
+    DefinitionError,
 )
 
 from .libraries import require_library
@@ -44,13 +47,18 @@ class MsgspecAdapter:
 
         import msgspec
 
+        if content[:3] == BOM_UTF8:
+            content = content[3:]
+
         try:
             return msgspec.json.decode(content, type=target)
+        except (TypeError, NameError) as exc:
+            raise unbuildable(target, exc) from exc
         except msgspec.ValidationError as exc:
             raise ResponseValidationError(
                 f"response does not satisfy {target!r}: {exc}",
             ) from exc
-        except (msgspec.DecodeError, RecursionError) as exc:
+        except (msgspec.DecodeError, UnicodeDecodeError, RecursionError) as exc:
             raise ResponseDecodingError(
                 f"response body is not valid JSON: {exc}",
             ) from exc
@@ -61,7 +69,9 @@ class MsgspecAdapter:
 
         try:
             return msgspec.convert(value, type=target, strict=False)
-        except msgspec.ValidationError as exc:
+        except (TypeError, NameError) as exc:
+            raise unbuildable(target, exc) from exc
+        except (msgspec.ValidationError, RecursionError) as exc:
             raise ResponseValidationError(
                 f"response does not satisfy {target!r}: {exc}",
             ) from exc
@@ -74,8 +84,20 @@ class MsgspecAdapter:
         import msgspec
 
         try:
-            return bytes(msgspec.json.encode(value))
+            content = bytes(msgspec.json.encode(value))
+            if b"null" in content:
+                # msgspec writes a NaN or infinite float as null.
+                plain = msgspec.to_builtins(
+                    value, builtin_types=(msgspec.Raw,), str_keys=True,
+                )
+                json.dumps(plain, allow_nan=False, default=str)
+            return content
         except (TypeError, ValueError, RecursionError) as exc:
             raise RequestEncodingError(
                 f"cannot serialise {type(value).__name__} as JSON: {exc}",
             ) from exc
+
+
+def unbuildable(target: Any, exc: Exception) -> DefinitionError:
+    """Return the error for a type msgspec cannot build."""
+    return DefinitionError(f"MsgspecAdapter cannot build {target!r}: {exc}")

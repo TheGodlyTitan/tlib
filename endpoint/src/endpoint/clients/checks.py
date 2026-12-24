@@ -1,7 +1,7 @@
 """Refuses a client setting that no request could be sent with."""
 from __future__ import annotations
-from typing import TYPE_CHECKING
 from urllib.parse import urlsplit
+from inspect import getattr_static, iscoroutinefunction
 
 from endpoint.errors import ConfigurationError
 from endpoint.messages import (
@@ -9,15 +9,12 @@ from endpoint.messages import (
     is_complete,
 )
 
-if TYPE_CHECKING:
-    from collections.abc import Mapping
-    from typing import Any
-
 
 __all__ = (
+    "check_observer",
+    "check_methods",
     "check_adapter",
     "check_seconds",
-    "check_errors",
     "check_auth",
     "check_host",
 )
@@ -29,15 +26,22 @@ def check_host(host: str) -> str:
     Raises
     ------
     `ConfigurationError`
-        If it is not an ``http`` or ``https`` URL, or has a query or a
-        fragment.
+        If it is not an ``http`` or ``https`` URL, names a port that is
+        not a number up to 65535, has a space in its host name or at an
+        end, or a control character, or has a query or a fragment.
     """
     shown = hide_credentials(host)
     try:
         split = urlsplit(host)
+        split.port  # Raises where it is not a number up to 65535.
     except ValueError:
         split = None
-    if split is None or not is_complete(host) or not split.hostname:
+    # `urlsplit` drops a tab or a newline, so the text is read as given.
+    unsendable = host != host.strip() or any(
+        char.isascii() and not char.isprintable() for char in host
+    )
+    if (split is None or unsendable or not is_complete(host)
+            or not split.hostname or " " in split.hostname):
         raise ConfigurationError(
             f"host {shown!r} is not a URL such as https://api.example.com",
         )
@@ -49,23 +53,28 @@ def check_host(host: str) -> str:
     return host.rstrip("/")
 
 
-def check_errors(rules: Mapping[Any, Any]) -> None:
-    """Raise if an error map could never match, or names no exception.
+def check_methods(setting: str, value: object, *names: str) -> None:
+    """Raise if a setting cannot be called the way it will be.
+
+    A class is accepted only where each method is static or a class method.
 
     Raises
     ------
     `ConfigurationError`
-        If a key is not an integer, or a value cannot be called.
+        If a method is missing, or needs an instance and `value` is a class.
     """
-    for status, rule in rules.items():
-        if not isinstance(status, int):
+    for name in names:
+        if not callable(getattr(value, name, None)):
             raise ConfigurationError(
-                f"ERRORS names the status {status!r}; write it as an integer",
+                f"{setting} was given {type(value).__name__}, which has no "
+                f"{name}()",
             )
-        if not callable(rule):
+        if isinstance(value, type) and not isinstance(
+            getattr_static(value, name), (staticmethod, classmethod),
+        ):
             raise ConfigurationError(
-                f"ERRORS maps {status} to {rule!r}, which is neither an "
-                f"exception class nor a function",
+                f"{setting} was given the class {value.__name__}; pass an "
+                f"instance",
             )
 
 
@@ -75,7 +84,8 @@ def check_auth(auth: object) -> None:
     Raises
     ------
     `ConfigurationError`
-        If they have no `apply`, or are a class instead of an instance.
+        If they have no `apply`, are a class instead of an instance, or
+        `apply` is a coroutine function.
     """
     if auth is None:
         return
@@ -85,6 +95,32 @@ def check_auth(auth: object) -> None:
         raise ConfigurationError(
             f"auth= needs an object with an apply() method, such as "
             f"BearerAuth(token); got {kind}",
+        )
+    if iscoroutinefunction(getattr(auth, "apply", None)):
+        raise ConfigurationError(
+            f"{type(auth).__name__}.apply() is a coroutine function; it is "
+            f"never awaited, so write it with def",
+        )
+
+
+def check_observer(name: str, observer: object) -> None:
+    """Raise if an observer is neither `None` nor a plain function.
+
+    Raises
+    ------
+    `ConfigurationError`
+        If it cannot be called, or must be awaited, which nothing does.
+    """
+    if observer is None:
+        return
+    # The second test is for an object with `async def __call__`.
+    awaited = iscoroutinefunction(observer) or iscoroutinefunction(
+        type(observer).__call__ if callable(observer) else None,
+    )
+    if awaited or not callable(observer):
+        raise ConfigurationError(
+            f"{name}= needs a function written with def; it is called, "
+            f"never awaited",
         )
 
 

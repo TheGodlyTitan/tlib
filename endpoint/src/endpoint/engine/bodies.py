@@ -71,7 +71,7 @@ def encode_body(
             f"no codec writes {media}; pass the body as bytes, or add one "
             f"to CODECS",
         )
-    except UnicodeEncodeError as exc:
+    except (UnicodeEncodeError, UnicodeDecodeError) as exc:
         raise RequestEncodingError(
             f"the body cannot be written as {exc.encoding}: {exc.reason}",
         ) from exc
@@ -81,7 +81,9 @@ def encode_parts(runtime: Runtime, value: Any) -> tuple[tuple[str, Any], ...]:
     """Return a multipart body's parts, in order.
 
     A mapping gives a part for each entry and a model one for each field.
-    Anything else is sent under the name ``file``.
+    Anything else is sent under the name ``file``. A model's fields are read
+    as its adapter writes them to JSON, so a `bytes` field is not a file.
+    Pass a mapping to upload one.
     """
     if not (is_collection(value) or is_file(value)
             or isinstance(value, (str, Mapping))):

@@ -2,6 +2,7 @@
 from __future__ import annotations
 from copy import deepcopy
 from dataclasses import FrozenInstanceError
+from io import BytesIO
 from traceback import format_exception
 import asyncio
 import pickle
@@ -74,6 +75,13 @@ def test_a_fixed_path_value_may_be_repeated_but_not_changed():
     for other in ("a", "z"):
         with pytest.raises(RequestValidationError, match="'id' is fixed to 'a/b'"):
             check_fixed("id", "a/b", other)
+
+
+@pytest.mark.parametrize("supplied", [None, "", "..", object()])
+def test_a_fixed_path_value_refused_for_its_form_names_the_parameter(supplied):
+    with pytest.raises(RequestValidationError, match="'id' is fixed") as info:
+        check_fixed("id", SECRET, supplied)
+    assert SECRET not in str(info.value)
 
 
 # ── Headers ──────────────────────────────────────────────────────────────────
@@ -158,11 +166,16 @@ def test_a_credential_object_does_not_show_its_secret(auth):
     assert SECRET not in f"{auth!r} {auth}"
 
 
+def test_a_key_used_as_a_username_is_not_shown():
+    assert SECRET not in repr(BasicAuth(SECRET, ""))
+
+
 @pytest.mark.parametrize("shared, name", [
     (BearerAuth(SECRET), "token"),
     (BasicAuth("me", SECRET), "password"),
     (ApiKeyAuth(SECRET), "key"),
     (RetryPolicy(), "max_attempts"),
+    (Request("GET", HOST), "url"),
 ])
 def test_what_clients_share_cannot_be_changed(shared, name):
     with pytest.raises(FrozenInstanceError):
@@ -192,6 +205,34 @@ def test_a_username_with_a_colon_is_refused_unseen():
     BasicAuth("key", "")
 
 
+class Masked:
+    """Reads as a mask, the way pydantic's `SecretStr` does."""
+
+    def get_secret_value(self):
+        return SECRET
+
+    def __str__(self):
+        return "**********"
+
+
+@pytest.mark.parametrize("make", [
+    lambda value: BearerAuth(value),
+    lambda value: ApiKeyAuth(value, "key", "query"),
+    lambda value: BasicAuth(value, "p"),
+    lambda value: BasicAuth("me", value),
+])
+@pytest.mark.parametrize("value", [
+    None, b"real", bytearray(b"real"), memoryview(b"real"), Masked(),
+])
+def test_a_credential_that_would_be_sent_as_something_else_is_refused(
+    make, value,
+):
+    with pytest.raises(ConfigurationError) as caught:
+        make(value)
+    assert "real" not in str(caught.value)
+    assert SECRET not in str(caught.value)
+
+
 def test_an_observer_cannot_change_a_request():
     def meddle(request):
         request.headers["X-Added"] = "1"
@@ -215,3 +256,48 @@ def test_a_request_can_still_be_copied_and_pickled():
     request = Request("GET", HOST, headers={"a": "1"})
     for copied in (deepcopy(request), pickle.loads(pickle.dumps(request))):
         assert copied == request
+
+
+@pytest.mark.parametrize("password, header", [
+    ("a:b", "Basic dTphOmI="),
+    ("é>?", "Basic dTrDqT4/"),
+])
+def test_basic_auth_sends_any_password_as_utf_8(password, header):
+    applied = BasicAuth("u", password).apply(Request("GET", HOST))
+    assert applied.headers["Authorization"] == header
+
+
+def test_bearer_auth_sends_the_scheme_it_was_given():
+    applied = BearerAuth("t", scheme="token").apply(Request("GET", HOST))
+    assert applied.headers["Authorization"] == "token t"
+
+
+# ── What a request holds ─────────────────────────────────────────────────────
+
+def test_a_request_keeps_its_own_copy_of_the_headers():
+    given   = {"a": "1"}
+    request = Request("GET", HOST, headers=given)
+    given["b"] = "2"
+    assert dict(request.headers) == {"a": "1"}
+
+
+@pytest.mark.parametrize("part, again", [
+    ((None, "2"), True),
+    (("a.txt", b"x", "text/plain", {"X-A": "1"}), True),
+    (("a.txt", BytesIO(b"x")), False),
+])
+def test_a_named_part_is_replayable_unless_it_is_an_open_file(part, again):
+    assert Request("PUT", HOST, files=(("f", part),)).is_replayable is again
+
+
+def test_a_pickled_request_keeps_every_field():
+    request = Request(
+        "POST", HOST, (("q", "1"),), {"a": "1"}, b"x", (("f", b"y"),), 2.0, "k",
+    )
+    assert pickle.loads(pickle.dumps(request)) == request
+
+
+def test_with_headers_replaces_a_name_in_any_case():
+    request = Request("GET", HOST, headers={"x-key": "old"})
+    merged  = request.with_headers({"X-Key": "new"})
+    assert dict(merged.headers) == {"X-Key": "new"}

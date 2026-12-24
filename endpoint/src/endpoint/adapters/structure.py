@@ -13,13 +13,16 @@ from typing import (
     Annotated,
     Required,
     get_args,
+    Final,
     Literal,
     TypeVar,
+    Unpack,
     Union,
     Any,
 )
 from dataclasses import is_dataclass, MISSING, fields
-from collections.abc import Collection, Mapping
+from collections.abc import Collection, Iterable, Mapping, MutableSet, Set
+from collections import deque
 from contextlib import suppress
 from types import UnionType, NoneType
 from datetime import date, time
@@ -58,6 +61,9 @@ SCALARS = (str, int, float, bool)
 PARSED = (Decimal, UUID)
 """Types constructed from their text."""
 
+REFUSALS = (ValueError, TypeError, ArithmeticError, AttributeError, LookupError)
+"""What a model raises when it cannot take the values it is given."""
+
 
 def build_value(value: Any, target: Any, at: str = "$") -> Any:
     """Return `value` built into `target`.
@@ -72,12 +78,16 @@ def build_value(value: Any, target: Any, at: str = "$") -> Any:
     `Mismatch`
         If the value's structure is not the type's.
     """
+    # Most values are plain scalars, so they skip the dispatch below, which
+    # still has to catch one behind an alias or a note.
+    if target in SCALARS:
+        return value
     target = open_alias(target)
     origin = get_origin(target)
 
     if target is None or target is Any or isinstance(target, TypeVar):
         return value
-    if origin in (Annotated, Required, NotRequired):
+    if origin in (Annotated, Final, Required, NotRequired):
         return build_value(value, get_args(target)[0], at)
     if origin in (Union, UnionType):
         return build_union(value, get_args(target), at)
@@ -106,7 +116,9 @@ def build_value(value: Any, target: Any, at: str = "$") -> Any:
         return value
     if issubclass(kind, Mapping):
         return build_mapping(value, get_args(target), at)
-    if issubclass(kind, Collection) and not issubclass(kind, (str, bytes)):
+    # A list is already an ``Iterable``, so would pass with nothing built.
+    listed = issubclass(kind, Collection) or kind is Iterable
+    if listed and not issubclass(kind, (str, bytes)):
         return build_items(value, kind, get_args(target), at)
     return build_scalar(value, kind, at)
 
@@ -118,7 +130,7 @@ def build_dataclass(value: Any, target: Any, kind: type, at: str) -> Any:
     ------
     `Mismatch`
         If a field with no default is absent, or ``__post_init__`` raises
-        `ValueError` or `TypeError`.
+        one of `REFUSALS`.
 
     Notes
     -----
@@ -145,7 +157,7 @@ def build_dataclass(value: Any, target: Any, kind: type, at: str) -> Any:
         raise Mismatch(f"{at}: {kind.__name__} is missing {listed}")
     try:
         made = kind(**built)
-    except (ValueError, TypeError) as exc:
+    except REFUSALS as exc:
         raise Mismatch(f"{at}: {kind.__name__} refused it: {exc}") from exc
     if target is not kind:
         with suppress(AttributeError):
@@ -159,7 +171,8 @@ def build_union(value: Any, members: tuple[Any, ...], at: str) -> Any:
     A scalar has to match its member's class here, unlike elsewhere, or
     ``str | Card`` would accept a mapping as a string. Where `None` is the
     only alternative there is nothing to tell apart, so ``int | None``
-    accepts what ``int`` does.
+    accepts what ``int`` does. A member behind a ``type`` alias, a
+    `NewType` or ``Annotated`` counts as what it stands for.
     """
     if value is None and NoneType in members:
         return None
@@ -167,8 +180,19 @@ def build_union(value: Any, members: tuple[Any, ...], at: str) -> Any:
     if len(others) == 1:
         return build_value(value, others[0], at)
 
+    # Only here, so that ``str | None`` costs nothing more.
+    others = open_members(others)
+    if value is None and NoneType in others:
+        return None
+
     reasons: list[str] = []
     for member in rank_members(value, others):
+        # Building a record first and reading its tag after would double the
+        # work at every level of a tree of tagged ones.
+        wrong = wrong_tag(value, member, at)
+        if wrong is not None:
+            reasons.append(wrong)
+            continue
         if member in SCALARS:
             accepted = (int, float) if member is float else member
             if isinstance(value, accepted):
@@ -183,6 +207,20 @@ def build_union(value: Any, members: tuple[Any, ...], at: str) -> Any:
     raise Mismatch(
         f"{at}: {type(value).__name__} fits no member of the union ({detail})",
     )
+
+
+def open_members(members: Iterable[Any]) -> list[Any]:
+    """Return a union's members, those behind an alias or a note included."""
+    opened: list[Any] = []
+    for member in members:
+        member = open_alias(member)
+        while get_origin(member) is Annotated:
+            member = open_alias(get_args(member)[0])
+        if get_origin(member) in (Union, UnionType):
+            opened.extend(open_members(get_args(member)))
+        else:
+            opened.append(member)
+    return opened
 
 
 def rank_members(value: Any, members: list[Any]) -> list[Any]:
@@ -209,14 +247,37 @@ def rank_members(value: Any, members: list[Any]) -> list[Any]:
 
 def known_keys(member: Any) -> frozenset[str] | None:
     """Return the wire keys a record type names, or `None` for another."""
-    target = open_alias(member)
-    while get_origin(target) is Annotated:
-        target = open_alias(get_args(target)[0])
-    kind = get_origin(target) or target
+    kind = get_origin(member) or member
     if is_typeddict(kind):
         return frozenset(declared_types(kind))
     if isinstance(kind, type) and is_dataclass(kind):
         return frozenset(wire_name(spec) for spec in fields(kind) if spec.init)
+    return None
+
+
+def wrong_tag(value: Any, member: Any, at: str) -> str | None:
+    """Return why a `Literal` field rules a record type out, if one does."""
+    kind   = get_origin(member) or member
+    record = isinstance(kind, type) and is_dataclass(kind)
+    if not isinstance(value, Mapping) or not (record or is_typeddict(kind)):
+        return None
+    try:
+        types = declared_types(kind)
+    except DefinitionError:
+        return None             # Building it reports that, if it is tried.
+
+    names = (
+        {spec.name: wire_name(spec) for spec in fields(kind) if spec.init}
+        if record else {name: name for name in types}
+    )
+    for attribute, name in names.items():
+        hint = types[attribute]
+        if get_origin(hint) is Literal and name in value:
+            if value[name] not in get_args(hint):
+                return (
+                    f"{at}.{name}: {value[name]!r} is not a value "
+                    f"{kind.__name__} takes"
+                )
     return None
 
 
@@ -226,11 +287,25 @@ def build_items(
     members: tuple[Any, ...],
     at:      str,
 ) -> Any:
-    """Return a list, tuple or set with every item built."""
+    """Return a collection of the declared kind with every item built.
+
+    Raises
+    ------
+    `DefinitionError`
+        If `kind` is a named tuple, whose fields this would not build.
+    `Mismatch`
+        If the value is not a list the kind can be made from.
+    """
+    if issubclass(kind, tuple) and hasattr(kind, "_fields"):
+        raise DefinitionError(
+            f"StdlibAdapter cannot build the named tuple {kind.__name__}; "
+            f"use a dataclass or tuple[...]",
+        )
     if not isinstance(value, (list, tuple)):
         raise Mismatch(f"{at}: expected a list, got {type(value).__name__}")
 
     if kind is tuple and members and members[-1] is not Ellipsis:
+        members = spread_members(members, len(value))
         if len(members) != len(value):
             raise Mismatch(
                 f"{at}: expected {len(members)} item(s), got {len(value)}",
@@ -245,20 +320,48 @@ def build_items(
         build_value(item, member, f"{at}[{index}]")
         for index, item in enumerate(value)
     ]
-    if kind not in (tuple, set, frozenset):
+    if kind in (Set, MutableSet):
+        kind = set
+    # Anything else stays a list: ``Sequence`` is one, and a class such as
+    # `range` is not made from one.
+    if kind is not tuple and not issubclass(kind, (list, set, frozenset, deque)):
         return built
     try:
         return kind(built)
-    except TypeError as exc:
+    except (TypeError, ValueError) as exc:
         raise Mismatch(f"{at}: {exc}") from exc
 
 
+def spread_members(members: tuple[Any, ...], count: int) -> tuple[Any, ...]:
+    """Return a tuple's member types, an unpacked one repeated to fit `count`.
+
+    ``tuple[int, *tuple[str, ...]]`` with three items gives `int`, `str`,
+    `str`.
+    """
+    for index, member in enumerate(members):
+        # Written ``Unpack[...]`` or with a star, which `typing` keeps apart.
+        if get_origin(member) is Unpack:
+            member = get_args(member)[0]
+        elif not getattr(member, "__unpacked__", False):
+            continue
+        args = get_args(member)
+        if get_origin(member) is tuple and args[-1:] == (Ellipsis,):
+            repeats = max(count - len(members) + 1, 0)
+            return (
+                *members[:index],
+                *(args[0],) * repeats,
+                *members[index + 1:],
+            )
+    return members
+
+
 def build_mapping(value: Any, members: tuple[Any, ...], at: str) -> Any:
-    """Return a dictionary with every value built."""
-    source = expect_mapping(value, at)
-    member = members[1] if len(members) == 2 else Any
+    """Return a dictionary with every key and value built."""
+    source        = expect_mapping(value, at)
+    named, member = members if len(members) == 2 else (Any, Any)
     return {
-        key: build_value(item, member, f"{at}.{key}")
+        build_value(key, named, f"{at}.{key}"):
+            build_value(item, member, f"{at}.{key}")
         for key, item in source.items()
     }
 

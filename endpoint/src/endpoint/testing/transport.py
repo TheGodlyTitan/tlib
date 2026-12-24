@@ -2,12 +2,14 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from dataclasses import replace
 
+from endpoint.errors import TransportError
 from endpoint.messages import Stream
 
 from .chunks import chunk_body
 from .router import MockRouter
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
     from endpoint.messages import (
         Response,
         Request,
@@ -47,12 +49,20 @@ class MockTransport(MockRouter):
         Every one is kept in `streams`, so a test can assert it was
         closed.
         """
-        full   = self.resolve(request)
-        opened = Stream(
-            replace(full, content=b""),
-            iter(chunk_body(full.content)),
-            lambda: None,
-        )
+        full = self.resolve(request)
+
+        def refuse_closed() -> None:
+            if opened.closed:
+                raise TransportError(f"{request} failed: the stream is closed")
+
+        def chunks() -> Iterator[bytes]:
+            # As a real transport does, refuse once closed.
+            refuse_closed()
+            for chunk in chunk_body(full.content):
+                refuse_closed()
+                yield chunk
+
+        opened = Stream(replace(full, content=b""), chunks(), lambda: None)
         self.streams.append(opened)
         return opened
 

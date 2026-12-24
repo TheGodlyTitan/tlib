@@ -3,7 +3,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date, time
 from decimal import Decimal
+from enum import IntFlag, Enum, Flag
 from io import BytesIO, StringIO
+from types import MappingProxyType
 from typing import Annotated, Any
 from uuid import UUID
 
@@ -15,7 +17,9 @@ from endpoint import (
     RequestEncodingError,
     DefinitionError,
     Resource,
+    Query,
     operation,
+    QueryStyle,
     FormCodec,
     CSVCodec,
     Client,
@@ -24,6 +28,7 @@ from endpoint import (
     Result,
     Stream,
 )
+from endpoint.messages import encode_query
 
 from library import Book, serve
 
@@ -91,6 +96,31 @@ def test_a_set_inside_a_mapping_is_indexed():
     assert api.transport.last.query == (("ids[a][0]", "1"),)
 
 
+class Access(IntFlag):
+    READ  = 1
+    WRITE = 2
+
+
+class Plain(Flag):
+    READ  = 1
+    WRITE = 2
+
+
+@pytest.mark.parametrize("flag, text", [
+    (Access.READ | Access.WRITE, "3"), (Access(0), "0"),
+    (Plain.READ | Plain.WRITE, "3"),
+])
+def test_a_flag_is_sent_as_one_number(flag, text):
+    api = serve(Items)
+    api.c.get(flag, flag, flag)
+    sent = api.transport.last
+    assert (sent.path, sent.query) == (f"/{text}", (("ids", text),))
+    assert sent.headers["tag"] == text
+    assert FormCodec().encode({"a": flag}) == f"a={text}".encode()
+    parts = send({"a": flag}, "multipart/form-data").files
+    assert parts == (("a", (None, text)),)
+
+
 # ── Body Formats ─────────────────────────────────────────────────────────────
 
 class Tabled(Client):
@@ -123,6 +153,23 @@ def test_text_is_written_in_the_charset_its_label_names(label, content):
 def test_text_a_charset_cannot_write_is_refused(charset):
     with pytest.raises(RequestEncodingError, match=charset):
         send("\u00e9", f"text/plain; charset={charset}")
+
+
+class Latin:
+    def encode(self, value):
+        return "caf\u00e9".encode("latin-1")
+
+    def decode(self, content, charset=None):
+        return content
+
+
+class Latinate(Client):
+    CODECS = {"text/x": Latin()}
+
+
+def test_a_text_codec_that_does_not_write_utf_8_is_refused():
+    with pytest.raises(RequestEncodingError, match="utf-8"):
+        send({"a": 1}, "text/x; charset=utf-8", base=Latinate)
 
 
 def test_a_table_and_a_form_are_checked_like_text():
@@ -216,3 +263,88 @@ def test_a_byte_order_mark_is_not_text(mark):
 def test_a_csv_that_cannot_be_read_is_an_endpoint_error(content):
     with pytest.raises(ResponseDecodingError, match="CSV"):
         CSVCodec().decode(content, None)
+
+
+class Bound(str, Enum):
+    LEAST = "gte"
+
+
+def test_a_mapping_key_is_written_as_a_value_is():
+    api = serve(Items)
+    api.c.get(0, {Bound.LEAST: 5, True: 1})
+    assert api.transport.last.query == (("ids[gte]", "5"), ("ids[true]", "1"))
+    with pytest.raises(RequestValidationError, match="'ids' cannot be sent"):
+        api.c.get(0, {b"x": 1})
+
+
+class Older(Enum):
+    MOST = "lte"
+
+
+class Bounded(Resource[dict]):
+    @operation.get("/b")
+    def get(
+        self,
+        low:  Annotated[Any, Query(Bound.LEAST, send_none=True)] = None,
+        high: Annotated[Any, Query(Older.MOST, send_none=True)]  = None,
+    ) -> dict: ...
+
+
+def test_an_empty_parameter_with_an_enum_name_is_named_by_its_value():
+    api = serve(Bounded)
+    api.c.get(None, None)
+    assert [(str(k), v) for k, v in api.transport.last.query] == [
+        ("gte", ""), ("lte", ""),
+    ]
+
+
+# ── Mappings and refusals ────────────────────────────────────────────────────
+
+class TwoPlaces(Resource[dict]):
+    @operation.get("/x")
+    def get(
+        self, at: Annotated[Any, Query(encoder=lambda v: f"{v:.2f}")],
+    ) -> dict: ...
+
+
+def test_an_encoder_applies_at_every_depth_of_a_mapping():
+    api = serve(TwoPlaces)
+    api.c.get({"gte": 1, "in": [2]})
+    assert api.transport.last.query == (
+        ("at[gte]", "1.00"), ("at[in][0]", "2.00"),
+    )
+
+
+def test_any_mapping_is_written_in_brackets():
+    api = serve(Items)
+    api.c.get(0, MappingProxyType({"a": MappingProxyType({"b": 1})}))
+    assert api.transport.last.query == (("ids[a][b]", "1"),)
+
+
+@pytest.mark.parametrize("style", QueryStyle)
+def test_an_empty_collection_emits_nothing_in_any_style(style):
+    assert encode_query("id", [], style) == []
+
+
+@pytest.mark.parametrize("value", [bytearray(b"x"), memoryview(b"x")])
+def test_a_buffer_is_refused_in_a_query(value):
+    with pytest.raises(RequestValidationError, match="'ids' cannot be sent"):
+        serve(Items).c.get(1, value)
+
+
+def test_a_refused_form_value_is_named():
+    with pytest.raises(RequestEncodingError, match=r"'a\[b\]' cannot be sent"):
+        FormCodec().encode({"a": {"b": b"x"}})
+
+
+class IterableWithText:
+    def __iter__(self):
+        return iter([1])
+
+    def __str__(self) -> str:
+        return "several"
+
+
+def test_an_iterable_with_its_own_text_is_refused():
+    with pytest.raises(RequestValidationError, match="no text form"):
+        serve(Items).c.get(IterableWithText())

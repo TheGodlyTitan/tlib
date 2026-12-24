@@ -62,16 +62,30 @@ def encode_segment(value: object) -> str:
 def same_segment(first: object, second: object) -> bool:
     """Return whether two values are written alike in a path.
 
-    An enum member and its value are.
+    An enum member and its value are. Equal values written differently are
+    not. Values with no path text are alike if they are equal and of one
+    type.
     """
-    if type(first) is type(second) and first == second:
+    if first is second:
         return True
-    return encode_segment(first) == encode_segment(second)
+    try:
+        return encode_segment(first) == encode_segment(second)
+    except Exception:  # No text to compare, only the values themselves.
+        if type(first) is type(second) and first == second:
+            return True
+        raise
 
 
 def check_fixed(name: str, declared: object, supplied: object) -> None:
     """Raise if a call contradicts a value its mount fixed."""
-    if not same_segment(declared, supplied):
+    try:
+        same = same_segment(declared, supplied)
+    except RequestValidationError as exc:
+        # `declared` is left out: the refusal did not print it before.
+        raise RequestValidationError(
+            f"path parameter {name!r} is fixed by the mount: {exc}",
+        ) from exc
+    if not same:
         raise RequestValidationError(
             f"path parameter {name!r} is fixed to {declared!r} by the mount "
             f"and cannot be {supplied!r}",

@@ -149,6 +149,36 @@ def test_an_api_key_that_cannot_be_sent_is_refused(options):
         ApiKeyAuth(**options)
 
 
+@pytest.mark.parametrize("host", [
+    "https://a.test:abc", "https://a.test:99999", "https://a .test",
+    "https://a.test ", "https://a.test\n", "https://a.test/v1 ",
+    "https://a.test/v\t1", "https://u:SEC/RET@a.test",
+])
+def test_a_host_that_cannot_be_reached_is_refused(mode, host):
+    with pytest.raises(ConfigurationError, match="not a URL") as error:
+        mode.library(mode.mock(), {"host": host})
+    assert "SEC" not in str(error.value)
+
+
+@pytest.mark.parametrize("host", [
+    "https://a.test:", "https://a b:pw@a.test", "https://a.test/a b",
+    "https://a.test/\u00a0x", "https://\u200c.test",
+])
+def test_a_host_that_can_be_sent_stays_accepted(mode, host):
+    mode.library(mode.mock(), {"host": host})
+
+
+def test_a_hosts_trailing_slash_is_dropped():
+    assert BLOCKING.library(BLOCKING.mock(), {"host": f"{HOST}/"}).host == HOST
+
+
+@pytest.mark.parametrize("name", ["decode", "encode"])
+def test_half_an_adapter_is_refused(name):
+    half = type("Half", (), {name: lambda self, *args: None})()
+    with pytest.raises(ConfigurationError, match="not an adapter"):
+        BLOCKING.library(BLOCKING.mock(), {"adapter": half})
+
+
 def test_no_auth_sends_nothing(mode):
     transport = mode.mock(ONE)
     library   = mode.library(transport, {"auth": NoAuth()})
@@ -186,6 +216,22 @@ def test_a_followed_link_to_another_origin_is_unsigned(mode):
     })
     mode.run(lambda: library.follow("https://cdn.test/books/1", Book))
     assert transport.last.headers == {"X-Kept": "1"}
+
+
+class Unfiled(NotFoundError):
+    """Raised by one client's `ERRORS` alone."""
+
+
+@pytest.mark.parametrize("call", [
+    lambda library: library.request("GET", "/x", dict),
+    lambda library: library.follow(f"{HOST}/x", dict),
+])
+def test_an_undeclared_call_reads_the_clients_error_map(mode, call):
+    library = mode.library(
+        mode.mock(Route("GET", "/x", 404)), ERRORS={404: Unfiled},
+    )
+    with pytest.raises(Unfiled):
+        mode.run(lambda: call(library))
 
 
 def test_a_followed_link_that_fails_raises_its_status(mode):

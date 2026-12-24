@@ -80,7 +80,8 @@ class RateLimit:
     def __str__(self) -> str:
         if not self.is_known:
             return "rate limit unknown"
-        return f"{self.remaining}/{self.limit} requests remaining"
+        of = "" if self.limit is None else f"/{self.limit}"
+        return f"{self.remaining}{of} requests remaining"
 
 
 def integer_header(response: Response, name: str) -> int | None:

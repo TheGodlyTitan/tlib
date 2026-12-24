@@ -5,6 +5,8 @@ is sent. Each test runs in both modes.
 """
 from __future__ import annotations
 from http.cookiejar import CookieJar
+import pickle
+import copy
 
 import httpx2
 import pytest
@@ -15,11 +17,14 @@ from endpoint import (
     HTTPStatusError,
     HTTPXTransport,
     TransportError,
+    AsyncResource,
     MemoryCache,
     RetryPolicy,
     ApiKeyAuth,
     Response,
+    Resource,
     Request,
+    mount,
 )
 from endpoint.transports.httpx_messages import build_response
 
@@ -181,6 +186,113 @@ def test_cookies_given_to_endpoints_transport_are_sent_but_not_added_to(
     assert [cookie.name for cookie in jar] == ["theme"]
 
 
+@pytest.mark.parametrize("domain, kept", [("", "sid=ada"), ("library.test", None)])
+def test_a_response_can_expire_only_a_given_cookie_that_has_a_domain(
+    mode, wire, domain, kept,
+):
+    jar = httpx2.Cookies()
+    jar.set("sid", "ada", domain=domain)
+    seen = []
+
+    def answer(request):
+        seen.append(request.headers.get("cookie"))
+        return httpx2.Response(200, headers={"Set-Cookie": "sid=; Max-Age=0; Path=/"})
+
+    transport = wire(transport=httpx2.MockTransport(answer), cookies=jar)
+    for _ in range(2):
+        mode.run(lambda: transport.send(Request("GET", HOST)))
+    assert seen == ["sid=ada", kept]
+
+
+@pytest.mark.parametrize("away, domain", [
+    ("https://cdn.test/me",          ""),
+    ("https://cdn.test/me",          "cdn.test"),
+    ("https://library.test:8443/me", "library.test"),
+    ("http://library.test/me",       "library.test"),
+    ("https://sub.library.test/me",  ".library.test"),
+])
+@pytest.mark.parametrize("streamed", [False, True])
+def test_no_given_cookie_leaves_the_clients_origin(mode, wire, away, domain, streamed):
+    """Redirected there, redirected back, and by a followed link."""
+    jar = httpx2.Cookies()
+    jar.set("sid", "ada", domain=domain)
+    seen = {}
+
+    def answer(request):
+        seen[str(request.url)] = request.headers.get("cookie")
+        if request.url.path == "/go":
+            return httpx2.Response(302, headers={"Location": away})
+        if str(request.url) == away:
+            return httpx2.Response(302, headers={"Location": f"{HOST}/back"})
+        return httpx2.Response(200, stream=httpx2.ByteStream(b"{}"))
+
+    transport = wire(transport=httpx2.MockTransport(answer), cookies=jar)
+    library   = mode.library(transport, MAX_REDIRECTS=2)
+
+    def get(call, url):
+        if streamed:
+            mode.read(lambda: call(url, mode.stream))
+        else:
+            mode.run(lambda: call(url, dict))
+
+    get(lambda url, kind: library.request("GET", url, kind), "/go")
+    own = None if domain == "cdn.test" else "sid=ada"
+    assert seen == {f"{HOST}/go": own, away: None, f"{HOST}/back": None}
+    seen.clear()
+    get(library.follow, away)
+    assert seen == {away: None, f"{HOST}/back": None}
+
+
+def test_a_given_cookie_goes_to_a_components_host(mode, wire, site):
+    base = Resource if mode is BLOCKING else AsyncResource
+    part = type("Part", (base,), {"HOST": "https://cdn.test"})
+
+    def cdn(self): ...
+
+    cdn.__annotations__ = {"return": part}
+    jar = httpx2.Cookies()
+    jar.set("sid", "ada", domain="cdn.test")
+    transport = wire(transport=httpx2.MockTransport(site), cookies=jar)
+    library   = mode.library(transport, cdn=mount()(cdn))
+    mode.run(lambda: library.cdn.request("GET", "/me", dict))
+    assert site.cookies() == ["sid=ada"]
+
+
+@pytest.mark.parametrize("away", [
+    "https://cdn.test/me", "http://library.test/me",
+])
+def test_a_lent_clients_cookies_go_where_it_sends_them(
+    mode, wire, site, session, away,
+):
+    jar = httpx2.Cookies()
+    jar.set("sid", "ada", domain=httpx2.URL(away).host)
+    library = mode.library(wire(session(cookies=jar)))
+    mode.run(lambda: library.follow(away, dict))
+    assert site.cookies() == ["sid=ada"]
+
+
+@pytest.mark.parametrize("given", [{}, {"Cookie": "a=1"}])
+def test_a_foreign_request_keeps_only_a_cookie_it_names(mode, wire, site, given):
+    transport = wire(
+        transport = httpx2.MockTransport(site),
+        headers   = {"Cookie": "th=1"},
+        cookies   = {"sid": "ada"},
+    )
+    request = Request("GET", HOST, headers=given, is_foreign=True)
+    mode.run(lambda: transport.send(request))
+    assert site.cookies() == [given.get("Cookie")]
+
+
+@pytest.mark.parametrize("copied", [
+    copy.copy, copy.deepcopy, lambda request: pickle.loads(pickle.dumps(request)),
+    lambda request: request.with_headers({"X": "1"}),
+    lambda request: request.with_params([("a", "1")]),
+])
+def test_a_copy_of_a_foreign_request_is_still_foreign(copied):
+    assert copied(Request("GET", HOST, is_foreign=True)).is_foreign
+    assert not copied(Request("GET", HOST)).is_foreign
+
+
 def test_asking_again_stays_within_the_deadline(mode, wire, site, session, clock):
     cache = MemoryCache()
     mode.run(lambda: mode.library(
@@ -216,6 +328,21 @@ def test_a_response_says_whether_a_cookie_of_the_clients_own_was_sent():
     assert answered({"cookie": "a=1"}, {"Cookie": "a=1"})
     assert not answered({}, {"Cookie": "a=1"})
     assert not answered({"Cookie": "a=1"}, {"Cookie": "a=1; b=2"})
+
+
+@pytest.mark.parametrize("streamed", [False, True])
+def test_a_header_sent_twice_keeps_both_values(mode, wire, streamed):
+    links  = [("Link", "<a>; rel=prev"), ("Link", "<b>; rel=next")]
+    kind   = httpx2.Client if mode is BLOCKING else httpx2.AsyncClient
+    answer = httpx2.MockTransport(lambda request: httpx2.Response(
+        200, headers=links, stream=httpx2.ByteStream(b""),
+    ))
+    transport = wire(kind(transport=answer))
+    send      = transport.stream if streamed else transport.send
+
+    found = mode.run(lambda: send(Request("GET", HOST)))
+    head  = found.response if streamed else found
+    assert head.headers["link"] == "<a>; rel=prev, <b>; rel=next"
 
 
 # ── Redirects ────────────────────────────────────────────────────────────────

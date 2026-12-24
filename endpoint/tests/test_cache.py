@@ -1,10 +1,18 @@
 """Covers both built-in stores, their keys and what an entry keeps."""
 from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
+from threading import Thread
+import sqlite3
 
 import pytest
 
-from endpoint import MemoryCache, Request, Response, SQLiteCache
+from endpoint import (
+    RequestValidationError,
+    MemoryCache,
+    SQLiteCache,
+    Response,
+    Request,
+)
 from endpoint.cache import memory, request_key, sqlite
 from endpoint.engine.entries import read_entry, write_entry
 
@@ -146,6 +154,54 @@ def test_a_sqlite_store_survives_being_reopened(tmp_path):
     second.close()
 
 
+@pytest.mark.parametrize("remove", [
+    lambda store: store.delete("a"),
+    lambda store: store.clear(),
+], ids=["delete", "clear"])
+def test_a_removal_survives_reopening_a_sqlite_store(tmp_path, remove):
+    path  = str(tmp_path / "cache.db")
+    first = SQLiteCache(path)
+    first.set("a", b"1")
+    remove(first)
+    first.close()
+
+    second = SQLiteCache(path)
+    assert second.get("a") is None
+    second.close()
+
+
+def test_closing_waits_for_the_call_in_progress(tmp_path):
+    store  = SQLiteCache(str(tmp_path / "cache.db"))
+    closer = Thread(target=store.close)
+    with store._lock:
+        closer.start()
+        closer.join(0.2)
+        assert closer.is_alive()
+    closer.join()
+
+
+@pytest.mark.parametrize("write", [
+    lambda store: store.set("b", b"2"),
+    lambda store: store.delete("a"),
+    lambda store: store.clear(),
+], ids=["set", "delete", "clear"])
+def test_a_failed_commit_leaves_no_transaction_open(tmp_path, write):
+    path  = str(tmp_path / "cache.db")
+    store = SQLiteCache(path)
+    store.set("a", b"1")
+    store.connection.execute("PRAGMA busy_timeout=50")
+    other = sqlite3.connect(path, isolation_level=None)
+    other.execute("BEGIN")
+    other.execute("SELECT * FROM response_cache").fetchall()
+    with pytest.raises(sqlite3.OperationalError):
+        write(store)
+    other.execute("COMMIT")
+    other.close()
+    assert not store.connection.in_transaction
+    assert (store.get("a"), store.get("b")) == (b"1", None)
+    store.close()
+
+
 def test_a_sqlite_store_has_a_path_of_its_own(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     SQLiteCache().close()
@@ -198,6 +254,12 @@ def test_a_key_shows_no_credential():
     assert len(key) == 64
 
 
+@pytest.mark.parametrize("value", [None, 5])
+def test_an_added_header_that_is_not_text_is_refused(value):
+    with pytest.raises(RequestValidationError, match="'X-Key' must be text"):
+        BASE.with_headers({"X-Key": value})
+
+
 # ── Entries ──────────────────────────────────────────────────────────────────
 
 def test_an_entry_gives_back_the_response_without_its_cookies():
@@ -212,6 +274,8 @@ def test_an_entry_gives_back_the_response_without_its_cookies():
     None, b"", b"\xff", b"[]", b"{}", b'{"headers": 1, "content": ""}',
     b'{"headers": {"etag": "a"}}', b'{"headers": {"etag": "a"}, "content": "?"}',
     b'{"headers": {}, "content": ""}',
+    # Written before entries said their format.
+    b'{"headers": {"etag": "a"}, "content": ""}',
 ])
 def test_an_entry_that_cannot_be_used_reads_as_absent(stored):
     assert read_entry(stored) is None

@@ -57,6 +57,11 @@ def test_an_ending_is_not_a_line_of_its_own(mode, chunks, lines):
     assert read_lines(mode, chunks) == (lines, True)
 
 
+def test_a_mark_is_dropped_however_utf_8_is_spelled(mode):
+    kind = "text/plain; charset=UTF-8"
+    assert read_lines(mode, [b"\xef\xbb\xbfa\n"], kind)[0] == ["a"]
+
+
 def test_the_charset_named_is_read(mode):
     kind = "text/plain; charset=utf-16-le"
     body = "\u010a\nb".encode("utf-16-le")
@@ -72,6 +77,37 @@ def test_a_body_that_is_not_text_is_an_endpoint_error(mode, chunks, kind):
         read_lines(mode, chunks, kind)
 
 
+@pytest.mark.parametrize("kind", [
+    "text/plain", "text/plain; charset=nope",
+])
+def test_lines_that_cannot_be_read_close_the_stream(mode, kind):
+    head     = Response(200, {"content-type": kind})
+    released = []
+
+    async def later():
+        yield b"\xff\n"
+        yield b"a"
+
+    async def close():
+        released.append(1)
+
+    async def go():
+        stream = mode.stream(head, later(), close)
+        with pytest.raises(ResponseDecodingError):
+            async for _ in stream.iter_lines():
+                pass
+        assert released == [1]
+
+    if mode is not BLOCKING:
+        asyncio.run(go())
+        return
+    chunks = iter([b"\xff\n", b"a"])
+    stream = mode.stream(head, chunks, lambda: released.append(1))
+    with pytest.raises(ResponseDecodingError):
+        list(stream.iter_lines())
+    assert released == [1]
+
+
 def test_a_line_arrives_before_the_body_ends_and_leaving_closes_it(mode):
     def chunks():
         yield b'{"a": 1}\n'
@@ -79,3 +115,44 @@ def test_a_line_arrives_before_the_body_ends_and_leaving_closes_it(mode):
 
     found, closed = read_lines(mode, chunks(), stop=1)
     assert ([json.loads(line) for line in found], closed) == ([{"a": 1}], True)
+
+
+def test_a_break_out_of_the_lines_closes_the_stream(mode):
+    head = Response(200, {"content-type": "text/plain"})
+
+    async def later():
+        yield b"a\nb\n"
+
+    async def close(): ...
+
+    async def go():
+        stream = mode.stream(head, later(), close)
+        async for _ in stream.iter_lines():
+            break
+        # The dropped iterator is closed by the event loop, not at once.
+        await asyncio.sleep(0.01)
+        return stream.closed
+
+    if mode is not BLOCKING:
+        assert asyncio.run(go())
+        return
+    stream = mode.stream(head, iter([b"a\nb\n"]), lambda: None)
+    for _ in stream.iter_lines():
+        break
+    assert stream.closed
+
+
+@pytest.mark.parametrize("charset", [
+    "base64", "hex", "rot13", "zip", "bz2", "uu", "quopri", "undefined", "a\0b",
+])
+def test_a_charset_that_reads_no_text_is_an_endpoint_error(mode, charset):
+    kind = f"text/plain; charset={charset}"
+    with pytest.raises(ResponseDecodingError, match="not valid"):
+        read_lines(mode, [b"a\n"], kind)
+
+
+@pytest.mark.parametrize("charset", ["utf-16", "utf-32"])
+def test_a_missing_byte_order_mark_is_an_endpoint_error(mode, charset):
+    kind = f"text/plain; charset={charset}"
+    with pytest.raises(ResponseDecodingError, match="not valid"):
+        read_lines(mode, [b"a\0\0\0"], kind)

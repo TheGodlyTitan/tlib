@@ -14,7 +14,9 @@ Notes
 The rewrite is textual. It drops ``async`` and ``await`` and removes the
 ``Async`` prefix from every name, docstrings included, so a name that
 starts with ``Async`` for another reason does not survive it. What it
-cannot rewrite, such as a call into `asyncio`, is refused.
+cannot rewrite, such as a call into `asyncio`, is refused, and so is a
+string, parameter or field ending ``_async``, which may name something on
+the wire.
 """
 from __future__ import annotations
 from pathlib import Path
@@ -37,13 +39,19 @@ BANNER = "# Generated from {source} by endpoint.twin. Edit that file instead.\n"
 
 KEYWORDS = "|".join(kwlist)
 
+SUFFIXED = re.compile(rf"\b(?!(?:{KEYWORDS})_async\b)\w+_async\b|\bawait ")
+"""Text the rewrite changes that may name something on the wire."""
+
 REWRITES: tuple[tuple[str, str], ...] = (
     (rf"\b(?!(?:{KEYWORDS})_async\b)(\w+)_async\b", r"\1"),
     (r"\bAsync(?=[A-Z])",             ""),
     (r"\basync (?=def |with |for )",  ""),
     (r"\bawait ",                     ""),
-    (r"\bAwaitable\[((?:[^\[\]]|\[(?:[^\[\]]|\[[^\[\]]*\])*\])+)\]", r"\1"),
-    (r"\b__a(iter|enter|exit)__\b",   r"__\1__"),
+    (r"\b(?:\w+\.)*Awaitable\[((?:[^\[\]]|\[(?:[^\[\]]|\[[^\[\]]*\])*\])+)\]", r"\1"),
+    (r"\b__a(iter|next|enter|exit)__\b", r"__\1__"),
+    (r"(?<![.\w])(?<!def )a(iter|next)\(", r"\1("),
+    (r"\bStopAsyncIteration\b",       "StopIteration"),
+    (r"\basynccontextmanager\b",      "contextmanager"),
 )
 """Each pattern and what it becomes, applied in order.
 
@@ -67,9 +75,11 @@ def write_twin(source: str, name: str) -> str:
     Raises
     ------
     `ValueError`
-        If the result is not valid Python, or still awaits something or
-        uses `asyncio`, naming each line.
+        If a string, parameter or field would be renamed, or the result is
+        not valid Python, or still awaits something or uses `asyncio`,
+        naming each line.
     """
+    refuse(changed_text(source, name))
     for pattern, replacement in REWRITES:
         source = re.sub(pattern, replacement, source)
     try:
@@ -82,9 +92,52 @@ def write_twin(source: str, name: str) -> str:
         f"{name}:{getattr(node, "lineno", 0)}: {found} has no blocking form"
         for node in ast.walk(tree) if (found := awaited_part(node))
     ]
-    if left:
-        raise ValueError("\n".join(left))
+    refuse(left)
     return BANNER.format(source=name) + source
+
+
+def refuse(found: list[str]) -> None:
+    """Raise `ValueError` listing what was found, where anything was."""
+    if found:
+        raise ValueError("\n".join(found))
+
+
+def changed_text(source: str, name: str) -> list[str]:
+    """Return each parameter, field or string the rewrite would change.
+
+    Each may name something on the wire. A docstring and ``__all__`` do not.
+    """
+    try:
+        nodes = list(ast.walk(ast.parse(source)))
+    except SyntaxError:
+        return []
+    skipped: set[ast.AST] = set()
+    for node in nodes:
+        match node:
+            case ast.Expr(value=bare):
+                skipped.add(bare)
+            case (
+                ast.Assign(targets=[ast.Name(id="__all__")])
+                | ast.AnnAssign(target=ast.Name(id="__all__"))
+                | ast.AugAssign(target=ast.Name(id="__all__"))
+            ):
+                skipped.update(ast.walk(node))
+    found: list[str] = []
+    for node in nodes:
+        match node:
+            case (
+                ast.arg(arg=text, lineno=line)
+                | ast.keyword(arg=str(text), lineno=line)
+                | ast.AnnAssign(target=ast.Name(id=text), lineno=line)
+            ):
+                pass
+            case ast.Constant(value=str(text), lineno=line) if node not in skipped:
+                pass
+            case _:
+                continue
+        if SUFFIXED.search(text):
+            found.append(f"{name}:{line}: the twin would rename {text!r}")
+    return found
 
 
 def awaited_part(node: ast.AST) -> str | None:
@@ -94,8 +147,15 @@ def awaited_part(node: ast.AST) -> str | None:
             return f"asyncio.{attr}"
         case ast.ImportFrom(module="asyncio"):
             return "asyncio"
+        case ast.alias(name="asyncio", asname=str(other)) if other != "asyncio":
+            return "asyncio"
         case ast.Attribute(attr="aclose"):
             return "aclose"
+        case (
+            ast.alias(name="aclosing")
+            | ast.Attribute(value=ast.Name(id="contextlib"), attr="aclosing")
+        ):
+            return "aclosing"
         case ast.Subscript(value=ast.Name(id="Awaitable")):
             return "Awaitable"
     return "async or await" if isinstance(node, AWAITED_NODES) else None
@@ -114,7 +174,7 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         expected = write_twin(
-            chosen.source.read_text(encoding="utf-8"),
+            chosen.source.read_text(encoding="utf-8-sig"),
             chosen.source.name,
         )
     except ValueError as exc:

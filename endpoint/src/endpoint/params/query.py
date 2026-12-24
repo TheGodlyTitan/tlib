@@ -19,10 +19,12 @@ class Query(Param):
     Attributes
     ----------
     style : `QueryStyle`
-        How a list, tuple or set value is serialised.
+        How a list, tuple or set value is serialised. One inside a
+        mapping is always indexed, as in ``name[key][0]``.
     send_none : `bool`
         Whether a `None` value is sent as an empty parameter. False omits
-        the parameter entirely, which is what most APIs expect.
+        the parameter entirely, which is what most APIs expect. A `None`
+        with `spread` sends nothing either way.
     spread : `bool`
         Whether the value is a model or mapping whose fields are each a
         query parameter of their own. Fields left `None` are omitted.

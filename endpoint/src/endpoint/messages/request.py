@@ -1,4 +1,4 @@
-"""Holds the request a transport is handed, and the method it carries.
+"""Holds the request a transport is handed.
 
 A request is fully resolved before it reaches a transport: its URL is
 built, its parameters encoded, its body serialised and its credentials
@@ -33,10 +33,11 @@ class Request:
     ----------
     url : `str`
         The absolute URL, path parameters already substituted and
-        encoded. Query parameters are not in it; they are in `params`.
+        encoded. One an API or a caller supplied keeps the query it came
+        with.
     params : `tuple[tuple[str, str], ...]`
-        Query parameters as ordered pairs rather than a mapping, so a
-        repeated key survives.
+        Query parameters to send after any already in `url`. Ordered
+        pairs rather than a mapping, so a repeated key survives.
     headers : `Mapping[str, str]`
         Read-only. `with_headers` returns a copy that carries more.
     content : `bytes` | `None`
@@ -47,10 +48,14 @@ class Request:
         `None` for every other body form.
     timeout : `float` | `None`
         Seconds to wait for this request. `None` defers to the
-        transport's own configuration.
+        transport's own configuration, and ``math.inf`` sets no limit.
     idempotency_key : `str` | `None`
         The key the request carries, already among its headers. Its
         presence makes any method safe to repeat.
+    is_foreign : `bool`
+        Whether it leaves the origin the call was addressed to, so its
+        credential headers were removed. An HTTPX transport that made its
+        own client also sends no cookie of that client's with it.
 
     Raises
     ------
@@ -71,20 +76,16 @@ class Request:
     files:   tuple[tuple[str, Any], ...] | None = None
     timeout: float | None                = None
     idempotency_key: str | None          = None
+    is_foreign: bool                     = False
 
     def __post_init__(self) -> None:
-        for name, value in self.headers.items():
-            if not isinstance(value, str):
-                raise RequestValidationError(
-                    f"header {name!r} must be text, got "
-                    f"{type(value).__name__}",
-                )
+        check_headers(self.headers)
         headers = MappingProxyType(dict(self.headers))
         object.__setattr__(self, "headers", headers)
 
     @property
     def is_idempotent(self) -> bool:
-        """Return whether repeating this request is safe."""
+        """Return whether the method alone makes a repeat safe."""
         return self.method.upper() in IDEMPOTENT_METHODS
 
     @property
@@ -103,9 +104,15 @@ class Request:
     def with_headers(self, extra: Mapping[str, str]) -> Request:
         """Return a copy carrying `extra` merged over its headers.
 
-        Used by authentication and middleware, which add headers without
-        owning the rest of the request.
+        Names are compared without case, and one in `extra` wins.
+
+        Raises
+        ------
+        `RequestValidationError`
+            If a value in `extra` is not text.
         """
+        # Before the merge, which would read `None` as "leave this out".
+        check_headers(extra)
         return replace(self, headers=merge_headers(self.headers, extra))
 
     def with_params(self, extra: Sequence[tuple[str, str]]) -> Request:
@@ -127,3 +134,12 @@ class Request:
         values = {spec.name: getattr(self, spec.name) for spec in fields(self)}
         values["headers"] = dict(self.headers)
         return type(self), tuple(values.values())
+
+
+def check_headers(headers: Mapping[str, str]) -> None:
+    """Raise if a header's value is not text."""
+    for name, value in headers.items():
+        if not isinstance(value, str):
+            raise RequestValidationError(
+                f"header {name!r} must be text, got {type(value).__name__}",
+            )

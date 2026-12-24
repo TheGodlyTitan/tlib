@@ -23,7 +23,7 @@ def decode_text(content: bytes, charset: str | None) -> str:
     try:
         is_utf8 = codecs.lookup(named).name == "utf-8"
         return content.decode("utf-8-sig" if is_utf8 else named)
-    except (UnicodeDecodeError, LookupError) as exc:
+    except (ValueError, LookupError) as exc:
         raise ResponseDecodingError(
             f"response body is not valid {named}",
         ) from exc

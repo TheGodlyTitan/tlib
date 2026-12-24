@@ -1,13 +1,20 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
+from collections.abc import Mapping
+from collections import deque
+from itertools import chain
 import csv
 import io
 
 from endpoint.errors import (
+    RequestValidationError,
     ResponseDecodingError,
     RequestEncodingError,
 )
-from endpoint.messages import decode_text
+from endpoint.messages import (
+    query_scalar,
+    decode_text,
+)
 
 if TYPE_CHECKING:
     from typing import Any
@@ -16,6 +23,33 @@ if TYPE_CHECKING:
 __all__ = (
     "CSVCodec",
 )
+
+
+def cell_text(value: object) -> str:
+    """Return one cell as its text, `None` as an empty cell."""
+    return "" if value is None else query_scalar(value)
+
+
+def leaves_quote_open(text: str) -> bool:
+    """Return whether a quoted cell is still open where `text` ends."""
+    # An open cell takes in the line added here; `strict=True` would also
+    # refuse text after a closing quote, which this codec reads.
+    lines = chain(io.StringIO(text, newline=""), ("\n", "end"))
+    return deque(csv.reader(lines), maxlen=1)[0] != ["end"]
+
+
+def check_spanning_records(text: str) -> None:
+    """Raise `csv.Error` if a record over several lines is malformed."""
+    # A stray quote closed by a later one takes in the rows between. Only
+    # records over several lines are read strictly, so `"x"y` still reads.
+    lines  = io.StringIO(text, newline="").readlines()
+    reader = csv.reader(lines)
+    start  = 0
+    for _ in reader:
+        record = lines[start:reader.line_num]
+        start  = reader.line_num
+        if len(record) > 1:
+            list(csv.reader(record, strict=True))
 
 
 class CSVCodec:
@@ -27,33 +61,71 @@ class CSVCodec:
         Raises
         ------
         `ResponseDecodingError`
-            If the document cannot be read, or a row has more cells than
-            the header names.
+            If the document cannot be read, a quote is never closed or closes
+            badly over several lines, the header names a column twice, or a
+            row has more or fewer cells than the header names.
         """
         text = decode_text(content, charset)
         try:
-            rows = list(csv.DictReader(io.StringIO(text, newline="")))
+            reader = csv.DictReader(io.StringIO(text, newline=""))
+            names  = [name for name in reader.fieldnames or () if name]
+            rows   = list(reader)
+            opened = '"' in text and leaves_quote_open(text)
+            if '"' in text and not opened:
+                check_spanning_records(text)
         except csv.Error as exc:
             raise ResponseDecodingError(
                 f"response body is not valid CSV: {exc}",
             ) from exc
+        if opened:
+            raise ResponseDecodingError("CSV has a quote that is never closed")
+        if len(names) != len(set(names)):
+            raise ResponseDecodingError("CSV header names a column twice")
         for number, row in enumerate(rows, start=1):
             if None in row:
                 raise ResponseDecodingError(
                     f"CSV row {number} has more cells than the header",
                 )
+            if None in row.values():
+                raise ResponseDecodingError(
+                    f"CSV row {number} has fewer cells than the header",
+                )
         return rows
 
     def encode(self, value: Any) -> bytes:
-        """Return a list of mappings as CSV, headed by the first one's keys."""
+        """Return a list of mappings as CSV, headed by all of their keys.
+
+        A cell is written as a query writes it, and `None` as an empty one.
+
+        Raises
+        ------
+        `RequestEncodingError`
+            If `value` is one mapping or one string, a row is not a mapping,
+            or a cell has no text form.
+        """
+        if isinstance(value, (Mapping, str, bytes, bytearray)):
+            raise RequestEncodingError(
+                f"a CSV body must be a list of mappings, "
+                f"got {type(value).__name__}",
+            )
         buffer = io.StringIO(newline="")
         try:
             rows = list(value)
             if not rows:
                 return b""
-            writer = csv.DictWriter(buffer, fieldnames=list(rows[0]))
+            names  = dict.fromkeys(name for row in rows for name in row)
+            writer = csv.DictWriter(buffer, fieldnames=list(names))
             writer.writeheader()
-            writer.writerows(rows)
-        except (AttributeError, TypeError, ValueError, csv.Error) as exc:
+            writer.writerows(
+                {name: cell_text(item) for name, item in row.items()}
+                for row in rows
+            )
+            return buffer.getvalue().encode("utf-8")
+        except (
+            RequestValidationError,
+            AttributeError,
+            TypeError,
+            ValueError,
+            csv.Error,
+        ) as exc:
             raise RequestEncodingError(f"cannot write CSV: {exc}") from exc
-        return buffer.getvalue().encode("utf-8")

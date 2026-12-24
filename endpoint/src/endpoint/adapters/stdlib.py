@@ -58,8 +58,10 @@ class StdlibAdapter:
         if isinstance(value, bytes):
             return value
         try:
-            return json.dumps(value, default=plain_value).encode("utf-8")
-        except (TypeError, ValueError) as exc:
+            return json.dumps(
+                value, default=plain_value, allow_nan=False,
+            ).encode("utf-8")
+        except (TypeError, ValueError, RecursionError) as exc:
             raise RequestEncodingError(
                 f"cannot serialise {type(value).__name__} as JSON: {exc}",
             ) from exc

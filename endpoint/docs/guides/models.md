@@ -17,14 +17,20 @@ The guarantees differ. With `StdlibAdapter`, a string where an `int` was
 declared arrives as a string. Values from XML and CSV are text, so the
 other adapters convert them to the declared scalar.
 
+A JSON number with a fraction is read as a `float` first, so `StdlibAdapter`
+and `PydanticAdapter` may round a `Decimal` of more than 15 digits, with no
+error. To keep every digit, have it sent as text or use `MsgspecAdapter`.
+
 With `StdlibAdapter`, `int | None` is read as `int` is. In a union of several
 dataclasses or `TypedDict` types, the one naming most of the object's keys is
 built, and the first of them on a tie.
 
 `StdlibAdapter` reads a wire name from `field(metadata={"alias": ...})`.
-The other libraries use their own aliases. When a model is sent, a
+The other libraries use their own aliases. A stdlib dataclass does not
+send an alias set with `pydantic.Field`; a Pydantic dataclass does. When a model is sent, a
 Pydantic or dataclass field holding `None` is omitted; use
-`omit_defaults=True` on a msgspec struct.
+`omit_defaults=True` on a msgspec struct. `MsgspecAdapter` writes a dataclass
+as it does a struct, so there the field is sent as `null`.
 
 ## Formats
 
@@ -35,8 +41,10 @@ Pydantic or dataclass field holding `None` is omitted; use
 | `text/csv`, `application/csv` | `CSVCodec` |
 | `application/x-www-form-urlencoded` | `FormCodec` |
 
-A CSV row longer than its header is refused. A request body is written by the
-codec for its own media type, in the charset that type names.
+A CSV row longer or shorter than its header is refused, as are a column
+named twice, a quote that is never closed, and text after a closing
+quote in a row that runs over several lines. A request body is
+written by the codec for its own media type, in the charset that type names.
 
 The response's `Content-Type` chooses. Name a format with `media_type=`,
 which sends it as `Accept` and refuses a response labelled otherwise, a

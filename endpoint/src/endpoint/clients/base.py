@@ -1,13 +1,20 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING, ClassVar
+from inspect import iscoroutinefunction
 import asyncio
 
-from endpoint.errors import ConfigurationError
+from endpoint.errors import (
+    RequestValidationError,
+    ConfigurationError,
+    check_errors,
+)
 from endpoint.messages import (
     hide_credentials,
+    encode_params,
     merge_headers,
     fill_address,
     PathTemplate,
+    bare_media,
 )
 from endpoint.adapters import StdlibAdapter
 from endpoint.codecs import DEFAULT_CODECS
@@ -20,9 +27,10 @@ from endpoint.engine import (
 from endpoint.binding import declared_params
 
 from .checks import (
+    check_observer,
+    check_methods,
     check_adapter,
     check_seconds,
-    check_errors,
     check_auth,
     check_host,
 )
@@ -82,7 +90,7 @@ class BaseClient:
         A class in `ERRORS` that already extends it is raised as is.
     CODECS : `ClassVar[Mapping[str, Codec]]`
         Codecs added to the framework's own, keyed by media type in any
-        case.
+        case. Parameters on a key are ignored.
     MAX_REDIRECTS : `ClassVar[int]`
         Redirects to follow. Zero, the default, raises on a 3xx.
         Credentials are dropped at the first hop to another origin.
@@ -95,9 +103,12 @@ class BaseClient:
     ------
     `ConfigurationError`
         If a setting could never work: no host or one that is not a URL,
-        `ERRORS` keyed by anything but integers, credentials or an adapter
-        of the wrong kind, a time limit that is not positive, or a name in
-        `bound` that no path beneath the client declares.
+        `ERRORS` keyed by anything but integers, credentials, an adapter, a
+        cache, a retry policy or a codec of the wrong kind, a time limit
+        that is not positive, a default query parameter with no text form,
+        a name in `bound` that no path beneath the client declares, an
+        observer or `apply` that would need awaiting, or an async `refresh`
+        on a blocking client.
     """
 
     HOST:         ClassVar[str | None]                    = None
@@ -127,7 +138,7 @@ class BaseClient:
         retry:       RetryPolicy | None           = None,
         deadline:    float | None                 = None,
     ) -> None:
-        resolved = host or type(self).HOST
+        resolved = host if host is not None else type(self).HOST
         if not resolved:
             raise ConfigurationError(
                 f"{type(self).__name__} has no host; set HOST on the class "
@@ -141,23 +152,62 @@ class BaseClient:
         check_errors(errors)
         check_auth(auth)
         check_adapter(adapter)
+        check_observer("on_request", on_request)
+        check_observer("on_response", on_response)
         check_seconds("timeout", timeout)
         check_seconds("deadline", deadline)
         check_bound(type(self), bound or {})
+        if retry is not None:
+            check_methods("retry=", retry, "next_delay", "should_retry_error")
+            # Read after every accepted response.
+            if not hasattr(retry, "budget"):
+                raise ConfigurationError(
+                    f"retry= was given {type(retry).__name__}, which has no "
+                    f"budget; subclass RetryPolicy, or set budget = None",
+                )
+        cache = self.check_cache(cache)
+        if cache is not None:
+            check_methods("cache=", cache, "get", "set")
+
+        # Within one class, a bare key wins over one with parameters, and
+        # one with no padding wins over one with it.
+        codecs = {
+            bare_media(media): codec
+            for mapping in inherited_maps(type(self), "CODECS")
+            for media, codec in sorted(
+                mapping.items(),
+                key=lambda item: (
+                    ";" not in str(item[0]),
+                    str(item[0]).lower() == bare_media(item[0]),
+                ),
+            )
+        }
+        for media, codec in codecs.items():
+            if codec is None:  # None switches a built-in codec off.
+                continue
+            # One direction is enough: a response may never be sent back.
+            # Text and bytes have one of the two, and are no codec.
+            ways = ("decode", "encode")
+            used = [
+                way for way in ways
+                if callable(getattr(codec, way, None))
+                and not isinstance(codec, (str, bytes, bytearray))
+            ]
+            check_methods(f"CODECS[{media!r}]", codec, *(used or ways))
+
+        kind     = type(self)
+        defaults = {**merge_declared(kind, "QUERY_PARAMS"), **(params or {})}
+        try:
+            query_params = tuple(encode_params(defaults))
+        except RequestValidationError as exc:
+            raise ConfigurationError(f"params= or QUERY_PARAMS: {exc}") from exc
 
         chosen = transport if transport is not None else (
             self.default_transport()
         )
-        kind     = type(self)
-        defaults = {**merge_declared(kind, "QUERY_PARAMS"), **(params or {})}
         declared: dict[str, str] = {}
         for each in inherited_maps(kind, "HEADERS"):
             declared = merge_headers(declared, each)
-
-        codecs = {
-            media.lower(): codec
-            for media, codec in merge_declared(kind, "CODECS").items()
-        }
 
         self.host      = host
         self.closed    = False
@@ -165,6 +215,11 @@ class BaseClient:
         self.bound: dict[str, object] = dict(bound or {})
 
         lock = asyncio.Lock() if sends_coroutine(self.transport) else None
+        if lock is None and iscoroutinefunction(getattr(auth, "refresh", None)):
+            raise ConfigurationError(
+                f"{type(auth).__name__}.refresh() is a coroutine function, "
+                f"which a blocking client cannot await",
+            )
 
         self.runtime = Runtime(
             transport          = self.transport,
@@ -172,9 +227,9 @@ class BaseClient:
             adapter            = adapter,
             auth               = auth,
             headers            = merge_headers(declared, headers or {}),
-            query_params       = tuple(defaults.items()),
+            query_params       = query_params,
             timeout            = timeout,
-            cache              = self.check_cache(cache),
+            cache              = cache,
             on_response        = on_response,
             on_request         = on_request,
             errors             = errors,
@@ -200,6 +255,11 @@ class BaseClient:
         """
         declared = type(self).ADAPTER
         if declared is not None:
+            if not callable(declared):
+                raise ConfigurationError(
+                    f"{type(self).__name__}.ADAPTER takes a class, such as "
+                    f"StdlibAdapter; pass an instance as adapter=",
+                )
             return declared()
         return StdlibAdapter()
 

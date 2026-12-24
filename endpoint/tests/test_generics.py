@@ -25,6 +25,7 @@ from endpoint import (
     DefinitionError,
     MsgspecAdapter,
     Resource,
+    ResponseValidationError,
     mount,
     operation,
     PydanticAdapter,
@@ -87,6 +88,9 @@ class Records[RecordT, NewT](Resource[RecordT]):
 
     @operation("GET", "/{key}")
     def optional(self, key: int) -> RecordT | None: ...
+
+    @operation("GET", "/")
+    def maybe_all(self) -> list[RecordT] | None: ...
 
     @operation("GET", "/{key}", response=RecordT)
     def named(self, key: int) -> Any: ...
@@ -224,6 +228,7 @@ def test_a_type_parameter_becomes_the_subclasss_model(
     kind    = module[model]
     assert type(records.retrieve(1))            is kind
     assert type(records.optional(1))            is kind
+    assert type(records.maybe_all()[0])         is kind
     assert type(records.named(1))               is kind
     assert type(records.with_response(1).value) is kind
     assert type(records.create({"id": 1}))      is kind
@@ -412,6 +417,9 @@ class Choosing[KindT](Resource[KindT]):
     @operation("GET", "/records/1")
     def pick(self) -> Annotated[KindT | Literal["none"], "a note"]: ...
 
+    @operation("GET", "/records")
+    def capped(self) -> Annotated[list[KindT], msgspec.Meta(max_length=0)]: ...
+
 
 class Chosen(Choosing[Plain]):
     pass
@@ -427,6 +435,12 @@ class Choices(Client):
 def test_a_parameter_beside_a_literal_is_filled():
     api = Choices(transport=MockTransport(ROUTES))
     assert type(api.chosen.pick()) is Plain
+
+
+def test_a_filled_annotation_keeps_its_constraints():
+    api = Choices(transport=MockTransport(ROUTES), adapter=MsgspecAdapter())
+    with pytest.raises(ResponseValidationError):
+        api.chosen.capped()
 
 
 @pytest.mark.skipif(
@@ -449,3 +463,74 @@ def test_a_parameter_nothing_fills_uses_its_default():
         def settled(self) -> Settled: ...
 
     assert type(Api(transport=MockTransport(ROUTES)).settled.one()) is Plain
+
+
+def test_a_wrapped_declaration_is_read_in_its_own_module():
+    wrapper = ModuleType("wrapper")
+    exec(
+        "import functools\n"
+        "class Theirs: pass\n"
+        "def wrap(fn):\n"
+        "    @functools.wraps(fn)\n"
+        "    def inner(*args): return fn(*args)\n"
+        "    return inner\n",
+        wrapper.__dict__,
+    )
+    source = ModuleType("wrapped")
+    source.wrap = wrapper.wrap
+    exec(
+        "from __future__ import annotations\n"
+        "class Local: pass\n"
+        "@wrap\n"
+        "def go(self, f: Local, g: Theirs) -> Missing: ...\n",
+        source.__dict__,
+    )
+    assert type_hints(source.go) == {"f": source.Local, "g": wrapper.Theirs}
+
+
+def test_an_operations_own_type_parameter_survives_another_failure():
+    source = ModuleType("own_parameter")
+    exec(
+        "from __future__ import annotations\n"
+        "M = int\n"
+        "def go[M](self, x: list[M]) -> Missing: ...\n",
+        source.__dict__,
+    )
+    [parameter] = source.go.__type_params__
+    assert type_hints(source.go) == {"x": list[parameter]}
+
+
+def test_a_class_in_the_body_fills_only_a_name_the_module_lacks():
+    source = ModuleType("nested_class")
+    exec(
+        "from __future__ import annotations\n"
+        "class Local: pass\n"
+        "class Books:\n"
+        "    class Local: pass\n"
+        "    class Filter: pass\n"
+        "    def go(self, f: Filter, g: Local) -> Missing: ...\n",
+        source.__dict__,
+    )
+    books = source.Books
+    assert type_hints(books.go, books) == {
+        "f": books.Filter, "g": source.Local,
+    }
+
+
+@pytest.mark.parametrize("name, annotation", [
+    ("list", "list[int]"),
+    ("dict", "dict[str, int]"),
+    ("type", "type[int]"),
+    ("int", "int"),
+])
+def test_a_class_in_the_body_does_not_hide_a_builtin(name, annotation):
+    source = ModuleType("nested_builtin")
+    exec(
+        "from __future__ import annotations\n"
+        "class Books:\n"
+        f"    class {name}: pass\n"
+        f"    def go(self, x: {annotation}) -> Missing: ...\n",
+        source.__dict__,
+    )
+    books = source.Books
+    assert type_hints(books.go, books) == {"x": eval(annotation)}

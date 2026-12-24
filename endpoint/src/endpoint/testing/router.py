@@ -1,5 +1,6 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
+from dataclasses import replace
 from urllib.parse import parse_qsl, urlsplit
 
 from endpoint.errors import ConfigurationError
@@ -10,6 +11,8 @@ from endpoint.messages import (
 )
 
 from .recorded_call import RecordedCall
+from .sendable import check_sendable
+from .sent_headers import SentHeaders
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
@@ -105,12 +108,15 @@ class MockRouter:
         `ConfigurationError`
             If the URL has no ``http`` or ``https`` scheme, which a real
             transport could not send either.
+        `RequestValidationError`
+            If a real transport could not write it.
         """
         if not is_complete(request.url):
             raise ConfigurationError(
                 f"{hide_credentials(request.url)!r} does not start with "
                 f"http:// or https://, so no transport could send it",
             )
+        check_sendable(request)
         split  = urlsplit(request.url)
         inline = tuple(parse_qsl(split.query, keep_blank_values=True))
 
@@ -119,7 +125,7 @@ class MockRouter:
             url     = request.url,
             path    = split.path,
             query   = (*inline, *request.params),
-            headers = dict(request.headers),
+            headers = SentHeaders(request.headers),
             content = request.content,
             files   = request.files,
             timeout = request.timeout,
@@ -143,18 +149,23 @@ class MockRouter:
         host   = split.netloc.rpartition("@")[2]
         origin = f"{split.scheme}://{host}".lower()
         method = request.method.upper()
-        route: Any = None
-        for path in (f"{origin}{call.path}", call.path):
-            queue = self.queues.get((method, path))
-            route = queue.pop(0) if queue else self.routes.get((method, path))
-            if route is not None:
-                break
+        keys   = ((method, f"{origin}{call.path}"), (method, call.path))
+        # A scripted answer comes before any plain route, the host's included.
+        queue = next((found for key in keys if (found := self.queues.get(key))), None)
+        route: Any = queue.pop(0) if queue else next(
+            (plain for key in keys if (plain := self.routes.get(key))), None,
+        )
         if isinstance(route, Exception):
             raise route
 
         if route is None:
             if self.fallback is not None:
-                return self.fallback(request)
+                built = self.fallback(request)
+                # Only a plain `Response` is rebuilt: a subclass or a stand-in
+                # may not take `replace`.
+                if type(built) is Response and built.request is None:
+                    return replace(built, request=request)
+                return built
             known = "\n  ".join(
                 f"{method} {path}" for method, path in sorted(self.routes)
             ) or "none"

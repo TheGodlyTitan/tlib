@@ -4,6 +4,8 @@ from dataclasses import dataclass
 
 from endpoint.errors import ConfigurationError
 
+from .base import check_credential
+
 if TYPE_CHECKING:
     from endpoint.messages import Request
 
@@ -22,6 +24,12 @@ class BearerAuth:
     scheme : `str`
         The scheme word before the token, for an API that spells it
         something other than ``Bearer``.
+
+    Raises
+    ------
+    `ConfigurationError`
+        If the token is empty, or is `None`, bytes or a masked secret
+        rather than text.
     """
 
     token:  str
@@ -30,6 +38,7 @@ class BearerAuth:
     def __post_init__(self) -> None:
         if not self.token:
             raise ConfigurationError("BearerAuth was given an empty token")
+        check_credential("BearerAuth", "token", self.token)
 
     def apply(self, request: Request) -> Request:
         """Return `request` with its authorization header set."""

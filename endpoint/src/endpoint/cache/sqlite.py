@@ -74,29 +74,27 @@ class SQLiteCache:
         """
         seconds    = self.default_ttl if ttl is None else ttl
         expires_at = time.time() + seconds if seconds else None
-        with self._lock:
+        with self._lock, self.connection:
             self.connection.execute(
                 "INSERT OR REPLACE INTO response_cache "
                 "(key, value, expires_at) VALUES (?, ?, ?)",
                 (key, value, expires_at),
             )
-            self.connection.commit()
 
     def delete(self, key: str) -> None:
         """Remove `key`, whether or not it was present."""
-        with self._lock:
+        with self._lock, self.connection:
             self.connection.execute(
                 "DELETE FROM response_cache WHERE key = ?",
                 (key,),
             )
-            self.connection.commit()
 
     def clear(self) -> None:
         """Remove every entry."""
-        with self._lock:
+        with self._lock, self.connection:
             self.connection.execute("DELETE FROM response_cache")
-            self.connection.commit()
 
     def close(self) -> None:
         """Close the underlying database connection."""
-        self.connection.close()
+        with self._lock:
+            self.connection.close()

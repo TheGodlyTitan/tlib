@@ -1,7 +1,8 @@
 """Covers credentials renewed after a 401, in both modes."""
 from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
-from threading import Barrier
+from threading import Barrier, Thread
+from functools import partial
 import asyncio
 
 import pytest
@@ -86,6 +87,26 @@ def test_a_call_still_refused_raises_after_one_renewal(mode, renews, attempts):
     assert (len(transport.calls), len(auth.refused)) == (attempts, 1)
 
 
+def test_each_expiry_renews_again(mode):
+    auth      = Token()
+    transport = mode.mock(REFUSED, OK, REFUSED, OK)
+    library   = mode.library(transport, {"auth": auth})
+    for _ in range(2):
+        assert mode.run(lambda: library.books.get(1)).id == 1
+    assert sent_tokens(transport) == [
+        "Bearer 0", "Bearer 1", "Bearer 1", "Bearer 2",
+    ]
+
+
+def test_on_request_sees_the_resend_after_a_renewal(mode):
+    seen    = []
+    library = mode.library(
+        mode.mock(REFUSED, OK), {"auth": Token(), "on_request": seen.append},
+    )
+    mode.run(lambda: library.books.get(1))
+    assert len(seen) == 2
+
+
 def test_a_mutation_refused_is_sent_again(mode):
     transport = mode.mock(
         Route("POST", "/books", 401), Route.json("POST", "/books", {"id": 1}),
@@ -152,6 +173,29 @@ def test_what_a_renewal_raises_reaches_the_caller_and_locks_nothing(mode):
     assert mode.run(lambda: library.books.get(1)).id == 1
 
 
+def test_an_interrupted_renewal_releases_the_lock():
+    class Interrupted(Token):
+        def refresh(self, response):
+            if not self.refused:
+                self.refused.append(response)
+                raise KeyboardInterrupt
+            return super().refresh(response)
+
+    library = BLOCKING.library(
+        BLOCKING.mock(REFUSED, REFUSED, OK), {"auth": Interrupted()},
+    )
+    # `caught` keeps the traceback, and what it holds, alive.
+    with pytest.raises(KeyboardInterrupt) as caught:
+        library.books.get(1)
+    # A daemon, so a lock left held fails the test and does not hang the run.
+    books  = []
+    second = Thread(target=lambda: books.append(library.books.get(1)), daemon=True)
+    second.start()
+    second.join(5)
+    assert [book.id for book in books] == [1]
+    assert caught.type is KeyboardInterrupt
+
+
 def test_a_renewal_refused_through_the_same_client_does_not_hang(mode):
     class Nested(Token):
         def refresh(self, response):
@@ -169,12 +213,76 @@ def test_a_renewal_refused_through_the_same_client_does_not_hang(mode):
     assert transport.paths() == ["/books/1", "/token"]
 
 
+def finishes(call):
+    """Return whether `call` ends in time, on a thread that may be left."""
+    thread = Thread(target=call, daemon=True)
+    thread.start()
+    thread.join(5)
+    return not thread.is_alive()
+
+
+def test_two_clients_renewing_through_each_other_do_not_hang():
+    class Through(Token):
+        def refresh(self, response):
+            return self.other.request("GET", "/books/1", Response) is not None
+
+    a, b = Through(), Through()
+    first, second = (
+        BLOCKING.library(BLOCKING.mock(routes=[REFUSED]), {"auth": auth})
+        for auth in (a, b)
+    )
+    a.other, b.other = second, first
+
+    def call():
+        with pytest.raises(AuthenticationError):
+            first.books.get(1)
+
+    assert finishes(call)
+
+
 def test_a_blocking_client_refuses_an_awaited_renewal():
+    class Returning(AsyncToken):
+        def refresh(self, response):
+            return super().refresh(response)
+
     library = BLOCKING.library(
-        BLOCKING.mock(routes=[REFUSED]), {"auth": AsyncToken()},
+        BLOCKING.mock(routes=[REFUSED]), {"auth": Returning()},
     )
     with pytest.raises(ConfigurationError, match="cannot await"):
         library.books.get(1)
+
+
+def test_an_awaited_refresh_is_refused_when_a_blocking_client_is_made():
+    with pytest.raises(ConfigurationError, match="cannot await"):
+        BLOCKING.library(BLOCKING.mock(), {"auth": AsyncToken()})
+    AWAITED.library(AWAITED.mock(), {"auth": AsyncToken()})
+
+
+async def later(*args):
+    pass
+
+
+class Later:
+    async def __call__(self, *args):
+        pass
+
+
+class AsyncApply:
+    async def apply(self, request):
+        return request
+
+
+@pytest.mark.parametrize("options", [
+    {"auth": AsyncApply()},
+    {"on_request": later},
+    {"on_request": partial(later)},
+    {"on_response": later},
+    {"on_response": Later()},
+    {"on_response": 1},
+])
+def test_a_function_that_is_never_awaited_is_refused(mode, options):
+    with pytest.raises(ConfigurationError, match="def"):
+        mode.library(mode.mock(), options)
 
 
 # ── Several Calls At Once ────────────────────────────────────────────────────

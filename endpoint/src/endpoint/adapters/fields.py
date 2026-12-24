@@ -5,7 +5,10 @@ from typing import (
     is_typeddict,
     get_origin,
     get_args,
+    TypeVarTuple,
     TypeVar,
+    NewType,
+    Unpack,
     Any,
 )
 from functools import lru_cache
@@ -13,7 +16,14 @@ from inspect import get_annotations
 
 from endpoint.errors import DefinitionError
 
-from .generics import fill_parameters, type_arguments
+from .generics import (
+    written_arguments,
+    fill_parameters,
+    bind_arguments,
+    type_arguments,
+    has_default,
+    UNRESOLVED,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -37,7 +47,10 @@ def member_types(target: Any, kind: type) -> dict[str, Any]:
     `DefinitionError`
         If an annotation names something not importable at runtime.
     """
-    filled = dict(zip(getattr(kind, "__parameters__", ()), get_args(target)))
+    parameters = getattr(kind, "__parameters__", ())
+    if not parameters and not getattr(kind, "__orig_bases__", None):
+        return dict(declared_types(kind))
+    filled = bind_arguments(parameters, get_args(target))
     return {
         name: fill_type(hint, filled)
         for name, hint in declared_types(kind).items()
@@ -61,7 +74,7 @@ def declared_types(kind: type) -> Mapping[str, Any]:
         # A TypedDict's MRO leaves out its bases, whose parameters it names.
         known = inherited_parameters(kind) if is_typeddict(kind) else None
         hints = get_type_hints(kind, localns=known)
-    except NameError as exc:
+    except UNRESOLVED as exc:
         raise DefinitionError(
             f"{kind.__qualname__} has a field whose type cannot be resolved "
             f"at runtime: {exc}",
@@ -73,7 +86,10 @@ def declared_types(kind: type) -> Mapping[str, Any]:
         for base in reversed(getattr(kind, "__orig_bases__", ())):
             origin: Any = get_origin(base) or base
             if is_typeddict(origin):
-                hints.update(member_types(base, origin))
+                args = written_arguments(kind, get_args(base))
+                hints.update(
+                    member_types(origin[args] if args else origin, origin),
+                )
         return hints
 
     for name, hint in hints.items():
@@ -85,30 +101,75 @@ def declared_types(kind: type) -> Mapping[str, Any]:
 
 
 def open_alias(target: Any) -> Any:
-    """Return what a ``type`` alias stands for, its arguments filled in.
+    """Return what a ``type`` alias or a `NewType` stands for.
 
-    An alias of an alias is opened too. Anything else is returned
-    unchanged.
+    A generic alias has its arguments filled in, and an alias of an alias
+    is opened too. Anything else is returned unchanged.
+
+    Raises
+    ------
+    `DefinitionError`
+        If an alias names something not importable at runtime.
     """
     while True:
+        if isinstance(target, NewType):
+            target = target.__supertype__
+            continue
         origin = get_origin(target)
-        if hasattr(origin, "__value__"):
-            filled = dict(zip(origin.__type_params__, get_args(target)))
-            target = fill_type(origin.__value__, filled)
-        elif hasattr(target, "__value__"):
-            target = target.__value__
-        else:
+        alias: Any = origin if is_alias(origin) else target
+        if not is_alias(alias):
             return target
+        try:
+            value = alias.__value__
+        except UNRESOLVED as exc:
+            raise DefinitionError(
+                f"type alias {alias.__name__} cannot be resolved at "
+                f"runtime: {exc}",
+            ) from exc
+        if alias.__type_params__:
+            filled = bind_arguments(alias.__type_params__, get_args(target))
+            value  = fill_type(value, filled)
+        target = value
+
+
+def is_alias(target: Any) -> bool:
+    """Return whether this is a ``type`` alias, without reading it."""
+    # By name, since `typing_extensions` has a class of its own.
+    return type(target).__name__ == "TypeAliasType"
 
 
 def fill_type(hint: Any, filled: Mapping[Any, Any]) -> Any:
     """Return `hint` with each type parameter replaced by its argument."""
     if isinstance(hint, TypeVar):
-        return filled.get(hint, Any)
+        return argument_for(hint, filled)
     parameters = getattr(hint, "__parameters__", ())
     if not parameters or isinstance(hint, type):
         return hint
-    return hint[tuple(filled.get(name, Any) for name in parameters)]
+    given: list[Any] = []
+    for name in parameters:
+        if isinstance(name, TypeVarTuple):
+            # Nothing for `Ts` means any number of items: ``tuple[Any]`` would
+            # be one, and the rest of the hint has to stand.
+            given.extend(filled.get(name, (Unpack[tuple[Any, ...]],)))
+        else:
+            given.append(argument_for(name, filled))
+    return hint[tuple(given)]
+
+
+def argument_for(parameter: Any, filled: Mapping[Any, Any]) -> Any:
+    """Return what fills a parameter: its argument, default or `Any`."""
+    if parameter in filled:
+        return filled[parameter]
+    if not has_default(parameter):
+        return Any
+    try:
+        default = parameter.__default__
+    except UNRESOLVED as exc:
+        raise DefinitionError(
+            f"the default of {parameter.__name__} cannot be resolved at "
+            f"runtime: {exc}",
+        ) from exc
+    return fill_type(default, filled)
 
 
 def wire_name(spec: Field[Any]) -> str:

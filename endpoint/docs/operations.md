@@ -102,8 +102,10 @@ from endpoint import Query, Path, Header, Body, QueryStyle
 | `Header(alias=...)` | A request header | Underscores become hyphens: `if_match` sends `if-match` |
 | `Body(media_type=...)` | The request body | JSON by default; any type with a codec, such as `FORM_MEDIA`; `multipart/form-data` sends files and fields |
 
-`Path`, `Query` and `Header` also take `encoder=`, a function from one
-value to its text, for an API that reads a value differently:
+`Path`, `Query` and `Header` also take `encoder=`, a function from a value
+to its text, for an API that reads it differently. `Query` calls it once for
+each item of a list and each value of a mapping; `Path` and `Header` pass it
+the whole value:
 
 ```python
 latitude: Annotated[float, Query(encoder=lambda v: f"{v:.4f}")]
@@ -122,6 +124,9 @@ In a multipart body, `bytes`, files open in binary mode and
 `(name, content)` tuples are files. Scalars are plain fields, `None` is left
 out, and a list repeats its name. A body no codec writes must be passed as
 `bytes`.
+
+A model in a multipart body is read as its adapter writes it to JSON, so its
+`bytes` fields are not files. Pass a mapping to upload one.
 
 ### Per-call options
 
@@ -144,7 +149,8 @@ API expecting `?id=1,2` reads `?id=1&id=2` as a single value of `1`.
 
 An empty collection emits nothing, since no API reads an empty repeat as a
 value. Booleans render `true` and `false`, enum members as their value,
-and dates in ISO 8601. A mapping renders as `name[key]=value`.
+and dates in ISO 8601. A mapping renders as `name[key]=value`, and a
+collection inside it as `name[key][0]=value` whatever the style.
 
 ## Response models
 
@@ -258,7 +264,9 @@ await client.servers.worlds.retrieve("srv_001")
 `client.request(method, path, model, ...)` sends a call nothing declares,
 and a component's own `request` does the same beneath its path. Both get
 the client's retries, errors and codecs. A complete URL is sent to where it
-points, with its placeholders filled like any other path.
+points, with its placeholders filled like any other path. A query or
+fragment is sent as written; a relative path with a placeholder there is
+refused, so pass the value in `params=`.
 
 ## Operations with logic
 

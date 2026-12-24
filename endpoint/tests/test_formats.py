@@ -1,7 +1,9 @@
 """Covers the model adapters and the codecs, and the line between them."""
 from __future__ import annotations
 from typing import Annotated, Any, Literal, NotRequired, TypedDict
+from collections import ChainMap, UserDict
 from dataclasses import dataclass, field
+from types import MappingProxyType
 from datetime import datetime
 from decimal import Decimal
 from enum import StrEnum
@@ -230,6 +232,28 @@ def test_a_value_is_encoded_by_its_own_library():
     assert registry.encode({"a": Ref("x")}) == b'{"a": {"name": "x", "url": ""}}'
 
 
+type CardAlias = StructRef
+
+
+def test_an_alias_of_a_model_goes_to_its_library():
+    assert isinstance(AdapterRegistry().adapter_for(CardAlias), MsgspecAdapter)
+
+
+class FrozenRef(msgspec.Struct, frozen=True):
+    name: str
+
+
+@pytest.mark.parametrize("value", [
+    {"a": FrozenRef("x")},
+    (FrozenRef("x"),),
+    {FrozenRef("x")},
+    frozenset({FrozenRef("x")}),
+    [1, FrozenRef("x")],
+])
+def test_a_model_is_found_in_any_container(value):
+    assert b'"name":"x"' in AdapterRegistry().encode(value)
+
+
 def test_one_type_cannot_mix_two_libraries():
     with pytest.raises(DefinitionError, match="msgspec and pydantic"):
         AdapterRegistry().adapter_for(PydanticRef | StructRef)
@@ -284,12 +308,39 @@ def test_a_name_used_twice_becomes_a_list(lists, content, expected):
     assert XMLCodec(lists=lists).decode(content.encode()) == expected
 
 
+@pytest.mark.parametrize("content, expected", [
+    (b'<a xmlns:x="urn:x" id="1" x:id="2"/>',         {"id": ["1", "2"]}),
+    (b'<a xmlns:x="urn:x" id="1" x:id="2"><id>3</id></a>',
+     {"id": ["1", "2", "3"]}),
+    (b'<p lang="en" xml:lang="en">hi</p>',
+     {"lang": "en", "text": "hi"}),
+    (b'<a xmlns:x="u:x" xmlns:y="u:y" id="1" x:id="2" y:id="1"/>',
+     {"id": ["1", "2"]}),
+    (b'<a xmlns:x="u:x" xmlns:y="u:y" id="1" x:id="2" y:id="2"/>',
+     {"id": ["1", "2"]}),
+    (b'<a xmlns:x="u:x" xmlns:y="u:y" id="1" x:id="1" y:id="2"/>',
+     {"id": ["1", "2"]}),
+    (b'<a xmlns:x="u:x" xmlns:y="u:y" id="12" x:id="1" y:id="2"/>',
+     {"id": ["12", "1", "2"]}),
+])
+def test_attributes_differing_only_by_namespace_lose_no_value(content, expected):
+    assert XMLCodec().decode(content) == expected
+
+
+def test_one_list_name_passed_as_a_string_is_refused():
+    with pytest.raises(ConfigurationError, match="entry"):
+        XMLCodec(lists="entry")
+    assert XMLCodec(lists="a").decode(b"<r><a>1</a></r>") == {"a": ["1"]}
+
+
 def test_a_document_type_is_refused():
     bomb = (
         b'<!DOCTYPE r [<!ENTITY a "aaaaaaaaaa"><!ENTITY b "&a;&a;&a;">]>'
         b"<r>&b;</r>"
     )
-    for content in (bomb, bomb.decode().encode("utf-16")):
+    system = b'<!DOCTYPE r SYSTEM "r.dtd"><r/>'
+    public = b'<!DOCTYPE r PUBLIC "p" "r.dtd"><r/>'
+    for content in (bomb, bomb.decode().encode("utf-16"), system, public):
         with pytest.raises(ResponseDecodingError, match="document type"):
             XMLCodec().decode(content)
 
@@ -297,6 +348,52 @@ def test_a_document_type_is_refused():
 def test_malformed_xml_is_a_decoding_error():
     with pytest.raises(ResponseDecodingError):
         XMLCodec().decode(b"<r>")
+
+
+@pytest.mark.parametrize("charset", [
+    "utf8", "utf_8", "utf-8-sig", "shift_jis", "gbk", "UTF16", "utf-16-le",
+])
+def test_xml_is_read_in_any_charset_python_knows(charset):
+    content = "<a>\u65e5\u672c</a>".encode(charset)
+    assert XMLCodec().decode(content, charset) == "\u65e5\u672c"
+
+
+@pytest.mark.parametrize("charset", [
+    "utf-8\x00", "utf-8\ud800", "punycode", "idna",
+])
+def test_a_charset_xml_cannot_be_read_in_is_a_decoding_error(charset):
+    with pytest.raises(ResponseDecodingError):
+        XMLCodec().decode("<a>\u65e5\u672c</a>".encode(), charset)
+
+
+@pytest.mark.parametrize("charset", ["punycode", "idna"])
+def test_xml_is_never_decoded_with_a_quadratic_codec(charset):
+    content = "<a>\u00e9</a>".encode(charset)
+    with pytest.raises(ResponseDecodingError):
+        XMLCodec().decode(content, charset)
+
+
+def test_a_utf_16_body_labelled_with_one_byte_charset_is_refused():
+    content = "<a>\u00e9\u00e9</a>".encode("utf-16-le")
+    with pytest.raises(ResponseDecodingError):
+        XMLCodec().decode(content, "latin1")
+
+
+def test_namespaces_are_dropped_from_xml_attributes():
+    content = b'<a xmlns:x="urn:x" x:id="2"/>'
+    assert XMLCodec().decode(content) == {"id": "2"}
+
+
+def test_whitespace_round_an_xml_value_is_stripped():
+    assert XMLCodec().decode(b"<r><a>\n  1\n</a></r>") == {"a": "1"}
+    beside = XMLCodec().decode(b'<a x="1">\n  t\n</a>')
+    assert beside == {"x": "1", "text": "t"}
+
+
+def test_a_declared_multi_byte_charset_is_a_decoding_error():
+    content = b'<?xml version="1.0" encoding="Shift_JIS"?><a/>'
+    with pytest.raises(ResponseDecodingError):
+        XMLCodec().decode(content)
 
 
 def test_csv_rows_are_keyed_by_their_header():
@@ -307,6 +404,25 @@ def test_csv_rows_are_keyed_by_their_header():
 def test_a_form_body_must_be_a_mapping():
     with pytest.raises(RequestEncodingError, match="mapping"):
         FormCodec().encode([1])
+
+
+@pytest.mark.parametrize("kind", [MappingProxyType, UserDict, ChainMap])
+def test_a_form_body_may_be_any_mapping(kind):
+    assert FormCodec().encode(kind({"a": 1})) == b"a=1"
+
+
+@pytest.mark.parametrize("body", [{"a": "\ud800"}, {"\ud800": 1}])
+def test_a_form_body_that_cannot_be_written_is_refused(body):
+    with pytest.raises(RequestEncodingError, match="utf-8: surrogates"):
+        FormCodec().encode(body)
+
+
+def test_a_form_escape_is_read_as_utf_8_or_refused():
+    assert FormCodec().decode(b"a=%C3%A9", "us-ascii") == {"a": "\u00e9"}
+    assert FormCodec().decode(b"a=%C3%A9", "latin-1") == {"a": "\u00e9"}
+    for body, charset in ((b"a=%E9", "latin-1"), (b"%FF=1", None)):
+        with pytest.raises(ResponseDecodingError, match="UTF-8"):
+            FormCodec().decode(body, charset)
 
 
 # ── The Response Decides ─────────────────────────────────────────────────────

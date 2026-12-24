@@ -5,15 +5,23 @@ Each mode-sensitive rule runs through `call`, which drives a blocking or
 an awaited client over the same scripted answers.
 """
 from __future__ import annotations
-from typing import Annotated, Any
+from typing import Annotated, Any, Optional
+from dataclasses import dataclass, replace
+from fractions import Fraction
+from decimal import Decimal
+from enum import Enum, auto
 import asyncio
+import pickle
+import copy
 import io
 
+import httpx2
 import pytest
 
 from endpoint import (
     DeadlineExceededError,
     RequestValidationError,
+    RequestEncodingError,
     ResponseDecodingError,
     EndpointTimeoutError,
     InternalServerError,
@@ -21,6 +29,8 @@ from endpoint import (
     HTTPStatusError,
     AsyncResource,
     DefinitionError,
+    HTTPXTransport,
+    AsyncHTTPXTransport,
     RateLimitError,
     RequestOptions,
     TransportError,
@@ -45,6 +55,8 @@ from endpoint import (
     Body,
 )
 from endpoint.testing import AsyncMockTransport, MockTransport, Route
+
+from library import BLOCKING
 
 
 HOST = "https://api.test"
@@ -293,6 +305,11 @@ def test_backoff_doubles_up_to_its_ceiling():
     assert policy.next_delay(9, None) is None
 
 
+def test_a_wait_is_drawn_from_zero_up(monkeypatch):
+    monkeypatch.setattr("endpoint.retry.policy.uniform", lambda low, high: low)
+    assert RetryPolicy(base_delay=1.0).next_delay(2, None) == 0
+
+
 def test_a_spent_budget_stops_retries_across_calls():
     budget    = RetryBudget(capacity=1, refill=0.5)
     policy    = RetryPolicy(base_delay=0.0, budget=budget)
@@ -365,6 +382,54 @@ def test_running_out_of_time_raises_the_deadline_error(call):
     assert isinstance(caught.value.__cause__, EndpointTimeoutError)
 
 
+def rejected_stream(mode, clock, error, waited, **settings):
+    """Raise what reading a 500 stream's body raises, `waited` seconds in."""
+    def fail():
+        clock.now += waited
+        raise error("stalled")
+
+    class Body(httpx2.SyncByteStream):
+        def __iter__(self):
+            fail()
+            yield b""
+
+    class AsyncBody(httpx2.AsyncByteStream):
+        async def __aiter__(self):
+            fail()
+            yield b""
+
+    if mode is BLOCKING:
+        session: Any = httpx2.Client(transport=httpx2.MockTransport(
+            lambda request: httpx2.Response(500, stream=Body())))
+        transport: Any = HTTPXTransport(session)
+    else:
+        session   = httpx2.AsyncClient(transport=httpx2.MockTransport(
+            lambda request: httpx2.Response(500, stream=AsyncBody())))
+        transport = AsyncHTTPXTransport(session)
+    library = mode.library(transport, settings)
+    mode.run(lambda: library.request("GET", "/x", mode.stream))
+
+
+@pytest.mark.parametrize("error, waited", [
+    (httpx2.ReadTimeout, 0),    # The deadline cut the attempt short.
+    (httpx2.ReadError,   6),    # The deadline passed while it was read.
+])
+def test_a_deadline_covers_the_body_of_a_rejected_stream(
+    mode, clock, error, waited,
+):
+    with pytest.raises(DeadlineExceededError) as caught:
+        rejected_stream(mode, clock, error, waited, deadline=5)
+    assert isinstance(caught.value.__cause__, TransportError)
+
+
+@pytest.mark.parametrize("settings", [{}, {"timeout": 2, "deadline": 5}])
+def test_a_rejected_streams_own_timeout_is_not_the_deadline(
+    mode, clock, settings,
+):
+    with pytest.raises(EndpointTimeoutError):
+        rejected_stream(mode, clock, httpx2.ReadTimeout, 0, **settings)
+
+
 # ── Redirects ────────────────────────────────────────────────────────────────
 
 def moved(location, status=302, method="GET", path="/items/1"):
@@ -409,6 +474,19 @@ def test_a_redirect_off_the_origin_drops_every_credential(call, target):
     assert transport.last.headers["X-Plain"] == "kept"
 
 
+def test_another_origin_gets_no_default_query_or_client_credential():
+    transport = MockTransport([Route.json("GET", "/y", {})])
+    api       = Client(
+        host      = HOST,
+        transport = transport,
+        params    = {"api_key": "secret"},
+        headers   = {"Authorization": "secret"},
+    )
+    api.request("GET", "https://other.test/y", dict)
+    assert transport.last.query == ()
+    assert "Authorization" not in transport.last.headers
+
+
 def test_a_redirect_back_home_stays_unsigned(call):
     """Another host chose that URL, so it does not get the credential."""
     _, transport = call(
@@ -442,6 +520,95 @@ def test_only_a_303_redirects_a_mutation():
     assert transport.last.method  == "GET"
     assert transport.last.content is None
     assert "Content-Type" not in transport.last.headers
+
+
+@pytest.mark.parametrize("target", [
+    "https://other.test:notaport/", "//other.test:8.0/", "https://[::1]:x/",
+])
+def test_a_port_that_is_no_number_is_not_followed(mode, target):
+    """The POST was sent, so it is not reported as never sent."""
+    transport = mode.mock(Route("POST", "/x", 303, headers={"Location": target}))
+    library   = mode.library(transport, {}, MAX_REDIRECTS=1)
+    with pytest.raises(HTTPStatusError) as caught:
+        mode.run(lambda: library.request("POST", "/x", dict))
+    assert caught.value.status_code == 303
+    assert len(transport.calls) == 1
+
+
+@pytest.mark.parametrize("port", ["", ":8443", ":+80", ": 80"])
+def test_a_port_the_transport_can_read_is_followed(mode, port):
+    target    = f"https://u:p@other.test{port}/y"
+    transport = mode.mock(
+        Route("GET", "/x", 302, headers={"Location": target}),
+        routes=[Route.json("GET", "/y", {})],
+    )
+    library = mode.library(transport, {}, MAX_REDIRECTS=1)
+    assert mode.run(lambda: library.request("GET", "/x", dict)) == {}
+
+
+def test_a_303_drops_the_query_and_the_upload(mode):
+    transport = mode.mock(
+        Route("POST", "/books", 303, headers={"Location": "https://cdn.test/x"}),
+        routes=[Route.json("GET", "/x", {})],
+    )
+    library = mode.library(transport, MAX_REDIRECTS=1)
+    mode.run(lambda: library.request(
+        "POST", "/books", dict, params={"q": "1"}, body={"a": b"x"},
+        media_type="multipart/form-data",
+    ))
+    assert (transport.calls[0].query, transport.calls[0].files is None) == (
+        (("q", "1"),), False,
+    )
+    assert (transport.calls[1].query, transport.calls[1].files) == ((), None)
+
+
+def test_a_head_follows_a_307(mode):
+    transport = mode.mock(
+        Route("HEAD", "/books/1", 307, headers={"Location": "/x"}),
+        routes=[Route("HEAD", "/x")],
+    )
+    library = mode.library(transport, MAX_REDIRECTS=1)
+    mode.run(lambda: library.request("HEAD", "/books/1", Response))
+    assert transport.paths() == ["/books/1", "/x"]
+
+
+class Gate(Resource[dict]):
+    PATH = "/gate"
+
+    @operation(OpMethod.GET, "/", status=401)
+    def probe(self) -> Response: ...
+
+
+class AsyncGate(AsyncResource[dict]):
+    PATH = "/gate"
+
+    @operation(OpMethod.GET, "/", status=401)
+    def probe(self) -> Response: ...
+
+
+class Gated(Api):
+    @mount()
+    def gate(self) -> Gate: ...
+
+
+class AsyncGated(AsyncApi):
+    @mount()
+    def gate(self) -> AsyncGate: ...
+
+
+TWINS[Gated] = AsyncGated
+
+
+def test_an_accepted_401_renews_nothing(call):
+    auth = Rotating()
+    reply, transport = call(
+        Gated,
+        [],
+        lambda api: api.gate.probe(),
+        routes = [Route("GET", "/gate", 401)],
+        auth   = auth,
+    )
+    assert (reply.status_code, len(transport.calls), auth.token) == (401, 1, "A")
 
 
 def test_a_redirect_to_another_scheme_is_not_followed():
@@ -485,6 +652,59 @@ def test_a_key_with_nowhere_to_go_is_refused():
     with pytest.raises(RequestValidationError, match="IDEMPOTENCY_HEADER"):
         Api(transport=transport).items.add({}, options=options)
     assert transport.calls == []
+
+
+# ── Query Parameters ─────────────────────────────────────────────────────────
+
+class Term(str, Enum):
+    GTE = "gte"
+
+
+class Plain(Enum):
+    LTE = "lte"
+
+
+class Worded(Enum):
+    ONE = auto()
+
+    def __str__(self) -> str:
+        return "one"
+
+
+@pytest.mark.parametrize("name, sent", [
+    (Term.GTE, "gte"), (Plain.LTE, "lte"), (Worded.ONE, "one"),
+])
+def test_an_enum_parameter_name_is_sent_as_its_value(call, name, sent):
+    def operate(client):
+        return client.request("GET", "/items/1", dict, params={name: 5})
+
+    _, transport = call(Api, [OK], operate)
+    assert [(str(k), v) for k, v in transport.last.query] == [(sent, "5")]
+
+
+def test_an_option_parameter_is_written_like_any_query_value(call):
+    params  = {"id": [1, 2], "f": True, "none": [], "raw": b"x", Plain.LTE: 5}
+    options = RequestOptions(params=params)
+
+    def operate(client):
+        return client.request(
+            "GET", "/items/1", dict, params={"none": 1}, options=options,
+        )
+
+    _, transport = call(Api, [OK], operate)
+    assert transport.last.query == (
+        ("id", "1"), ("id", "2"), ("f", "true"), ("raw", b"x"), ("lte", "5"),
+    )
+
+
+def test_an_option_replaces_the_default_its_enum_name_stands_for(call):
+    options = RequestOptions(params={Plain.LTE: "2"})
+
+    def operate(client):
+        return client.request("GET", "/items/1", dict, options=options)
+
+    _, transport = call(Api, [OK], operate, params={"lte": "1"})
+    assert transport.last.query == (("lte", "2"),)
 
 
 # ── The Request Hook ─────────────────────────────────────────────────────────
@@ -595,6 +815,15 @@ def test_a_caller_revalidating_itself_sees_the_304():
     assert transport.last.headers["if-none-match"] == '"mine"'
 
 
+def test_a_callers_validator_in_capitals_is_never_replaced():
+    transport = MockTransport([FRESH])
+    api       = Api(transport=transport, cache=MemoryCache())
+    options   = RequestOptions(headers={"If-None-Match": '"mine"'})
+    for _ in range(2):
+        api.items.get(1, options=options)
+    assert transport.last.headers["If-None-Match"] == '"mine"'
+
+
 def test_representations_are_stored_apart():
     cache     = MemoryCache()
     transport = MockTransport([FRESH])
@@ -613,6 +842,171 @@ def test_an_unreadable_entry_costs_a_request_not_a_failure():
 
     api = Api(transport=MockTransport([FRESH]), cache=Garbage())
     assert api.items.get(1) == {"id": 1}
+
+
+def test_a_304s_headers_replace_the_stored_ones():
+    first = Route.json(
+        "GET", "/x", {"id": 1}, headers={"ETag": '"v1"', "X-Left": "9"},
+    )
+    transport = MockTransport()
+    transport.script(first, Route("GET", "/x", 304, b"", {"X-Left": "8"}))
+    api = Api(transport=transport, cache=MemoryCache())
+    api.request("GET", "/x", dict)
+    assert api.request("GET", "/x", Response).headers["x-left"] == "8"
+
+
+def test_an_unsigned_call_is_keyed_without_credentials():
+    elsewhere = Route.json("GET", "/y", {}, headers={"ETag": '"v1"'})
+    cache     = MemoryCache()
+    signing   = Api(
+        transport=MockTransport([elsewhere]), cache=cache,
+        auth=BearerAuth("ada"),
+    )
+    signing.follow("https://b.test/y", dict)
+    transport = MockTransport([elsewhere])
+    Api(transport=transport, cache=cache).follow("https://b.test/y", dict)
+    assert transport.last.headers["If-None-Match"] == '"v1"'
+
+
+class Rotating:
+    """A pool of credentials that moves on when one is refused."""
+
+    token = "A"
+
+    def apply(self, request):
+        return request.with_headers({"Authorization": self.token})
+
+    def refresh(self, response):
+        self.token = "B"
+        return True
+
+
+class CoveringSignature:
+    """Signs every header of the request, the validator included."""
+
+    def apply(self, request):
+        covered = ",".join(sorted(request.headers))
+        return request.with_headers({"X-Signature": covered})
+
+
+def numbered(mode, answer):
+    """Return a transport whose answers all carry the ETag ``"1"``."""
+    def respond(request):
+        status, body = answer(request)
+        if status == 200 and "If-None-Match" in request.headers:
+            status, body = 304, b""
+        headers = {"ETag": '"1"', "Content-Type": "application/json"}
+        if status == 302:
+            headers["Location"] = body.decode()
+        return Response(status, headers, body, request)
+
+    return mode.transport(fallback=respond)
+
+
+@pytest.mark.parametrize("first", ["/v/1", None])
+def test_a_redirects_target_is_never_answered_with_another_body(mode, first):
+    """The second target, or the first redirect, carries the same ETag."""
+    latest = [first]
+
+    def answer(request):
+        path = request.url.removeprefix("https://library.test")
+        if path == "/latest" and latest[0]:
+            return 302, latest[0].encode()
+        return 200, b'{"at": "%s"}' % path.encode()
+
+    transport = numbered(mode, answer)
+    library   = mode.library(
+        transport, {"cache": MemoryCache()}, MAX_REDIRECTS=1,
+    )
+    def get():
+        return library.request("GET", "/latest", dict)
+    seen = [mode.run(get)["at"]]
+    latest[0] = "/v/2"
+    seen += [mode.run(get)["at"], mode.run(get)["at"]]
+    assert seen == [first or "/latest", "/v/2", "/v/2"]
+
+
+class TwoCases:
+    """Sets one header under two spellings."""
+
+    def apply(self, request):
+        headers = {**request.headers, "Accept": "a/b", "accept": "c/d"}
+        return replace(request, headers=headers)
+
+
+def test_a_header_named_in_two_cases_does_not_stop_caching(mode):
+    transport = numbered(mode, lambda request: (200, b'{"id": 1}'))
+    library   = mode.library(
+        transport, {"cache": MemoryCache(), "auth": TwoCases()},
+    )
+
+    def get():
+        return library.request("GET", "/x", dict)
+
+    assert [mode.run(get), mode.run(get)] == [{"id": 1}] * 2
+    assert "If-None-Match" in transport.last.headers
+
+
+def test_a_signature_covering_the_validator_still_revalidates(mode):
+    transport = numbered(mode, lambda request: (200, b'{"id": 1}'))
+    library   = mode.library(
+        transport, {"cache": MemoryCache(), "auth": CoveringSignature()},
+    )
+    def get():
+        return library.request("GET", "/x", dict)
+    assert [mode.run(get), mode.run(get), mode.run(get)] == [{"id": 1}] * 3
+    assert len(transport.calls) == 3
+
+
+def test_a_renewed_calls_answer_is_not_kept_for_the_refused_credential(mode):
+    revoked = {"A"}
+
+    def answer(request):
+        token = request.headers["Authorization"]
+        if token in revoked:
+            return 401, b"{}"
+        return 200, b'{"owner": "%s"}' % token.encode()
+
+    auth    = Rotating()
+    library = mode.library(
+        numbered(mode, answer), {"cache": MemoryCache(), "auth": auth},
+    )
+
+    def get():
+        return library.request("GET", "/me", dict)
+
+    assert mode.run(get) == {"owner": "B"}
+    auth.token = "A"
+    revoked.clear()
+    assert mode.run(get) == {"owner": "A"}
+
+
+def test_a_304_does_not_relabel_the_stored_body(mode):
+    stored = Route.json("GET", "/x", {"a": 1}, headers={
+        "ETag": '"1"', "Content-Length": "8", "X-Left": "3",
+    })
+    relabelled = Route("GET", "/x", 304, headers={
+        "Content-Type":     "text/xml",
+        "Content-Length":   "0",
+        "Content-Encoding": "gzip",
+        "X-Left":           "2",
+    })
+    library = mode.library(
+        mode.mock(stored, relabelled), {"cache": MemoryCache()},
+    )
+
+    def get():
+        return library.request("GET", "/x", Result[dict])
+
+    mode.run(get)
+    result = mode.run(get)
+    assert result.value == {"a": 1}
+    assert result.response.headers == {
+        "content-type": "application/json", "content-length": "8",
+        "etag":         '"1"',              "x-left":         "2",
+    }
+
+
 
 
 # ── Streaming ────────────────────────────────────────────────────────────────
@@ -644,6 +1038,234 @@ def test_an_awaited_stream_reads_and_closes():
 
     assert asyncio.run(go()) == [1024, 1024, 952]
     assert transport.streams[0].closed
+
+
+def test_a_break_leaves_an_awaited_stream_open_until_the_block_ends():
+    async def go():
+        transport = AsyncMockTransport([BLOB])
+        async with await AsyncApi(transport=transport).items.raw() as stream:
+            async for _ in stream:
+                break
+            await asyncio.sleep(0.01)
+            assert not stream.closed
+            assert (await stream.read()).content == BLOB.content[1024:]
+        with pytest.raises(KeyError):
+            async with await AsyncApi(transport=transport).items.raw() as other:
+                async for _ in other:
+                    raise KeyError
+        assert stream.closed and other.closed
+
+    asyncio.run(go())
+
+
+def test_a_break_leaves_a_stream_open_until_the_block_ends():
+    transport = MockTransport([BLOB])
+    with Api(transport=transport).items.raw() as stream:
+        for _ in stream:
+            break
+        assert not stream.closed
+        assert stream.read().content == BLOB.content[1024:]
+
+    # A generator of chunks, as a real transport gives, not the mock list.
+    released = []
+    with pytest.raises(KeyError):
+        chunks = (c for c in [b"a", b"b"])
+        with Stream(Response(200), chunks, lambda: released.append(1)) as other:
+            next(iter(other))
+            assert other.read().content == b"b"
+            raise KeyError
+    with Stream(Response(200), (c for c in [b"a", b"b"]), lambda: None) as kept:
+        next(iter(kept))
+        assert not kept.closed
+        assert kept.read().content == b"b"
+    assert released == [1] and stream.closed and kept.closed
+
+
+def test_a_read_that_failed_fails_again():
+    def lost():
+        yield b"a"
+        raise TransportError("lost")
+
+    def interrupted():
+        yield b"a"
+        raise KeyboardInterrupt
+
+    stream = Stream(Response(200), lost(), lambda: None)
+    for _ in range(2):
+        with pytest.raises(TransportError, match="lost"):
+            stream.read()
+    stream = Stream(Response(200), interrupted(), lambda: None)
+    with pytest.raises(KeyboardInterrupt):
+        stream.read()
+    with pytest.raises(TransportError, match="interrupted"):
+        stream.read()
+
+
+def test_an_awaited_read_that_failed_fails_again():
+    async def lost():
+        yield b"a"
+        raise TransportError("lost")
+
+    async def slow():
+        yield b"a"
+        await asyncio.sleep(10)
+
+    async def closer():
+        pass
+
+    async def go():
+        stream = AsyncStream(Response(200), lost(), closer)
+        for _ in range(2):
+            with pytest.raises(TransportError, match="lost"):
+                await stream.read()
+        stream = AsyncStream(Response(200), slow(), closer)
+        with pytest.raises(TimeoutError):
+            await asyncio.wait_for(stream.read(), 0.01)
+        assert stream.closed
+        with pytest.raises(TransportError, match="interrupted"):
+            await stream.read()
+
+    asyncio.run(go())
+
+
+def counted_stream(mode, release, chunks=(), head=Response(200)):
+    """Return `mode`'s stream over `chunks`, calling `release` to close."""
+    if mode is BLOCKING:
+        return Stream(head, iter(chunks), release)
+
+    async def later():
+        for chunk in chunks:
+            yield chunk
+
+    async def closer():
+        release()
+
+    return AsyncStream(head, later(), closer)
+
+
+class Stopped(BaseException):
+    """Stands for an interrupt, which is not an `Exception`."""
+
+
+@pytest.mark.parametrize("failure", [TransportError("lost"), Stopped()])
+def test_a_loop_that_fails_closes_the_stream(mode, failure):
+    def chunks():
+        yield b"a"
+        raise failure
+
+    released = []
+    stream   = counted_stream(mode, lambda: released.append(1), chunks())
+
+    async def go():
+        async for _ in stream:
+            pass
+
+    with pytest.raises(type(failure)):
+        if mode is BLOCKING:
+            list(stream)
+        else:
+            asyncio.run(go())
+    assert released == [1]
+
+
+def test_read_keeps_the_status_and_headers(mode):
+    head = Response(
+        201,
+        {"etag": "v1"},
+        request   = Request("GET", f"{HOST}/items/raw"),
+        raw       = object(),
+        elapsed   = 0.5,
+        cacheable = False,
+    )
+    stream = counted_stream(mode, lambda: None, [b"a", b"b"], head)
+    whole  = mode.run(stream.read)
+    assert (whole.status_code, whole.etag, whole.content) == (201, "v1", b"ab")
+    assert (whole.request, whole.raw) == (head.request, head.raw)
+    assert (whole.elapsed, whole.cacheable) == (0.5, False)
+
+
+def test_closing_twice_releases_once(mode):
+    released = []
+    stream   = counted_stream(mode, lambda: released.append(1))
+    mode.run(stream.close)
+    mode.run(stream.close)
+    assert released == [1]
+
+
+def test_two_tasks_closing_at_once_release_once():
+    async def go():
+        released = []
+
+        async def closer():
+            # Lets the second task in while the first is still releasing.
+            await asyncio.sleep(0)
+            released.append(1)
+
+        async def chunks():
+            yield b""
+
+        stream = AsyncStream(Response(200), chunks(), closer)
+        await asyncio.gather(stream.close(), stream.close())
+        assert released == [1]
+
+    asyncio.run(go())
+
+
+def test_a_closer_that_fails_is_not_run_again(mode):
+    calls = []
+
+    def release():
+        calls.append(1)
+        raise OSError("release failed")
+
+    stream = counted_stream(mode, release)
+    with pytest.raises(OSError, match="release failed"):
+        mode.run(stream.close)
+    mode.run(stream.close)
+    assert calls == [1]
+
+
+def test_a_routes_own_content_type_wins():
+    route = Route.json(
+        "GET", "/x", {}, headers={"content-type": "application/problem+json"},
+    )
+    assert route.headers["content-type"] == "application/problem+json"
+
+
+def test_a_closed_mock_stream_cannot_be_read():
+    transport = MockTransport([BLOB, Route("GET", "/items/none", content=b"")])
+    for path, chunks in [("raw", 0), ("raw", 1), ("none", 0)]:
+        request = Request("GET", f"https://h.test/items/{path}")
+        opened  = transport.stream(request)
+        for _ in zip(range(chunks), opened):
+            pass
+        opened.close()
+        with pytest.raises(TransportError, match="closed"):
+            opened.read()
+
+
+def test_a_closed_awaited_mock_stream_cannot_be_read():
+    async def go():
+        transport = AsyncMockTransport([BLOB])
+        request   = Request("GET", "https://h.test/items/raw")
+        for chunks in (0, 1):
+            opened = await transport.stream(request)
+            if chunks:
+                async for _ in opened:
+                    break
+            await opened.close()
+            with pytest.raises(TransportError, match="closed"):
+                await opened.read()
+
+    asyncio.run(go())
+
+
+def test_a_mock_streams_head_has_no_body(mode):
+    transport = mode.transport([Route("GET", "/x", content=b"abc")])
+    stream    = mode.run(
+        lambda: transport.stream(Request("GET", "https://h.test/x")),
+    )
+    assert stream.response.content == b""
 
 
 def test_a_rejected_stream_raises_with_its_body():
@@ -889,6 +1511,44 @@ def test_an_exception_may_define_its_own_detail_and_constructor():
     assert caught.value.detail == f"own: {NOT_FOUND}: why"
 
 
+@pytest.mark.parametrize("duplicate", [
+    copy.copy, copy.deepcopy, lambda value: pickle.loads(pickle.dumps(value)),
+], ids=["copy", "deepcopy", "pickle"])
+def test_a_rejected_response_can_be_duplicated(mode, duplicate):
+    route   = Route("GET", "/x", 404, WHY_XML, {"Content-Type": "text/xml"})
+    library = mode.library(mode.mock(route), {"auth": BearerAuth("t")})
+    with pytest.raises(NotFoundError) as caught:
+        mode.run(lambda: library.request("GET", "/x", dict))
+    error = caught.value
+    body  = {"error": {"message": "why"}}
+    assert duplicate(error.response).error_body == body
+    assert duplicate(error).response.status_code == 404
+    assert b"BearerAuth" not in pickle.dumps(error.response)
+
+
+@pytest.mark.parametrize("media, content, body", [
+    ("text/csv", b"", None),
+    ("text/csv; charset=latin-1", "a\n\xe9\n".encode("latin-1"), [{"a": "\xe9"}]),
+])
+def test_an_error_body_read_by_a_codec(mode, media, content, body):
+    route   = Route("GET", "/x", 404, content, {"Content-Type": media})
+    library = mode.library(mode.mock(route))
+    with pytest.raises(NotFoundError) as caught:
+        mode.run(lambda: library.request("GET", "/x", dict))
+    assert caught.value.body == body
+
+
+def test_an_empty_error_body_is_not_explained(mode):
+    seen    = []
+    library = mode.library(
+        mode.mock(Route("GET", "/x", 404)),
+        error_message=staticmethod(seen.append),
+    )
+    with pytest.raises(NotFoundError) as caught:
+        mode.run(lambda: library.request("GET", "/x", dict))
+    assert str(caught.value) and seen == []
+
+
 # ── Imperative Requests ──────────────────────────────────────────────────────
 
 def test_a_client_sends_what_no_operation_declares(call):
@@ -934,6 +1594,91 @@ def test_a_presigned_url_is_sent_untouched_and_unsigned():
     assert transport.last.headers == {"Content-Type": "image/png"}
 
 
+def test_a_text_body_under_json_is_a_json_string():
+    transport = MockTransport([Route.json("POST", "/x", {})])
+    Client(HOST, transport=transport).request("POST", "/x", dict, body="a")
+    assert transport.last.content == b'"a"'
+
+
+def test_a_codec_is_given_plain_values():
+    @dataclass
+    class Item:
+        a: int
+
+    transport = MockTransport([Route.json("POST", "/x", {})])
+    Client(HOST, transport=transport).request(
+        "POST", "/x", dict,
+        body=Item(1), media_type="application/x-www-form-urlencoded",
+    )
+    assert transport.last.content == b"a=1"
+
+
+def test_only_form_data_is_sent_in_parts():
+    transport = MockTransport([Route.json("POST", "/x", {})])
+    with pytest.raises(RequestEncodingError):
+        Client(HOST, transport=transport).request(
+            "POST", "/x", dict, body={"a": "1"}, media_type="multipart/mixed",
+        )
+    assert transport.calls == []
+
+
+@pytest.mark.parametrize("kind", [bytearray, memoryview])
+def test_a_buffer_is_sent_as_bytes_alone_or_in_a_tuple(kind):
+    transport = MockTransport([Route.json("POST", "/x", {})])
+    Client(HOST, transport=transport).request(
+        "POST", "/x", dict,
+        body       = {"a": kind(b"x"), "b": ("n", kind(b"y"), "text/plain")},
+        media_type = "multipart/form-data",
+    )
+    (_, bare), (_, (_, held, _)) = transport.last.files
+    assert type(bare) is bytes and type(held) is bytes
+
+
+def test_a_file_tuple_takes_text_and_no_more_than_four_items():
+    transport = MockTransport([Route.json("POST", "/x", {})])
+    api       = Client(HOST, transport=transport)
+
+    def send(part):
+        api.request(
+            "POST", "/x", dict,
+            body={"f": part}, media_type="multipart/form-data",
+        )
+
+    send(("n", "text"))
+    with pytest.raises(RequestEncodingError):
+        send(("n", b"x", "text/plain", {}, "extra"))
+
+
+def test_a_relative_link_stays_under_the_hosts_path():
+    transport = MockTransport([Route.json("GET", "/api/x", {})])
+    Client(f"{HOST}/api", transport=transport).follow("x", dict)
+    assert transport.last.path == "/api/x"
+
+
+def test_a_bad_link_is_reported_without_its_password():
+    api = Client(HOST, transport=MockTransport())
+    with pytest.raises(RequestValidationError) as caught:
+        api.follow("//user:hunter2@[", dict)
+    assert "hunter2" not in str(caught.value)
+
+
+type OptionalBody = bytes
+
+
+# Optional[bytes] is its own case: before 3.14 it is not a `UnionType`.
+@pytest.mark.parametrize("model", [OptionalBody | None, Optional[bytes]])
+def test_an_optional_body_type_is_opened(model):
+    transport = MockTransport([Route("GET", "/x", content=b"abc")])
+    api       = Client(HOST, transport=transport)
+    assert api.request("GET", "/x", model) == b"abc"
+
+
+def test_the_adapter_sees_the_whole_declared_type():
+    transport = MockTransport([Route("GET", "/x", content=b"null")])
+    api       = Client(HOST, transport=transport)
+    assert api.request("GET", "/x", dict | None) is None
+
+
 # ── Accepted Decisions ───────────────────────────────────────────────────────
 
 @pytest.mark.parametrize("ada, bob", [
@@ -973,3 +1718,81 @@ def test_a_response_header_is_found_in_any_case():
     assert "missing" not in reply.headers
     assert reply.headers == {"etag": '"1"', "x-left": "3"}
     assert reply.etag == '"1"'
+
+
+@pytest.mark.parametrize("body, media, sent", [
+    ({"a": 1},     "application/x-www-form-urlencoded", "application/x-www-form"),
+    ({"a": 1},     "application/merge-patch+json",      "application/merge-patch"),
+    (b"x",         "image/png",                         "image/png"),
+    ({"f": b"x"},  "multipart/form-data",               "multipart/form-data; b"),
+    ({"a": 1},     "application/json",                  "application/vnd.api+json"),
+])
+def test_a_bodys_own_type_wins_over_a_client_header(body, media, sent):
+    seen = []
+
+    def answer(request):
+        seen.append(request.headers["content-type"])
+        return httpx2.Response(200, json={})
+
+    session = httpx2.Client(transport=httpx2.MockTransport(answer))
+    client  = Client(
+        host      = "https://a.test",
+        headers   = {"content-type": "application/vnd.api+json"},
+        transport = HTTPXTransport(session),
+    )
+    client.request("POST", "/x", dict, body=body, media_type=media)
+    assert seen[0].startswith(sent)
+
+
+def test_a_query_key_replaces_a_parameter_of_its_name():
+    transport = MockTransport([Route("GET", "/x", 200, {})])
+    client    = Client(
+        host      = "https://a.test",
+        params    = {"key": "other", "page": "1"},
+        transport = transport,
+        auth      = ApiKeyAuth("K", "key", "query"),
+    )
+    client.request("GET", "/x", dict, params={"key": "mine"})
+    assert transport.last.query == (("page", "1"), ("key", "K"))
+
+
+@pytest.mark.parametrize("query, added", [
+    ("monkey=1", True), ("KEY=1", True), ("key=", False), ("k%65y=1", False),
+])
+def test_only_the_named_query_parameter_keeps_the_key_off(query, added):
+    request = Request("GET", f"https://a.test/?{query}")
+    applied = ApiKeyAuth("K", "key", "query").apply(request)
+    assert (("key", "K") in applied.params) is added
+
+
+@pytest.mark.parametrize("limits", [
+    {"timeout": -1}, {"timeout": 0}, {"timeout": False},
+    {"timeout": float("nan")}, {"timeout": -float("inf")}, {"timeout": "5"},
+    {"timeout": Decimal("NaN")}, {"timeout": (1.0, 2.0)},
+    {"deadline": float("nan")}, {"deadline": "5"}, {"deadline": b"5"},
+])
+def test_a_per_call_limit_that_is_no_number_of_seconds_is_refused(limits):
+    with pytest.raises(RequestValidationError, match="of seconds"):
+        RequestOptions(**limits)
+
+
+class FloatOnlySeconds:
+    """Stands for another library's scalar, which only converts."""
+
+    def __float__(self) -> float:
+        return 5.0
+
+
+@pytest.mark.parametrize("given", [
+    5, 5.0, True, float("inf"), Fraction(5), Decimal(5), FloatOnlySeconds(),
+])
+def test_a_per_call_limit_of_any_number_type_is_held_as_one(given):
+    options = RequestOptions(timeout=given, deadline=given)
+    assert isinstance(options.timeout, (int, float))
+    assert isinstance(options.deadline, (int, float))
+
+
+def test_a_spent_deadline_and_no_limit_are_accepted():
+    for spent in (0, -1, -float("inf")):
+        assert RequestOptions(deadline=spent).deadline == spent
+    assert RequestOptions(timeout=None, deadline=None).timeout is None

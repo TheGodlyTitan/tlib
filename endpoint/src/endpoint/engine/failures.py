@@ -11,6 +11,7 @@ from .log import LOG
 if TYPE_CHECKING:
     from collections.abc import Mapping
     from typing import Any
+    from endpoint.codecs import Codec
     from endpoint.errors import (
         HTTPStatusError,
         ErrorRule,
@@ -51,11 +52,16 @@ def status_failure(
 
 
 def with_decoder(runtime: Runtime, response: Response) -> Response:
-    """Return `response` with an `error_body` the client's codecs read."""
-    return replace(response, _decode=partial(decode_error, runtime))
+    """Return `response` with an `error_body` the client's codecs read.
+
+    Only the codecs go with it, so it can be copied and pickled, and
+    carries none of the client's credentials.
+    """
+    codecs = dict(runtime.codecs)
+    return replace(response, _decode=partial(decode_error, codecs))
 
 
-def decode_error(runtime: Runtime, response: Response) -> Any:
+def decode_error(codecs: Mapping[str, Codec], response: Response) -> Any:
     """Return an error body as plain values, or `None` if it has none.
 
     JSON is tried whatever the label says, since servers mislabel their
@@ -64,7 +70,7 @@ def decode_error(runtime: Runtime, response: Response) -> Any:
     body = response.json_or_none()
     if body is not None or response.is_empty:
         return body
-    codec = find_codec(runtime.codecs, response.media_type)
+    codec = find_codec(codecs, response.media_type)
     if codec is None:
         return None
     try:

@@ -8,9 +8,9 @@ The rule has two halves, and the explicit half always wins:
 
 1. A parameter annotated `Annotated[T, Query()]` -- or `Path`, `Header`,
    `Body` -- goes where its marker says.
-2. An unannotated parameter whose name matches a ``{placeholder}``
-   anywhere in the resolved path is a path parameter. One named ``body``
-   is the body. Everything else is a query parameter.
+2. A parameter with no marker, annotated or not, is a path parameter if
+   its name matches a ``{placeholder}`` anywhere in the resolved path.
+   One named ``body`` is the body. Everything else is a query parameter.
 
 Inference is the convenience; a marker is the contract. Every example in
 ``docs/operations.md`` writes markers, so inference never carries weight
@@ -26,6 +26,7 @@ from .declaration import (
     declared_members,
     declared_params,
     Declaration,
+    check_called,
     check_name,
 )
 from .argument import ArgumentSpec
@@ -36,6 +37,7 @@ from .generics import (
 from .plan import BindingPlan
 from .hints import (
     written_annotations,
+    UNRESOLVED,
     type_hints,
 )
 from .resolve import plan_binding
@@ -52,8 +54,10 @@ __all__ = (
     "type_argument",
     "ArgumentSpec",
     "plan_binding",
+    "check_called",
     "BindingPlan",
     "Declaration",
+    "UNRESOLVED",
     "check_name",
     "type_hints",
 )

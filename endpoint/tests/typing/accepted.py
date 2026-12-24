@@ -9,6 +9,7 @@ from operator import attrgetter
 from typing import Annotated, Unpack, assert_type
 
 from endpoint import (
+    AsyncCache,
     AsyncClient,
     AsyncResource,
     AsyncStream,
@@ -46,11 +47,32 @@ class Shelf:
 
 
 @dataclass
+class SparseShelf:
+    books: list[Book] | None
+
+    @property
+    def items(self) -> list[Book] | None:
+        return self.books
+
+
+@dataclass
 class Envelope[T]:
     data: T
 
 
 FEED = Format("application/atom+xml", bytes)
+
+
+class RemoteStore:
+    """A caller's own awaited store."""
+
+    async def get(self, key: str) -> bytes | None: ...
+    async def set(self, key: str, value: bytes, ttl: int | None = None) -> None: ...
+    async def delete(self, key: str) -> None: ...
+    async def clear(self) -> None: ...
+
+
+remote: AsyncCache = RemoteStore()
 
 
 class Notes(Resource[Book]):
@@ -61,8 +83,20 @@ class Notes(Resource[Book]):
 
 
 class Books(Resource[Book]):
+    @operation.get("/loose", next_page=lambda page, sent: None)
+    def loose(self) -> list[Book]: ...
+
     @operation.get("/", next_page=lambda page, sent: None)
     def list(self, limit: Annotated[int, Query()] = 20) -> Shelf: ...
+
+    @operation.get("/maybe", next_page=lambda page, sent: None)
+    def maybe(self) -> Shelf | None: ...
+
+    @operation.get("/boxed", next_page=lambda page, sent: None)
+    def boxed(self) -> Result[Shelf]: ...
+
+    @operation.get("/sparse", next_page=lambda page, sent: None)
+    def sparse(self) -> SparseShelf: ...
 
     @operation.get("/{book_id}", formats=(FEED,))
     def get(self, book_id: int) -> Book: ...
@@ -104,14 +138,26 @@ class AsyncNotes(AsyncResource[Book]):
 
 
 class AsyncBooks(AsyncResource[Book]):
+    @operation.get("/loose", next_page=lambda page, sent: None)
+    def loose(self) -> list[Book]: ...
+
     @operation.get("/", next_page=lambda page, sent: None)
     def list(self, limit: int = 20) -> Shelf: ...
+
+    @operation.get("/maybe", next_page=lambda page, sent: None)
+    def maybe(self) -> Shelf | None: ...
+
+    @operation.get("/boxed", next_page=lambda page, sent: None)
+    def boxed(self) -> Result[Shelf]: ...
 
     @operation.get("/{book_id}")
     def get(self, book_id: int) -> Book: ...
 
     @operation.get("/{book_id}/text")
     def text(self, book_id: int) -> AsyncStream: ...
+
+    @operation.get("/{book_id}/title")
+    async def title(self, book_id: int) -> str: ...
 
     @mount()
     def notes(self) -> AsyncNotes: ...
@@ -154,6 +200,10 @@ def blocking(library: Library) -> None:
     assert_type(library.books.notes.get(1, 2), str)
     assert_type(library.books.list.pages(limit=5), Iterator[Shelf])
     assert_type(library.books.list.items(limit=5), Iterator[Book])
+    assert_type(library.books.loose.items(), Iterator[Book])
+    assert_type(library.books.boxed.items(), Iterator[Book])
+    assert_type(library.books.maybe.items(), Iterator[Book])
+    assert_type(library.books.sparse.items(), Iterator[Book])
     assert_type(library.request("GET", "/", Book), Book)
     assert_type(library.follow("https://library.test", Shelf), Shelf)
     with library as same, library.books.text(1) as stream:
@@ -171,10 +221,14 @@ def blocking(library: Library) -> None:
 async def awaited(library: AsyncLibrary) -> None:
     assert_type(library.books, AsyncBooks)
     assert_type(await library.books.get(1), Book)
+    assert_type(await library.books.title(1), str)
     assert_type(await library.books.notes.get(1, 2), str)
     assert_type(await library.books.text(1), AsyncStream)
     assert_type(library.books.list.pages(), AsyncIterator[Shelf])
     assert_type(library.books.list.items(), AsyncIterator[Book])
+    assert_type(library.books.loose.items(), AsyncIterator[Book])
+    assert_type(library.books.boxed.items(), AsyncIterator[Book])
+    assert_type(library.books.maybe.items(), AsyncIterator[Book])
     assert_type(await library.request("GET", "/", Book), Book)
     assert_type(await library.follow("https://library.test", Shelf), Shelf)
     async with library as same:

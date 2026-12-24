@@ -78,7 +78,7 @@ parameters, errors and examples: `python -m pydoc endpoint.RetryPolicy`.
 | `BasicAuth` | Sends a username and password as HTTP basic authentication. |
 | `BearerAuth` | Sends a token as `Authorization: Bearer <token>`. |
 | `RenewableAuth` | Credentials that can be renewed when the API refuses them. |
-| `NoAuth` | Applies nothing, for an operation or client that needs no credential. |
+| `NoAuth` | Applies nothing, for a client that needs no credential. An operation or component turns credentials off with `auth=False` or `AUTH = False`. |
 
 ## Reliability
 
@@ -130,12 +130,12 @@ parameters, errors and examples: `python -m pydoc endpoint.RetryPolicy`.
 | `PaginationError` | A paginated traversal could not continue. |
 | `RateLimitError` | HTTP 429. The client exceeded the API's rate limit. |
 | `RequestEncodingError` | A request body could not be encoded. |
-| `RequestError` | A request could not be built or sent. |
+| `RequestError` | A request could not be built, or the client refused to send it. |
 | `RequestValidationError` | Supplied arguments do not satisfy an operation's declaration. |
 | `ResponseDecodingError` | A response body was not valid for its declared media type. |
 | `ResponseError` | A response arrived but could not be turned into a result. |
 | `ResponseValidationError` | A decoded body did not satisfy the operation's response model. |
-| `TransportError` | The network call failed before a response arrived. |
+| `TransportError` | The network call failed before the whole response arrived. |
 | `UnprocessableEntityError` | HTTP 422. The request parsed but failed the API's validation. |
 
 ## `endpoint.testing`

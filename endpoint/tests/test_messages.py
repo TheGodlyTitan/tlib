@@ -1,17 +1,29 @@
 """Covers the public request and response types, read directly."""
 from __future__ import annotations
+from datetime import datetime, timedelta, timezone, UTC
+from decimal import Decimal
+from enum import Enum
 
 import pytest
 
 from endpoint import (
     ResponseDecodingError,
+    DefinitionError,
+    RequestValidationError,
     HTTPStatusError,
     PathTemplate,
     OpMethod,
     Response,
     Request,
 )
-from endpoint.messages import same_origin
+from endpoint.messages import (
+    hide_credentials,
+    same_segment,
+    fill_address,
+    same_origin,
+    decode_text,
+    ROOT_PATH,
+)
 from endpoint.messages.origins import origin_of
 
 
@@ -51,6 +63,10 @@ def test_text_uses_the_given_charset_then_the_named_one_then_utf_8():
     assert Response(200, {}, "é".encode()).text() == "é"
 
 
+def test_a_named_charset_is_known_by_its_codec_not_its_label():
+    assert Response(200, {}, b"\xef\xbb\xbfhi").text("UTF8") == "hi"
+
+
 def test_an_error_body_is_read_as_json_or_not_at_all():
     assert Response(400, {}, b'{"a": 1}').error_body == {"a": 1}
     assert Response(400, {}, b"<html>").error_body is None
@@ -88,6 +104,118 @@ def test_a_template_lists_its_placeholders_in_order():
     assert str(template) == "/b/{second}/a/{first}"
 
 
+# ── Filling an address ───────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("path, sent", [
+    ("/a?dir=a//", "/items/a?dir=a//"),
+    ('/a?f={"a":1}', '/items/a?f={"a":1}'),
+    ("?page=2", "/items?page=2"),
+    ("#top", "/items#top"),
+    ("https://a.test/x?q={q}", "https://a.test/x?q={q}"),
+])
+def test_what_follows_the_path_of_a_url_is_sent_as_given(path, sent):
+    assert fill_address(PathTemplate.parse("/items"), path, {}, {}) == sent
+
+
+@pytest.mark.parametrize("path", ["/a?q={q}", "/a#{q}", "?q={q}"])
+def test_a_relative_path_takes_no_placeholder_in_its_query(path):
+    with pytest.raises(DefinitionError, match=r"params="):
+        fill_address(PathTemplate.parse("/items"), path, {}, {"q": "a&b=1"})
+
+
+@pytest.mark.parametrize("path", ["/a?type={kind}", "/a#{kind}"])
+def test_a_declared_path_takes_no_placeholder_in_its_query(path):
+    with pytest.raises(DefinitionError, match="query or fragment"):
+        PathTemplate.parse(path)
+    assert PathTemplate.parse("/a?type=x").template == "/a?type=x"
+
+
+@pytest.mark.parametrize("url", [
+    "https://a.test/{id", "https://a.test/{a-b}", "https://a.test/{a}/{a}",
+])
+def test_a_complete_url_is_checked_as_a_relative_path_is(url):
+    with pytest.raises(DefinitionError):
+        fill_address(ROOT_PATH, url, {"a": 1}, {})
+
+
+def test_an_unknown_placeholder_error_hides_the_password():
+    with pytest.raises(RequestValidationError) as error:
+        fill_address(ROOT_PATH, "https://me:hunter2@a.test/x", {}, {"id": 1})
+    assert "hunter2" not in str(error.value)
+
+
+def test_a_placeholder_shared_with_the_prefix_is_a_definition_error():
+    with pytest.raises(DefinitionError):
+        fill_address(PathTemplate.parse("/x/{a}"), "/{a}", {}, {})
+
+
+def test_path_errors_hide_the_password():
+    url = "https://me:hunter2@a.test/{id}"
+    with pytest.raises(RequestValidationError) as missing:
+        PathTemplate(url, frozenset({"id"})).render({})
+    assert "hunter2" not in str(missing.value)
+    for broken in (url + "{", url + "/{id}"):
+        with pytest.raises(DefinitionError) as malformed:
+            PathTemplate.parse(broken)
+        assert "hunter2" not in str(malformed.value)
+
+
+@pytest.mark.parametrize("url", [
+    "https://user:SEC/RET@api.test", "https://user:SEC#RET@api.test",
+    "https://user:SEC?RET@api.test", "https:/user:SECRET@api.test",
+    "https:///user:SECRET@api.test", "user:SECRET@h.test:/x",
+    "/a#token=SECRET", "https//user:SECRET@api.test",
+])
+def test_a_credential_in_a_malformed_url_is_hidden(url):
+    assert "SEC" not in hide_credentials(url)
+
+
+@pytest.mark.parametrize("url, shown", [
+    ("https://a.test:/x@y", "https://a.test:/x@y"),
+    ("items:search?email=a@b.test&key=k", "items:search"),
+    ("https://a.test:{port}?email=a@b.test&key=k", "https://a.test:{port}"),
+])
+def test_an_at_sign_after_the_host_hides_no_more(url, shown):
+    assert hide_credentials(url) == shown
+
+
+@pytest.mark.parametrize("url", [
+    "user:SECRET@api.test//a:b/@me",
+    "user:SECRET@h.test//items:batch?email=a@b.test",
+    "https://h.test:x?token=abc@SECRET",
+    "https://h.test:443\n?sig=ab@SECRET",
+    "http://localhost:PORT?sig=xx@SECRET/more",
+])
+def test_a_secret_beside_a_bad_port_or_a_double_slash_is_hidden(url):
+    assert "SECRET" not in hide_credentials(url)
+
+
+@pytest.mark.parametrize("url, values", [
+    ("https://me:PW{?x@a.test/x", {}),
+    ("https://me:PW?x@a.test/x", {"id": 1}),
+    ("https://me:PW{#x@a.test/x", {}),
+    ("https:/me:PW?x@a.test/x", {"id": 1}),
+])
+def test_a_password_holding_a_query_mark_is_not_shown(url, values):
+    with pytest.raises((DefinitionError, RequestValidationError)) as error:
+        fill_address(ROOT_PATH, url, {}, values)
+    assert "PW" not in str(error.value)
+
+
+def test_a_path_error_does_not_show_a_fragment_as_a_host():
+    url = "https://a.test:x#token=a@SECRET"
+    with pytest.raises(RequestValidationError) as error:
+        fill_address(ROOT_PATH, url, {}, {"id": 1})
+    assert "SECRET" not in str(error.value)
+
+
+def test_a_template_built_directly_has_its_placeholders():
+    template = PathTemplate("/a/{id}")
+    assert template.params == {"id"}
+    with pytest.raises(RequestValidationError):
+        template.render({})
+
+
 # ── Origins ──────────────────────────────────────────────────────────────────
 
 @pytest.mark.parametrize("url, origin", [
@@ -106,6 +234,127 @@ def test_an_origin_is_a_scheme_a_host_and_a_port(url, origin):
 @pytest.mark.parametrize("other", [
     "http://a.test", "https://a.test:8443", "https://b.test", "https://a.test.b",
     "https://a.test@b.test", "//a.test", "https://a.test:port",
+    "http://a.test:443",
 ])
 def test_any_other_scheme_host_or_port_is_another_origin(other):
     assert not same_origin("https://a.test", other)
+
+
+URL = "https://a.test/2"
+
+
+@pytest.mark.parametrize("header, links", [
+    (f'<{URL}>; rel = "next"', {"next": URL}),
+    (f'<{URL}>; REL="Next"', {"next": URL}),
+    (f'<{URL}>; title="a<b"; rel="next"', {"next": URL}),
+    (f'<{URL}>; title="x; rel=prev"; rel="next"', {"next": URL}),
+    (f'<{URL}>; rel="next"; rel="prev"', {"next": URL}),
+    (f'<{URL}>; rel=next, </3>; rel=next', {"next": URL}),
+    (f'<{URL}?q=<x>; rel="next"', {"next": URL + "?q=<x"}),
+    (f'<{URL}>; title=5" disk; rel=next', {"next": URL}),
+    (f'<{URL}>; title="bad, </3>; rel=next', {"next": "/3"}),
+])
+def test_links_follow_the_header_grammar(header, links):
+    assert Response(200, {"Link": header}).links == links
+
+
+def test_a_link_header_of_unclosed_urls_is_read_at_once():
+    assert Response(200, {"Link": "<" * 100_000}).links == {}
+
+
+@pytest.mark.parametrize("value", [
+    "Mon, 01 Jan 99999999999 00:00:00 GMT",
+    "Mon, 01 Jan 2024 00:00:00 +9999999999999999",
+])
+def test_a_date_too_large_reads_as_absent(value):
+    assert Response(429, {"retry-after": value}).retry_after is None
+    dated = {"retry-after": "Mon, 01 Jan 2024 00:00:00 GMT", "date": value}
+    assert Response(429, dated).retry_after == 0.0
+
+
+@pytest.mark.parametrize("header", ["", "  ", "; charset=utf-8"])
+def test_an_empty_content_type_is_unlabelled(header):
+    assert Response(200, {"content-type": header}).media_type is None
+
+
+@pytest.mark.parametrize("charset, content", [
+    ("undefined", b"x"),
+    ("punycode", b"YWI=\n"),
+    ("a\0b", b"x"),
+])
+def test_a_codec_that_fails_outright_is_a_decoding_error(charset, content):
+    with pytest.raises(ResponseDecodingError):
+        decode_text(content, charset)
+
+
+@pytest.mark.parametrize("charset", ["undefined", "a\0b"])
+def test_an_unusable_charset_is_a_decoding_error(charset):
+    with pytest.raises(ResponseDecodingError):
+        Response(200, {}, b"x").text(charset)
+    labelled = {"content-type": f"text/plain; charset={charset}"}
+    with pytest.raises(ResponseDecodingError):
+        Response(200, labelled, b"x").text()
+
+
+# ── Fixed Path Values ────────────────────────────────────────────────────────
+
+NOON = datetime(2026, 1, 1, 12, tzinfo=UTC)
+
+
+@pytest.mark.parametrize("first, second", [
+    (NOON, NOON.astimezone(timezone(timedelta(hours=1)))),
+    (Decimal("1.0"), Decimal("1.00")),
+    (0.0, -0.0),
+])
+def test_equal_values_written_differently_are_not_alike(first, second):
+    assert first == second
+    assert not same_segment(first, second)
+
+
+class Department(Enum):
+    HR = "hr"
+
+
+def test_values_are_alike_when_written_alike():
+    assert same_segment(Department.HR, "hr")
+    assert same_segment(119, "119")
+    assert not same_segment(1, True)
+
+
+def test_values_with_no_path_text_are_alike_when_equal_and_of_one_type():
+    assert same_segment([1, 2], [1, 2])
+    with pytest.raises(RequestValidationError, match="no text form"):
+        same_segment({1}, frozenset({1}))
+
+
+def test_space_before_a_parameter_is_not_part_of_the_value():
+    label    = 'text/plain ; charset="latin-1" ; a=1'
+    response = Response(200, {"content-type": label})
+    assert (response.media_type, response.charset) == ("text/plain", "latin-1")
+
+
+@pytest.mark.parametrize("zone", ["", " -0000"])
+def test_a_date_without_a_zone_is_utc(zone):
+    response = Response(429, {
+        "retry-after": f"Wed, 21 Oct 2026 07:28:00{zone}",
+        "date":        "Wed, 21 Oct 2026 07:27:30 GMT",
+    })
+    assert response.retry_after == 30
+
+
+def test_bound_values_fill_a_path_and_values_win():
+    root = PathTemplate.parse("/")
+    assert fill_address(root, "/{a}", {"a": 1, "unused": 2}, {}) == "/1"
+    assert fill_address(root, "/{a}", {"a": 1}, {"a": 2}) == "/2"
+
+
+def test_only_an_http_scheme_makes_a_url_complete():
+    root   = PathTemplate.parse("/")
+    secure = "HTTPS://a.test/{a}"
+    assert fill_address(root, "httpbin/get", {}, {}) == "/httpbin/get"
+    assert fill_address(root, secure, {}, {"a": 1}) == "HTTPS://a.test/1"
+
+
+def test_a_fragment_of_a_complete_url_is_returned_as_given():
+    url = "https://a.test/x#{y}"
+    assert fill_address(PathTemplate.parse("/"), url, {}, {}) == url

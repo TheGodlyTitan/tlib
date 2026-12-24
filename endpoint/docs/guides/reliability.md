@@ -110,5 +110,6 @@ An `httpx2` client you pass in may add what Endpoint did not choose:
 ## Streams
 
 The caller owns a `Stream`. Reading to the end closes it and so does
-leaving its `with` block. A stream is retried only before its first byte
-is handed over.
+leaving its `with` block or a loop over `iter_lines()`. Breaking out of a
+loop over its chunks does not, so the rest can still be read. A stream is
+retried only before its first byte is handed over.

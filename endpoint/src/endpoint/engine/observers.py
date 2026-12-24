@@ -29,5 +29,6 @@ type RequestObserver = Callable[[Request], None]
 """Reads one request about to be sent, before credentials are applied.
 
 Raising from it refuses the request, which is how a spending cap is
-enforced. Called once per attempt and once per redirect hop.
+enforced. Called before each request sent: every attempt, every redirect
+hop, and the resend after credentials are renewed.
 """

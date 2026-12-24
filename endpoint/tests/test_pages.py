@@ -1,7 +1,7 @@
 """Covers the page walk an operation declares, in both execution modes."""
 from __future__ import annotations
 from pathlib import Path
-from types import ModuleType, SimpleNamespace
+from types import MappingProxyType, ModuleType, SimpleNamespace
 import asyncio
 import inspect
 
@@ -13,7 +13,13 @@ from endpoint import (
     NotFoundError,
     PaginationError,
     RequestOptions,
+    AsyncResource,
+    AsyncClient,
     BearerAuth,
+    operation,
+    Resource,
+    Client,
+    mount,
 )
 from endpoint.testing import AsyncMockTransport, MockTransport, Route
 from endpoint.twin import write_twin
@@ -94,6 +100,35 @@ def test_a_cursor_in_a_body_keeps_its_filters_but_not_its_key(api):
     assert first.headers["Idempotency-Key"] == "k"
     assert last.headers["Idempotency-Key"]  != "k"
     assert last.headers["X-Team"]           == "1"
+
+
+def test_an_iterator_in_options_is_sent_with_every_page_and_call(api):
+    api.transport.script(*answer(
+        {"next": "b"}, {"next": None}, {"next": None},
+        path="/items/search", method="POST",
+    ))
+    options = RequestOptions(params={
+        "g": (letter for letter in "ab"),
+        "m": {"k": [iter("c")]},
+    })
+    api.walk(api.items.search, {"q": "z"}, options=options)
+    api.walk(api.items.search, {"q": "z"}, options=options)
+
+    sent = (("g", "a"), ("g", "b"), ("m[k][0][0]", "c"))
+    assert [call.query for call in api.transport.calls] == [sent] * 3
+
+
+def test_options_holding_no_iterator_keep_their_mapping():
+    params = MappingProxyType({"a": "1", "b": None, "c": {"d": (1,)}})
+    assert RequestOptions(params=params).params is params
+
+
+def test_an_iterator_added_to_made_options_is_refused(api):
+    options = RequestOptions(params={})
+    options.params["g"] = iter("ab")
+    with pytest.raises(RequestValidationError, match="iterator"):
+        api.walk(api.items.linked, options=options)
+    assert api.transport.calls == []
 
 
 def test_a_bound_component_keeps_its_values_on_every_page(api):
@@ -251,3 +286,50 @@ def test_an_operation_is_still_a_function():
     assert inspect.isfunction(
         blocking.Api(transport=MockTransport()).items.get,
     )
+
+
+def test_a_bound_call_reports_its_name_and_signature_without_self():
+    for client in (
+        awaited.AsyncApi(transport=AsyncMockTransport()),
+        blocking.Api(transport=MockTransport()),
+    ):
+        get = client.items.get
+        assert get.__name__ == "get"
+        assert list(inspect.signature(get).parameters) == ["item_id"]
+
+
+def signed_fetch(self, item_id: int) -> None: ...
+
+
+signed_fetch.__signature__ = inspect.signature(signed_fetch)
+
+
+class Signed(Resource):
+    get = operation.get("/{item_id}")(signed_fetch)
+
+
+class AsyncSigned(AsyncResource):
+    get = operation.get("/{item_id}")(signed_fetch)
+
+
+class SignedApi(Client):
+    HOST = "https://api.test"
+
+    @mount()
+    def signed(self) -> Signed: ...
+
+
+class AsyncSignedApi(AsyncClient):
+    HOST = "https://api.test"
+
+    @mount()
+    def signed(self) -> AsyncSigned: ...
+
+
+def test_a_declaration_with_its_own_signature_is_reported_without_self():
+    for client in (
+        AsyncSignedApi(transport=AsyncMockTransport()),
+        SignedApi(transport=MockTransport()),
+    ):
+        get = client.signed.get
+        assert list(inspect.signature(get).parameters) == ["item_id"]

@@ -1,9 +1,9 @@
 """Holds the path template, its parameters, and how a value becomes a segment.
 
-A template is parsed once when a component or operation is declared, and
-rendered on every call. Rendering encodes each value as a single path
-segment, so an identifier containing ``/`` stays one segment instead of
-silently becoming two.
+An operation's template and a mount's path are parsed once, when they are
+declared. A ``request`` path is parsed each time it is used. Rendering encodes
+each value as a single path segment, so an identifier containing ``/`` stays
+one segment instead of silently becoming two.
 """
 from __future__ import annotations
 from typing import TYPE_CHECKING
@@ -15,6 +15,7 @@ from endpoint.errors import (
     DefinitionError,
 )
 
+from .origins import hide_credentials
 from .query import render_named
 from .segments import encode_segment
 
@@ -25,12 +26,32 @@ if TYPE_CHECKING:
 __all__ = (
     "PARAM_PATTERN",
     "PathTemplate",
+    "check_query",
     "ROOT_PATH",
 )
 
 
 PARAM_PATTERN = re.compile(r"\{([A-Za-z_][A-Za-z0-9_]*)\}")
-"""Matches one ``{name}`` placeholder. Names follow Python identifiers."""
+"""Matches one ``{name}`` placeholder. Names are ASCII identifiers."""
+
+
+def check_query(path: str) -> None:
+    """Refuse a placeholder in the query or fragment of `path`.
+
+    A value there would be encoded as a path segment, which leaves ``&``
+    and ``=`` to add parameters of their own.
+
+    Raises
+    ------
+    `DefinitionError`
+        If a ``{name}`` follows the first ``?`` or ``#``.
+    """
+    start = re.search("[?#]", path)
+    if start and PARAM_PATTERN.search(path, start.start()):
+        raise DefinitionError(
+            f"path {hide_credentials(path)!r} has a placeholder in its query "
+            f"or fragment; declare a Query argument, or pass params=",
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -43,11 +64,17 @@ class PathTemplate:
         The path as declared, normalised to start with ``/``. A trailing
         ``/`` is kept, since some APIs require one and others refuse it.
     params : `frozenset[str]`
-        Every placeholder name in `template`, each listed once.
+        Every placeholder name in `template`, each listed once. Read from
+        `template` when left out.
     """
 
     template: str
     params:   frozenset[str] = field(default_factory=frozenset[str])
+
+    def __post_init__(self) -> None:
+        if not self.params:
+            names = frozenset(PARAM_PATTERN.findall(self.template))
+            object.__setattr__(self, "params", names)
 
     @classmethod
     def parse(cls, template: str) -> PathTemplate:
@@ -56,24 +83,27 @@ class PathTemplate:
         Raises
         ------
         `DefinitionError`
-            If a brace is not part of a valid ``{identifier}``, or if the
-            same placeholder appears more than once.
+            If a brace is not part of a valid ``{identifier}``, if a
+            placeholder is in the query or fragment, or if the same one
+            appears more than once.
         """
         normalised = cls._normalise(template)
 
         names = PARAM_PATTERN.findall(normalised)
         if re.search("[{}]", PARAM_PATTERN.sub("", normalised)):
             raise DefinitionError(
-                f"path {template!r} contains a malformed placeholder; each "
-                f"brace must belong to one {{identifier}}",
+                f"path {hide_credentials(template)!r} contains a malformed "
+                f"placeholder; each brace must belong to one {{identifier}}",
             )
+
+        check_query(template)
 
         duplicates = {name for name in names if names.count(name) > 1}
         if duplicates:
             listed = ", ".join(sorted(duplicates))
             raise DefinitionError(
-                f"path {template!r} repeats the placeholder(s) {listed}; "
-                f"each may appear once",
+                f"path {hide_credentials(template)!r} repeats the "
+                f"placeholder(s) {listed}; each may appear once",
             )
 
         return cls(template=normalised, params=frozenset(names))
@@ -137,7 +167,8 @@ class PathTemplate:
         if missing:
             listed = ", ".join(missing)
             raise RequestValidationError(
-                f"path {self.template!r} is missing a value for {listed}",
+                f"path {hide_credentials(self.template)!r} is missing a "
+                f"value for {listed}",
             )
 
         def substitute(match: re.Match[str]) -> str:

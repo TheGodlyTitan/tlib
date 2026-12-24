@@ -1,10 +1,16 @@
 """Covers `endpoint.testing`, which an SDK's own tests rely on."""
 from __future__ import annotations
+from dataclasses import asdict
 import json
 
 import pytest
 
-from endpoint import ConfigurationError, Request, Response
+from endpoint import (
+    ConfigurationError,
+    Request,
+    RequestValidationError,
+    Response,
+)
 from endpoint.testing import (
     AsyncMockTransport,
     MockTransport,
@@ -65,6 +71,82 @@ def test_a_route_added_later_replaces_the_one_before(mode):
     assert mode.run(lambda: library.books.get(1)).id == 2
 
 
+def test_a_recorded_header_is_found_in_any_case():
+    transport = MockTransport([Route("GET", "/x")])
+    sent      = {"x-Key": "k"}
+    transport.send(Request("GET", "https://h.test/x", headers=sent))
+    headers = transport.last.headers
+    assert "X-KEY" in headers and headers["X-Key"] == "k"
+    assert headers.get("X-KEY") == "k" and headers.get("Other", "-") == "-"
+    assert "Other" not in headers and list(headers) == ["x-Key"]
+    assert headers == sent and json.loads(json.dumps(headers)) == sent
+    assert asdict(transport.last)["headers"] == sent
+
+
+def test_a_scripted_answer_comes_before_a_hosts_plain_route():
+    transport = MockTransport([
+        Route("GET", "/x", 200, host="https://h.test"),
+        Route("GET", "/x", 201),
+    ])
+    transport.script(Route("GET", "/x", 503))
+    transport.script(Route("GET", "/x", 502, host="https://h.test"))
+    request = Request("GET", "https://h.test/x")
+    given   = [transport.send(request).status_code for _ in range(3)]
+    assert given == [502, 503, 200]
+
+
+def test_a_fallbacks_response_names_its_request():
+    link      = {"Link": "</x?page=2>; rel=next"}
+    transport = MockTransport(fallback=lambda request: Response(200, link))
+    request   = Request("GET", "https://h.test/x")
+    answer    = transport.send(request)
+    assert answer.request is request
+    assert answer.links == {"next": "https://h.test/x?page=2"}
+
+
+def test_a_fallbacks_own_request_is_kept():
+    other     = Request("GET", "https://other.test")
+    canned    = Response(200, request=other)
+    transport = MockTransport(fallback=lambda request: canned)
+    assert transport.send(Request("GET", "https://h.test/x")) is canned
+
+
+UNSENDABLE = (
+    ("https://h.test/x",     {"headers": {"X-A": "t\n"}}),
+    ("https://h.test/x",     {"headers": {"X-A": " t"}}),
+    ("https://h.test/x",     {"headers": {"X-A": "caf\xe9"}}),
+    ("https://h.test/x",     {"headers": {"X A": "t"}}),
+    ("https://h.test/a\nb",  {}),
+    ("https://h.test:abc/x", {}),
+    ("https://[zz]/x",       {}),
+    ("https:///x",           {}),
+    ("https://h.test/x",     {"params": (("q", "\ud800"),)}),
+    ("https://h.test/x",     {"headers": {"Content-Length": "5"}}),
+    ("https://h.test/x",     {"headers": {"Content-Length": "5,6"}}),
+)
+
+
+@pytest.mark.parametrize(("url", "given"), UNSENDABLE)
+def test_the_mock_refuses_what_no_transport_could_send(url, given):
+    transport = MockTransport(fallback=lambda request: Response(200))
+    with pytest.raises(RequestValidationError, match="not sendable"):
+        transport.send(Request("GET", url, **given))
+    assert transport.calls == []
+
+
+@pytest.mark.parametrize("given", [
+    {"headers": {"X-A": "a \t b", "X-B": ""}},
+    {"headers": {"Content-Length": "05"}, "content": b"hello"},
+    {"headers": {"Content-Length": "5, 5"}, "content": b"hello"},
+    {"headers": {"Content-Length": "9", "Transfer-Encoding": "chunked"}},
+    {"params": (("q", "a\nb"),)},
+])
+def test_the_mock_takes_what_a_transport_sends(given):
+    transport = MockTransport(fallback=lambda request: Response(200))
+    transport.send(Request("POST", "https://h.test/x", **given))
+    assert len(transport.calls) == 1
+
+
 @pytest.mark.parametrize("size", [0, 1, 1024, 5000])
 def test_a_body_is_cut_into_pieces_that_make_it_whole(size):
     body   = bytes(at % 256 for at in range(size))
@@ -123,6 +205,38 @@ def test_a_manifests_fixtures_sit_beside_it_by_default(tmp_path):
     transport = from_manifest(path, is_async=True)
     assert type(transport) is AsyncMockTransport
     assert transport.routes[("GET", "/a")].content == b"{}"
+
+
+@pytest.mark.parametrize("declared, served", [
+    ("text/csv",                 "text/csv"),
+    ("application/problem+json", "application/problem+json"),
+    (None,                       "application/json"),
+    ("",                         "application/json"),
+    (["text/csv"],               "application/json"),
+])
+def test_a_manifests_content_type_is_served(tmp_path, declared, served):
+    (tmp_path / "r.json").write_bytes(b"{}")
+    path = tmp_path / "manifest.json"
+    path.write_text(json.dumps({"operations": [
+        {"method": "GET", "example_path": "/r",
+         "response": {"content_type": declared, "fixture": "r.json"}},
+    ]}), encoding="utf-8")
+    response = from_manifest(path).send(Request("GET", "https://h.test/r"))
+    assert response.media_type == served
+
+
+def test_the_mock_records_and_matches_as_documented():
+    transport = MockTransport([
+        Route.json("GET", "/x", {}, host="https://api.test"),
+    ])
+    transport.send(Request("get", "https://API.test/x?a=1&b=", (("c", "2"),)))
+    assert transport.last.query == (("a", "1"), ("b", ""), ("c", "2"))
+
+
+def test_a_refused_url_keeps_its_password():
+    with pytest.raises(ConfigurationError) as error:
+        MockTransport().send(Request("GET", "ftp://u:hunter2@h.test/x"))
+    assert "hunter2" not in str(error.value)
 
 
 def test_a_url_no_transport_could_send_is_refused(mode):

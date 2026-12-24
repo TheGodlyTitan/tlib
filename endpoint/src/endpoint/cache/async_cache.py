@@ -16,7 +16,11 @@ class AsyncCache(Protocol):
         ...
 
     async def set(self, key: str, value: bytes, ttl: int | None = None) -> None:
-        """Store `value` under `key` for `ttl` seconds."""
+        """Store `value` under `key` for `ttl` seconds.
+
+        A client passes no `ttl`, so `None` must work: the store then
+        chooses how long to keep the entry.
+        """
         ...
 
     async def delete(self, key: str) -> None:

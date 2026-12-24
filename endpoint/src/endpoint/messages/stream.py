@@ -9,6 +9,8 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Self
 from dataclasses import replace
 
+from endpoint.errors import TransportError
+
 from .lines import LineReader
 
 if TYPE_CHECKING:
@@ -29,6 +31,14 @@ class Stream:
     ----------
     response : `Response`
         The status and headers. Its `content` is empty.
+    closed : `bool`
+        Whether the connection has been released.
+
+    Notes
+    -----
+    Use the ``with`` form. Breaking out of a bare ``for`` over the chunks
+    leaves the connection open until the stream is closed or collected.
+    Leaving `iter_lines` early closes it.
 
     Examples
     --------
@@ -49,19 +59,43 @@ class Stream:
         self.closed   = False
         self._chunks  = chunks
         self._closer  = closer
+        self._failure: Exception | None = None
 
     def __iter__(self) -> Iterator[bytes]:
         """Yield each chunk, closing the response after the last."""
+        if self._failure is not None:
+            raise self._failure
         try:
-            yield from self._chunks
-        finally:
+            # Not ``yield from``, which closes the source on a break.
+            for chunk in self._chunks:
+                yield chunk
+        except GeneratorExit:
+            # A break: what is left can still be read.
+            raise
+        except Exception as exc:
+            # The source is finished now: without this, the next read is empty.
+            self._failure = exc
             self.close()
+            raise
+        except BaseException:
+            # Not kept: raised again, it would look like a new interrupt.
+            self._failure = TransportError(
+                "the stream was interrupted before the body ended",
+            )
+            self.close()
+            raise
+        self.close()
 
     def iter_lines(self) -> Iterator[str]:
         """Yield the body as lines of text, each without its ending.
 
         Reads newline-delimited JSON and server-sent events as they
         arrive. An empty line is yielded too, since one ends an event.
+
+        Leaving ``for line in stream.iter_lines()`` early closes the
+        stream, so do not count on reading the rest: a later read may raise,
+        or return only part of it or nothing. An iterator kept in a variable
+        closes it only when the iterator itself is closed or collected.
 
         Raises
         ------

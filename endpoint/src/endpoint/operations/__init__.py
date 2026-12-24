@@ -8,7 +8,7 @@ component may also hold ordinary methods and one body cannot both block
 and await. ``docs/execution.md`` records what that costs and how a
 generated twin avoids writing it twice.
 """
-from .base import BaseOperation
+from .base import BaseOperation, fixed_key
 from .format import Format
 from .options import OperationOptions
 from .declared import Operation
@@ -25,6 +25,7 @@ __all__ = (
     "Declarator",
     "Operation",
     "operation",
+    "fixed_key",
     "PagedCall",
     "Format",
 )

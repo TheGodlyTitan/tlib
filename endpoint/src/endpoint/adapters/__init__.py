@@ -17,6 +17,7 @@ What each adapter guarantees differs, and is not papered over:
 from .generics import (
     fill_parameters,
     type_arguments,
+    bind_arguments,
     own_parameters,
 )
 from .fields import open_alias
@@ -32,6 +33,7 @@ from .registry import AdapterRegistry
 __all__ = (
     "fill_parameters",
     "type_arguments",
+    "bind_arguments",
     "own_parameters",
     "AdapterRegistry",
     "PydanticAdapter",

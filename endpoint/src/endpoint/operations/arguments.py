@@ -1,5 +1,6 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
+from json import JSONDecodeError
 
 from endpoint.errors import RequestValidationError
 from endpoint.messages import (
@@ -7,6 +8,7 @@ from endpoint.messages import (
     merge_headers,
     encode_query,
     render_named,
+    name_text,
     check_fixed,
     JSON_MEDIA,
 )
@@ -155,11 +157,18 @@ def encode_argument(
     assert isinstance(marker, Query)
 
     if value is None:
-        return [(spec.wire, "")] if marker.send_none else []
+        # A spread argument has no name of its own to send empty.
+        empty = marker.send_none and not marker.spread
+        return [(name_text(spec.wire), "")] if empty else []
     if not marker.spread:
         return encode_query(spec.wire, value, marker.style, marker.render)
 
-    fields = to_builtins(runtime, value)
+    try:
+        fields = to_builtins(runtime, value)
+    except (JSONDecodeError, UnicodeDecodeError):
+        # Bytes are read as JSON. The parser's error holds all of them, so it
+        # is dropped here and is not even the context of the one raised.
+        fields = None
     if not isinstance(fields, dict):
         raise RequestValidationError(
             f"argument {spec.name!r} spreads into query parameters, so it "

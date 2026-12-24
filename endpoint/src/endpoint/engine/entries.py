@@ -7,9 +7,18 @@ from endpoint.messages import Response
 
 
 __all__ = (
+    "ENTRY_FORMAT",
     "write_entry",
     "read_entry",
 )
+
+
+ENTRY_FORMAT = 2
+"""Marks what an entry may be trusted for.
+
+An entry written before it may hold the body of a redirect's target, or one
+fetched with renewed credentials, so it reads as absent.
+"""
 
 
 def write_entry(response: Response) -> bytes:
@@ -19,6 +28,7 @@ def write_entry(response: Response) -> bytes:
     """
     headers = {k: v for k, v in response.headers.items() if k != "set-cookie"}
     return json.dumps({
+        "format":  ENTRY_FORMAT,
         "headers": headers,
         "content": b64encode(response.content).decode("ascii"),
     }).encode("utf-8")
@@ -28,12 +38,15 @@ def read_entry(stored: bytes | None) -> Response | None:
     """Return the response one cache entry holds, or `None`.
 
     An entry that does not parse reads as absent, so a store shared with
-    something else costs a request instead of a failure.
+    something else costs a request instead of a failure. So does one of
+    another `ENTRY_FORMAT`.
     """
     if stored is None:
         return None
     try:
-        entry    = json.loads(stored)
+        entry = json.loads(stored)
+        if entry["format"] != ENTRY_FORMAT:
+            return None
         response = Response(
             status_code = 200,
             headers     = dict(entry["headers"]),

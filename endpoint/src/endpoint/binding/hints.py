@@ -1,6 +1,8 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING, get_type_hints, get_origin, Annotated, get_args
-from inspect import signature
+from contextlib import suppress
+from inspect import signature, unwrap
+import builtins
 import sys
 
 from endpoint.errors import DefinitionError
@@ -51,7 +53,10 @@ def type_hints(
     """
     scope = {
         parameter.__name__: parameter
-        for parameter in getattr(owner, "__type_params__", ())
+        for parameter in (
+            *getattr(owner, "__type_params__", ()),
+            *getattr(fn, "__type_params__", ()),
+        )
     }
     try:
         hints = get_type_hints(fn, localns=scope or None, include_extras=True)
@@ -63,8 +68,22 @@ def type_hints(
 
     # One at a time, so that one failure does not lose the others. Python 3.14
     # reads a name in the class's scope, where an operation called `list` hides
-    # the type. The text is then read in the module's.
-    known    = {**getattr(fn, "__globals__", {}), **enclosed_names(fn), **scope}
+    # the type. The text is then read in the module's. A decorator's module is
+    # read too, and the module of the function it wraps wins. A class declared
+    # in the owner's body fills a name that none of these has, and only its
+    # classes do, so an operation hides nothing. A builtin's name is not one
+    # that none has.
+    nested   = {
+        name: value for name, value in getattr(owner, "__dict__", {}).items()
+        if isinstance(value, type) and not hasattr(builtins, name)
+    }
+    known    = {
+        **nested,
+        **getattr(fn, "__globals__", {}),
+        **getattr(unwrap(fn), "__globals__", {}),
+        **enclosed_names(fn),
+        **scope,
+    }
     texts    = written_annotations(fn)
     receiver = next(iter(signature_of(fn)), None)
 
@@ -141,10 +160,13 @@ def enclosed_names(fn: Callable[..., Any]) -> dict[str, Any]:
     if not cells:
         return {}
     names = annotate.__code__.co_freevars
-    return {
-        name: cell.cell_contents for name, cell in zip(names, cells)
-        if name != "__classdict__"
-    }
+    found: dict[str, Any] = {}
+    for name, cell in zip(names, cells):
+        # A name not yet assigned leaves its cell empty.
+        with suppress(ValueError):
+            if name != "__classdict__":
+                found[name] = cell.cell_contents
+    return found
 
 
 def declared_arguments(fn: Callable[..., Any]) -> dict[str, Parameter]:

@@ -2,6 +2,8 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Self
 from dataclasses import replace
 
+from endpoint.errors import TransportError
+
 from .lines import LineReader
 
 if TYPE_CHECKING:
@@ -27,11 +29,14 @@ class AsyncStream:
     ----------
     response : `Response`
         The status and headers. Its `content` is empty.
+    closed : `bool`
+        Whether the connection has been released.
 
     Notes
     -----
     Use the ``async with`` form. Breaking out of a bare ``async for``
-    leaves the connection open until the iterator is collected.
+    over the chunks leaves the connection open until the stream is closed
+    or collected. Leaving `iter_lines` early closes it.
 
     Examples
     --------
@@ -52,20 +57,44 @@ class AsyncStream:
         self.closed   = False
         self._chunks  = chunks
         self._closer  = closer
+        self._failure: Exception | None = None
 
     async def __aiter__(self) -> AsyncIterator[bytes]:
         """Yield each chunk, closing the response after the last."""
+        if self._failure is not None:
+            raise self._failure
         try:
             async for chunk in self._chunks:
                 yield chunk
-        finally:
+        except GeneratorExit:
+            # A break: what is left can still be read.
+            raise
+        except Exception as exc:
+            # The source is finished now: without this, the next read is empty.
+            self._failure = exc
             await self.close()
+            raise
+        except BaseException:
+            # Not kept: raised again, it would look like a new cancellation.
+            self._failure = TransportError(
+                "the stream was interrupted before the body ended",
+            )
+            await self.close()
+            raise
+        await self.close()
 
     async def iter_lines(self) -> AsyncIterator[str]:
         """Yield the body as lines of text, each without its ending.
 
         Reads newline-delimited JSON and server-sent events as they
         arrive. An empty line is yielded too, since one ends an event.
+
+        Leaving ``async for line in stream.iter_lines()`` early closes the
+        stream, so do not count on reading the rest: a later read may raise,
+        or return only part of it or nothing. It closes soon after the
+        ``break``, once the event loop has run, not at the ``break`` itself.
+        An iterator kept in a variable closes it only when the iterator
+        itself is closed or collected.
 
         Raises
         ------

@@ -5,6 +5,8 @@ from base64 import b64encode
 
 from endpoint.errors import ConfigurationError
 
+from .base import check_credential
+
 if TYPE_CHECKING:
     from endpoint.messages import Request
 
@@ -22,13 +24,16 @@ class BasicAuth:
     ------
     `ConfigurationError`
         If the username contains a colon, which a server would read as the
-        start of the password.
+        start of the password, or if either is `None`, bytes or a masked
+        secret rather than text.
     """
 
     username: str
     password: str
 
     def __post_init__(self) -> None:
+        check_credential("BasicAuth", "username", self.username)
+        check_credential("BasicAuth", "password", self.password)
         if ":" in self.username:
             raise ConfigurationError(
                 "BasicAuth was given a username containing a colon, which "
@@ -42,4 +47,5 @@ class BasicAuth:
         return request.with_headers({"Authorization": f"Basic {encoded}"})
 
     def __repr__(self) -> str:
-        return f"BasicAuth(username={self.username!r}, password='***')"
+        # The username too: many APIs take their key as it.
+        return "BasicAuth(username='***', password='***')"
