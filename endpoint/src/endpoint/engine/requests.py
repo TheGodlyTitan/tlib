@@ -83,8 +83,8 @@ def build_call(
     Raises
     ------
     `RequestValidationError`
-        If an idempotency key is given and the client declares no header
-        to carry it, a header's value is not text, or a parameter in
+        If an idempotency key is empty, or is given and the client declares
+        no header to carry it, a header's value is not text, or a parameter in
         `options` has no text form or is an iterator added after the options
         were made.
     """
@@ -115,6 +115,12 @@ def build_call(
             key = Headers(merged).get(runtime.idempotency_header)
         if key is None and method.upper() not in IDEMPOTENT_METHODS:
             key = uuid4().hex
+        if key == "":
+            raise RequestValidationError(
+                f"the idempotency key in {runtime.idempotency_header} is "
+                f"empty, so no API could recognise a repeat; give one, or "
+                f"None",
+            )
         if key is not None:
             merged = merge_headers(merged, {runtime.idempotency_header: key})
     elif key is not None:

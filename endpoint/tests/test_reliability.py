@@ -11,6 +11,7 @@ from threading import Event, Lock, Thread
 import pytest
 
 from endpoint import (
+    RequestValidationError,
     DeadlineExceededError,
     EndpointTimeoutError,
     InternalServerError,
@@ -595,6 +596,34 @@ def test_a_callers_own_idempotency_key_is_kept(mode, clock, call, attributes):
     assert sent == [["k"], ["k"]]
 
 
+@pytest.mark.parametrize("call, attributes", [
+    (lambda api: api.request("POST", "/pay", dict, options=RequestOptions(
+        idempotency_key="",
+    )), {}),
+    (lambda api: api.request("POST", "/pay", dict, options=RequestOptions(
+        headers={"idempotency-key": ""},
+    )), {}),
+    (lambda api: api.request(
+        "POST", "/pay", dict, headers={"Idempotency-Key": ""},
+    ), {}),
+    (lambda api: api.payments.pay(), {"HEADERS": {"idempotency-key": ""}}),
+    (lambda api: api.request("GET", "/pay", dict, options=RequestOptions(
+        idempotency_key="",
+    )), {}),
+])
+def test_an_empty_idempotency_key_is_refused(mode, call, attributes):
+    transport = mode.mock()
+    library   = mode.library(
+        transport,
+        IDEMPOTENCY_HEADER = "Idempotency-Key",
+        payments           = mounted_as(
+            Payments if mode is BLOCKING else AsyncPayments,
+        ),
+        **attributes,
+    )
+    with pytest.raises(RequestValidationError, match="Idempotency-Key is empty"):
+        mode.run(lambda: call(library))
+    assert transport.calls == []
 # ── Revalidation ─────────────────────────────────────────────────────────────
 
 TAGGED    = Route.json("GET", "/books/1", {"id": 1}, headers={"ETag": '"a"'})
