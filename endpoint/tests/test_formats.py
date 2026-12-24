@@ -364,6 +364,21 @@ def test_a_utf_16_body_labelled_with_one_byte_charset_is_refused():
         XMLCodec().decode(content, "latin1")
 
 
+def test_namespaces_are_dropped_from_xml_attributes():
+    content = b'<a xmlns:x="urn:x" x:id="2"/>'
+    assert XMLCodec().decode(content) == {"id": "2"}
+
+
+def test_whitespace_round_an_xml_value_is_stripped():
+    assert XMLCodec().decode(b"<r><a>\n  1\n</a></r>") == {"a": "1"}
+
+
+def test_a_declared_multi_byte_charset_is_a_decoding_error():
+    content = b'<?xml version="1.0" encoding="Shift_JIS"?><a/>'
+    with pytest.raises(ResponseDecodingError):
+        XMLCodec().decode(content)
+
+
 def test_csv_rows_are_keyed_by_their_header():
     rows = CSVCodec().decode(b'\xef\xbb\xbfa,b\r\n1,"x\ny"\r\n')
     assert rows == [{"a": "1", "b": "x\ny"}]
