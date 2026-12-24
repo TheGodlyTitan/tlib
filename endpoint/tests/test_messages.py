@@ -5,13 +5,19 @@ import pytest
 
 from endpoint import (
     ResponseDecodingError,
+    DefinitionError,
+    RequestValidationError,
     HTTPStatusError,
     PathTemplate,
     OpMethod,
     Response,
     Request,
 )
-from endpoint.messages import same_origin
+from endpoint.messages import (
+    fill_address,
+    same_origin,
+    ROOT_PATH,
+)
 from endpoint.messages.origins import origin_of
 
 
@@ -86,6 +92,69 @@ def test_a_template_lists_its_placeholders_in_order():
     template = PathTemplate.parse("/b/{second}/a/{first}")
     assert list(template) == ["second", "first"]
     assert str(template) == "/b/{second}/a/{first}"
+
+
+# ── Filling an address ───────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("path, sent", [
+    ("/a?dir=a//", "/items/a?dir=a//"),
+    ('/a?f={"a":1}', '/items/a?f={"a":1}'),
+    ("?page=2", "/items?page=2"),
+    ("#top", "/items#top"),
+    ("https://a.test/x?q={q}", "https://a.test/x?q={q}"),
+])
+def test_what_follows_the_path_of_a_url_is_sent_as_given(path, sent):
+    assert fill_address(PathTemplate.parse("/items"), path, {}, {}) == sent
+
+
+@pytest.mark.parametrize("path", ["/a?q={q}", "/a#{q}", "?q={q}"])
+def test_a_relative_path_takes_no_placeholder_in_its_query(path):
+    with pytest.raises(DefinitionError, match=r"params="):
+        fill_address(PathTemplate.parse("/items"), path, {}, {"q": "a&b=1"})
+
+
+@pytest.mark.parametrize("path", ["/a?type={kind}", "/a#{kind}"])
+def test_a_declared_path_takes_no_placeholder_in_its_query(path):
+    with pytest.raises(DefinitionError, match="query or fragment"):
+        PathTemplate.parse(path)
+    assert PathTemplate.parse("/a?type=x").template == "/a?type=x"
+
+
+@pytest.mark.parametrize("url", [
+    "https://a.test/{id", "https://a.test/{a-b}", "https://a.test/{a}/{a}",
+])
+def test_a_complete_url_is_checked_as_a_relative_path_is(url):
+    with pytest.raises(DefinitionError):
+        fill_address(ROOT_PATH, url, {"a": 1}, {})
+
+
+def test_an_unknown_placeholder_error_hides_the_password():
+    with pytest.raises(RequestValidationError) as error:
+        fill_address(ROOT_PATH, "https://me:hunter2@a.test/x", {}, {"id": 1})
+    assert "hunter2" not in str(error.value)
+
+
+def test_a_placeholder_shared_with_the_prefix_is_a_definition_error():
+    with pytest.raises(DefinitionError):
+        fill_address(PathTemplate.parse("/x/{a}"), "/{a}", {}, {})
+
+
+def test_path_errors_hide_the_password():
+    url = "https://me:hunter2@a.test/{id}"
+    with pytest.raises(RequestValidationError) as missing:
+        PathTemplate(url, frozenset({"id"})).render({})
+    assert "hunter2" not in str(missing.value)
+    for broken in (url + "{", url + "/{id}"):
+        with pytest.raises(DefinitionError) as malformed:
+            PathTemplate.parse(broken)
+        assert "hunter2" not in str(malformed.value)
+
+
+def test_a_template_built_directly_has_its_placeholders():
+    template = PathTemplate("/a/{id}")
+    assert template.params == {"id"}
+    with pytest.raises(RequestValidationError):
+        template.render({})
 
 
 # ── Origins ──────────────────────────────────────────────────────────────────
