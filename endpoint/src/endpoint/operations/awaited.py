@@ -1,5 +1,6 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING, cast
+from collections.abc import AsyncIterator
 from functools import update_wrapper
 from types import MethodType
 
@@ -8,10 +9,11 @@ from endpoint.messages import AsyncStream
 from endpoint.engine import run_async
 
 from .results import process_response
+from .described import DescribedWalk
 from .pages import page_items
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncIterator, Generator
+    from collections.abc import Generator
     from typing import Any
     from endpoint.engine import (
         Runtime,
@@ -52,8 +54,10 @@ class AsyncCaller[**P, T]:
         update_wrapper(call, MethodType(self.op.fn, self.obj))
         # One the declaration set on itself was copied, and still has `self`.
         call.__dict__.pop("__signature__", None)
-        setattr(call, "pages", self.walk)
-        setattr(call, "items", self.walk_items)
+        pages = DescribedWalk(self.walk, call, AsyncIterator)
+        items = DescribedWalk(self.walk_items, call, AsyncIterator, by_item=True)
+        setattr(call, "pages", pages)
+        setattr(call, "items", items)
         setattr(call, "using", self.using)
         return cast("AsyncPagedCall[P, T]", call)
 
