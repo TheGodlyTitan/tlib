@@ -13,7 +13,13 @@ __all__ = (
 
 @dataclass(frozen=True, slots=True)
 class NoAuth:
-    """Applies nothing, for an operation or client that needs no credential."""
+    """Applies nothing, for a client that needs no credential.
+
+    Notes
+    -----
+    An operation or a component takes no auth object. Turn credentials off
+    there with ``auth=False`` or ``AUTH = False``.
+    """
 
     def apply(self, request: Request) -> Request:
         """Return `request` unchanged."""

@@ -78,7 +78,7 @@ parameters, errors and examples: `python -m pydoc endpoint.RetryPolicy`.
 | `BasicAuth` | Sends a username and password as HTTP basic authentication. |
 | `BearerAuth` | Sends a token as `Authorization: Bearer <token>`. |
 | `RenewableAuth` | Credentials that can be renewed when the API refuses them. |
-| `NoAuth` | Applies nothing, for an operation or client that needs no credential. |
+| `NoAuth` | Applies nothing, for a client that needs no credential. An operation or component turns credentials off with `auth=False` or `AUTH = False`. |
 
 ## Reliability
 
