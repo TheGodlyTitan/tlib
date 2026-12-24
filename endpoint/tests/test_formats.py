@@ -230,6 +230,13 @@ def test_a_value_is_encoded_by_its_own_library():
     assert registry.encode({"a": Ref("x")}) == b'{"a": {"name": "x", "url": ""}}'
 
 
+type CardAlias = StructRef
+
+
+def test_an_alias_of_a_model_goes_to_its_library():
+    assert isinstance(AdapterRegistry().adapter_for(CardAlias), MsgspecAdapter)
+
+
 def test_one_type_cannot_mix_two_libraries():
     with pytest.raises(DefinitionError, match="msgspec and pydantic"):
         AdapterRegistry().adapter_for(PydanticRef | StructRef)
