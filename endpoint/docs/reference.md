@@ -130,7 +130,7 @@ parameters, errors and examples: `python -m pydoc endpoint.RetryPolicy`.
 | `PaginationError` | A paginated traversal could not continue. |
 | `RateLimitError` | HTTP 429. The client exceeded the API's rate limit. |
 | `RequestEncodingError` | A request body could not be encoded. |
-| `RequestError` | A request could not be built, or what it holds was refused. |
+| `RequestError` | A request could not be built, or the client refused to send it. |
 | `RequestValidationError` | Supplied arguments do not satisfy an operation's declaration. |
 | `ResponseDecodingError` | A response body was not valid for its declared media type. |
 | `ResponseError` | A response arrived but could not be turned into a result. |
