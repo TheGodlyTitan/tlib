@@ -533,6 +533,14 @@ def test_pydantic_still_sends_a_null_beside_other_values():
     )
 
 
+def test_a_body_too_deep_for_pydantic_to_write_is_an_encoding_error():
+    deep: list[Any] = []
+    for _ in range(100_000):
+        deep = [deep]
+    with pytest.raises(RequestEncodingError):
+        PydanticAdapter().encode(deep)
+
+
 # ── Generic Bases, Aliases And Unions ────────────────────────────────────────
 
 @dataclass

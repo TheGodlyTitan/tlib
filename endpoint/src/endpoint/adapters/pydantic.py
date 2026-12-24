@@ -127,7 +127,7 @@ class PydanticAdapter:
             if "null" in content:
                 refuse_non_finite(value)
             return content.encode("utf-8")
-        except (TypeError, ValueError) as exc:
+        except (TypeError, ValueError, RecursionError) as exc:
             raise RequestEncodingError(
                 f"cannot serialise {type(value).__name__} as JSON: {exc}",
             ) from exc
