@@ -64,11 +64,17 @@ class PathTemplate:
         The path as declared, normalised to start with ``/``. A trailing
         ``/`` is kept, since some APIs require one and others refuse it.
     params : `frozenset[str]`
-        Every placeholder name in `template`, each listed once.
+        Every placeholder name in `template`, each listed once. Read from
+        `template` when left out.
     """
 
     template: str
     params:   frozenset[str] = field(default_factory=frozenset[str])
+
+    def __post_init__(self) -> None:
+        if not self.params:
+            names = frozenset(PARAM_PATTERN.findall(self.template))
+            object.__setattr__(self, "params", names)
 
     @classmethod
     def parse(cls, template: str) -> PathTemplate:

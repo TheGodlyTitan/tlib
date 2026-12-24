@@ -150,6 +150,13 @@ def test_path_errors_hide_the_password():
         assert "hunter2" not in str(malformed.value)
 
 
+def test_a_template_built_directly_has_its_placeholders():
+    template = PathTemplate("/a/{id}")
+    assert template.params == {"id"}
+    with pytest.raises(RequestValidationError):
+        template.render({})
+
+
 # ── Origins ──────────────────────────────────────────────────────────────────
 
 @pytest.mark.parametrize("url, origin", [
