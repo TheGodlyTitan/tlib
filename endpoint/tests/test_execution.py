@@ -5,7 +5,7 @@ Each mode-sensitive rule runs through `call`, which drives a blocking or
 an awaited client over the same scripted answers.
 """
 from __future__ import annotations
-from typing import Annotated, Any
+from typing import Annotated, Any, Optional
 from dataclasses import dataclass
 from enum import Enum, auto
 import asyncio
@@ -1354,6 +1354,23 @@ def test_a_bad_link_is_reported_without_its_password():
     with pytest.raises(RequestValidationError) as caught:
         api.follow("//user:hunter2@[", dict)
     assert "hunter2" not in str(caught.value)
+
+
+type OptionalBody = bytes
+
+
+# Optional[bytes] is its own case: before 3.14 it is not a `UnionType`.
+@pytest.mark.parametrize("model", [OptionalBody | None, Optional[bytes]])
+def test_an_optional_body_type_is_opened(model):
+    transport = MockTransport([Route("GET", "/x", content=b"abc")])
+    api       = Client(HOST, transport=transport)
+    assert api.request("GET", "/x", model) == b"abc"
+
+
+def test_the_adapter_sees_the_whole_declared_type():
+    transport = MockTransport([Route("GET", "/x", content=b"null")])
+    api       = Client(HOST, transport=transport)
+    assert api.request("GET", "/x", dict | None) is None
 
 
 # ── Accepted Decisions ───────────────────────────────────────────────────────
