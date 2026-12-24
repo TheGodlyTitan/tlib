@@ -196,3 +196,7 @@ URL = "https://a.test/2"
 ])
 def test_links_follow_the_header_grammar(header, links):
     assert Response(200, {"Link": header}).links == links
+
+
+def test_a_link_header_of_unclosed_urls_is_read_at_once():
+    assert Response(200, {"Link": "<" * 100_000}).links == {}
