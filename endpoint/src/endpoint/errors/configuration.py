@@ -24,6 +24,7 @@ class ConfigurationError(EndpointError):
     """A client is configured in a way that cannot serve a request.
 
     Raised for a missing host, a setting of the wrong kind, a transport
-    mismatched to the execution mode, or use of a client that has already
-    been closed.
+    mismatched to the execution mode, an adapter with no ``convert()`` for
+    a body that is not JSON, or use of a client that has already been
+    closed.
     """
