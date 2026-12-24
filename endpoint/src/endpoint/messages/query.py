@@ -26,6 +26,9 @@ __all__ = (
 )
 
 
+TOO_DEEP = "a value is nested too deeply, or holds itself"
+
+
 class QueryStyle(StrEnum):
     """How a collection-valued query parameter is serialised.
 
@@ -114,7 +117,8 @@ def flatten_pairs(
     Raises
     ------
     `RequestValidationError`
-        If something in `value` has no text form.
+        If something in `value` has no text form, or `value` is nested
+        too deeply or holds itself.
     """
     if isinstance(value, Mapping):
         children = [
@@ -128,10 +132,13 @@ def flatten_pairs(
     else:
         return [(name, render_named(name, value, render or query_scalar))]
 
-    return [
-        pair for key, item in children
-        for pair in flatten_pairs(key, item, render)
-    ]
+    try:
+        return [
+            pair for key, item in children
+            for pair in flatten_pairs(key, item, render)
+        ]
+    except RecursionError as exc:
+        raise RequestValidationError(TOO_DEEP) from exc
 
 
 def encode_collection(
@@ -167,10 +174,23 @@ def read_iterators(value: object) -> object:
 
     Mappings and collections are searched. One holding no iterator is
     returned as it is, not copied.
+
+    Raises
+    ------
+    `RequestValidationError`
+        If `value` is nested too deeply, or holds itself.
     """
+    try:
+        return replace_iterators(value)
+    except RecursionError as exc:
+        raise RequestValidationError(TOO_DEEP) from exc
+
+
+def replace_iterators(value: object) -> object:
+    """Return `value` as `read_iterators` does, one level at a time."""
     if isinstance(value, Mapping):
         entries = [
-            (key, item, read_iterators(item)) for key, item in value.items()
+            (key, item, replace_iterators(item)) for key, item in value.items()
         ]
         if all(item is read for _, item, read in entries):
             return value
@@ -179,7 +199,7 @@ def read_iterators(value: object) -> object:
     if not is_collection(value):
         return value
     items = list(value)
-    read  = [read_iterators(item) for item in items]
+    read  = [replace_iterators(item) for item in items]
     if not isinstance(value, Iterator) and all(map(is_, items, read)):
         return value
     return read

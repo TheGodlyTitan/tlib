@@ -20,6 +20,7 @@ from endpoint import (
     Query,
     operation,
     QueryStyle,
+    RequestOptions,
     FormCodec,
     CSVCodec,
     Client,
@@ -119,6 +120,17 @@ def test_a_flag_is_sent_as_one_number(flag, text):
     assert FormCodec().encode({"a": flag}) == f"a={text}".encode()
     parts = send({"a": flag}, "multipart/form-data").files
     assert parts == (("a", (None, text)),)
+
+
+def test_a_mapping_that_holds_itself_is_refused():
+    ring: dict[str, Any] = {}
+    ring["self"] = ring
+    with pytest.raises(RequestValidationError, match="holds itself"):
+        RequestOptions(params=ring)
+    with pytest.raises(RequestValidationError, match="holds itself"):
+        serve(Items).request("GET", "/x", dict, params=ring)
+    with pytest.raises(RequestEncodingError, match="holds itself"):
+        FormCodec().encode(ring)
 
 
 # ── Body Formats ─────────────────────────────────────────────────────────────
