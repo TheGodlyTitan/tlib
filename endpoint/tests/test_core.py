@@ -272,6 +272,20 @@ def test_a_duplicated_argument_is_rejected():
         plan_for(op).arguments((1,), {"a": 2})
 
 
+def test_only_a_path_argument_is_left_to_a_bound_value():
+    def op(
+        self,
+        region: Annotated[str, Query()],
+        key:    Annotated[str, Path("id")],
+    ) -> None: ...
+
+    plan  = plan_for(op, "/{id}")
+    given = plan.arguments((), {"region": "eu"}, {"id": "1"})
+    assert given == {"region": "eu"}
+    with pytest.raises(RequestValidationError, match="region"):
+        plan.arguments((), {}, {"id": "1", "region": "us"})
+
+
 # ── Error Mapping ────────────────────────────────────────────────────────────
 
 @pytest.mark.parametrize("status, expected", sorted(STATUS_ERRORS.items()))
