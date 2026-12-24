@@ -10,7 +10,7 @@ src: agent
 ---
 
 ## Decided
-- A response is stored, or a stored body used on a 304, only where the request as the engine last sent it has the key made before the call (`answers_key`). Redirects and renewals therefore cache nothing.
+- A response is stored, or a stored body used on a 304, only where the request as the engine last sent it has the key made before the call (`answers_key`). So an answer to a different request, after a redirect or a renewal, is not cached.
 - The engine records that request on `Call.sent`; `Response.request` is whatever a transport chooses to set.
 - Cache entries carry `ENTRY_FORMAT`. Raise it when entries written earlier could give a wrong body.
 - A redirect's port is refused only where `int()` cannot read it, because HTTPX2 reads ports that way and accepts forms such as `+80` or `-1`.
