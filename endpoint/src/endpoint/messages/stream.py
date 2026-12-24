@@ -30,6 +30,11 @@ class Stream:
     response : `Response`
         The status and headers. Its `content` is empty.
 
+    Notes
+    -----
+    Use the ``with`` form. Breaking out of a bare ``for`` leaves the
+    connection open until the stream is closed or collected.
+
     Examples
     --------
     .. code-block:: python
@@ -53,9 +58,16 @@ class Stream:
     def __iter__(self) -> Iterator[bytes]:
         """Yield each chunk, closing the response after the last."""
         try:
-            yield from self._chunks
-        finally:
+            # Not ``yield from``, which closes the source on a break.
+            for chunk in self._chunks:
+                yield chunk
+        except GeneratorExit:
+            # A break: what is left can still be read.
+            raise
+        except BaseException:
             self.close()
+            raise
+        self.close()
 
     def iter_lines(self) -> Iterator[str]:
         """Yield the body as lines of text, each without its ending.

@@ -679,6 +679,30 @@ def test_a_break_leaves_an_awaited_stream_open_until_the_block_ends():
     asyncio.run(go())
 
 
+def test_a_break_leaves_a_stream_open_until_the_block_ends():
+    transport = MockTransport([BLOB])
+    with Api(transport=transport).items.raw() as stream:
+        for _ in stream:
+            break
+        assert not stream.closed
+        assert stream.read().content == BLOB.content[1024:]
+
+    # A generator of chunks, as a real transport gives, not the mock list.
+    released = []
+    with pytest.raises(KeyError):
+        with Stream(
+            Response(200), (c for c in [b"a", b"b"]), lambda: released.append(1),
+        ) as other:
+            next(iter(other))
+            assert other.read().content == b"b"
+            raise KeyError
+    with Stream(Response(200), (c for c in [b"a", b"b"]), lambda: None) as kept:
+        next(iter(kept))
+        assert not kept.closed
+        assert kept.read().content == b"b"
+    assert released == [1] and stream.closed and kept.closed
+
+
 def test_a_rejected_stream_raises_with_its_body():
     transport = MockTransport([
         Route.json("GET", "/items/raw", {"why": "gone"}, 404),
