@@ -121,6 +121,10 @@ def test_a_dict_adapter_converts_nothing():
     assert DictAdapter().convert(value, int) is value
 
 
+def test_a_dict_adapter_writes_ascii_json():
+    assert DictAdapter().encode("é") == b'"\\u00e9"'
+
+
 # ── Optional Libraries ───────────────────────────────────────────────────────
 
 @pytest.mark.parametrize("kind, library", [
