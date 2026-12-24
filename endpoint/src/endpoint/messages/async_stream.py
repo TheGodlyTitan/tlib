@@ -90,10 +90,11 @@ class AsyncStream:
         arrive. An empty line is yielded too, since one ends an event.
 
         Leaving ``async for line in stream.iter_lines()`` early closes the
-        stream, so the rest cannot be read. It closes when the event loop
-        next runs, not at the ``break`` itself. An iterator kept in a
-        variable closes it only when the iterator itself is closed or
-        collected.
+        stream, so do not count on reading the rest: a later read may raise,
+        or return only part of it or nothing. It closes soon after the
+        ``break``, once the event loop has run, not at the ``break`` itself.
+        An iterator kept in a variable closes it only when the iterator
+        itself is closed or collected.
 
         Raises
         ------

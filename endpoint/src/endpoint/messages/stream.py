@@ -93,7 +93,8 @@ class Stream:
         arrive. An empty line is yielded too, since one ends an event.
 
         Leaving ``for line in stream.iter_lines()`` early closes the
-        stream, so the rest cannot be read. An iterator kept in a variable
+        stream, so do not count on reading the rest: a later read may raise,
+        or return only part of it or nothing. An iterator kept in a variable
         closes it only when the iterator itself is closed or collected.
 
         Raises
