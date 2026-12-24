@@ -289,11 +289,12 @@ class endpoint.RateLimitTracker(object)(*, limit: str = x-ratelimit-limit, remai
 class endpoint.RenewableAuth(Auth, Protocol)(*args, **kwargs)
     endpoint.RenewableAuth.apply(self, request: Request) -> Request
     endpoint.RenewableAuth.refresh(self, response: Response) -> bool | Awaitable[bool]
-class endpoint.Request(object)(method: str, url: str, params: tuple[tuple[str, str], ...] = (), headers: Mapping[str, str] = ..., content: bytes | None = None, files: tuple[tuple[str, Any], ...] | None = None, timeout: float | None = None, idempotency_key: str | None = None) -> None
+class endpoint.Request(object)(method: str, url: str, params: tuple[tuple[str, str], ...] = (), headers: Mapping[str, str] = ..., content: bytes | None = None, files: tuple[tuple[str, Any], ...] | None = None, timeout: float | None = None, idempotency_key: str | None = None, is_foreign: bool = False) -> None
     endpoint.Request.content
     endpoint.Request.files
     endpoint.Request.headers
     endpoint.Request.idempotency_key
+    endpoint.Request.is_foreign
     endpoint.Request.is_idempotent
     endpoint.Request.is_replayable
     endpoint.Request.method

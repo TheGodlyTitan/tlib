@@ -62,6 +62,8 @@ from endpoint.binding import plan_binding
 from endpoint.operations import OperationOptions
 from endpoint.testing import AsyncMockTransport, MockTransport, Route
 
+from library import BLOCKING, HOST
+
 
 # ── Path Templates ───────────────────────────────────────────────────────────
 
@@ -496,6 +498,26 @@ def test_an_unmounted_component_refuses_to_send():
 
     with pytest.raises(ConfigurationError, match="not mounted"):
         Thing().go()
+
+
+def test_a_clients_own_settings_win_over_the_defaults(mode):
+    own       = XMLCodec(lists=("entry",))
+    transport = mode.mock(Route.json("GET", "/x", {}))
+    library   = mode.library(
+        transport, {"params": {"v": "2"}},
+        QUERY_PARAMS = {"v": "1"},
+        CODECS       = {"application/xml": own},
+    )
+    assert library.runtime.codecs["application/xml"] is own
+    mode.run(lambda: library.request("GET", "/x", dict))
+    assert transport.last.query == (("v", "2"),)
+
+
+def test_a_bound_value_is_kept_and_fills_the_clients_own_url():
+    bound   = {"book_id": 1}
+    library = BLOCKING.library(BLOCKING.mock(), {"bound": bound})
+    bound["book_id"] = 2
+    assert library.url_for("/books/{book_id}", {}) == f"{HOST}/books/1"
 
 
 def test_a_client_without_a_host_is_rejected():

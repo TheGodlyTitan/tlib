@@ -168,6 +168,17 @@ def test_a_host_that_can_be_sent_stays_accepted(mode, host):
     mode.library(mode.mock(), {"host": host})
 
 
+def test_a_hosts_trailing_slash_is_dropped():
+    assert BLOCKING.library(BLOCKING.mock(), {"host": f"{HOST}/"}).host == HOST
+
+
+@pytest.mark.parametrize("name", ["decode", "encode"])
+def test_half_an_adapter_is_refused(name):
+    half = type("Half", (), {name: lambda self, *args: None})()
+    with pytest.raises(ConfigurationError, match="not an adapter"):
+        BLOCKING.library(BLOCKING.mock(), {"adapter": half})
+
+
 def test_no_auth_sends_nothing(mode):
     transport = mode.mock(ONE)
     library   = mode.library(transport, {"auth": NoAuth()})
@@ -205,6 +216,22 @@ def test_a_followed_link_to_another_origin_is_unsigned(mode):
     })
     mode.run(lambda: library.follow("https://cdn.test/books/1", Book))
     assert transport.last.headers == {"X-Kept": "1"}
+
+
+class Unfiled(NotFoundError):
+    """Raised by one client's `ERRORS` alone."""
+
+
+@pytest.mark.parametrize("call", [
+    lambda library: library.request("GET", "/x", dict),
+    lambda library: library.follow(f"{HOST}/x", dict),
+])
+def test_an_undeclared_call_reads_the_clients_error_map(mode, call):
+    library = mode.library(
+        mode.mock(Route("GET", "/x", 404)), ERRORS={404: Unfiled},
+    )
+    with pytest.raises(Unfiled):
+        mode.run(lambda: call(library))
 
 
 def test_a_followed_link_that_fails_raises_its_status(mode):

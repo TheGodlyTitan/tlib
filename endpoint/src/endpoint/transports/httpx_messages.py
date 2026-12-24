@@ -195,12 +195,19 @@ def send_kwargs(request: Request) -> dict[str, Any]:
 def build_call(
     client:  httpx2.Client | httpx2.AsyncClient,
     request: Request,
+    owned:   bool = False,
 ) -> httpx2.Request:
     """Return the HTTPX request for `request`, the client's params added.
 
     HTTPX replaces a URL's own query where the client has params, and the
     call's parameters are in the URL. A client parameter the call also
     names gives way to it.
+
+    Parameters
+    ----------
+    owned
+        Whether Endpoint made `client`. A foreign request then goes without
+        the client's cookies, keeping only a ``Cookie`` header it names.
     """
     import httpx2
 
@@ -212,4 +219,6 @@ def build_call(
         ]
         whole     = httpx2.URL(complete_url(request.with_params(extra)))
         built.url = built.url.copy_with(query=whole.query)
+    if owned and request.is_foreign and "cookie" not in Headers(request.headers):
+        built.headers.pop("cookie", None)
     return built
