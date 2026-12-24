@@ -319,6 +319,12 @@ def test_attributes_differing_only_by_namespace_lose_no_value(content, expected)
     assert XMLCodec().decode(content) == expected
 
 
+def test_one_list_name_passed_as_a_string_is_refused():
+    with pytest.raises(ConfigurationError, match="entry"):
+        XMLCodec(lists="entry")
+    assert XMLCodec(lists="a").decode(b"<r><a>1</a></r>") == {"a": ["1"]}
+
+
 def test_a_document_type_is_refused():
     bomb = (
         b'<!DOCTYPE r [<!ENTITY a "aaaaaaaaaa"><!ENTITY b "&a;&a;&a;">]>'

@@ -6,6 +6,7 @@ import codecs
 from endpoint.errors import (
     ResponseDecodingError,
     RequestEncodingError,
+    ConfigurationError,
 )
 from endpoint.messages import decode_text
 
@@ -48,9 +49,19 @@ class XMLCodec:
         Child names that are always a list. XML cannot distinguish one
         item from a list of one, so a collection that may hold a single
         element has to be named.
+
+    Raises
+    ------
+    `ConfigurationError`
+        If `lists` is one name not wrapped in a collection.
     """
 
     def __init__(self, lists: Iterable[str] = ()) -> None:
+        # A longer string would be read as its letters. One letter is itself.
+        if isinstance(lists, str) and len(lists) > 1:
+            raise ConfigurationError(
+                f"lists takes several names; write ({lists!r},)",
+            )
         self.lists = frozenset(lists)
 
     def decode(self, content: bytes, charset: str | None = None) -> Any:
