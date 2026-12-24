@@ -77,7 +77,9 @@ class RetryPolicy:
         """Return whether this response is worth another attempt.
 
         Override to read an API's own signal, such as a header saying
-        whether to retry.
+        whether to retry. While `statuses` holds 429, `False` does not
+        stop a `RateLimitError` read from another status; override
+        `should_retry_error` too.
         """
         return response.status_code in self.statuses
 
