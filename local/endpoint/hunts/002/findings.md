@@ -6,7 +6,7 @@
 - Approved: 2026-12-24
 - Focus: problems left over from the fixes of hunt 001
 - Combined run: in groups only, on both Pythons: each area's fixes together, then most of the later source fixes together. All pass but one test case, which messages.origins-02 changes on purpose. All findings at once was not run
-- Count: 92 findings: 91 open, 1 declined
+- Count: 92 findings: 83 open, 8 fixed, 1 declined
 
 ## Baseline
 
@@ -65,13 +65,13 @@ evidence and the fix.
 | [transports.httpx_messages-01](modules/transports.httpx_messages.md) | A cookie or token in a malformed response is shown in the error | serious | open | none | none | none | none |
 | [adapters.pydantic-01](modules/adapters.pydantic.md) | With `PydanticAdapter`, a null or odd value in an enum, validator or dataclass can let a raw Python error out | medium | open | adapters.structure-01 | none | none | none |
 | [adapters.structure-01](modules/adapters.structure.md) | An enum or list class that refuses a value lets a raw error out, and can break a valid response | medium | open | none | none | none | none |
-| [engine.exchange-03](modules/engine.exchange.md) | With a cache, answers of "not modified" never refill the retry budget, so after an outage retries can stay switched off | medium | open | none | none | none | none |
+| [engine.exchange-03](modules/engine.exchange.md) | With a cache, answers of "not modified" never refill the retry budget, so after an outage retries can stay switched off | medium | fixed | none | none | 56ad28f | none |
 | [engine.requests-01](modules/engine.requests.md) | Setting `Content-Type` on an upload makes the API receive no files | medium | open | none | none | none | none |
 | [messages.options-01](modules/messages.options.md) | An empty idempotency key makes a payment repeat with no protection | medium | open | operations.pages-01 | none | none | none |
-| [messages.text-01](modules/messages.text.md) | A 230-byte answer from a server can freeze the whole program for seconds or hours | medium | open | none | none | none | none |
+| [messages.text-01](modules/messages.text.md) | A 230-byte answer from a server can freeze the whole program for seconds or hours | medium | fixed | none | none | 5bcd2c7 0cc86b1 | none |
 | [operations.base-01](modules/operations.base.md) | After a redirect, a relative next link asks for the wrong address | medium | open | none | none | none | none |
 | [operations.pages-01](modules/operations.pages.md) | A walk can drop, or wrongly repeat, a header built from a one-shot iterator | medium | open | none | none | none | none |
-| [operations.pages-02](modules/operations.pages.md) | Pages reached through a next link are sent without the client's query parameters | medium | open | none | none | none | none |
+| [operations.pages-02](modules/operations.pages.md) | Pages reached through a next link are sent without the client's query parameters | medium | fixed | none | none | 7c4bdd6 | none |
 | [adapters.fields-01](modules/adapters.fields.md) | A `type` alias that names itself makes a call hang for ever | low | open | none | none | none | none |
 | [adapters.fields-02](modules/adapters.fields.md) | A field typed as an ordinary `Protocol` raises a bare `TypeError` | low | open | adapters.structure-01 | none | none | none |
 | [adapters.generics-01](modules/adapters.generics.md) | A type parameter's default can leave a field as plain dictionaries, or refuse a class that never uses it | low | open | none | none | none | none |
@@ -86,17 +86,17 @@ evidence and the fix.
 | [adapters.stdlib-01](modules/adapters.stdlib.md) | `StdlibAdapter` lets a raw error out for a number of over 4,300 digits or a signalling NaN | low | open | none | adapters.structure-01 | none | none |
 | [adapters.structure-02](modules/adapters.structure.md) | `StdlibAdapter` accepts items for a type that says the list is empty | low | open | none | none | none | Legitimate: the result breaks the declared type, and the other two adapters refuse it |
 | [adapters.structure-03](modules/adapters.structure.md) | `StdlibAdapter` returns a plain `dict` for `Counter`, `OrderedDict` and `defaultdict`, and leaves a `Counter`'s keys as text | low | open | none | none | none | Legitimate: the result is not the declared class, and a Counter's keys have the wrong type with no error |
-| [auth.api_key-01](modules/auth.api_key.md) | An API key named by an enum member is sent under the wrong query name | low | open | none | none | none | none |
-| [auth.renewable-01](modules/auth.renewable.md) | A timeout while renewing a token is reported as the call's deadline | low | open | none | none | none | none |
+| [auth.api_key-01](modules/auth.api_key.md) | An API key named by an enum member is sent under the wrong query name | low | fixed | none | none | 7f83365 | none |
+| [auth.renewable-01](modules/auth.renewable.md) | A timeout while renewing a token is reported as the call's deadline | low | fixed | none | none | 5335c67 | none |
 | [binding.generics-01](modules/binding.generics.md) | A `type` alias declared in a generic class gives plain dictionaries instead of models | low | open | none | adapters.generics-02 | none | none |
 | [binding.generics-02](modules/binding.generics.md) | `type_argument` returns `Ts` itself instead of raising when nothing filled it | low | open | none | none | none | none |
 | [binding.generics-03](modules/binding.generics.md) | A generic class whose default is another of its own parameters is not understood | low | open | none | adapters.generics-01 | none | Legitimate: a default naming an earlier parameter is valid typing, and Endpoint refuses it |
 | [binding.hints-01](modules/binding.hints.md) | With an operation named `list`, a class or alias in the component's body is replaced by the module's, or refused | low | open | none | none | none | none |
 | [binding.hints-02](modules/binding.hints.md) | A decorated operation silently uses a class from the decorator's module | low | open | none | none | none | none |
 | [binding.hints-03](modules/binding.hints.md) | Under `from __future__ import annotations`, an encoder defined in the class body is silently replaced by a builtin or module function of the same name | low | open | none | none | none | none |
-| [binding.hints-04](modules/binding.hints.md) | No test guards reading a name from the function a resource is declared in | low | open | none | none | none | none |
+| [binding.hints-04](modules/binding.hints.md) | No test guards reading a name from the function a resource is declared in | low | fixed | none | none | 03f18a3 | none |
 | [binding.plan-01](modules/binding.plan.md) | Declaring an operation from a `functools.partial` fails with an unclear `AttributeError` | low | open | none | none | none | Legitimate: a wrong declaration should raise Endpoint's own error and say what is needed |
-| [cache.sqlite-01](modules/cache.sqlite.md) | A cache entry stored at the moment its old one expires can be deleted with it | low | open | none | none | none | Legitimate: a stored value is lost. The report's MemoryCache half leaves a small gap. Close it with a Lock round the check and the delete, and round set, delete and clear. Tried with the order forced: both caches keep the value |
+| [cache.sqlite-01](modules/cache.sqlite.md) | A cache entry stored at the moment its old one expires can be deleted with it | low | fixed | none | none | e9dcaf8 | Legitimate: a stored value is lost. The report's MemoryCache half leaves a small gap. Close it with a Lock round the check and the delete, and round set, delete and clear. Tried with the order forced: both caches keep the value |
 | [clients.base-01](modules/clients.base.md) | An AsyncClient used in a second `asyncio.run` fails, and no guide says so | low | open | none | none | none | none |
 | [clients.base-02](modules/clients.base.md) | `url_for` does not say that it raises for a malformed path or a closed client | low | open | none | none | none | none |
 | [clients.checks-01](modules/clients.checks.md) | A client refuses a `Fraction` or `Decimal` time limit that a single call accepts | low | open | none | none | none | none |
@@ -111,7 +111,7 @@ evidence and the fix.
 | [errors.configuration-01](modules/errors.configuration.md) | The `ConfigurationError` description leaves out an adapter that has no `convert()` | low | open | none | none | none | none |
 | [errors.request-01](modules/errors.request.md) | The docs say a `RequestValidationError` never leaves the process, but for a wrong `Content-Length` the server has already had the request | low | open | none | none | none | none |
 | [messages.addresses-01](modules/messages.addresses.md) | A value filled into the port of an address can send the request to another host | low | open | none | none | none | Legitimate: a value meant for a port can choose the host that receives the request |
-| [messages.lines-01](modules/messages.lines.md) | A streamed text body of one or two broken bytes reads as empty instead of failing | low | open | none | none | none | none |
+| [messages.lines-01](modules/messages.lines.md) | A streamed text body of one or two broken bytes reads as empty instead of failing | low | fixed | none | none | 43554f4 | none |
 | [messages.method-01](modules/messages.method.md) | A QUERY call is not retried, though its standard says it is safe to repeat | low | open | none | none | none | none |
 | [messages.options-02](modules/messages.options.md) | A very long time limit fails with a raw OverflowError | low | open | none | none | none | none |
 | [messages.options-03](modules/messages.options.md) | A time limit that is an enormous number or a deeply nested list fails with a raw Python error | low | open | none | messages.options-02 | none | Keep `timeout=10**400` working: the test of messages.options-02 asks for it. |
