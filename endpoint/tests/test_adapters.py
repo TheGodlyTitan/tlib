@@ -4,7 +4,16 @@ from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
 from enum import Enum
-from typing import Annotated, Any, Generic, Literal, NewType, TypedDict, Unpack
+from typing import (
+    Annotated,
+    Any,
+    Generic,
+    Literal,
+    NewType,
+    TypedDict,
+    TypeVar,
+    Unpack,
+)
 import sys
 
 import typing_extensions
@@ -447,9 +456,12 @@ def test_a_stdlib_subclass_of_a_pydantic_dataclass_keeps_its_own_fields():
     assert b'"extra": 5' in sent
 
 
+Held = TypeVar("Held")
+
+
 @pydantic.dataclasses.dataclass
-class Boxed[T]:
-    held_item: T = pydantic.Field(alias="heldItem")
+class Boxed(Generic[Held]):  # noqa: UP046  # Pydantic 2.4.2 cannot read `[T]`.
+    held_item: Held = pydantic.Field(alias="heldItem")
 
 
 @pytest.mark.parametrize("kind", [Aliased, list[Aliased], Aliased | None])
