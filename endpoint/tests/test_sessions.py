@@ -283,6 +283,75 @@ def test_a_foreign_request_keeps_only_a_cookie_it_names(mode, wire, site, given)
     assert site.cookies() == [given.get("Cookie")]
 
 
+@pytest.fixture(params=["send", "stream"])
+def seen(request, mode):
+    """Return a function giving what one transport puts on the wire."""
+    def ask(transport, asked, sent):
+        call = getattr(transport, request.param)
+        mode.run(lambda: call(asked))
+        return sent[-1]
+
+    return ask
+
+
+SHOWN = ("authorization", "proxy-authorization", "x-api-key", "cookie")
+FIXED = {
+    "headers": {**dict.fromkeys(SHOWN, "S"), "X-App": "a", "User-Agent": "u"},
+    "auth":    ("me", "S"),
+    "params":  {"key": "S"},
+}
+
+
+def shown(sent):
+    """Return the credential headers and the query of a sent request."""
+    names = {name for name in SHOWN if name in sent.headers}
+    return names, sent.url.raw_path.partition(b"?")[2]
+
+
+@pytest.mark.parametrize("names, own", [
+    (["headers"], (set(SHOWN), b"")),
+    (["auth"], ({"authorization"}, b"")),
+    (["params"], (set(), b"key=S")),
+    (["headers", "auth", "params"], (set(SHOWN), b"key=S")),
+])
+def test_no_credential_of_endpoints_transport_leaves_the_clients_origin(
+    mode, carrying, seen, names, own,
+):
+    """A client passed in sends its own wherever it would by itself."""
+    sent      = []
+    options   = {name: FIXED[name] for name in names}
+    transport = carrying(numbered(sent), **options)
+    assert shown(seen(transport, Request("GET", HOST), sent)) == own
+
+    away = seen(transport, Request("GET", HOST, is_foreign=True), sent)
+    assert shown(away) == ((set(), b"") if transport.owns_client else own)
+    if "headers" in names:
+        assert (away.headers["x-app"], away.headers["user-agent"]) == ("a", "u")
+
+
+def test_a_foreign_request_keeps_the_credentials_it_names(mode, wire, seen):
+    sent      = []
+    transport = wire(transport=numbered(sent), **FIXED)
+    given     = dict.fromkeys(SHOWN, "own")
+    asked     = Request("GET", f"{HOST}/?key=own&", headers=given, is_foreign=True)
+    found     = seen(transport, asked, sent)
+    assert {name: found.headers[name] for name in SHOWN} == given
+    assert shown(found)[1] == b"key=own&"
+
+    login = Request("GET", "https://ada:pw@a.test/", is_foreign=True)
+    found = seen(transport, login, sent)
+    assert found.headers["authorization"] == "Basic YWRhOnB3"
+
+
+@pytest.mark.parametrize("query", ["", "?", "?a=1&&b", "?a=%2f+x"])
+def test_a_foreign_urls_query_is_sent_as_given(mode, wire, seen, query):
+    sent      = []
+    transport = wire(transport=numbered(sent), params={"key": "S"})
+    asked     = Request("GET", f"https://cdn.test/f{query}", is_foreign=True)
+    found     = seen(transport, asked, sent)
+    assert found.url.raw_path.decode() == f"/f{query}"
+
+
 @pytest.mark.parametrize("copied", [
     copy.copy, copy.deepcopy, lambda request: pickle.loads(pickle.dumps(request)),
     lambda request: request.with_headers({"X": "1"}),

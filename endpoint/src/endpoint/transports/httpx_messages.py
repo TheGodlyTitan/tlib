@@ -28,6 +28,7 @@ __all__ = (
     "complete_url",
     "read_elapsed",
     "send_kwargs",
+    "choose_auth",
     "build_call",
     "build_head",
     "check_open",
@@ -224,18 +225,42 @@ def build_call(
     ----------
     owned
         Whether Endpoint made `client`. A foreign request then goes without
-        the client's cookies, keeping only a ``Cookie`` header it names.
+        the client's params, cookies and `CREDENTIAL_HEADERS`, keeping only
+        those it names.
     """
     import httpx2
 
-    built = client.build_request(**send_kwargs(request))
+    built   = client.build_request(**send_kwargs(request))
+    is_away = owned and request.is_foreign
     if client.params:
         named = httpx2.URL(complete_url(request)).params
         extra = [
-            pair for pair in client.params.multi_items() if pair[0] not in named
+            pair for pair in client.params.multi_items()
+            if not is_away and pair[0] not in named
         ]
-        whole     = httpx2.URL(complete_url(request.with_params(extra)))
-        built.url = built.url.copy_with(query=whole.query)
-    if owned and request.is_foreign and "cookie" not in Headers(request.headers):
-        built.headers.pop("cookie", None)
+        whole = httpx2.URL(complete_url(request.with_params(extra)))
+        # An empty query and none at all are different URLs.
+        query     = whole.query if b"?" in whole.raw_path else None
+        built.url = built.url.copy_with(query=query)
+    if is_away:
+        given = Headers(request.headers)
+        for name in CREDENTIAL_HEADERS:
+            if name not in given:
+                built.headers.pop(name, None)
     return built
+
+
+def choose_auth(request: Request, owned: bool) -> Any:
+    """Return the ``auth=`` HTTPX sends with: the client's own, or none.
+
+    With none, HTTPX still signs with a login in the URL.
+
+    Parameters
+    ----------
+    owned
+        Whether Endpoint made the client. A foreign request then goes
+        without the client's ``auth``.
+    """
+    import httpx2
+
+    return None if owned and request.is_foreign else httpx2.USE_CLIENT_DEFAULT

@@ -12,6 +12,7 @@ from .sent_cookies import fixed_jar
 from .httpx_messages import (
     translate_errors,
     build_response,
+    choose_auth,
     build_call,
     build_head,
     check_open,
@@ -46,11 +47,12 @@ class HTTPXTransport:
     timeout
         Seconds a new client waits. `None` is 30.
     options
-        Passed to the new client. ``cookies`` go to the client's own origin
-        and a component's `HOST`, whatever domain they name, and not where
-        a redirect or link leads off them. No cookie a server sets is kept:
-        pass a `client` to keep them. A response can still expire one given
-        with a domain.
+        Passed to the new client. ``cookies``, ``auth``, ``params`` and
+        credential ``headers`` go to the client's own origin and a
+        component's `HOST`, whatever domain a cookie names, and not where a
+        redirect, a link or a complete URL leads off them. No cookie a
+        server sets is kept: pass a `client` to keep them. A response can
+        still expire one given with a domain.
 
     Raises
     ------
@@ -95,6 +97,7 @@ class HTTPXTransport:
         with translate_errors(request), hide_queries():
             raw = self.client.send(
                 build_call(self.client, request, self.owns_client),
+                auth             = choose_auth(request, self.owns_client),
                 follow_redirects = False,
             )
         return build_response(raw, request)
@@ -106,6 +109,7 @@ class HTTPXTransport:
             built = build_call(self.client, request, self.owns_client)
             raw   = self.client.send(
                 built,
+                auth             = choose_auth(request, self.owns_client),
                 stream           = True,
                 follow_redirects = False,
             )
