@@ -108,7 +108,9 @@ def build_value(value: Any, target: Any, at: str = "$") -> Any:
         return value
     if issubclass(kind, Mapping):
         return build_mapping(value, get_args(target), at)
-    if issubclass(kind, Collection) and not issubclass(kind, (str, bytes)):
+    # A list is already an ``Iterable``, so would pass with nothing built.
+    listed = issubclass(kind, Collection) or issubclass(list, kind)
+    if listed and not issubclass(kind, (str, bytes)):
         return build_items(value, kind, get_args(target), at)
     return build_scalar(value, kind, at)
 
@@ -277,7 +279,20 @@ def build_items(
     members: tuple[Any, ...],
     at:      str,
 ) -> Any:
-    """Return a list, tuple or set with every item built."""
+    """Return a collection of the declared kind with every item built.
+
+    Raises
+    ------
+    `DefinitionError`
+        If `kind` is a named tuple, whose fields this would not build.
+    `Mismatch`
+        If the value is not a list the kind can be made from.
+    """
+    if issubclass(kind, tuple) and hasattr(kind, "_fields"):
+        raise DefinitionError(
+            f"StdlibAdapter cannot build the named tuple {kind.__name__}; "
+            f"use a dataclass or tuple[...]",
+        )
     if not isinstance(value, (list, tuple)):
         raise Mismatch(f"{at}: expected a list, got {type(value).__name__}")
 
@@ -297,8 +312,11 @@ def build_items(
         build_value(item, member, f"{at}[{index}]")
         for index, item in enumerate(value)
     ]
-    if kind not in (tuple, set, frozenset):
+    # An abstract kind a list satisfies, such as ``Sequence``, stays one.
+    if issubclass(list, kind):
         return built
+    if issubclass(set, kind):
+        kind = set
     try:
         return kind(built)
     except TypeError as exc:

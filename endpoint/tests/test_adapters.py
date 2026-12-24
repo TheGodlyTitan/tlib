@@ -3,8 +3,20 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
+from collections.abc import Iterable, MutableSet, Reversible, Set
+from collections import deque
 from enum import Enum
-from typing import Annotated, Any, Final, Generic, Literal, NewType, TypedDict, Unpack
+from typing import (
+    NamedTuple,
+    Annotated,
+    TypedDict,
+    Generic,
+    Literal,
+    NewType,
+    Unpack,
+    Final,
+    Any,
+)
 import sys
 
 import typing_extensions
@@ -806,3 +818,28 @@ def test_a_component_mounted_bare_returns_its_default_model():
 
 def test_an_argument_written_out_wins_over_the_default():
     assert StdlibAdapter().convert({"item": 1}, Page[int]) == Page(1)
+
+
+@pytest.mark.parametrize("value, target, expected", [
+    ([{"id": 1}], Iterable[Dot], [Dot(1)]),
+    ([{"id": 1}], Reversible[Dot], [Dot(1)]),
+    ([1, 1], Set[int], {1}),  # typing: ignore[typing-generic] -- abc
+    ([1, 1], MutableSet[int], {1}),
+    ([1], deque[int], deque([1])),
+])
+def test_a_collection_is_built_as_its_declared_type(value, target, expected):
+    built = StdlibAdapter().convert(value, target)
+    assert built == expected
+    assert type(built) is type(expected)
+
+
+class Point(NamedTuple):
+    x: int
+    y: int = 0
+
+
+@pytest.mark.parametrize("target", [Point, Point | None, list[Point]])
+def test_a_named_tuple_is_refused(target):
+    value = [[1, 2]] if target == list[Point] else [1, 2]
+    with pytest.raises(DefinitionError, match="named tuple Point"):
+        StdlibAdapter().convert(value, target)
