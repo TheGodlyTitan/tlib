@@ -625,6 +625,16 @@ def test_an_ordinary_error_from_a_msgspec_models_code_is_a_validation_error(
     assert isinstance(told.value.__cause__, error)
 
 
+@pytest.mark.parametrize("value, target", [
+    (10 ** 400, float),
+    ([10 ** 400], list[float]),
+    ({"a": 10 ** 400}, dict[str, float]),
+], ids=["alone", "in a list", "in a dict"])
+def test_a_whole_number_past_every_float_is_a_validation_error(value, target):
+    with pytest.raises(ResponseValidationError):
+        MsgspecAdapter().convert(value, target)
+
+
 class Reading(msgspec.Struct):
     value: float
     note: str | None = None

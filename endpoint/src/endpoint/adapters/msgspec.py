@@ -76,7 +76,10 @@ class MsgspecAdapter:
             return msgspec.convert(value, type=target, strict=False)
         except (TypeError, NameError, SyntaxError) as exc:
             raise unbuildable(target, exc) from exc
-        except (msgspec.ValidationError, RecursionError, *REFUSALS) as exc:
+        except (
+            # msgspec 0.18.4 raises the last for an int too large for a float.
+            msgspec.ValidationError, RecursionError, *REFUSALS, SystemError,
+        ) as exc:
             raise ResponseValidationError(
                 f"response does not satisfy {target!r}: {exc}",
             ) from exc
