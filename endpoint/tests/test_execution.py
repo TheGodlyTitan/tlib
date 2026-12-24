@@ -295,6 +295,11 @@ def test_backoff_doubles_up_to_its_ceiling():
     assert policy.next_delay(9, None) is None
 
 
+def test_a_wait_is_drawn_from_zero_up(monkeypatch):
+    monkeypatch.setattr("endpoint.retry.policy.uniform", lambda low, high: low)
+    assert RetryPolicy(base_delay=1.0).next_delay(2, None) == 0
+
+
 def test_a_spent_budget_stops_retries_across_calls():
     budget    = RetryBudget(capacity=1, refill=0.5)
     policy    = RetryPolicy(base_delay=0.0, budget=budget)
