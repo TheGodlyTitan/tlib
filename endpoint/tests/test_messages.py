@@ -12,7 +12,11 @@ from endpoint import (
     Response,
     Request,
 )
-from endpoint.messages import fill_address, same_origin
+from endpoint.messages import (
+    fill_address,
+    same_origin,
+    ROOT_PATH,
+)
 from endpoint.messages.origins import origin_of
 
 
@@ -113,6 +117,14 @@ def test_a_declared_path_takes_no_placeholder_in_its_query(path):
     with pytest.raises(DefinitionError, match="query or fragment"):
         PathTemplate.parse(path)
     assert PathTemplate.parse("/a?type=x").template == "/a?type=x"
+
+
+@pytest.mark.parametrize("url", [
+    "https://a.test/{id", "https://a.test/{a-b}", "https://a.test/{a}/{a}",
+])
+def test_a_complete_url_is_checked_as_a_relative_path_is(url):
+    with pytest.raises(DefinitionError):
+        fill_address(ROOT_PATH, url, {"a": 1}, {})
 
 
 # ── Origins ──────────────────────────────────────────────────────────────────

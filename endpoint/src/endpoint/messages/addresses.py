@@ -4,11 +4,7 @@ import re
 
 from endpoint.errors import RequestValidationError
 
-from .template import (
-    PARAM_PATTERN,
-    PathTemplate,
-    check_query,
-)
+from .template import PathTemplate, check_query
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -53,8 +49,8 @@ def fill_address(
     at      = len(path) if start is None else start.start()
     address = path[:at]
     if is_complete(address):
-        names    = PARAM_PATTERN.findall(address)
-        template = PathTemplate(address, frozenset(names))
+        names    = PathTemplate.parse(address).params  # for its checks
+        template = PathTemplate(address, names)
     else:
         check_query(path)  # `parse` is given only the address
         template = prefix.join(PathTemplate.parse(address))
