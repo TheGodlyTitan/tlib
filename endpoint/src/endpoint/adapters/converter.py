@@ -19,7 +19,11 @@ class ModelConverter(Protocol):
     """
 
     def convert(self, value: Any, target: Any) -> Any:
-        """Return `value` as `target`, text read as the declared scalar.
+        """Return `value` as `target`.
+
+        A text format gives every scalar as text. Whether it is read as
+        the declared type is the adapter's choice: `StdlibAdapter`
+        leaves an `int`, `float` or `bool` as the string it was.
 
         Raises
         ------
