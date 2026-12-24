@@ -1,6 +1,6 @@
 # Module: transports.checks
 
-- Stage: hunted
+- Stage: verified
 - File: endpoint/src/endpoint/transports/checks.py
 
 ## transports.checks-01: A transport class with a decorated `send` is accepted, and the first call fails with a raw `TypeError`
@@ -120,19 +120,19 @@ In `endpoint/tests/test_transports.py`, beside `test_a_transport_class_is_refuse
 - Severity: low
 - Type: bug
 - Where: `endpoint/src/endpoint/transports/checks.py`, `refuse_bare_class`
-- Files: `endpoint/src/endpoint/transports/checks.py`, `endpoint/tests/test_transports.py`
+- Files: `endpoint/src/endpoint/transports/checks.py`, `endpoint/tests/test_late_annotations.py`
 - Depends: none
 - After: transports.checks-01
 - Question: none
 - Note: none
-- Verdict: none
+- Verdict: confirmed
 
 ### Problem
 
 A module without `from __future__ import annotations` names a type in `send` that it imports only under `TYPE_CHECKING`, which Python 3.14 allows. The class is then given as the transport.
 
-- **Actual:** `NameError` when the client is made. A class with a static `send`, which works as a transport, cannot be used; a class passed by mistake does not get "is a class".
-- **Expected:** the static one is accepted and the plain one refused with `ConfigurationError`.
+- **Actual:** `NameError` when the client is made, for a parameter or a return annotation. A class with a static or class method `send`, which works as a transport, cannot be used; a class passed by mistake does not get "is a class".
+- **Expected:** those are accepted and a plain one refused with `ConfigurationError`.
 - **Who meets it:** only a class passed as the transport, on 3.14. Instances are not affected. It fails visibly.
 
 ### Evidence
@@ -149,7 +149,7 @@ class Static:
 Client("https://a.test", transport=Static).request("GET", "/", bytes)
 ```
 
-Python 3.14: `NameError: name 'Later' is not defined`, on dd0235d and on f790ab6.
+Python 3.14.3: `NameError: name 'Later' is not defined`, on dd0235d and on f790ab6. On 3.12 the module itself does not import, so this is 3.14 only.
 
 ### Cause
 
@@ -158,22 +158,29 @@ Python 3.14: `NameError: name 'Later' is not defined`, on dd0235d and on f790ab6
 ### Context
 
 - **Callers:** `require_sync` and `require_async`
-- **Same fault elsewhere:** none found: `binding/hints.py:147` (`signature_of`) already asks without evaluating
+- **Same fault elsewhere:** none found: `signature_of` (`binding/hints.py`) already asks without evaluating. `transports` cannot use it: it sits below `binding`, and it takes no `follow_wrapped`.
+- **Must keep working:** transports.checks-01: a decorated `send(self, ...)` class is refused; one whose decorator supplies an argument is accepted.
 
 ### Fix
 
-Pass `annotation_format=Format.STRING` on 3.14 to both `signature` calls, as `signature_of` does.
+Pass `annotation_format=Format.STRING` on 3.14 to both `signature` calls of `refuse_bare_class`, through one helper, as `signature_of` does.
 
-- **Tried:** yes: the static class works, the plain one is refused, and `tests/` passes on 3.14 (2913 passed)
+- **Tried:** yes: static and class methods work, a plain or decorated `send(self, ...)` is refused
 - **Behavior changes:** none else
 - **Trade-offs:** none
 - **Rejected:** none
 
 ### Test
 
-In `endpoint/tests/test_transports.py`, on 3.14: a transport class with a static `send` whose annotation does not resolve.
+In `endpoint/tests/test_late_annotations.py`, which leaves out the `__future__` import (`test_transports.py` has it, so nothing is evaluated there), on 3.14, both modes: a class with a static `send` whose annotation does not resolve is accepted, a plain one refused.
 
 ### Verified
+
+- Ran the script on 3.14.3: `NameError` from `inspect.signature` on f790ab6's tree and on the base. Class method, `def send(request)`, plain, decorated and return-only annotations fail the same way; an instance does not.
+- Intended? No: `docs/operations.md` says a type-only annotation raises for a declared operation, not for a transport.
+- Severity low: unusual use that fails visibly.
+- With the fix, the test failed before and passes after. The kinds of class of transports.checks-01 behave as before it on 3.14, 3.12 and httpx2 2.0.0.
+- **Corrected:** **Files** and **Test** (the test file), **Problem** and **Context**.
 
 ## Checked
 
