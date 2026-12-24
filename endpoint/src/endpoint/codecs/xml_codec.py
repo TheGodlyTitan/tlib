@@ -26,6 +26,7 @@ EXPAT_CHARSETS = frozenset({
 })
 """The charset names Expat reads by itself."""
 
+
 class XMLCodec:
     """Reads XML into nested mappings.
 
