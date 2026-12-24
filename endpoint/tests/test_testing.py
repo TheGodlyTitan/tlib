@@ -207,6 +207,24 @@ def test_a_manifests_fixtures_sit_beside_it_by_default(tmp_path):
     assert transport.routes[("GET", "/a")].content == b"{}"
 
 
+@pytest.mark.parametrize("declared, served", [
+    ("text/csv",                 "text/csv"),
+    ("application/problem+json", "application/problem+json"),
+    (None,                       "application/json"),
+    ("",                         "application/json"),
+    (["text/csv"],               "application/json"),
+])
+def test_a_manifests_content_type_is_served(tmp_path, declared, served):
+    (tmp_path / "r.json").write_bytes(b"{}")
+    path = tmp_path / "manifest.json"
+    path.write_text(json.dumps({"operations": [
+        {"method": "GET", "example_path": "/r",
+         "response": {"content_type": declared, "fixture": "r.json"}},
+    ]}), encoding="utf-8")
+    response = from_manifest(path).send(Request("GET", "https://h.test/r"))
+    assert response.media_type == served
+
+
 def test_a_url_no_transport_could_send_is_refused(mode):
     transport = mode.transport(fallback=lambda request: Response(200))
     with pytest.raises(ConfigurationError, match="does not start with http"):

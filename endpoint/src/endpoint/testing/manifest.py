@@ -44,6 +44,9 @@ def from_manifest(
 
     Notes
     -----
+    A fixture is served as its entry's ``response.content_type``, and
+    where there is none as what its filename implies.
+
     An entry whose fixture is `null` becomes an empty-bodied response,
     which is how a 204 operation is indexed.
     """
@@ -67,7 +70,10 @@ def from_manifest(
             headers: dict[str, str] = {}
         else:
             content = (root / fixture).read_bytes()
-            headers = {"content-type": media_type_of(fixture)}
+            media   = response.get("content_type")
+            if not (media and isinstance(media, str)):
+                media = media_type_of(fixture)
+            headers = {"content-type": media}
 
         routes.append(Route(
             method  = entry["method"],
