@@ -180,6 +180,16 @@ def test_the_default_adapter_refuses_a_body_nested_too_deeply():
         StdlibAdapter().encode(deep)
 
 
+def test_a_text_body_is_sent_as_a_json_string():
+    assert StdlibAdapter().encode("a") == b'"a"'
+
+
+def test_a_validation_error_names_the_target_and_keeps_its_cause():
+    with pytest.raises(ResponseValidationError, match=r"list\[int\]") as caught:
+        StdlibAdapter().convert("x", list[int])
+    assert caught.value.__cause__ is not None
+
+
 # ── Optional Libraries ───────────────────────────────────────────────────────
 
 @pytest.mark.parametrize("kind, library", [
