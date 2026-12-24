@@ -39,6 +39,10 @@ __all__ = (
 )
 
 
+ALIAS_LIMIT = 100
+"""How many aliases in a row are opened before they must be going round."""
+
+
 def member_types(target: Any, kind: type) -> dict[str, Any]:
     """Return a class's field types, its own type parameters filled in.
 
@@ -109,9 +113,11 @@ def open_alias(target: Any) -> Any:
     Raises
     ------
     `DefinitionError`
-        If an alias names something not importable at runtime.
+        If an alias names something not importable at runtime, or leads
+        only to other aliases.
     """
-    while True:
+    opened = target
+    for _ in range(ALIAS_LIMIT):
         if isinstance(target, NewType):
             target = target.__supertype__
             continue
@@ -130,6 +136,10 @@ def open_alias(target: Any) -> Any:
             filled = bind_arguments(alias.__type_params__, get_args(target))
             value  = fill_type(value, filled)
         target = value
+    raise DefinitionError(
+        f"type alias {getattr(opened, '__name__', opened)} only leads to "
+        f"other aliases, so it names no type",
+    )
 
 
 def is_alias(target: Any) -> bool:

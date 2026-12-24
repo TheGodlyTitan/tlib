@@ -7,6 +7,7 @@ from collections.abc import Container, Iterable, MutableSet, Set, Sized
 from collections import UserString, deque
 from array import array
 from enum import Enum
+from threading import Thread
 from typing import (
     Annotated,
     Any,
@@ -52,7 +53,7 @@ from endpoint import (
     mount,
 )
 from endpoint.testing import MockTransport
-from endpoint.adapters import fields, type_arguments
+from endpoint.adapters import fields, open_alias, type_arguments
 
 
 ADAPTERS = (
@@ -814,6 +815,34 @@ def test_a_dataclass_fills_the_generic_one_it_extends(kind):
 def test_a_registry_opens_a_recursive_alias_once(target):
     value = AdapterRegistry().decode(b"[[1]]" if target is Tree else b"[]", target)
     assert value == ([[1]] if target is Tree else [])
+
+
+type Itself     = Itself
+type Ping       = Pong
+type Pong       = Ping
+type Growing[T] = Growing[list[T]]
+type Same[T]    = T
+
+
+@pytest.mark.parametrize("target", [Itself, Ping, Growing[int]])
+def test_an_alias_that_only_leads_to_aliases_is_a_definition_error(target):
+    raised = []
+
+    def attempt():
+        try:
+            open_alias(target)
+        except DefinitionError as exc:
+            raised.append(str(exc))
+
+    # In a thread, so that opening it for ever fails the test.
+    worker = Thread(target=attempt, daemon=True)
+    worker.start()
+    worker.join(5)
+    assert len(raised) == 1 and "names no type" in raised[0]
+
+
+def test_an_alias_opened_twice_is_not_going_round():
+    assert open_alias(Same[Same[int]]) is int
 
 
 class Paged[T](TypedDict):
