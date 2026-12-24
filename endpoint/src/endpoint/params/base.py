@@ -24,7 +24,8 @@ class Param:
     ----------
     alias : `str` | `None`
         The wire name, where it differs from the Python parameter name.
-        `None` uses the parameter name unchanged.
+        `None` uses the parameter name; `Header` sends its underscores as
+        hyphens.
     encoder : `Callable[[Any], str]` | `None`
         Renders one value as text, where the default rendering is not
         what the API reads. `Query` applies it to each item of a
