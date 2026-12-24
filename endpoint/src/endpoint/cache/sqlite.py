@@ -99,4 +99,5 @@ class SQLiteCache:
 
     def close(self) -> None:
         """Close the underlying database connection."""
-        self.connection.close()
+        with self._lock:
+            self.connection.close()

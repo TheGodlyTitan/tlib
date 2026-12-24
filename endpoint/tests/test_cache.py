@@ -1,6 +1,7 @@
 """Covers both built-in stores, their keys and what an entry keeps."""
 from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
+from threading import Thread
 
 import pytest
 
@@ -144,6 +145,16 @@ def test_a_sqlite_store_survives_being_reopened(tmp_path):
     second = SQLiteCache(path)
     assert second.get("a") == b"1"
     second.close()
+
+
+def test_closing_waits_for_the_call_in_progress(tmp_path):
+    store  = SQLiteCache(str(tmp_path / "cache.db"))
+    closer = Thread(target=store.close)
+    with store._lock:
+        closer.start()
+        closer.join(0.2)
+        assert closer.is_alive()
+    closer.join()
 
 
 def test_a_sqlite_store_has_a_path_of_its_own(tmp_path, monkeypatch):
