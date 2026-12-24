@@ -1238,6 +1238,29 @@ def test_a_rejected_response_can_be_duplicated(mode, duplicate):
     assert b"BearerAuth" not in pickle.dumps(error.response)
 
 
+@pytest.mark.parametrize("media, content, body", [
+    ("text/csv", b"", None),
+    ("text/csv; charset=latin-1", "a\n\xe9\n".encode("latin-1"), [{"a": "\xe9"}]),
+])
+def test_an_error_body_read_by_a_codec(mode, media, content, body):
+    route   = Route("GET", "/x", 404, content, {"Content-Type": media})
+    library = mode.library(mode.mock(route))
+    with pytest.raises(NotFoundError) as caught:
+        mode.run(lambda: library.request("GET", "/x", dict))
+    assert caught.value.body == body
+
+
+def test_an_empty_error_body_is_not_explained(mode):
+    seen    = []
+    library = mode.library(
+        mode.mock(Route("GET", "/x", 404)),
+        error_message=staticmethod(seen.append),
+    )
+    with pytest.raises(NotFoundError) as caught:
+        mode.run(lambda: library.request("GET", "/x", dict))
+    assert str(caught.value) and seen == []
+
+
 # ── Imperative Requests ──────────────────────────────────────────────────────
 
 def test_a_client_sends_what_no_operation_declares(call):
