@@ -1194,3 +1194,12 @@ def test_a_query_key_replaces_a_parameter_of_its_name():
     )
     client.request("GET", "/x", dict, params={"key": "mine"})
     assert transport.last.query == (("page", "1"), ("key", "K"))
+
+
+@pytest.mark.parametrize("query, added", [
+    ("monkey=1", True), ("KEY=1", True), ("key=", False), ("k%65y=1", False),
+])
+def test_only_the_named_query_parameter_keeps_the_key_off(query, added):
+    request = Request("GET", f"https://a.test/?{query}")
+    applied = ApiKeyAuth("K", "key", "query").apply(request)
+    assert (("key", "K") in applied.params) is added

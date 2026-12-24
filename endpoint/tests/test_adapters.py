@@ -169,6 +169,34 @@ def test_a_dict_adapter_refuses_a_body_nested_too_deeply():
         DictAdapter().encode(deep)
 
 
+@pytest.mark.parametrize("media", [
+    "application/x-www-form-urlencoded", "multipart/form-data",
+])
+def test_a_body_read_through_the_default_adapter_refuses_a_nan(media):
+    body = float("nan") if media.startswith("multipart") else {"a": float("nan")}
+    api  = TextApi(transport=MockTransport([]))
+    with pytest.raises(RequestEncodingError, match="Out of range float"):
+        api.request("POST", "/x", dict, body=body, media_type=media)
+
+
+def test_the_default_adapter_refuses_a_body_nested_too_deeply():
+    deep: list[Any] = []
+    for _ in range(100_000):
+        deep = [deep]
+    with pytest.raises(RequestEncodingError):
+        StdlibAdapter().encode(deep)
+
+
+def test_a_text_body_is_sent_as_a_json_string():
+    assert StdlibAdapter().encode("a") == b'"a"'
+
+
+def test_a_validation_error_names_the_target_and_keeps_its_cause():
+    with pytest.raises(ResponseValidationError, match=r"list\[int\]") as caught:
+        StdlibAdapter().convert("x", list[int])
+    assert caught.value.__cause__ is not None
+
+
 # ── Optional Libraries ───────────────────────────────────────────────────────
 
 @pytest.mark.parametrize("kind, library", [

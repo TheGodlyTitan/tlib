@@ -247,3 +247,17 @@ def test_a_request_can_still_be_copied_and_pickled():
     request = Request("GET", HOST, headers={"a": "1"})
     for copied in (deepcopy(request), pickle.loads(pickle.dumps(request))):
         assert copied == request
+
+
+@pytest.mark.parametrize("password, header", [
+    ("a:b", "Basic dTphOmI="),
+    ("é>?", "Basic dTrDqT4/"),
+])
+def test_basic_auth_sends_any_password_as_utf_8(password, header):
+    applied = BasicAuth("u", password).apply(Request("GET", HOST))
+    assert applied.headers["Authorization"] == header
+
+
+def test_bearer_auth_sends_the_scheme_it_was_given():
+    applied = BearerAuth("t", scheme="token").apply(Request("GET", HOST))
+    assert applied.headers["Authorization"] == "token t"
