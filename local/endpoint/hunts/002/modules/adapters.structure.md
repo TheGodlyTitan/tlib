@@ -1,6 +1,6 @@
 # Module: adapters.structure
 
-- Stage: hunted
+- Stage: verified
 - File: endpoint/src/endpoint/adapters/structure.py
 
 ## adapters.structure-01: An enum or list class that refuses a value lets a raw error out, and can break a valid response
@@ -295,9 +295,9 @@ In `endpoint/tests/test_adapters.py`: each class comes back as declared, with it
 - Files: `endpoint/src/endpoint/adapters/structure.py`, `endpoint/tests/test_adapters.py`
 - Depends: none
 - After: adapters.structure-01
-- Question: none
-- Note: none
-- Verdict: none
+- Question: Should a flag be read before a later member of a union that also takes the number? Today `Perm | int` gives the plain `3`, because the flag always refuses; with the fix it gives `Perm.READ|WRITE`, and `Perm | bool` gives `Perm.READ` for `true`. The choices are (a) accept that, which changes those two declarations for a caller who compares a plain `Flag` with a number, or (b) leave flags unread everywhere, which keeps every valid flag field failing. Recommended: (a), because `build_union` promises the first member that fits, and `Color | int` with an `IntEnum` already does this.
+- Note: The fix is a branch of its own before the `Mapping` one, not a longer exclusion on the `Collection` line, so that an enum of dictionaries is read too.
+- Verdict: confirmed
 
 ### Problem
 
@@ -305,6 +305,7 @@ A model has a field typed as an `IntFlag` or `Flag`, such as file permissions. T
 
 - **Actual:** `3` raises `ResponseValidationError: expected a list, got int`. `[3]` gives `File(perm=[3])`.
 - **Expected:** `3` gives `Perm.READ|WRITE` and `[3]` is refused, as with the other two adapters. The docstring of `structure.py` says "enums and dates are read from their wire form".
+- **Also:** any enum that is a collection or mapping. One with `__iter__`, `__len__` and `__contains__` of its own refuses its valid value, and `class Size(tuple, Enum)` or `class Kind(dict, Enum)` returns the plain list or dictionary, valid or not.
 - **Who meets it:** anyone who types a response field with a flag and uses `StdlibAdapter`. No example does, and the valid case fails visibly, so low.
 
 ### Evidence
@@ -341,29 +342,43 @@ The same on Python 3.14, on 3.12, and on 3.12 with the oldest dependencies. The 
 
 ### Cause
 
-A flag's members have `__iter__`, `__len__` and `__contains__`, so `issubclass(kind, Collection)` is true for the class. `build_value` sends it to `build_items` before `build_scalar`, which reads enums, is reached.
+A flag's members have `__iter__`, `__len__` and `__contains__`, so `issubclass(kind, Collection)` is true for the class. `build_value` sends it to `build_items` before `build_scalar`, which reads enums, is reached. An enum that is also a `Mapping` goes to `build_mapping` in the same way.
 
 ### Context
 
 - **Callers:** `StdlibAdapter.convert`, and `AdapterRegistry`, which picks `StdlibAdapter` for a dataclass
 - **Same fault elsewhere:** hunt 001 fixed the same mistake for query values (messages.query-01, 3f8ee37). The other two adapters are right
-- **Must keep working:** a list, set or deque subclass, and a plain enum
+- **Must keep working:** a list, set or deque subclass, a plain enum, and `class Pair(list, Enum)`, which is read correctly today
+- **Sending:** needs no change. `json` writes an `IntFlag` as its number, and `plain_value` a `Flag`
 - **Useful:** `Enum` is already imported in `structure.py`
 
 ### Fix
 
 ```python
-    if listed and not issubclass(kind, (str, bytes, Enum)):
+    if kind in SCALARS or kind is object:
+        return value
+    if issubclass(kind, Enum):      # A `Flag` is a ``Collection`` too.
+        return build_scalar(value, kind, at)
+    if issubclass(kind, Mapping):
 ```
 
-- **Tried:** yes, in a scratch copy of this batch with the fix of adapters.msgspec-00. `StdlibAdapter` then agrees with the other two in the script. The tests in `endpoint/tests` pass on 3.14, 3.12 and the oldest dependencies. ruff and mypy are clean.
-- **Behavior changes:** a flag field accepts its number, and refuses a list it returned unbuilt before
+- **Tried:** yes, in a scratch copy of 09a7cc9 with the fix of adapters.msgspec-05. `StdlibAdapter` then agrees with the other two in the script. The full suite passes on 3.14 and 3.12, and `endpoint/tests` on the oldest dependencies. ruff, mypy, pyright and the docstring check are clean.
+- **Behavior changes:** a flag field accepts its number, and refuses a list it returned unbuilt before. `Perm | int` gives the flag (see **Question**). An enum of tuples refuses the list it returned unbuilt, as `PydanticAdapter` does and as a plain enum with tuple values already does here
 - **Trade-offs:** none
-- **Rejected:** none
+- **Rejected:** adding `Enum` to the exclusion on the `Collection` line. It fixes flags, but an enum of dictionaries still returns a plain dictionary.
 
 ### Test
 
-In `endpoint/tests/test_adapters.py`: `3` as an `IntFlag` and as a `Flag` gives the combined member, and `[3]` raises `ResponseValidationError`.
+In `endpoint/tests/test_adapters.py`: `3` as an `IntFlag` and as a `Flag` gives the combined member, and `[3]` raises `ResponseValidationError`. Each combined member is encoded as `3`. With the answer (a), `Perm | int` gives the flag.
+
+### Verified
+
+- Ran the script on 3.14, on 3.12 and on 3.12 with the oldest dependencies: the output is as shown, and as expected with the fix.
+- Compared 65 pairs of type and value before and after, on the same three, and with the other two adapters on 3.14. They cover `Flag`, `IntFlag`, `StrEnum`, an `IntEnum`, iterable enums, enums of tuples, lists, sets and dictionaries, `Literal`, `Annotated`, containers and unions.
+- An unknown bit gives `<Perm: 8>` for an `IntFlag` and is refused for a `Flag`, `0` gives the empty flag, and `true` and `1.0` give `Perm.READ`, all as in `PydanticAdapter`. `Literal[Perm.READ]`, a plain enum, `list[str]` and `set[int]` are unchanged. A flag read is sent back as its number.
+- `dict[Perm, str]` still refuses `"1"`, as `dict[IntEnum, str]` does. That is the known limit for keys that hunt 001 recorded.
+- Changed the fix to a branch of its own, added the enums of dictionaries and tuples, and added the question: the union is the one input that works today and gives a different result.
+- Low stands: no example or named API has such a field, and the valid case fails visibly.
 
 ## Checked
 
