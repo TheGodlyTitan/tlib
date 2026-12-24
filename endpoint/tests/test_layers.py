@@ -3,8 +3,12 @@
 A package imports only from packages in the layers above it, and a
 module holds one class. Both are read from the source, so an import only
 a type checker sees counts too.
+
+Tests are read for one thing: a name defined twice in a file, where the
+second hides the first and a test can vanish without failing.
 """
 from __future__ import annotations
+from collections import Counter
 from pathlib import Path
 import ast
 
@@ -30,6 +34,7 @@ DEPTH  = {name: i for i, layer in enumerate(LAYERS) for name in layer}
 ALLOWED = {("errors", "messages", "Response")}
 
 MODULES = sorted(ROOT.glob("*/*.py"))
+TESTS   = sorted(Path(__file__).parent.rglob("*.py"))
 
 
 def crossings(tree: ast.Module) -> list[tuple[str, str]]:
@@ -70,3 +75,14 @@ def test_a_module_keeps_to_its_layer_and_one_class(path):
 
     classes = [n.name for n in tree.body if isinstance(n, ast.ClassDef)]
     assert package == "errors" or len(classes) <= 1, classes
+
+
+def test_a_test_file_defines_each_name_once():
+    twice = {}
+    for path in TESTS:
+        tree   = ast.parse(path.read_text(encoding="utf-8"))
+        kinds  = (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)
+        counts = Counter(node.name for node in tree.body if isinstance(node, kinds))
+        if names := [name for name, count in counts.items() if count > 1]:
+            twice[path.name] = names
+    assert not twice

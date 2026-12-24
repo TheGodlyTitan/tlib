@@ -610,18 +610,18 @@ def test_a_union_is_validated_in_its_own_order(wrap):
 
 
 @pydantic.dataclasses.dataclass
-class Aliased:
+class SentByAlias:
     card_name: str        = pydantic.Field("unnamed", alias="cardName")
     note:      str | None = None
 
 
 @dataclass
-class Restated(Aliased):
+class Restated(SentByAlias):
     extra: int = 5
 
 
 def test_a_pydantic_dataclass_is_sent_by_alias():
-    sent = PydanticAdapter().encode([Aliased(cardName="x")])
+    sent = PydanticAdapter().encode([SentByAlias(cardName="x")])
     assert sent == b'[{"cardName": "x"}]'
 
 
@@ -638,10 +638,10 @@ class AliasedBox(Generic[Held]):  # noqa: UP046  # Pydantic 2.4.2 cannot read `[
     held_item: Held = pydantic.Field(alias="heldItem")
 
 
-@pytest.mark.parametrize("kind", [Aliased, list[Aliased], Aliased | None])
+@pytest.mark.parametrize("kind", [SentByAlias, list[SentByAlias], SentByAlias | None])
 def test_a_registry_reads_and_sends_a_pydantic_dataclass_by_alias(kind):
     body    = b'{"cardName": "x"}'
-    body    = b"[" + body + b"]" if kind == list[Aliased] else body
+    body    = b"[" + body + b"]" if kind == list[SentByAlias] else body
     adapter = AdapterRegistry()
     assert adapter.encode(adapter.decode(body, kind)) == body
 

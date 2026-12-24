@@ -1,21 +1,36 @@
 """Covers rules that hold for every input, over generated ones."""
 from __future__ import annotations
-from string import ascii_letters
-from random import Random
 from urllib.parse import parse_qsl, unquote
+from datetime import date, datetime
+from dataclasses import dataclass
+from string import ascii_letters
+from typing import Any, Literal
+from decimal import Decimal
+from random import Random
+from enum import Enum
+from uuid import UUID
+import json
 import re
 
 import httpx2
-from hypothesis import example, given, strategies as st
+from hypothesis import example, given, settings, strategies as st
 import pytest
 
 from endpoint import (
     RequestValidationError,
+    AdapterRegistry,
+    PydanticAdapter,
+    MsgspecAdapter,
+    RequestOptions,
+    EndpointError,
+    StdlibAdapter,
     PathTemplate,
+    DictAdapter,
     QueryStyle,
     RetryPolicy,
     FormCodec,
     Response,
+    XMLCodec,
     Request,
     CSVCodec,
 )
@@ -182,3 +197,112 @@ def test_a_wait_is_never_negative_or_past_the_limit(attempt, base, limit):
     policy = RetryPolicy(10 ** 7, base_delay=base, max_delay=limit)
     wait   = policy.next_delay(attempt, None)
     assert wait == pytest.approx(wait) and 0 <= wait <= limit
+
+
+# ── Errors ───────────────────────────────────────────────────────────────────
+
+class Tint(Enum):
+    RED = "red"
+
+
+class Rank(Enum):
+    FIRST = 1
+
+
+@dataclass
+class Card:
+    id:   int
+    on:   date | None = None
+    tint: Tint | None = None
+    more: dict[str, Card] | None = None
+
+
+class Unready:
+    """A number that cannot be read yet, as a lazy one may be."""
+
+    def __float__(self) -> float:
+        raise TypeError("not ready")
+
+
+ADAPTERS = [
+    AdapterRegistry(), PydanticAdapter(), MsgspecAdapter(), StdlibAdapter(),
+    DictAdapter(),
+]
+CODECS   = [CSVCodec(), FormCodec(), XMLCodec()]
+KINDS    = st.sampled_from([
+    Any, bool, int, float, str, bytes, date, datetime, Decimal, UUID, Tint,
+    Card, list[Card], Card | None, int | str, tuple[int, ...], set[int],
+    frozenset[str], dict[str, int], dict[date, int], Literal["a", 1],
+])
+KEYS     = st.sampled_from(["id", "on", "tint", "more"]) | TEXT
+PLAIN    = st.recursive(
+    st.none() | st.booleans() | st.integers() | st.floats() | TEXT,
+    lambda inner: st.lists(inner) | st.dictionaries(KEYS, inner),
+    max_leaves=8,
+)
+# Leaves out the values of `test_a_value_that_still_escapes`.
+EDGES    = st.sampled_from([
+    float("nan"), float("inf"), 10 ** 400, Decimal("Infinity"), 1j, {1}, int,
+    Tint.RED, Card(1), object(), Unready(), [{}], {None: 1}, {(1,): 1},
+])
+ODD      = EDGES | st.recursive(
+    PLAIN | st.binary() | st.decimals(allow_nan=False) | st.dates(),
+    lambda inner: st.lists(inner) | st.tuples(inner) | st.dictionaries(
+        TEXT | st.integers() | st.none() | st.binary(), inner,
+    ),
+    max_leaves=8,
+)
+BODY     = st.binary() | PLAIN.map(json.dumps).map(str.encode) | st.sampled_from([
+    b"[" * 100_000, b"9" * 5000, b'"\\ud800"', b"\xef\xbb\xbf{}", b"1e999",
+    b"<a>" * 5000, b"a" + b"[a]" * 5000 + b"=1", b"a=%ff",
+])
+
+
+def refuse(call, *args):
+    """Call it, where the only error allowed is one of Endpoint's own."""
+    try:
+        call(*args)
+    except EndpointError:
+        pass
+
+
+@settings(deadline=None, max_examples=300)
+@pytest.mark.parametrize("adapter", ADAPTERS, ids=lambda a: type(a).__name__)
+@given(value=ODD, body=BODY, kind=KINDS)
+def test_an_adapter_raises_only_our_own_errors(adapter, value, body, kind):
+    refuse(adapter.encode, value)
+    refuse(adapter.convert, value, kind)
+    refuse(adapter.decode, body, kind)
+
+
+@settings(deadline=None, max_examples=300)
+@pytest.mark.parametrize("codec", CODECS, ids=lambda c: type(c).__name__)
+@given(value=ODD, body=BODY)
+def test_a_codec_raises_only_our_own_errors(codec, value, body):
+    refuse(codec.encode, value)
+    refuse(codec.encode, [value])
+    refuse(codec.decode, body)
+
+
+@given(ODD)
+def test_options_raise_only_our_own_errors(value):
+    refuse(lambda: RequestOptions(params={"a": value}))
+    refuse(lambda: RequestOptions(headers={"a": value}))
+    refuse(lambda: RequestOptions(timeout=value))
+    refuse(lambda: RequestOptions(deadline=value))
+
+
+@pytest.mark.xfail(strict=True, raises=(ValueError, ArithmeticError))
+@pytest.mark.parametrize("call", [
+    lambda: StdlibAdapter().convert(10 ** 5000, date),
+    lambda: MsgspecAdapter().convert(10 ** 5000, Rank),
+    lambda: FormCodec().encode({"a": 10 ** 5000}),
+    lambda: PathTemplate.parse("/{a}").render({"a": 10 ** 5000}),
+    lambda: StdlibAdapter().convert(Decimal("sNaN"), Literal["a", 1]),
+    lambda: PydanticAdapter().convert(Decimal("sNaN"), Rank),
+    lambda: MsgspecAdapter().convert(Decimal("sNaN"), float),
+    lambda: MsgspecAdapter().convert("\ud800", int),
+])
+def test_a_value_that_still_escapes(call):
+    """Known faults. Once one is fixed, delete it and let ``ODD`` make it."""
+    refuse(call)
