@@ -1,35 +1,28 @@
 # Hunting one area
 
-A verifier will try to disprove every finding, so report only what you can show.
+Your brief names the area, its reports and the commands that work. A second
+agent will try to disprove every finding, so report only what you can show.
 
-Work through the area one module at a time. Each has a report ready in
-`<run-dir>/modules/`. Finish and save one before starting the next.
+Work through the area one module at a time, and finish and save one report
+before starting the next.
 
-1. Add each finding above **Considered** as soon as it is proven, in the shape
-   `assets/report.md` shows. The ID is the report's name and a number, such as
-   `codecs.csv_codec-01`. The title is all the owner sees: say what goes wrong
-   for a user, in plain words.
-2. Read the whole module with its tests and callers. Read other modules only to
+1. Read the whole module with its tests and callers. Read other modules only to
    answer a specific question.
-3. Test what the docstrings and guides promise, with real input and output and
+2. Test what the docstrings and guides promise, with real input and output and
    odd values: empty, huge, nested, wrong type, and options a guide invites
    users to set. **Most serious bugs have come from this, not from reading.**
-   If the code has a blocking and an async form, try each fault on both.
-4. Check any focus you were given first.
-5. For each concern, look for the reason it might be intended: callers, tests,
-   comments, docs, history and the known work. If there is one, put it under
-   **Considered**. If it is already known, leave it out.
-6. Write for an agent that has never seen this code and must fix it from your
-   report alone. You have already read the callers, twins and tests, so put what
-   you learned under **Cause** and **Context** instead of making it search
-   again. One fact per line, no long paragraphs.
-   - Sketch the fix; do not build it. `bug-fix` does that. Under **Tried**, say
-     honestly whether you ran it.
-   - For wording, `none` is a fine answer under **Context**. Never pad.
-7. File a finding in the report of the module that needs the change, if it is in
-   your area. If it is not, keep it in the report you are on and list the other
-   module's files. Prove it, but do not go on to review that module.
-8. A concern you cannot prove goes under **Unproven**.
+   Check any focus in `findings.md` first.
+3. When you suspect something, settle it before moving on:
+   - **Prove it** on every supported Python, and on the oldest dependencies if
+     it touches one. Look for the reason it might be intended: callers, tests,
+     comments, docs, history. If it does not reproduce or is intended, drop it.
+   - **Trace it.** Find the cause and the callers. Try related input, the async
+     form, and every sibling that takes the same input.
+   - **Sketch the smallest fix**, and try it on **input that works today**. What
+     it would refuse or change goes under **Behavior changes**, and usually
+     needs a question. Under **Tried**, say honestly what you ran.
+   - **Save the finding** above **Checked**, then go on.
+4. Under **Checked**, list in a few lines what you tested and what held up.
 
 | Depth | Work |
 |---|---|
@@ -37,9 +30,21 @@ Work through the area one module at a time. Each has a report ready in
 | `standard` | Also probe edge cases and error paths |
 | `deep` | Also break the code on purpose and see whether the tests notice |
 
+## Writing a finding
+
+- `assets/module-template.md` shows the shape. The ID is the report's name and a
+  number, such as `codecs.csv_codec-01`.
+- The title is all the owner sees. Say what goes wrong for a user, in plain words.
+- Write for an agent that has never seen this code and must fix it from your
+  report alone. Put what you learned about callers, twins and tests under
+  **Cause** and **Context**, one fact per line. Never pad: `none` is a fine answer.
+- If the fix belongs in another module, prove the bug anyway, keep it in the
+  report you are on, and list that module under **Files**. Do not go on to review
+  that module.
+- Leave **Verdict** as `none` and **Verified** empty.
+
 Set each report to `Stage: hunted` when its module is done, and run
-`findings.py check <report>` until it is clean. A module with no findings keeps
-a short report.
+`findings.py check <report>` until it is clean.
 
 Reply with one line per module and nothing else, adding what you could not check:
 

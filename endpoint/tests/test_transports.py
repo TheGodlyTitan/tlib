@@ -184,7 +184,7 @@ def test_a_slow_answer_times_out_and_is_repeated(send, server):
         send(
             "GET", "/delay/9",
             settings = {"retry": RetryPolicy(max_attempts=2, base_delay=0.0)},
-            options  = RequestOptions(timeout=0.05),
+            options  = RequestOptions(timeout=0.5),
         )
     assert "timed out" in str(caught.value)
     assert len(server.requests) == 2

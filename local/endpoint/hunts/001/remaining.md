@@ -3,12 +3,14 @@
 Every bug, doubt and weak test that is still open, in one place, as the start
 of the next sweep. Written 2026-12-24 against `endpoint-fixes` at `d18b7cb`.
 Everything else in [findings.md](findings.md) is fixed, stale or rejected.
+[trace.md](trace.md) follows each finding from the hunt to its fix. U-41 and U-88
+were fixed the same day, and U-90 to U-92 were added.
 
 | | Count |
 |---|---|
-| High | 1 |
-| Medium | 9 |
-| Low | 75 |
+| High | 0 |
+| Medium | 10 |
+| Low | 76 |
 | Blocked finding | 1 |
 | Doubts nobody has settled | 10 |
 
@@ -23,25 +25,19 @@ finished branch, on Python 3.12 and 3.14 or on 3.14 alone, and still happens.
 2. Run `bug-fix` on the new `findings.md`.
 
 "From" names the finding being fixed when the problem was noticed. The evidence
-for U-01 to U-09 is in [original/unproven.md](original/unproven.md). Paths such
+for U-01 to U-09 is in [original/unproven.md](original/unproven.md). An entry
+marked **Documented limit** is described in the docs already. Paths such
 as `engine.hops` mean `endpoint/src/endpoint/engine/hops.py`.
-
-## High
-
-- **U-67**, `engine.exchange`: A credential set on a lent `httpx2.Client` (its
-  `headers=`; probably its `auth=`, not tried) is not part of the cache key, so
-  two clients with different credentials sharing one store can get each other's
-  answers (reproduced: bob is given ada's body). From engine.exchange-01.
-  **Retested.**
-
-  Two clients lent with different `Authorization` headers and one `MemoryCache`:
-  the second is given `{'me': 'ada'}`, the first one's answer. You chose on
-  2026-12-24 to leave this for the next sweep. **Until then, do not share a
-  cache between lent clients that carry their own credentials.** Give the
-  credential to Endpoint as `auth=` instead, which is part of the key.
 
 ## Medium
 
+- **U-67**, `engine.exchange`: **Documented limit.** A credential set on a lent
+  `httpx2.Client` (its `headers=`; probably its `auth=`, not tried) is not part
+  of the cache key, so two clients with different credentials sharing one store
+  can get each other's answers: bob is given `{'me': 'ada'}`. The reliability
+  guide says so, and to pass the credential to Endpoint or give each such client
+  its own store. Listed as high at first by mistake. Work left: decide whether
+  Endpoint should refuse or detect it. From engine.exchange-01. **Retested.**
 - **U-01**, `messages.segments`: A backslash lets a path value reach another
   path on a Windows server, credential included.
 - **U-02**, `messages.options`: An empty idempotency key makes a `POST` repeat
@@ -49,7 +45,8 @@ as `engine.hops` mean `endpoint/src/endpoint/engine/hops.py`.
   passed as a header does the same. **Retested.**
 - **U-12**, `adapters.registry`: A Pydantic dataclass inside a standard
   dataclass loses its alias: the field silently takes its default.
-- **U-47**, `operations.pages`: A relative next link after a redirected page
+- **U-47**, `operations.pages`: **Documented limit**, in the pagination guide. A
+  relative next link after a redirected page
   resolves against the URL requested for that page, not the one the redirect
   ended at, so it can ask for the wrong address (`/v2/p3` instead of
   `/moved/deep/p3`); `Response.links` does use the redirect's target. From
@@ -113,7 +110,7 @@ as `engine.hops` mean `endpoint/src/endpoint/engine/hops.py`.
 - **U-21**, `adapters.msgspec`: On msgspec 0.18.4 an enum with a float value
   raises a bare `EncodeError`, and unhashable items for `set[Any]` raise
   `DefinitionError`.
-- **U-24**, `adapters.pydantic`: On Pydantic 2.14.4 a NaN or infinity in an
+- **U-24**, `adapters.pydantic`: **Documented limit**, in the docstring. On Pydantic 2.14.4 a NaN or infinity in an
   `Any` field is sent as `null`, not refused, because it looks the same as a
   null a serializer chose. From adapters.pydantic-05.
 - **U-25**, `adapters.generics`: A text default that names an earlier
@@ -132,6 +129,18 @@ as `engine.hops` mean `endpoint/src/endpoint/engine/hops.py`.
   itself (`type A = A`) hangs instead of raising a `DefinitionError`;
   `open_alias` probably follows it for ever (cause read, not traced). From
   mounts.mount-02.
+
+- **U-90**, `adapters`: Converting text with a lone surrogate to anything but
+  text raises a raw `UnicodeEncodeError` from `MsgspecAdapter`. Found by
+  `tests/test_properties.py`, which holds it as an expected failure.
+- **U-91**, `adapters, codecs.form, messages.segments`: An integer of more than
+  4,300 digits raises a raw `ValueError` as a path value, in a `FormCodec` body,
+  and when `StdlibAdapter` or `MsgspecAdapter` converts it to some types (bytes,
+  date, an enum, a `Literal`). Found and held the same way.
+- **U-92**, `adapters`: `Decimal("sNaN")` raises a raw `InvalidOperation` or
+  `ValueError` when converted to a `Literal` (`StdlibAdapter`), an enum of
+  numbers (`PydanticAdapter`) or `float` (`MsgspecAdapter`). Found and held the
+  same way.
 
 ### auth
 
@@ -230,7 +239,9 @@ as `engine.hops` mean `endpoint/src/endpoint/engine/hops.py`.
   probably behave the same but were not tested. From codecs.xml_codec-01.
 - **U-43**, `messages.query`: A very deeply nested form body (about 1,000
   levels or more) still raises a bare `RecursionError` from `flatten_pairs`
-  instead of a `RequestEncodingError`. From adapters.stdlib-02. **Retested.**
+  instead of a `RequestEncodingError`. A list 100,000 levels deep does the same
+  in `RequestOptions` (`params`, `timeout`) and in `PydanticAdapter.convert` to
+  an enum. From adapters.stdlib-02. **Retested.**
 - **U-68**, `messages.lines`: `iter_lines` decodes a `punycode` or `idna` body
   piece by piece, which can give wrong text where `text()` is right, and gives
   no lines for a body that is only a cut-off UTF-8 byte order mark, which
@@ -348,11 +359,6 @@ as `engine.hops` mean `endpoint/src/endpoint/engine/hops.py`.
 
 ### tests
 
-- **U-41**, `tests.test_transports`:
-  `test_a_slow_answer_times_out_and_is_repeated` allows 50 ms for a local
-  connection, so it fails whenever the CPU is full, with or without these fixes
-  (4 of 4 runs each); a busy CI machine could fail the same way. A longer
-  timeout in the test would do. From binding.resolve-01.
 - **U-49**, `tests.test_transports`: Several tests failed once with "All
   connection attempts failed" when full test runs overlapped, and one
   overlapping 3.12 run hung at about 85% for 15 minutes; each passed when
@@ -371,8 +377,6 @@ as `engine.hops` mean `endpoint/src/endpoint/engine/hops.py`.
   adapters.registry-02.
 - **U-75**, `tests.test_binding`: No test checks that `bind` is refused on a
   child of a mount whose value is fixed. From mounts.mount-03.
-- **U-88**, `tests`: `tests/test_adapters.py` defines the top-level name
-  `Aliased` twice, so the second shadows the first. From pagination.walk-01.
 - **U-89**, `tests`: `send_none` is guarded by one test, which uses only
   enum-named parameters; a mutation that ignores it for plain names passes the
   full suite. From params.query-01.
