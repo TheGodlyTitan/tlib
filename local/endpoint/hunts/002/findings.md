@@ -6,7 +6,7 @@
 - Approved: 2026-12-24
 - Focus: problems left over from the fixes of hunt 001
 - Combined run: in groups only, on both Pythons: each area's fixes together, then most of the later source fixes together. All pass but one test case, which messages.origins-02 changes on purpose. All findings at once was not run
-- Count: 92 findings: 83 open, 8 fixed, 1 declined
+- Count: 92 findings: 75 open, 16 fixed, 1 declined
 
 ## Baseline
 
@@ -97,7 +97,7 @@ evidence and the fix.
 | [binding.hints-04](modules/binding.hints.md) | No test guards reading a name from the function a resource is declared in | low | fixed | none | none | 03f18a3 | none |
 | [binding.plan-01](modules/binding.plan.md) | Declaring an operation from a `functools.partial` fails with an unclear `AttributeError` | low | open | none | none | none | Legitimate: a wrong declaration should raise Endpoint's own error and say what is needed |
 | [cache.sqlite-01](modules/cache.sqlite.md) | A cache entry stored at the moment its old one expires can be deleted with it | low | fixed | none | none | e9dcaf8 | Legitimate: a stored value is lost. The report's MemoryCache half leaves a small gap. Close it with a Lock round the check and the delete, and round set, delete and clear. Tried with the order forced: both caches keep the value |
-| [clients.base-01](modules/clients.base.md) | An AsyncClient used in a second `asyncio.run` fails, and no guide says so | low | open | none | none | none | none |
+| [clients.base-01](modules/clients.base.md) | An AsyncClient used in a second `asyncio.run` fails, and no guide says so | low | fixed | none | none | 93a4be4 | none |
 | [clients.base-02](modules/clients.base.md) | `url_for` does not say that it raises for a malformed path or a closed client | low | open | none | none | none | none |
 | [clients.checks-01](modules/clients.checks.md) | A client refuses a `Fraction` or `Decimal` time limit that a single call accepts | low | open | none | none | none | none |
 | [codecs.form_codec-01](modules/codecs.form_codec.md) | Calling the form codec yourself writes an enum key as `Op.GTE` | low | open | none | none | none | Legitimate: FormCodec is public, and the same key is written two ways depending on its depth |
@@ -107,18 +107,18 @@ evidence and the fix.
 | [engine.hops-03](modules/engine.hops.md) | A redirect to an address that is not valid is reported as a mistake in the caller's request | low | open | none | engine.hops-02 | none | none |
 | [engine.hops-04](modules/engine.hops.md) | A `Host` header you set is sent on to a different server after a redirect | low | open | none | engine.hops-02 | none | none |
 | [engine.hops-05](modules/engine.hops.md) | A redirected GET that uploads from an object that can be read only once sends an empty file the second time | low | open | none | none | none | Legitimate: data is lost and the call reports success. Failing with the redirect's status is the honest result |
-| [engine.parts-01](modules/engine.parts.md) | Uploading a file opened with an async library fails with a raw `TypeError` halfway through the request | low | open | none | none | none | none |
-| [errors.configuration-01](modules/errors.configuration.md) | The `ConfigurationError` description leaves out an adapter that has no `convert()` | low | open | none | none | none | none |
-| [errors.request-01](modules/errors.request.md) | The docs say a `RequestValidationError` never leaves the process, but for a wrong `Content-Length` the server has already had the request | low | open | none | none | none | none |
+| [engine.parts-01](modules/engine.parts.md) | Uploading a file opened with an async library fails with a raw `TypeError` halfway through the request | low | fixed | none | none | c2e72c4 | none |
+| [errors.configuration-01](modules/errors.configuration.md) | The `ConfigurationError` description leaves out an adapter that has no `convert()` | low | fixed | none | none | b5bae97 | none |
+| [errors.request-01](modules/errors.request.md) | The docs say a `RequestValidationError` never leaves the process, but for a wrong `Content-Length` the server has already had the request | low | fixed | none | none | d4936a6 | none |
 | [messages.addresses-01](modules/messages.addresses.md) | A value filled into the port of an address can send the request to another host | low | open | none | none | none | Legitimate: a value meant for a port can choose the host that receives the request |
 | [messages.lines-01](modules/messages.lines.md) | A streamed text body of one or two broken bytes reads as empty instead of failing | low | fixed | none | none | 43554f4 | none |
 | [messages.method-01](modules/messages.method.md) | A QUERY call is not retried, though its standard says it is safe to repeat | low | open | none | none | none | none |
 | [messages.options-02](modules/messages.options.md) | A very long time limit fails with a raw OverflowError | low | open | none | none | none | none |
 | [messages.options-03](modules/messages.options.md) | A time limit that is an enormous number or a deeply nested list fails with a raw Python error | low | open | none | messages.options-02 | none | Keep `timeout=10**400` working: the test of messages.options-02 asks for it. |
-| [messages.query-01](modules/messages.query.md) | Query parameters or a form body that contain themselves raise a raw `RecursionError` | low | open | none | none | none | none |
-| [messages.query-02](modules/messages.query.md) | A number of over 4,300 digits in a query, path or form raises a raw `ValueError` | low | open | none | messages.query-01 | none | none |
-| [messages.response-01](modules/messages.response.md) | If the protection against a hostile `Link` header is lost, the tests still pass, only a minute slower | low | open | none | none | none | none |
-| [messages.response-02](modules/messages.response.md) | A pause on a busy machine makes the generated-input tests fail at random | low | open | none | none | none | none |
+| [messages.query-01](modules/messages.query.md) | Query parameters or a form body that contain themselves raise a raw `RecursionError` | low | fixed | none | none | ff944af | none |
+| [messages.query-02](modules/messages.query.md) | A number of over 4,300 digits in a query, path or form raises a raw `ValueError` | low | fixed | none | messages.query-01 | 03ed7c4 8424de8 d50ec47 | none |
+| [messages.response-01](modules/messages.response.md) | If the protection against a hostile `Link` header is lost, the tests still pass, only a minute slower | low | fixed | none | none | 56c7778 | none |
+| [messages.response-02](modules/messages.response.md) | A pause on a busy machine makes the generated-input tests fail at random | low | fixed | none | none | 8e9ff3d | none |
 | [mounts.declared-01](modules/mounts.declared.md) | A mount that fixes a value to `None` over one already set raises the wrong kind of error | low | open | none | none | none | none |
 | [operations.arguments-01](modules/operations.arguments.md) | Spreading very long or deeply nested bytes raises a raw Python error | low | open | none | none | none | none |
 | [operations.blocking-01](modules/operations.blocking.md) | Asking Python for the parameters of `.pages` or `.items` shows only `*args, **kwargs` | low | open | none | none | none | Legitimate: the reported signature is wrong and reading the hints raises. The report's fix gives the wrong return type. Instead use a small callable class in described.py whose __signature__ and __annotations__ are properties that read call when asked and wrap the return in Iterator or AsyncIterator. Tried in both modes on 3.12 and 3.14 |
