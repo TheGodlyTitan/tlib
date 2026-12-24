@@ -301,19 +301,6 @@ def test_an_unmapped_status_falls_back_to_the_base():
     assert status_error(418) is HTTPStatusError
 
 
-def test_a_status_an_override_leaves_out_keeps_its_own_class():
-    overrides = {403: RateLimitError}
-    assert status_error(403, overrides) is RateLimitError
-    assert status_error(429, overrides) is RateLimitError
-    assert status_error(503, overrides) is InternalServerError
-
-
-def test_an_override_wins_over_the_default():
-    class Custom(NotFoundError): ...
-
-    assert status_error(404, {404: Custom}) is Custom
-
-
 def test_retry_after_reads_the_header():
     from endpoint import RateLimitError
 

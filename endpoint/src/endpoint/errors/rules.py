@@ -111,28 +111,13 @@ def error_class(
     return error if base is None else combine_errors(base, error)
 
 
-def status_error(
-    status:    int,
-    overrides: Mapping[int, type[HTTPStatusError]] | None = None,
-) -> type[HTTPStatusError]:
+def status_error(status: int) -> type[HTTPStatusError]:
     """Return the exception class for one HTTP status code.
 
-    Resolution runs most specific first: an exact match in `overrides`,
-    then an exact match in `STATUS_ERRORS`, then the class for the status
+    An exact match in `STATUS_ERRORS` wins, then the class for the status
     family. Any unmapped 5xx is `InternalServerError`; anything else
     unmapped is `HTTPStatusError`.
-
-    Parameters
-    ----------
-    overrides : `Mapping[int, type[HTTPStatusError]]` | `None`
-        Per-operation or per-component mappings that win over the
-        defaults. `None` consults the defaults alone.
     """
-    if overrides is not None:
-        mapped = overrides.get(status)
-        if mapped is not None:
-            return mapped
-
     default = STATUS_ERRORS.get(status)
     if default is not None:
         return default
