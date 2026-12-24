@@ -181,6 +181,22 @@ def test_a_fraction_of_a_second_is_waited_out(in_seconds, reset, wait):
     assert RateLimitReset(in_seconds=in_seconds)(reply) == wait
 
 
+@pytest.mark.parametrize("left, reset, in_seconds, wait", [
+    ("1",  "12",        True,  None),
+    ("-1", "12",        True,  12),
+    ("0",  "-5",        True,  0),
+    ("0",  "999999990", False, 0),
+])
+def test_only_a_spent_allowance_waits_and_never_below_zero(
+    left, reset, in_seconds, wait,
+):
+    reply = Response(429, content=b"", headers={
+        "x-ratelimit-remaining": left, "x-ratelimit-reset": reset,
+        "date": formatdate(1_000_000_000, usegmt=True),
+    })
+    assert RateLimitReset(in_seconds=in_seconds)(reply) == wait
+
+
 def test_a_wrong_local_clock_does_not_matter():
     sent  = 1_000_000_000
     reply = spent(str(sent + 20), date=formatdate(sent, usegmt=True))
