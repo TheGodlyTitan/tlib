@@ -1328,6 +1328,21 @@ def test_a_buffer_is_sent_as_bytes_alone_or_in_a_tuple(kind):
     assert type(bare) is bytes and type(held) is bytes
 
 
+def test_a_file_tuple_takes_text_and_no_more_than_four_items():
+    transport = MockTransport([Route.json("POST", "/x", {})])
+    api       = Client(HOST, transport=transport)
+
+    def send(part):
+        api.request(
+            "POST", "/x", dict,
+            body={"f": part}, media_type="multipart/form-data",
+        )
+
+    send(("n", "text"))
+    with pytest.raises(RequestEncodingError):
+        send(("n", b"x", "text/plain", {}, "extra"))
+
+
 # ── Accepted Decisions ───────────────────────────────────────────────────────
 
 @pytest.mark.parametrize("ada, bob", [
