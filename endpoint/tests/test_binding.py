@@ -16,6 +16,7 @@ from endpoint import (
     PathTemplate,
     AsyncClient,
     MemoryCache,
+    BearerAuth,
     RetryPolicy,
     CSVCodec,
     operation,
@@ -30,9 +31,9 @@ from endpoint import (
 from endpoint.binding import plan_binding
 from endpoint.clients import CLIENT_NAMES
 from endpoint.components import COMPONENT_NAMES
-from endpoint.testing import MockTransport, check_operations
+from endpoint.testing import MockTransport, Route, check_operations
 
-from library import HOST, serve
+from library import BLOCKING, HOST, serve
 
 
 type Size    = Annotated[int, Query("pageSize")]
@@ -338,6 +339,22 @@ def test_a_component_reads_its_lineage_alike_attached_or_bound():
     )
     assert built.lineage == mounted.lineage
     assert built.declared_host() == "https://files.test"
+
+
+def test_request_on_a_component_with_a_host_of_its_own_sends_credentials(mode):
+    base    = Resource if mode is BLOCKING else AsyncResource
+    uploads = type("Uploads", (base,), {"HOST": "https://files.test"})
+
+    def c(self): ...
+
+    c.__annotations__ = {"return": uploads}
+    transport = mode.mock(Route.json("GET", "/a", {}))
+    api       = mode.library(
+        transport, {"auth": BearerAuth("secret")}, c=mount()(c),
+    )
+    mode.run(lambda: api.c.request("GET", "/a", None))
+    assert str(transport.last.url) == "https://files.test/a"
+    assert transport.last.headers["Authorization"] == "Bearer secret"
 
 
 # ── Mounts ───────────────────────────────────────────────────────────────────
