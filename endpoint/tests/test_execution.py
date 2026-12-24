@@ -750,6 +750,34 @@ def test_an_awaited_read_that_failed_fails_again():
     asyncio.run(go())
 
 
+def test_a_closed_mock_stream_cannot_be_read():
+    transport = MockTransport([BLOB, Route("GET", "/items/none", content=b"")])
+    for path, chunks in [("raw", 0), ("raw", 1), ("none", 0)]:
+        request = Request("GET", f"https://h.test/items/{path}")
+        opened  = transport.stream(request)
+        for _ in zip(range(chunks), opened):
+            pass
+        opened.close()
+        with pytest.raises(TransportError, match="closed"):
+            opened.read()
+
+
+def test_a_closed_awaited_mock_stream_cannot_be_read():
+    async def go():
+        transport = AsyncMockTransport([BLOB])
+        request   = Request("GET", "https://h.test/items/raw")
+        for chunks in (0, 1):
+            opened = await transport.stream(request)
+            if chunks:
+                async for _ in opened:
+                    break
+            await opened.close()
+            with pytest.raises(TransportError, match="closed"):
+                await opened.read()
+
+    asyncio.run(go())
+
+
 def test_a_rejected_stream_raises_with_its_body():
     transport = MockTransport([
         Route.json("GET", "/items/raw", {"why": "gone"}, 404),
