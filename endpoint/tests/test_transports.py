@@ -6,6 +6,7 @@ twentieth of a second. Every other wait is for an event.
 from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
 import asyncio
+import traceback
 import logging
 import json
 
@@ -14,6 +15,7 @@ import pytest
 
 from endpoint import (
     RequestValidationError,
+    ConfigurationError,
     ResponseDecodingError,
     EndpointTimeoutError,
     DeadlineExceededError,
@@ -264,6 +266,23 @@ def test_a_cached_body_is_revalidated(send, server):
 ONE = httpx2.Limits(max_connections=1)
 
 
+def test_the_head_of_a_stream_has_the_headers_that_came(mode, server):
+    request = Request("GET", f"{server.url}/get")
+
+    async def awaited() -> str:
+        async with AsyncHTTPXTransport() as transport:
+            async with await transport.stream(request) as stream:
+                return stream.response.headers["content-type"]
+
+    if mode is AWAITED:
+        found = asyncio.run(awaited())
+    else:
+        with HTTPXTransport() as transport:
+            with transport.stream(request) as stream:
+                found = stream.response.headers["content-type"]
+    assert found.startswith("application/json")
+
+
 def test_a_stream_left_early_releases_its_connection(server):
     transport = HTTPXTransport(limits=ONE, timeout=2.0)
     with BLOCKING.client(host=server.url, transport=transport) as api:
@@ -344,6 +363,23 @@ def test_an_awaited_transport_closes_only_the_client_it_made():
     asyncio.run(go())
 
 
+def test_a_closed_transport_does_not_ask_for_a_lent_client(mode):
+    request = Request("GET", "https://a.test/")
+
+    async def awaited() -> None:
+        transport = AsyncHTTPXTransport()
+        await transport.close()
+        await transport.send(request)
+
+    with pytest.raises(ConfigurationError, match="closed$"):
+        if mode is AWAITED:
+            asyncio.run(awaited())
+        else:
+            transport = HTTPXTransport()
+            transport.close()
+            transport.send(request)
+
+
 @pytest.mark.parametrize("kind", [HTTPXTransport, AsyncHTTPXTransport])
 def test_a_transport_waits_half_a_minute_unless_told(kind):
     async def go():
@@ -376,6 +412,51 @@ def test_a_response_with_no_time_reads_as_none():
     """HTTPX raises for one still open."""
     unread = httpx2.Response(200, stream=httpx2.ByteStream(b""))
     assert read_elapsed(unread) is None
+
+
+@pytest.mark.parametrize("streamed", [False, True])
+@pytest.mark.parametrize("length", ["1", "100", "x", "6, 7"])
+def test_a_wrong_content_length_is_refused(mode, server, length, streamed):
+    request = Request(
+        "POST", f"{server.url}/post", content=b"abcdef",
+        headers={"Content-Length": length},
+    )
+
+    async def awaited() -> None:
+        async with AsyncHTTPXTransport() as transport:
+            send = transport.stream if streamed else transport.send
+            await send(request)
+
+    with pytest.raises(RequestValidationError, match="Content-Length"):
+        if mode is AWAITED:
+            asyncio.run(awaited())
+        else:
+            with HTTPXTransport() as transport:
+                send = transport.stream if streamed else transport.send
+                send(request)
+
+
+@pytest.mark.parametrize("url", [
+    "http://user:sesame/x@h.test/x",
+    "http://user:sesame#x@h.test/x",
+    "http://user:sesame?x@h.test/x",
+    "sesame:x@h.test/x",
+])
+def test_a_refused_url_does_not_show_its_credentials(mode, url):
+    async def awaited() -> None:
+        async with AsyncHTTPXTransport() as transport:
+            await transport.send(Request("GET", url))
+
+    with pytest.raises((RequestValidationError, TransportError)) as caught:
+        if mode is AWAITED:
+            asyncio.run(awaited())
+        else:
+            with HTTPXTransport() as transport:
+                transport.send(Request("GET", url))
+    # The traceback quotes lines of this test, none of which hold the URL.
+    shown = "".join(traceback.format_exception(caught.value))
+    assert "sesame" not in shown.lower()
+    assert caught.value.__cause__ is None
 
 
 def test_a_url_httpx_cannot_send_is_refused(send):

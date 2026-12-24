@@ -218,6 +218,21 @@ def test_a_response_says_whether_a_cookie_of_the_clients_own_was_sent():
     assert not answered({"Cookie": "a=1"}, {"Cookie": "a=1; b=2"})
 
 
+@pytest.mark.parametrize("streamed", [False, True])
+def test_a_header_sent_twice_keeps_both_values(mode, wire, streamed):
+    links  = [("Link", "<a>; rel=prev"), ("Link", "<b>; rel=next")]
+    kind   = httpx2.Client if mode is BLOCKING else httpx2.AsyncClient
+    answer = httpx2.MockTransport(lambda request: httpx2.Response(
+        200, headers=links, stream=httpx2.ByteStream(b""),
+    ))
+    transport = wire(kind(transport=answer))
+    send      = transport.stream if streamed else transport.send
+
+    found = mode.run(lambda: send(Request("GET", HOST)))
+    head  = found.response if streamed else found
+    assert head.headers["link"] == "<a>; rel=prev, <b>; rel=next"
+
+
 # ── Redirects ────────────────────────────────────────────────────────────────
 
 @pytest.mark.parametrize("kind", [dict, "stream"])

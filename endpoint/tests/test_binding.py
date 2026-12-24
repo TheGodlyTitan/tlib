@@ -25,6 +25,7 @@ from endpoint import (
     Resource,
     Client,
     Header,
+    Param,
     mount,
     Query,
     Body,
@@ -225,6 +226,27 @@ def test_a_body_refuses_a_wire_name(given):
         Body(**given)
 
 
+class BareMarkerClass(Resource[dict]):
+    @operation.get("/a")
+    def get(self, size: Annotated[int, Param] = 1) -> dict: ...
+
+
+class BareMarkerInstance(Resource[dict]):
+    @operation.get("/a")
+    def get(
+        self, size: Annotated[int, Param(alias="per_page")] = 1,
+    ) -> dict: ...
+
+
+@pytest.mark.parametrize("component", [BareMarkerClass, BareMarkerInstance])
+def test_a_marker_that_names_no_place_is_refused(component):
+    api = serve(component)
+    with pytest.raises(DefinitionError, match="Param.*names no place"):
+        check_operations(api)
+    with pytest.raises(DefinitionError, match="Param.*names no place"):
+        api.c.get()
+
+
 # ── Arguments ────────────────────────────────────────────────────────────────
 
 class Things(Resource[dict]):
@@ -293,6 +315,28 @@ def test_an_encoder_applies_however_a_value_arrives():
     assert paths == ["/days/20260102"] * 5
     with pytest.raises(RequestValidationError, match="is fixed"):
         api.c.pinned.get(date(2026, 1, 3))
+
+
+class Joined(Resource[dict]):
+    @operation.get("/{ids}")
+    def get(
+        self,
+        ids:  Annotated[list[int], Path(encoder=lambda v: f"p{v}")],
+        each: Annotated[Any, Query(encoder=lambda v: f"q{v}")],
+        tags: Annotated[list[int], Header(encoder=lambda v: f"h{v}")],
+    ) -> dict: ...
+
+
+@pytest.mark.parametrize("each, pairs", [
+    ([5, 6], (("each", "q5"), ("each", "q6"))),
+    ({"a": 5, "b": [6]}, (("each[a]", "q5"), ("each[b][0]", "q6"))),
+])
+def test_only_a_query_encodes_a_collection_item_by_item(each, pairs):
+    api = serve(Joined)
+    api.c.get(ids=[1, 2], each=each, tags=[3, 4])
+    sent = api.transport.last
+    assert sent.path == "/p%5B1,%202%5D"
+    assert (sent.query, sent.headers["tags"]) == (pairs, "h[3, 4]")
 
 
 class Data(Resource[dict]):

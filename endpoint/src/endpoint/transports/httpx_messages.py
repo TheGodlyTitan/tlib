@@ -42,9 +42,7 @@ def check_open(client: httpx2.Client | httpx2.AsyncClient) -> None:
         If it was closed, as an application may close one it lent.
     """
     if client.is_closed:
-        raise ConfigurationError(
-            "the transport's HTTPX client is closed; lend it an open one",
-        )
+        raise ConfigurationError("the transport's HTTPX client is closed")
 
 
 def build_response(raw: httpx2.Response, request: Request) -> Response:
@@ -103,22 +101,32 @@ def translate_errors(request: Request) -> Iterator[None]:
     `TransportError`
         If the request failed in any other way.
     `RequestValidationError`
-        If the URL or a header cannot be sent at all.
+        If the URL or a header cannot be sent at all, or the body does not
+        match a ``Content-Length`` header.
 
     Notes
     -----
     HTTPX quotes a header it refuses, value included, so neither its text
-    nor its exception is passed on for those.
+    nor its exception is passed on for those. Nor for a URL it refuses
+    that may hold a password, since it quotes the part it cannot read.
     """
     import httpx2
 
+    wrong_length = (
+        f"{request} is not sendable: its body does not match its "
+        f"Content-Length header"
+    )
     try:
         yield
     except httpx2.TimeoutException as exc:
         raise EndpointTimeoutError(f"{request} timed out") from exc
     except httpx2.LocalProtocolError as exc:
         # HTTP/2 also raises this for a connection that ended, which may pass.
-        if "header" in str(exc).lower():
+        text = str(exc).lower()
+        # A refused header's value is quoted, and may hold the same words.
+        if "content-length" in text and "illegal" not in text:
+            raise RequestValidationError(wrong_length) from None
+        if "header" in text:
             raise RequestValidationError(
                 f"{request} is not sendable: a header is not valid HTTP; "
                 f"check for a line break in its value",
@@ -130,9 +138,25 @@ def translate_errors(request: Request) -> Iterator[None]:
             f"query text that UTF-8 can write",
         ) from None
     except (httpx2.HTTPError, httpx2.StreamError) as exc:
+        # A URL with no scheme has its username quoted as one.
+        if isinstance(exc, httpx2.UnsupportedProtocol) and "@" in request.url:
+            raise TransportError(
+                f"{request} failed: its protocol is not supported",
+            ) from None
         raise TransportError(f"{request} failed: {exc}") from exc
     except httpx2.InvalidURL as exc:
+        # What it cannot read as a port or a host may be part of a password.
+        if "@" in request.url:
+            raise RequestValidationError(
+                f"{request} is not sendable: its URL is not valid",
+            ) from None
         raise RequestValidationError(f"{request} is not sendable: {exc}") from exc
+    except Exception as exc:
+        # HTTPX lets h11's own through while it writes a body. Known by its
+        # module, since httpx2 does not install h11 on every platform.
+        if type(exc).__module__.partition(".")[0] != "h11":
+            raise
+        raise RequestValidationError(wrong_length) from None
 
 
 def complete_url(request: Request) -> str:

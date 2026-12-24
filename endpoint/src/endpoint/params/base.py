@@ -2,6 +2,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from dataclasses import dataclass, field
 
+from endpoint.errors import DefinitionError
 from endpoint.messages import query_scalar
 
 if TYPE_CHECKING:
@@ -23,11 +24,13 @@ class Param:
     ----------
     alias : `str` | `None`
         The wire name, where it differs from the Python parameter name.
-        `None` uses the parameter name unchanged.
+        `None` uses the parameter name; `Header` sends its underscores as
+        hyphens.
     encoder : `Callable[[Any], str]` | `None`
         Renders one value as text, where the default rendering is not
-        what the API reads. Applied to each item of a collection.
-        Ignored for a body, which a codec encodes.
+        what the API reads. `Query` applies it to each item of a
+        collection, or each value in a mapping; `Path` and `Header` give
+        it the whole value. Ignored for a body, which a codec encodes.
     """
 
     alias:   str | None                  = None
@@ -41,7 +44,10 @@ class Param:
         bare `Param` names no destination.
         """
         # style: ignore[property-io] -- an abstract hook, not I/O
-        raise NotImplementedError
+        raise DefinitionError(
+            f"{self!r} names no place in a request; mark the argument with "
+            f"Path, Query, Header or Body",
+        )
 
     def wire_name(self, python_name: str) -> str:
         """Return the name to send `python_name` under."""
