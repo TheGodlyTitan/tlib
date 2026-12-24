@@ -31,6 +31,8 @@ class Stream:
     ----------
     response : `Response`
         The status and headers. Its `content` is empty.
+    closed : `bool`
+        Whether the connection has been released.
 
     Notes
     -----
