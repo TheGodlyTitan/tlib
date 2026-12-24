@@ -1,7 +1,12 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
 
-from .reading import RateLimit
+from .reading import (
+    REMAINING_HEADER,
+    LIMIT_HEADER,
+    RESET_HEADER,
+    RateLimit,
+)
 
 if TYPE_CHECKING:
     from endpoint.messages import Response
@@ -31,9 +36,9 @@ class RateLimitTracker:
     def __init__(
         self,
         *,
-        limit:     str = "x-ratelimit-limit",
-        remaining: str = "x-ratelimit-remaining",
-        reset:     str = "x-ratelimit-reset",
+        limit:     str = LIMIT_HEADER,
+        remaining: str = REMAINING_HEADER,
+        reset:     str = RESET_HEADER,
     ) -> None:
         self.limit     = limit
         self.remaining = remaining

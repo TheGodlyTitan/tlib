@@ -1,6 +1,9 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
-from dataclasses import dataclass, field
+from dataclasses import (
+    dataclass, 
+    field,
+)
 from collections.abc import Mapping
 import math
 

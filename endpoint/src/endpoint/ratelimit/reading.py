@@ -3,6 +3,7 @@ from typing import TYPE_CHECKING
 from dataclasses import dataclass
 
 if TYPE_CHECKING:
+    from typing import Final
     from endpoint.messages import Response
 
 
@@ -10,6 +11,30 @@ __all__ = (
     "integer_header",
     "RateLimit",
 )
+
+LIMIT_HEADER:     Final[str] = "x-ratelimit-limit"
+"""Default header for the maximum number of requests allowed."""
+
+REMAINING_HEADER: Final[str] = "x-ratelimit-remaining"
+"""Default header for the number of requests remaining."""
+
+RESET_HEADER:     Final[str] = "x-ratelimit-reset"
+"""Default header for when the rate limit window resets."""
+
+
+def integer_header(response: Response, name: str) -> int | None:
+    """Return one header as an integer, or `None` if absent or not a number.
+
+    A decimal spelling such as ``600.0`` is accepted, since some APIs
+    send one.
+    """
+    raw = response.headers.get(name)
+    if raw is None:
+        return None
+    try:
+        return int(float(raw))
+    except (ValueError, OverflowError):
+        return None
 
 
 @dataclass(frozen=True, slots=True)
@@ -82,18 +107,3 @@ class RateLimit:
             return "rate limit unknown"
         of = "" if self.limit is None else f"/{self.limit}"
         return f"{self.remaining}{of} requests remaining"
-
-
-def integer_header(response: Response, name: str) -> int | None:
-    """Return one header as an integer, or `None` if absent or not a number.
-
-    A decimal spelling such as ``600.0`` is accepted, since some APIs
-    send one.
-    """
-    raw = response.headers.get(name)
-    if raw is None:
-        return None
-    try:
-        return int(float(raw))
-    except (ValueError, OverflowError):
-        return None

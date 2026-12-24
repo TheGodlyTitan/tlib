@@ -6,7 +6,11 @@ from time import time
 
 from endpoint.messages import read_http_date
 
-from .reading import integer_header
+from .reading import (
+    REMAINING_HEADER, 
+    RESET_HEADER, 
+    integer_header,
+)
 
 if TYPE_CHECKING:
     from endpoint.messages import Response
@@ -36,8 +40,8 @@ class RateLimitReset:
         where it has one, so a wrong local clock does not matter.
     """
 
-    remaining:  str  = "x-ratelimit-remaining"
-    reset:      str  = "x-ratelimit-reset"
+    remaining:  str  = REMAINING_HEADER
+    reset:      str  = RESET_HEADER
     in_seconds: bool = False
 
     def __call__(self, response: Response) -> float | None:
