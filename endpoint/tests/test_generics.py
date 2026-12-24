@@ -25,6 +25,7 @@ from endpoint import (
     DefinitionError,
     MsgspecAdapter,
     Resource,
+    ResponseValidationError,
     mount,
     operation,
     PydanticAdapter,
@@ -87,6 +88,9 @@ class Records[RecordT, NewT](Resource[RecordT]):
 
     @operation("GET", "/{key}")
     def optional(self, key: int) -> RecordT | None: ...
+
+    @operation("GET", "/")
+    def maybe_all(self) -> list[RecordT] | None: ...
 
     @operation("GET", "/{key}", response=RecordT)
     def named(self, key: int) -> Any: ...
@@ -224,6 +228,7 @@ def test_a_type_parameter_becomes_the_subclasss_model(
     kind    = module[model]
     assert type(records.retrieve(1))            is kind
     assert type(records.optional(1))            is kind
+    assert type(records.maybe_all()[0])         is kind
     assert type(records.named(1))               is kind
     assert type(records.with_response(1).value) is kind
     assert type(records.create({"id": 1}))      is kind
@@ -412,6 +417,9 @@ class Choosing[KindT](Resource[KindT]):
     @operation("GET", "/records/1")
     def pick(self) -> Annotated[KindT | Literal["none"], "a note"]: ...
 
+    @operation("GET", "/records")
+    def capped(self) -> Annotated[list[KindT], msgspec.Meta(max_length=0)]: ...
+
 
 class Chosen(Choosing[Plain]):
     pass
@@ -427,6 +435,12 @@ class Choices(Client):
 def test_a_parameter_beside_a_literal_is_filled():
     api = Choices(transport=MockTransport(ROUTES))
     assert type(api.chosen.pick()) is Plain
+
+
+def test_a_filled_annotation_keeps_its_constraints():
+    api = Choices(transport=MockTransport(ROUTES), adapter=MsgspecAdapter())
+    with pytest.raises(ResponseValidationError):
+        api.chosen.capped()
 
 
 @pytest.mark.skipif(

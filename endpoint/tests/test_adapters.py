@@ -1,7 +1,7 @@
 """Covers the contract every adapter keeps, and what each does alone."""
 from __future__ import annotations
 from dataclasses import dataclass, field
-from datetime import date, time
+from datetime import date, datetime, time
 from decimal import Decimal
 from collections.abc import Container, Iterable, MutableSet, Set, Sized
 from collections import UserString, deque
@@ -76,6 +76,16 @@ def test_bytes_that_are_not_json_are_a_decoding_error(kind):
     for target in (None, dict):
         with pytest.raises(ResponseDecodingError):
             kind().decode(b"{cut", target)
+    with pytest.raises(ResponseDecodingError):
+        kind().decode(b'"\xe9"', None)  # Latin-1
+
+
+@pytest.mark.parametrize("body", [
+    b"\xef\xbb\xbf[1.5]", "[1.5]".encode("utf-16"),
+])
+def test_json_in_a_unicode_encoding_is_read_with_float_numbers(body):
+    [number] = DictAdapter().decode(body, None)
+    assert type(number) is float
 
 
 @each_adapter
@@ -362,6 +372,24 @@ def test_a_final_field_is_built_into_its_type():
     assert built == Sent(date(2026, 1, 2), date(2026, 1, 3))
 
 
+@pytest.mark.parametrize("value, sent", [
+    (datetime(2026, 1, 2, 3, 4), b'"2026-01-02T03:04:00"'),
+    (time(3, 4), b'"03:04:00"'),
+    ({1}, b"[1]"),
+])
+def test_a_value_json_lacks_is_written_in_its_wire_form(value, sent):
+    assert StdlibAdapter().encode(value) == sent
+
+
+def test_a_dataclass_itself_is_not_written_as_its_defaults():
+    @dataclass
+    class Defaulted:
+        id: int = 1
+
+    with pytest.raises(RequestEncodingError):
+        StdlibAdapter().encode(Defaulted)
+
+
 # ── Pydantic And The Registry ────────────────────────────────────────────────
 
 class Card(pydantic.BaseModel):
@@ -442,6 +470,11 @@ def test_a_registered_adapter_serves_only_the_types_it_matches():
 def test_a_body_that_is_not_utf_8_is_a_decoding_error():
     with pytest.raises(ResponseDecodingError):
         MsgspecAdapter().decode(b'{"page": "\xff"}', dict)
+
+
+def test_a_number_sent_as_text_is_refused_in_json():
+    with pytest.raises(ResponseValidationError):
+        MsgspecAdapter().decode(b'["7"]', list[int])
 
 
 class Deleted(msgspec.Struct):
@@ -692,12 +725,19 @@ class DotList(Listed[Dot]): ...
 class DotPage(Counted[Dot]): ...
 
 
+class Unfilled(Listed): ...
+
+
+@dataclass
+class DotMixed(DotList, Unfilled): ...
+
+
 type Tree  = dict[str, Tree] | list[Tree] | int
 type Left  = Dot | list[Right]
 type Right = Dot | list[Left]
 
 
-@pytest.mark.parametrize("kind", [DotList, DotPage])
+@pytest.mark.parametrize("kind", [DotList, DotPage, DotMixed])
 def test_a_dataclass_fills_the_generic_one_it_extends(kind):
     built = StdlibAdapter().decode(b'{"items": [{"id": 1}]}', kind)
     assert built == kind([Dot(1)])
@@ -800,6 +840,12 @@ type Pages = Page
 ])
 def test_a_bare_generic_takes_its_parameters_default(value, target, expected):
     assert StdlibAdapter().convert(value, target) == expected
+
+
+def test_a_written_argument_beats_the_parameters_default():
+    class DatedPage(Page[date]): ...
+
+    assert type_arguments(DatedPage, Page) == {Kept: date}
 
 
 def test_a_dataclass_names_a_class_of_its_own():
