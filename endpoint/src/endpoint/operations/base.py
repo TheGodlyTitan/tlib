@@ -40,6 +40,7 @@ from endpoint.clients import BaseClient
 from endpoint.pagination import PageGuard
 
 from .plan import RequestPlan
+from .replayed import ReplayedIterator
 from .arguments import plan_call
 from .pages import (
     page_token,
@@ -341,13 +342,19 @@ class BaseOperation[OwnerT: BaseComponent, **P, T](Declaration):
                 f"{self.fn.__qualname__!r} declares no next_page=, so it has "
                 f"no pages to walk",
             )
-        # Every page is sent these, so an iterator is read once and kept.
+        # Every page is sent these, so what is read from an iterator is kept.
         binding = self.plan_for(component).binding
         sent    = binding.arguments(args, kwargs, component.bound)
         for spec in binding.query:
             value = sent[spec.name]
             if isinstance(value, Iterator):
                 sent[spec.name] = [*value]
+        # A header's encoder is handed the iterator itself, so it stays one.
+        # Without an encoder an iterator is refused.
+        for spec in binding.headers:
+            value = sent[spec.name]
+            if spec.marker.encoder and isinstance(value, Iterator):
+                sent[spec.name] = ReplayedIterator(value)
         plan, runtime, first = self.prepare(component, (), sent)
 
         header = runtime.idempotency_header

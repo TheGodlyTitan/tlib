@@ -626,3 +626,37 @@ def test_an_operations_error_map_that_works_stays_accepted(errors):
 
     with pytest.raises(NotFoundError):
         serve(Items, status=404).c.list()
+
+
+def test_every_page_of_a_walk_is_sent_an_iterator_header():
+    class Items(Resource[dict]):
+        @operation.get(
+            "/", next_page=lambda page, sent: {"n": 2} if sent["n"] == 1 else None,
+        )
+        def list(
+            self,
+            fields: Annotated[Any, Header("X-Fields", encoder=",".join)],
+            n:      int = 1,
+        ) -> dict: ...
+
+    api = serve(Items)
+    assert len([*api.c.list.pages(fields=(x for x in ["a", "b"]))]) == 2
+    assert [sent.headers["X-Fields"] for sent in api.transport.calls] == [
+        "a,b", "a,b",
+    ]
+
+
+def test_a_header_encoder_taking_one_item_a_page_goes_on_through_a_walk():
+    class Items(Resource[dict]):
+        @operation.get(
+            "/", next_page=lambda page, sent: {"n": 2} if sent["n"] == 1 else None,
+        )
+        def list(
+            self,
+            marks: Annotated[Any, Header("X-Mark", encoder=next)],
+            n:     int = 1,
+        ) -> dict: ...
+
+    api = serve(Items)
+    assert len([*api.c.list.pages(marks=iter("ab"))]) == 2
+    assert [sent.headers["X-Mark"] for sent in api.transport.calls] == ["a", "b"]
