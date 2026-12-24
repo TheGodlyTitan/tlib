@@ -10,6 +10,7 @@ from endpoint.errors import (
     check_errors,
 )
 from endpoint.messages import (
+    hide_credentials,
     same_segment,
     fill_address,
     PathTemplate,
@@ -68,7 +69,10 @@ class BaseComponent:
     `ConfigurationError`
         When a subclass is defined, if its `ERRORS` is keyed by anything
         but integers or names something that cannot be called. A value of
-        `None` restores the framework's own class for that status.
+        `None` restores the framework's own class for that status. Also if
+        its `HOST` has no ``http`` or ``https`` scheme, or has a query or a
+        fragment. Less is checked than for a client's host: ``https://``
+        alone is accepted here.
     """
 
     PATH:   ClassVar[str]                     = "/"
@@ -84,6 +88,14 @@ class BaseComponent:
             status: HTTPStatusError if rule is None else rule
             for status, rule in cls.error_map().items()
         })
+        host = cls.HOST
+        if host is not None and (
+            not is_complete(host) or "?" in host or "#" in host
+        ):
+            raise ConfigurationError(
+                f"{cls.__name__}.HOST {hide_credentials(host)!r} is not a URL "
+                f"such as https://api.example.com, without a query",
+            )
 
     def __init__(
         self,

@@ -495,3 +495,19 @@ def test_a_components_error_map_is_checked(errors, match):
 ])
 def test_an_error_map_that_works_stays_accepted(errors):
     type("T", (Resource,), {"ERRORS": errors})
+
+
+@pytest.mark.parametrize("host", [
+    "", "files.test", "https://files.test?k=1", "https://files.test#top",
+])
+def test_a_components_host_is_checked(host):
+    with pytest.raises(ConfigurationError, match="HOST"):
+        type("T", (Resource,), {"HOST": host})
+
+
+@pytest.mark.parametrize("host", [
+    None, "HTTPS://files.test", "https://files.test/v2/",
+    "https://{region}.files.test",
+])
+def test_a_components_host_that_works_stays_accepted(host):
+    type("T", (Resource,), {"HOST": host})
