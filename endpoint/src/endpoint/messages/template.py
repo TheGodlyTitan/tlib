@@ -1,9 +1,9 @@
 """Holds the path template, its parameters, and how a value becomes a segment.
 
-A template is parsed once when a component or operation is declared, and
-rendered on every call. Rendering encodes each value as a single path
-segment, so an identifier containing ``/`` stays one segment instead of
-silently becoming two.
+An operation's template is parsed once, when it is declared. A mount's path
+and a ``request`` path are parsed each time they are used. Rendering encodes
+each value as a single path segment, so an identifier containing ``/`` stays
+one segment instead of silently becoming two.
 """
 from __future__ import annotations
 from typing import TYPE_CHECKING
