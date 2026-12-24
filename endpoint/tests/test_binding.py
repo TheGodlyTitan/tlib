@@ -482,13 +482,17 @@ class Browser(Resource[dict]):
     @mount()
     def plain(self) -> Entries: ...
 
+    @mount("/elsewhere")
+    def elsewhere(self) -> Entries: ...
+
 
 def test_a_mount_can_fix_a_placeholder_named_path():
     api = serve(Browser)
     api.c.inner.get()
     api.c.named.get()
     api.c.plain.get()
-    assert api.transport.paths() == ["/x", "/named", "/"]
+    api.c.elsewhere.get()
+    assert api.transport.paths() == ["/x", "/named", "/", "/elsewhere"]
 
 
 class Inherited(Resource[dict]):
