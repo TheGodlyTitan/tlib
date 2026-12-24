@@ -78,6 +78,7 @@ def test_the_module_runs_from_a_command_line(files, monkeypatch):
     ("await(f())", "async or await"),
     ("x: Awaitable[a[b[c[d]]]]", "Awaitable"),
     ("x = (", "not valid Python"),
+    ("import asyncio as aio", "asyncio"),
     ("from contextlib import aclosing", "aclosing"),
     ("with contextlib.aclosing(x): pass", "aclosing"),
     ('get("/exports/generate_async")', "rename '/exports/generate_async'"),
@@ -111,6 +112,8 @@ def test_a_name_is_never_made_a_keyword_and_a_nested_type_is_opened():
     'LIMIT = 1\n"""Bounds fetch_async."""\n',
     'def g(is_async=False, **more):\n    g(is_async=True, **more)\n',
     'h = "respond-async"\n',
+    'import asyncio\n',
+    'import asyncio as asyncio\n',
 ])
 def test_a_docstring_or_a_keyword_name_is_not_refused(kept):
     assert write_twin(kept, "aio.py").startswith("# Generated from aio.py ")

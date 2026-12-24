@@ -147,6 +147,8 @@ def awaited_part(node: ast.AST) -> str | None:
             return f"asyncio.{attr}"
         case ast.ImportFrom(module="asyncio"):
             return "asyncio"
+        case ast.alias(name="asyncio", asname=str(other)) if other != "asyncio":
+            return "asyncio"
         case ast.Attribute(attr="aclose"):
             return "aclose"
         case (
