@@ -6,7 +6,7 @@ Every exception derives from `EndpointError`.
 |---|---|
 | `DefinitionError` | A declaration is wrong |
 | `ConfigurationError` | A client cannot serve requests as configured |
-| `RequestValidationError`, `RequestEncodingError` | Before sending: the arguments or body are wrong |
+| `RequestValidationError`, `RequestEncodingError` | The arguments or body are wrong; found before sending, except a `Content-Length` that does not match the body |
 | `TransportError`, `EndpointTimeoutError` | No usable response arrived |
 | `DeadlineExceededError` | The whole call ran out of time |
 | `HTTPStatusError` and its subclasses | The status was not accepted |
