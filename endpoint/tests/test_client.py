@@ -168,6 +168,17 @@ def test_a_host_that_can_be_sent_stays_accepted(mode, host):
     mode.library(mode.mock(), {"host": host})
 
 
+def test_a_hosts_trailing_slash_is_dropped():
+    assert BLOCKING.library(BLOCKING.mock(), {"host": f"{HOST}/"}).host == HOST
+
+
+@pytest.mark.parametrize("name", ["decode", "encode"])
+def test_half_an_adapter_is_refused(name):
+    half = type("Half", (), {name: lambda self, *args: None})()
+    with pytest.raises(ConfigurationError, match="not an adapter"):
+        BLOCKING.library(BLOCKING.mock(), {"adapter": half})
+
+
 def test_no_auth_sends_nothing(mode):
     transport = mode.mock(ONE)
     library   = mode.library(transport, {"auth": NoAuth()})
