@@ -9,6 +9,7 @@ from typing import (
     TYPE_CHECKING,
     get_type_hints,
     get_origin,
+    TypeVarTuple,
     ForwardRef,
     Annotated,
     get_args,
@@ -21,6 +22,7 @@ from endpoint.errors import DefinitionError
 from endpoint.adapters import (
     fill_parameters,
     type_arguments,
+    bind_arguments,
     own_parameters,
 )
 
@@ -75,10 +77,19 @@ def type_argument(value: object, generic: type) -> Any:
     [parameter]  = own_parameters(generic)
     origin, args = named_arguments(value, generic)
 
-    given = dict(zip(own_parameters(origin), args))
+    given = bind_arguments(own_parameters(origin), args)
     found = type_arguments(origin, generic).get(parameter, parameter)
     found = fill_parameters(found, given)
-    if isinstance(found, ForwardRef):
+    if isinstance(parameter, TypeVarTuple):
+        if found is parameter:
+            found = given.get(parameter, parameter)
+        # One type is the argument. Several, or none, are no type to build.
+        if isinstance(found, tuple):
+            found = found[0] if len(found) == 1 else parameter
+            if found is parameter:
+                raise unfilled(kind, generic, parameter)
+    # Pydantic keeps ``Page["Card"]`` as the text itself.
+    if isinstance(found, ForwardRef | str):
         scope = vars(sys.modules[kind.__module__])
         try:
             hints = get_type_hints(NamedAnnotation(found), globalns=scope)
@@ -90,12 +101,17 @@ def type_argument(value: object, generic: type) -> Any:
         found = hints["annotation"]
 
     if open_parameters(found, ()):
-        raise DefinitionError(
-            f"this {kind.__name__} does not say what fills "
-            f"{generic.__name__}[{parameter}]; name it on the field, or in a "
-            f"subclass for a msgspec struct or a dataclass with slots=True",
-        )
+        raise unfilled(kind, generic, parameter)
     return found
+
+
+def unfilled(kind: type, generic: type, parameter: Any) -> DefinitionError:
+    """Return the error for a value not saying what fills `parameter`."""
+    return DefinitionError(
+        f"this {kind.__name__} does not say what fills "
+        f"{generic.__name__}[{parameter}]; name it on the field, or in a "
+        f"subclass for a msgspec struct or a dataclass with slots=True",
+    )
 
 
 def named_arguments(

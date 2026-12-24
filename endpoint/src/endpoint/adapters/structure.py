@@ -13,6 +13,7 @@ from typing import (
     Annotated,
     Required,
     get_args,
+    Final,
     Literal,
     TypeVar,
     Unpack,
@@ -20,7 +21,8 @@ from typing import (
     Any,
 )
 from dataclasses import is_dataclass, MISSING, fields
-from collections.abc import Collection, Iterable, Mapping
+from collections.abc import Collection, Iterable, Mapping, MutableSet, Set
+from collections import deque
 from contextlib import suppress
 from types import UnionType, NoneType
 from datetime import date, time
@@ -78,7 +80,7 @@ def build_value(value: Any, target: Any, at: str = "$") -> Any:
 
     if target is None or target is Any or isinstance(target, TypeVar):
         return value
-    if origin in (Annotated, Required, NotRequired):
+    if origin in (Annotated, Final, Required, NotRequired):
         return build_value(value, get_args(target)[0], at)
     if origin in (Union, UnionType):
         return build_union(value, get_args(target), at)
@@ -107,7 +109,9 @@ def build_value(value: Any, target: Any, at: str = "$") -> Any:
         return value
     if issubclass(kind, Mapping):
         return build_mapping(value, get_args(target), at)
-    if issubclass(kind, Collection) and not issubclass(kind, (str, bytes)):
+    # A list is already an ``Iterable``, so would pass with nothing built.
+    listed = issubclass(kind, Collection) or kind is Iterable
+    if listed and not issubclass(kind, (str, bytes)):
         return build_items(value, kind, get_args(target), at)
     return build_scalar(value, kind, at)
 
@@ -276,7 +280,20 @@ def build_items(
     members: tuple[Any, ...],
     at:      str,
 ) -> Any:
-    """Return a list, tuple or set with every item built."""
+    """Return a collection of the declared kind with every item built.
+
+    Raises
+    ------
+    `DefinitionError`
+        If `kind` is a named tuple, whose fields this would not build.
+    `Mismatch`
+        If the value is not a list the kind can be made from.
+    """
+    if issubclass(kind, tuple) and hasattr(kind, "_fields"):
+        raise DefinitionError(
+            f"StdlibAdapter cannot build the named tuple {kind.__name__}; "
+            f"use a dataclass or tuple[...]",
+        )
     if not isinstance(value, (list, tuple)):
         raise Mismatch(f"{at}: expected a list, got {type(value).__name__}")
 
@@ -296,11 +313,15 @@ def build_items(
         build_value(item, member, f"{at}[{index}]")
         for index, item in enumerate(value)
     ]
-    if kind not in (tuple, set, frozenset):
+    if kind in (Set, MutableSet):
+        kind = set
+    # Anything else stays a list: ``Sequence`` is one, and a class such as
+    # `range` is not made from one.
+    if kind is not tuple and not issubclass(kind, (list, set, frozenset, deque)):
         return built
     try:
         return kind(built)
-    except TypeError as exc:
+    except (TypeError, ValueError) as exc:
         raise Mismatch(f"{at}: {exc}") from exc
 
 

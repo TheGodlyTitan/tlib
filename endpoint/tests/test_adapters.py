@@ -3,16 +3,23 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
+from collections.abc import Container, Iterable, MutableSet, Set, Sized
+from collections import UserString, deque
+from array import array
 from enum import Enum
 from typing import (
     Annotated,
     Any,
+    Final,
     Generic,
     Literal,
+    NamedTuple,
     NewType,
+    Protocol,
     TypedDict,
     TypeVar,
     Unpack,
+    runtime_checkable,
 )
 import sys
 
@@ -33,6 +40,7 @@ from endpoint import (
     StdlibAdapter,
     DictAdapter,
     operation,
+    type_argument,
     Resource,
     CSVCodec,
     XMLCodec,
@@ -41,7 +49,7 @@ from endpoint import (
     mount,
 )
 from endpoint.testing import MockTransport
-from endpoint.adapters import fields
+from endpoint.adapters import fields, type_arguments
 
 
 ADAPTERS = (
@@ -281,6 +289,18 @@ def test_a_key_that_is_not_its_type_is_refused():
 def test_a_new_type_is_read_as_the_type_it_names():
     built = StdlibAdapter().convert("2026-01-02", NewType("Day", date))
     assert built == date(2026, 1, 2)
+
+
+@dataclass
+class Sent:
+    on:    Final[date]
+    again: Final[NewType("Again", date)]
+
+
+def test_a_final_field_is_built_into_its_type():
+    body  = {"on": "2026-01-02", "again": "2026-01-03"}
+    built = StdlibAdapter().convert(body, Sent)
+    assert built == Sent(date(2026, 1, 2), date(2026, 1, 3))
 
 
 # ── Pydantic And The Registry ────────────────────────────────────────────────
@@ -646,6 +666,45 @@ def test_a_typed_dict_fills_and_joins_a_union_like_a_dataclass():
 
 
 @dataclass
+class Boxed[T]:
+    item: T
+
+
+@dataclass
+class LaterBox(Boxed["Later"]): ...
+
+
+@dataclass
+class LaterList(Boxed[list["Later"]]): ...
+
+
+class LaterPaged(Paged["Later"]): ...
+
+
+@dataclass
+class Later:
+    id: int
+
+
+@dataclass
+class NowhereBox(Boxed["Nowhere"]): ...  # noqa: F821 -- the missing name
+
+
+@pytest.mark.parametrize("value, target, expected", [
+    ({"item": {"id": 1}}, LaterBox, LaterBox(Later(1))),
+    ({"item": [{"id": 1}]}, LaterList, LaterList([Later(1)])),
+    ({"items": [{"id": 1}]}, LaterPaged, {"items": [Later(1)]}),
+])
+def test_a_type_a_base_names_as_text_is_built(value, target, expected):
+    assert StdlibAdapter().convert(value, target) == expected
+
+
+def test_a_name_a_base_cannot_resolve_is_a_definition_error():
+    with pytest.raises(DefinitionError, match="cannot be resolved"):
+        StdlibAdapter().convert({"item": 1}, NowhereBox)
+
+
+@dataclass
 class Row[*Ts]:
     cells: tuple[*Ts]
 
@@ -877,3 +936,216 @@ def test_a_member_whose_tag_is_wrong_is_not_built():
     assert BUILT == ["mul"] * 10
     with pytest.raises(ResponseValidationError, match="'div' is not a value"):
         StdlibAdapter().convert({"left": 1, "op": "div"}, Add | Mul)
+
+
+class Pointer[T](pydantic.BaseModel):
+    url: str = ""
+
+
+class Special[U](Pointer[U]): ...
+
+
+class ManyOf[U](Pointer[list[U]]): ...
+
+
+class NamesDot(Pointer["Dot"]): ...
+
+
+@pytest.mark.parametrize("value, filled", [
+    (Special[Dot](), Dot),
+    (ManyOf[Dot](), list[Dot]),
+    (NamesDot(), Dot),
+])
+def test_a_parameter_passes_through_a_generic_pydantic_subclass(value, filled):
+    assert type_argument(value, Pointer) == filled
+
+
+# The same reason: Python 3.12 cannot write ``[B = list[A]]``.
+First = typing_extensions.TypeVar("First")  # typing: ignore[module-typevar]
+Rest  = typing_extensions.TypeVar(  # typing: ignore[module-typevar]
+    "Rest", default=list[First],
+)
+
+
+@dataclass
+class Holds(Generic[First, Rest]):  # noqa: UP046
+    items: Rest
+
+
+@dataclass
+class HoldsDots(Holds[Dot]): ...
+
+
+def test_a_default_naming_an_earlier_parameter_is_filled():
+    built = StdlibAdapter().convert({"items": [{"id": 1}]}, HoldsDots)
+    assert built.items == [Dot(1)]
+
+
+@dataclass
+class Trailed[*Ts, T]:
+    cells: tuple[*Ts]
+    last:  T
+
+
+@dataclass
+class Trailing(Trailed[int, str, Dot]): ...
+
+
+@dataclass
+class PassedOn[*Us](Trailed[*Us, Dot]): ...
+
+
+@dataclass
+class PassedDown(PassedOn[int, str]): ...
+
+
+@pytest.mark.parametrize("kind", [Trailing, PassedDown])
+def test_a_variadic_base_does_not_shift_the_parameters_after_it(kind):
+    body  = {"cells": [1, "a"], "last": {"id": 1}}
+    built = StdlibAdapter().convert(body, kind)
+    assert built == kind((1, "a"), Dot(1))
+
+
+@dataclass
+class TwoCells(Row[int, Dot]): ...
+
+
+def test_a_variadic_base_takes_all_its_arguments():
+    built = StdlibAdapter().convert({"cells": [1, {"id": 1}]}, TwoCells)
+    assert built.cells == (1, Dot(1))
+
+
+@pytest.mark.parametrize("value, target, expected", [
+    ([{"id": 1}], Iterable[Dot], [Dot(1)]),
+    ([1, 1], Set[int], {1}),  # typing: ignore[typing-generic] -- abc
+    ([1, 1], MutableSet[int], {1}),
+    ([1], deque[int], deque([1])),
+])
+def test_a_collection_is_built_as_its_declared_type(value, target, expected):
+    built = StdlibAdapter().convert(value, target)
+    assert built == expected
+    assert type(built) is type(expected)
+
+
+class Point(NamedTuple):
+    x: int
+    y: int = 0
+
+
+@pytest.mark.parametrize("target", [Point, Point | None, list[Point]])
+def test_a_named_tuple_is_refused(target):
+    value = [[1, 2]] if target == list[Point] else [1, 2]
+    with pytest.raises(DefinitionError, match="named tuple Point"):
+        StdlibAdapter().convert(value, target)
+
+
+# A default only a type checker can read, in syntax 3.12 does not have.
+UNREADABLE = """
+class Two[A, C = Ghost]: pass
+class TwoNamed(Two[int, str]): pass
+
+@dataclass
+class Holder[A = Ghost]: x: A
+
+@dataclass
+class HolderNamed(Holder[int]): pass
+"""
+
+
+@pytest.fixture
+def unreadable():
+    if sys.version_info < (3, 13):
+        pytest.skip("type parameter defaults need Python 3.13")
+    names = {"__name__": __name__, "dataclass": dataclass}
+    exec(UNREADABLE, names)  # noqa: S102 -- this file's own text
+    return names
+
+
+def test_an_unreadable_default_is_not_read_for_a_written_argument(unreadable):
+    two    = unreadable["Two"]
+    filled = type_arguments(unreadable["TwoNamed"], two)
+    assert list(filled.values()) == [int, str]
+    built = StdlibAdapter().convert({"x": 1}, unreadable["HolderNamed"])
+    assert built.x == 1
+
+
+def test_an_unreadable_default_that_is_needed_is_a_definition_error(
+    unreadable,
+):
+    with pytest.raises(DefinitionError, match="cannot be resolved"):
+        StdlibAdapter().convert({"x": 1}, unreadable["Holder"])
+
+
+class Linked[*Ts]: ...
+
+
+class LinkedOn[*Us](Linked[*Us]): ...
+
+
+class LinkedPair(Linked[int, str]): ...
+
+
+class LinkedLast[U](Linked[U, int]): ...
+
+
+@pytest.mark.parametrize("value", [LinkedOn[int](), Linked[int]()])
+def test_a_variadic_given_one_type_is_that_type(value):
+    assert type_argument(value, Linked) is int
+
+
+@pytest.mark.parametrize("value", [
+    Linked[int, str](),
+    LinkedOn[int, str](),
+    LinkedPair(),
+    LinkedLast(),
+    LinkedLast[str](),
+])
+def test_a_variadic_given_several_types_has_no_one_argument(value):
+    with pytest.raises(DefinitionError, match="does not say what fills"):
+        type_argument(value, Linked)
+
+
+@runtime_checkable
+class HasName(Protocol):
+    name: str
+
+
+class Named:
+    name = "x"
+
+
+@pytest.mark.parametrize("target", [HasName, HasName | None])
+def test_a_protocol_with_a_data_member_takes_what_satisfies_it(target):
+    value = Named()
+    assert StdlibAdapter().convert(value, target) is value
+
+
+class Positive(list[int]):
+    def __init__(self, items: Iterable[int] = ()) -> None:
+        super().__init__(items)
+        if any(item < 0 for item in self):
+            raise ValueError("negative")
+
+
+def test_a_collection_that_refuses_its_items_is_a_validation_error():
+    with pytest.raises(ResponseValidationError, match="negative"):
+        StdlibAdapter().convert([-1], Positive)
+
+
+HELD = object()
+
+
+@pytest.mark.parametrize("value, target, expected", [
+    ("ab", Container, "ab"),
+    ({"a": 1}, Sized, {"a": 1}),
+    ([1], UserString, [1]),
+    ([1], array, [1]),
+    ([1], range, [1]),
+    ([1], memoryview, [1]),
+])
+def test_a_type_that_is_not_built_from_a_list_is_left_as_it_was(
+    value, target, expected,
+):
+    built = StdlibAdapter().convert(value, target)
+    assert built == expected
+    assert type(built) is type(expected)

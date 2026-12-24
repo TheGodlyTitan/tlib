@@ -16,7 +16,14 @@ from inspect import get_annotations
 
 from endpoint.errors import DefinitionError
 
-from .generics import fill_parameters, has_default, type_arguments
+from .generics import (
+    written_arguments,
+    fill_parameters,
+    bind_arguments,
+    type_arguments,
+    has_default,
+    UNRESOLVED,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -32,10 +39,6 @@ __all__ = (
 )
 
 
-UNRESOLVED = (NameError, TypeError, AttributeError, SyntaxError)
-"""What evaluating an annotation raises where it cannot be resolved."""
-
-
 def member_types(target: Any, kind: type) -> dict[str, Any]:
     """Return a class's field types, its own type parameters filled in.
 
@@ -45,7 +48,9 @@ def member_types(target: Any, kind: type) -> dict[str, Any]:
         If an annotation names something not importable at runtime.
     """
     parameters = getattr(kind, "__parameters__", ())
-    filled     = bind_arguments(parameters, get_args(target))
+    if not parameters and not getattr(kind, "__orig_bases__", None):
+        return dict(declared_types(kind))
+    filled = bind_arguments(parameters, get_args(target))
     return {
         name: fill_type(hint, filled)
         for name, hint in declared_types(kind).items()
@@ -81,7 +86,10 @@ def declared_types(kind: type) -> Mapping[str, Any]:
         for base in reversed(getattr(kind, "__orig_bases__", ())):
             origin: Any = get_origin(base) or base
             if is_typeddict(origin):
-                hints.update(member_types(base, origin))
+                args = written_arguments(kind, get_args(base))
+                hints.update(
+                    member_types(origin[args] if args else origin, origin),
+                )
         return hints
 
     for name, hint in hints.items():
@@ -152,25 +160,16 @@ def argument_for(parameter: Any, filled: Mapping[Any, Any]) -> Any:
     """Return what fills a parameter: its argument, default or `Any`."""
     if parameter in filled:
         return filled[parameter]
-    if has_default(parameter):
-        return fill_type(parameter.__default__, filled)
-    return Any
-
-
-def bind_arguments(
-    parameters: tuple[Any, ...],
-    args:       tuple[Any, ...],
-) -> dict[Any, Any]:
-    """Pair type parameters with arguments, a ``*Ts`` taking several."""
-    for at, parameter in enumerate(parameters):
-        if isinstance(parameter, TypeVarTuple) and args:
-            stop = len(args) - (len(parameters) - at - 1)
-            return {
-                **dict(zip(parameters[:at], args)),
-                parameter: args[at:stop],
-                **dict(zip(parameters[at + 1:], args[stop:])),
-            }
-    return dict(zip(parameters, args))
+    if not has_default(parameter):
+        return Any
+    try:
+        default = parameter.__default__
+    except UNRESOLVED as exc:
+        raise DefinitionError(
+            f"the default of {parameter.__name__} cannot be resolved at "
+            f"runtime: {exc}",
+        ) from exc
+    return fill_type(default, filled)
 
 
 def wire_name(spec: Field[Any]) -> str:
