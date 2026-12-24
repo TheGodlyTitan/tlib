@@ -436,3 +436,35 @@ def test_a_union_behind_an_alias_is_ranked_with_the_rest():
     assert convert({"bark": 2}, Pet | Dot) == Dog(bark=2)
     assert convert({"id": 2}, Pet | Dot) == Dot(2)
     assert convert(None, Maybe | Dot) is None
+
+
+BUILT: list[str] = []
+
+
+@dataclass
+class Add:
+    left: Add | Mul | int
+    op:   Literal["add"]
+
+    def __post_init__(self):
+        BUILT.append(self.op)
+
+
+@dataclass
+class Mul:
+    left: Add | Mul | int
+    op:   Literal["mul"]
+
+    def __post_init__(self):
+        BUILT.append(self.op)
+
+
+def test_a_member_whose_tag_is_wrong_is_not_built():
+    value: Any = 1
+    for _ in range(10):
+        value = {"left": value, "op": "mul"}
+    BUILT.clear()
+    assert isinstance(StdlibAdapter().convert(value, Add | Mul), Mul)
+    assert BUILT == ["mul"] * 10
+    with pytest.raises(ResponseValidationError, match="'div' is not a value"):
+        StdlibAdapter().convert({"left": 1, "op": "div"}, Add | Mul)

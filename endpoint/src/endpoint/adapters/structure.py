@@ -175,6 +175,12 @@ def build_union(value: Any, members: tuple[Any, ...], at: str) -> Any:
 
     reasons: list[str] = []
     for member in rank_members(value, others):
+        # Building a record first and reading its tag after would double the
+        # work at every level of a tree of tagged ones.
+        wrong = wrong_tag(value, member, at)
+        if wrong is not None:
+            reasons.append(wrong)
+            continue
         if member in SCALARS:
             accepted = (int, float) if member is float else member
             if isinstance(value, accepted):
@@ -234,6 +240,32 @@ def known_keys(member: Any) -> frozenset[str] | None:
         return frozenset(declared_types(kind))
     if isinstance(kind, type) and is_dataclass(kind):
         return frozenset(wire_name(spec) for spec in fields(kind) if spec.init)
+    return None
+
+
+def wrong_tag(value: Any, member: Any, at: str) -> str | None:
+    """Return why a `Literal` field rules a record type out, if one does."""
+    kind   = get_origin(member) or member
+    record = isinstance(kind, type) and is_dataclass(kind)
+    if not isinstance(value, Mapping) or not (record or is_typeddict(kind)):
+        return None
+    try:
+        types = declared_types(kind)
+    except DefinitionError:
+        return None             # Building it reports that, if it is tried.
+
+    names = (
+        {spec.name: wire_name(spec) for spec in fields(kind) if spec.init}
+        if record else {name: name for name in types}
+    )
+    for attribute, name in names.items():
+        hint = types[attribute]
+        if get_origin(hint) is Literal and name in value:
+            if value[name] not in get_args(hint):
+                return (
+                    f"{at}.{name}: {value[name]!r} is not a value "
+                    f"{kind.__name__} takes"
+                )
     return None
 
 
