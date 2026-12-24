@@ -148,6 +148,22 @@ def test_a_sqlite_store_survives_being_reopened(tmp_path):
     second.close()
 
 
+@pytest.mark.parametrize("remove", [
+    lambda store: store.delete("a"),
+    lambda store: store.clear(),
+], ids=["delete", "clear"])
+def test_a_removal_survives_reopening_a_sqlite_store(tmp_path, remove):
+    path  = str(tmp_path / "cache.db")
+    first = SQLiteCache(path)
+    first.set("a", b"1")
+    remove(first)
+    first.close()
+
+    second = SQLiteCache(path)
+    assert second.get("a") is None
+    second.close()
+
+
 def test_closing_waits_for_the_call_in_progress(tmp_path):
     store  = SQLiteCache(str(tmp_path / "cache.db"))
     closer = Thread(target=store.close)
