@@ -17,6 +17,7 @@ __all__ = (
     "render_named",
     "encode_query",
     "query_scalar",
+    "name_text",
     "QueryStyle",
 )
 
@@ -63,6 +64,7 @@ def encode_query(
     `RequestValidationError`
         If `value`, or something in it, has no text form.
     """
+    name = name_text(name)
     text = render or query_scalar
     if isinstance(value, Mapping):
         return flatten_pairs(name, value, text)
@@ -153,6 +155,20 @@ def render_named(
         return render(value)
     except RequestValidationError as exc:
         raise RequestValidationError(f"{name!r} cannot be sent: {exc}") from exc
+
+
+def name_text(name: str) -> str:
+    """Return a parameter name as text, an enum member as its value.
+
+    A member whose class writes its own text, or whose value has none, is
+    returned as given.
+    """
+    # The inherited `__str__` writes ``Class.MEMBER``, which no API reads.
+    if (not isinstance(name, Enum)
+            or type(name).__str__ not in (Enum.__str__, Flag.__str__)
+            or not isinstance(name.value, (str, int, float, date, time))):
+        return name
+    return query_scalar(name)
 
 
 def query_scalar(value: object) -> str:

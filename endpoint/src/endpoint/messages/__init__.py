@@ -19,6 +19,7 @@ from .query import (
     render_named,
     encode_query,
     query_scalar,
+    name_text,
     QueryStyle,
 )
 from .segments import (
@@ -75,6 +76,7 @@ __all__ = (
     "check_fixed",
     "decode_text",
     "is_complete",
+    "name_text",
     "same_origin",
     "JSON_MEDIA",
     "QueryStyle",
