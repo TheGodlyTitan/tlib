@@ -61,7 +61,7 @@ class StdlibAdapter:
             return json.dumps(
                 value, default=plain_value, allow_nan=False,
             ).encode("utf-8")
-        except (TypeError, ValueError) as exc:
+        except (TypeError, ValueError, RecursionError) as exc:
             raise RequestEncodingError(
                 f"cannot serialise {type(value).__name__} as JSON: {exc}",
             ) from exc

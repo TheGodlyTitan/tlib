@@ -172,6 +172,14 @@ def test_a_body_read_through_the_default_adapter_refuses_a_nan(media):
         api.request("POST", "/x", dict, body=body, media_type=media)
 
 
+def test_the_default_adapter_refuses_a_body_nested_too_deeply():
+    deep: list[Any] = []
+    for _ in range(100_000):
+        deep = [deep]
+    with pytest.raises(RequestEncodingError):
+        StdlibAdapter().encode(deep)
+
+
 # ── Optional Libraries ───────────────────────────────────────────────────────
 
 @pytest.mark.parametrize("kind, library", [
