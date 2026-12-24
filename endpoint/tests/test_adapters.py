@@ -839,6 +839,25 @@ def test_a_model_that_refuses_its_values_is_a_validation_error(error):
         StdlibAdapter().decode(b'{"size": 1}', Strict)
 
 
+@pytest.mark.parametrize("sent, error", [
+    ("n/a", ArithmeticError), (None, AttributeError), ("7", KeyError),
+])
+def test_any_ordinary_error_from_post_init_is_a_validation_error(sent, error):
+    @dataclass
+    class Priced:
+        amount: str
+
+        def __post_init__(self):
+            {"1": 1}[str(Decimal(self.amount.strip()))]
+
+    with pytest.raises(ResponseValidationError, match="Priced refused") as told:
+        StdlibAdapter().convert({"amount": sent}, Priced)
+    assert isinstance(told.value.__cause__.__cause__, error)
+    assert StdlibAdapter().convert({"amount": sent}, Priced | dict) == {
+        "amount": sent,
+    }
+
+
 @pytest.mark.parametrize("codec, content", [
     (XMLCodec(), b"<row><size>3</size></row>"),
     (CSVCodec(), b"size\n3\n"),
