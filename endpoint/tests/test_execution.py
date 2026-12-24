@@ -999,3 +999,15 @@ def test_a_bodys_own_type_wins_over_a_client_header(body, media, sent):
     )
     client.request("POST", "/x", dict, body=body, media_type=media)
     assert seen[0].startswith(sent)
+
+
+def test_a_query_key_replaces_a_parameter_of_its_name():
+    transport = MockTransport([Route("GET", "/x", 200, {})])
+    client    = Client(
+        host      = "https://a.test",
+        params    = {"key": "other", "page": "1"},
+        transport = transport,
+        auth      = ApiKeyAuth("K", "key", "query"),
+    )
+    client.request("GET", "/x", dict, params={"key": "mine"})
+    assert transport.last.query == (("page", "1"), ("key", "K"))

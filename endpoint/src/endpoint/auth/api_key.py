@@ -1,6 +1,6 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from urllib.parse import parse_qsl, urlsplit
 
 from endpoint.errors import ConfigurationError
@@ -42,15 +42,17 @@ class ApiKeyAuth:
     def apply(self, request: Request) -> Request:
         """Return `request` carrying the key where `location` names.
 
-        A URL whose own query already names the parameter keeps it, since
-        some APIs put the caller's key in the links they return.
+        It replaces a parameter or header of the same name. A URL whose own
+        query already names the parameter keeps it, since some APIs put the
+        caller's key in the links they return.
         """
         if self.location == "header":
             return request.with_headers({self.name: self.key})
         query = urlsplit(request.url).query
         if self.name in dict(parse_qsl(query, keep_blank_values=True)):
             return request
-        return request.with_params([(self.name, self.key)])
+        params = [pair for pair in request.params if pair[0] != self.name]
+        return replace(request, params=(*params, (self.name, self.key)))
 
     def __repr__(self) -> str:
         return f"ApiKeyAuth(key='***', name={self.name!r})"
