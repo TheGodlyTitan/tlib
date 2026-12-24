@@ -42,9 +42,7 @@ def check_open(client: httpx2.Client | httpx2.AsyncClient) -> None:
         If it was closed, as an application may close one it lent.
     """
     if client.is_closed:
-        raise ConfigurationError(
-            "the transport's HTTPX client is closed; lend it an open one",
-        )
+        raise ConfigurationError("the transport's HTTPX client is closed")
 
 
 def build_response(raw: httpx2.Response, request: Request) -> Response:

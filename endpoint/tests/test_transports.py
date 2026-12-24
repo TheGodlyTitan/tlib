@@ -15,6 +15,7 @@ import pytest
 
 from endpoint import (
     RequestValidationError,
+    ConfigurationError,
     ResponseDecodingError,
     EndpointTimeoutError,
     DeadlineExceededError,
@@ -343,6 +344,23 @@ def test_an_awaited_transport_closes_only_the_client_it_made():
         assert not borrowed.is_closed
         await borrowed.aclose()
     asyncio.run(go())
+
+
+def test_a_closed_transport_does_not_ask_for_a_lent_client(mode):
+    request = Request("GET", "https://a.test/")
+
+    async def awaited() -> None:
+        transport = AsyncHTTPXTransport()
+        await transport.close()
+        await transport.send(request)
+
+    with pytest.raises(ConfigurationError, match="closed$"):
+        if mode is AWAITED:
+            asyncio.run(awaited())
+        else:
+            transport = HTTPXTransport()
+            transport.close()
+            transport.send(request)
 
 
 @pytest.mark.parametrize("kind", [HTTPXTransport, AsyncHTTPXTransport])
