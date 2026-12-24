@@ -114,7 +114,10 @@ def flatten_pairs(
         If something in `value` has no text form.
     """
     if isinstance(value, Mapping):
-        children = [(f"{name}[{key}]", item) for key, item in value.items()]
+        children = [
+            (f"{name}[{key_text(name, key)}]", item)
+            for key, item in value.items()
+        ]
     elif is_collection(value):
         children = [(f"{name}[{at}]", item) for at, item in enumerate(value)]
     elif value is None:
@@ -179,15 +182,29 @@ def render_named(
         raise RequestValidationError(f"{name!r} cannot be sent: {exc}") from exc
 
 
+def key_text(name: str, key: object) -> str:
+    """Return a mapping key as text, written as a value is.
+
+    An enum member whose class writes its own text is written with it.
+    """
+    if isinstance(key, Enum) and writes_itself(key):
+        key = str(key)
+    return render_named(name, key, query_scalar)
+
+
+def writes_itself(member: Enum) -> bool:
+    """Return whether an enum's text is not the inherited ``Class.MEMBER``."""
+    return type(member).__str__ not in (Enum.__str__, Flag.__str__)
+
+
 def name_text(name: str) -> str:
     """Return a parameter name as text, an enum member as its value.
 
     A member whose class writes its own text, or whose value has none, is
     returned as given.
     """
-    # The inherited `__str__` writes ``Class.MEMBER``, which no API reads.
     if (not isinstance(name, Enum)
-            or type(name).__str__ not in (Enum.__str__, Flag.__str__)
+            or writes_itself(name)
             or not isinstance(name.value, (str, int, float, date, time))):
         return name
     return query_scalar(name)

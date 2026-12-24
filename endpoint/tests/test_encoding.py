@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date, time
 from decimal import Decimal
-from enum import IntFlag, Flag
+from enum import IntFlag, Enum, Flag
 from io import BytesIO, StringIO
 from typing import Annotated, Any
 from uuid import UUID
@@ -259,3 +259,15 @@ def test_a_byte_order_mark_is_not_text(mark):
 def test_a_csv_that_cannot_be_read_is_an_endpoint_error(content):
     with pytest.raises(ResponseDecodingError, match="CSV"):
         CSVCodec().decode(content, None)
+
+
+class Bound(str, Enum):
+    LEAST = "gte"
+
+
+def test_a_mapping_key_is_written_as_a_value_is():
+    api = serve(Items)
+    api.c.get(0, {Bound.LEAST: 5, True: 1})
+    assert api.transport.last.query == (("ids[gte]", "5"), ("ids[true]", "1"))
+    with pytest.raises(RequestValidationError, match="'ids' cannot be sent"):
+        api.c.get(0, {b"x": 1})
