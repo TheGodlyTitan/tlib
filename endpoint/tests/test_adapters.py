@@ -15,7 +15,9 @@ from typing import (
     Literal,
     NamedTuple,
     NewType,
+    NotRequired,
     Protocol,
+    Required,
     TypedDict,
     TypeVar,
     Unpack,
@@ -377,6 +379,22 @@ def test_a_final_field_is_built_into_its_type():
     body  = {"on": "2026-01-02", "again": "2026-01-03"}
     built = StdlibAdapter().convert(body, Sent)
     assert built == Sent(date(2026, 1, 2), date(2026, 1, 3))
+
+
+type NeededDay   = Required[date]
+type OptionalDay = NotRequired[date]
+
+
+class Stay(TypedDict):
+    start: NeededDay
+    end:   OptionalDay
+
+
+def test_a_required_marker_behind_an_alias_is_opened():
+    built = StdlibAdapter().convert(
+        {"start": "2026-01-02", "end": "2026-01-03"}, Stay,
+    )
+    assert built == {"start": date(2026, 1, 2), "end": date(2026, 1, 3)}
 
 
 @pytest.mark.parametrize("value, sent", [
