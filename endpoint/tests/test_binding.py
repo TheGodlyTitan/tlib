@@ -265,6 +265,25 @@ def test_a_marker_that_names_no_place_is_refused(component):
         api.c.get()
 
 
+class Filter(Param):
+    @property
+    def location(self) -> Location:
+        return Location.QUERY
+
+
+class Filtered(Resource[dict]):
+    @operation.get("/a")
+    def get(self, q: Annotated[str | None, Filter()] = None) -> dict: ...
+
+
+def test_a_query_marker_that_is_not_a_query_is_refused():
+    api = serve(Filtered)
+    with pytest.raises(DefinitionError, match="does not subclass Query"):
+        check_operations(api)
+    with pytest.raises(DefinitionError, match="does not subclass Query"):
+        api.c.get("v")
+
+
 # ── Arguments ────────────────────────────────────────────────────────────────
 
 class Things(Resource[dict]):
