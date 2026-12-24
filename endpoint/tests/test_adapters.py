@@ -137,6 +137,14 @@ def test_a_dict_adapter_refuses_a_number_json_lacks(value):
         DictAdapter().encode(value)
 
 
+def test_a_dict_adapter_refuses_a_body_nested_too_deeply():
+    deep: list[Any] = []
+    for _ in range(100_000):
+        deep = [deep]
+    with pytest.raises(RequestEncodingError):
+        DictAdapter().encode(deep)
+
+
 # ── Optional Libraries ───────────────────────────────────────────────────────
 
 @pytest.mark.parametrize("kind, library", [
