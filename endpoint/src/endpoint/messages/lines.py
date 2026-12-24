@@ -4,6 +4,8 @@ import codecs
 
 from endpoint.errors import ResponseDecodingError
 
+from .text import body_codec
+
 
 __all__ = (
     "LineReader",
@@ -19,22 +21,20 @@ class LineReader:
     Raises
     ------
     `ResponseDecodingError`
-        If the charset is unknown or does not give text, or the bytes are not
-        valid in it.
+        If the charset is unknown, is one for host names or does not give text,
+        or the bytes are not valid in it.
     """
 
     def __init__(self, charset: str | None) -> None:
         self.charset = charset or "utf-8"
         self.partial: list[str] = []
         try:
-            codec = codecs.lookup(self.charset)
+            name = body_codec(self.charset)
             # Refuses a codec such as base64, which does not give text.
             "".encode(self.charset)
         except (ValueError, LookupError) as exc:
             raise self.failure() from exc
 
-        # A byte order mark before UTF-8 text is dropped.
-        name  = "utf-8-sig" if codec.name == "utf-8" else self.charset
         plain = codecs.getincrementaldecoder(name)()
 
         self.decoder = IncrementalNewlineDecoder(plain, translate=True)
@@ -52,6 +52,9 @@ class LineReader:
             text = self.decoder.decode(chunk, final)
         except UnicodeError as exc:
             raise self.failure() from exc
+        # Half a byte order mark is left over without an error.
+        if final and self.decoder.getstate()[0]:
+            raise self.failure()
 
         first, *others = text.split("\n")
         self.partial.append(first)

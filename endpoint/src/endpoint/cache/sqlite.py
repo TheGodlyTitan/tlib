@@ -59,7 +59,13 @@ class SQLiteCache:
 
         value, expires_at = row
         if expires_at is not None and time.time() > expires_at:
-            self.delete(key)
+            # Not `delete`: another thread may have stored a fresh entry.
+            with self._lock, self.connection:
+                self.connection.execute(
+                    "DELETE FROM response_cache "
+                    "WHERE key = ? AND expires_at = ?",
+                    (key, expires_at),
+                )
             return None
         return bytes(value)
 

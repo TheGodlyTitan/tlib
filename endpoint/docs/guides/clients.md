@@ -19,7 +19,8 @@ class Congress(AsyncClient):
 |---|---|---|
 | `HOST` | none, required | Scheme and host, optionally with a path prefix |
 | `ADAPTER` | `StdlibAdapter` | Builds response models |
-| `HEADERS`, `QUERY_PARAMS` | empty | Sent with every request |
+| `HEADERS` | empty | Sent with every request |
+| `QUERY_PARAMS` | empty | Sent with every request Endpoint addresses; a URL an API gave, such as a next link, is sent as written. Keep an API key in `ApiKeyAuth` |
 | `ERRORS` | empty | Exception per status |
 | `ERROR_BASE` | none | The API's own error, which every status failure also belongs to |
 | `CODECS` | empty | Codecs added to the built-in ones |

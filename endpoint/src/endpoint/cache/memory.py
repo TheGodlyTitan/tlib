@@ -1,4 +1,6 @@
 from __future__ import annotations
+from typing import ClassVar
+from threading import Lock
 import time
 
 from .cache import DEFAULT_TTL
@@ -19,6 +21,9 @@ class MemoryCache:
     limit.
     """
 
+    # One for every store, so that a store can still be copied and pickled.
+    _LOCK: ClassVar = Lock()
+
     def __init__(self, default_ttl: int = DEFAULT_TTL) -> None:
         self.default_ttl = default_ttl
         self.store: dict[str, tuple[bytes, float | None]] = {}
@@ -31,7 +36,10 @@ class MemoryCache:
 
         value, expires_at = entry
         if expires_at is not None and time.monotonic() > expires_at:
-            self.store.pop(key, None)
+            with self._LOCK:
+                # Another thread may have stored a fresh one meanwhile.
+                if self.store.get(key) is entry:
+                    self.store.pop(key, None)
             return None
         return value
 
@@ -46,15 +54,18 @@ class MemoryCache:
         """
         seconds    = self.default_ttl if ttl is None else ttl
         expires_at = time.monotonic() + seconds if seconds else None
-        self.store[key] = (value, expires_at)
+        with self._LOCK:
+            self.store[key] = (value, expires_at)
 
     def delete(self, key: str) -> None:
         """Remove `key`, whether or not it was present."""
-        self.store.pop(key, None)
+        with self._LOCK:
+            self.store.pop(key, None)
 
     def clear(self) -> None:
         """Remove every entry."""
-        self.store.clear()
+        with self._LOCK:
+            self.store.clear()
 
     def __len__(self) -> int:
         return len(self.store)

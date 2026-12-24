@@ -40,9 +40,11 @@ class RenewableAuth(Auth, Protocol):
         Called when a signed request is answered with a 401, and may do
         I/O. An `AsyncClient` awaits it where it is a coroutine function.
         One client runs it once at a time, and calls refused meanwhile use
-        what it renewed. What it raises reaches the caller, but a
-        `TransportError` counts as a failed attempt, which a retry policy
-        may repeat.
+        what it renewed. What it raises reaches the caller, with two
+        exceptions. A `TransportError` counts as a failed attempt, which a
+        retry policy may repeat. An `EndpointTimeoutError` becomes the cause
+        of a `DeadlineExceededError` where the call's deadline leaves no more
+        time than its timeout allows, or it has no timeout.
 
         Parameters
         ----------

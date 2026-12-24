@@ -289,6 +289,29 @@ def test_a_success_earns_and_a_failure_does_not(mode, clock):
     assert budget.tokens == 0.5
 
 
+KEPT = Route("GET", "/books/1", 200, b'{"id": 1}', {"etag": '"a"'})
+SAME = Route("GET", "/books/1", 304, b"", {"etag": '"a"'})
+
+
+def test_an_answer_of_not_modified_refills_the_budget(mode, clock):
+    budget  = RetryBudget(capacity=10, refill=1)
+    options = {"retry": RetryPolicy(budget=budget), "cache": MemoryCache()}
+    library = mode.library(mode.mock(KEPT, *[SAME] * 4), options)
+    budget.tokens = 0
+    for _ in range(5):
+        assert mode.run(lambda: library.books.get(1)) == Book(1)
+    assert budget.tokens == 5
+
+
+def test_a_policy_that_names_not_modified_still_repeats_it(mode, clock):
+    policy    = RetryPolicy(base_delay=0.0, statuses={304})
+    transport = mode.mock(KEPT, SAME, KEPT)
+    library   = mode.library(transport, {"retry": policy, "cache": MemoryCache()})
+    for _ in range(2):
+        assert mode.run(lambda: library.books.get(1)) == Book(1)
+    assert len(transport.calls) == 3
+
+
 # ── Deadlines ────────────────────────────────────────────────────────────────
 
 def test_a_wait_inside_the_deadline_is_made(mode, clock):

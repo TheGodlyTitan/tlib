@@ -281,6 +281,9 @@ def test_an_empty_content_type_is_unlabelled(header):
     ("undefined", b"x"),
     ("punycode", b"YWI=\n"),
     ("a\0b", b"x"),
+    # Host name codecs, too slow for a body though they can read these.
+    ("Punycode", b"abc-"),
+    ("IDNA", b"abc."),
 ])
 def test_a_codec_that_fails_outright_is_a_decoding_error(charset, content):
     with pytest.raises(ResponseDecodingError):
