@@ -35,7 +35,7 @@ class DictAdapter:
         if isinstance(value, bytes):
             return value
         try:
-            return json.dumps(value).encode("utf-8")
+            return json.dumps(value, allow_nan=False).encode("utf-8")
         except (TypeError, ValueError) as exc:
             raise RequestEncodingError(
                 f"cannot serialise {type(value).__name__} as JSON: {exc}",

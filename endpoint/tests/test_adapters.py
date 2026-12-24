@@ -125,6 +125,18 @@ def test_a_dict_adapter_writes_ascii_json():
     assert DictAdapter().encode("é") == b'"\\u00e9"'
 
 
+@pytest.mark.parametrize("value", [
+    {"a": float("nan")},
+    [float("-inf")],
+    float("inf"),
+    {float("nan"): 1},
+])
+def test_a_dict_adapter_refuses_a_number_json_lacks(value):
+    message = f"cannot serialise {type(value).__name__} as JSON: Out of range float"
+    with pytest.raises(RequestEncodingError, match=message):
+        DictAdapter().encode(value)
+
+
 # ── Optional Libraries ───────────────────────────────────────────────────────
 
 @pytest.mark.parametrize("kind, library", [
