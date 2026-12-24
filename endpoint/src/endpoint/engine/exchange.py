@@ -4,10 +4,7 @@ from dataclasses import replace
 from functools import partial
 import time
 
-from endpoint.messages import (
-    merge_headers,
-    OpMethod,
-)
+from endpoint.messages import OpMethod
 from endpoint.cache import request_key
 
 from .log import LOG
@@ -133,7 +130,11 @@ def answers_key(
     A redirect leads to another resource, and renewed credentials may be
     another caller's. The validator `call` adds to `request` does not count.
     """
-    headers = merge_headers(sent.headers, {"If-None-Match": None})
+    # Not `merge_headers`, which would also join other names differing in case.
+    headers = {
+        name: value for name, value in sent.headers.items()
+        if name.lower() != "if-none-match"
+    }
     if request_key(replace(sent, headers=headers)) == key:
         return True
     if call.request is request or not call.signed or runtime.auth is None:

@@ -6,6 +6,7 @@ an awaited client over the same scripted answers.
 """
 from __future__ import annotations
 from typing import Annotated, Any
+from dataclasses import replace
 from enum import Enum, auto
 import asyncio
 import pickle
@@ -836,6 +837,27 @@ def test_a_redirects_target_is_never_answered_with_another_body(mode, first):
     latest[0] = "/v/2"
     seen += [mode.run(get)["at"], mode.run(get)["at"]]
     assert seen == [first or "/latest", "/v/2", "/v/2"]
+
+
+class TwoCases:
+    """Sets one header under two spellings."""
+
+    def apply(self, request):
+        headers = {**request.headers, "Accept": "a/b", "accept": "c/d"}
+        return replace(request, headers=headers)
+
+
+def test_a_header_named_in_two_cases_does_not_stop_caching(mode):
+    transport = numbered(mode, lambda request: (200, b'{"id": 1}'))
+    library   = mode.library(
+        transport, {"cache": MemoryCache(), "auth": TwoCases()},
+    )
+
+    def get():
+        return library.request("GET", "/x", dict)
+
+    assert [mode.run(get), mode.run(get)] == [{"id": 1}] * 2
+    assert "If-None-Match" in transport.last.headers
 
 
 def test_a_signature_covering_the_validator_still_revalidates(mode):
