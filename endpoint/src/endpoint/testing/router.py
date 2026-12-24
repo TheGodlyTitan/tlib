@@ -10,6 +10,7 @@ from endpoint.messages import (
 )
 
 from .recorded_call import RecordedCall
+from .sendable import check_sendable
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
@@ -105,12 +106,15 @@ class MockRouter:
         `ConfigurationError`
             If the URL has no ``http`` or ``https`` scheme, which a real
             transport could not send either.
+        `RequestValidationError`
+            If a real transport could not write it.
         """
         if not is_complete(request.url):
             raise ConfigurationError(
                 f"{hide_credentials(request.url)!r} does not start with "
                 f"http:// or https://, so no transport could send it",
             )
+        check_sendable(request)
         split  = urlsplit(request.url)
         inline = tuple(parse_qsl(split.query, keep_blank_values=True))
 

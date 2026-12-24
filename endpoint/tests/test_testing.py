@@ -4,7 +4,12 @@ import json
 
 import pytest
 
-from endpoint import ConfigurationError, Request, Response
+from endpoint import (
+    ConfigurationError,
+    Request,
+    RequestValidationError,
+    Response,
+)
 from endpoint.testing import (
     AsyncMockTransport,
     MockTransport,
@@ -63,6 +68,42 @@ def test_a_route_added_later_replaces_the_one_before(mode):
     transport.add(Route.json("get", "/books/1", {"id": 2}))
     library = mode.library(transport)
     assert mode.run(lambda: library.books.get(1)).id == 2
+
+
+UNSENDABLE = (
+    ("https://h.test/x",     {"headers": {"X-A": "t\n"}}),
+    ("https://h.test/x",     {"headers": {"X-A": " t"}}),
+    ("https://h.test/x",     {"headers": {"X-A": "caf\xe9"}}),
+    ("https://h.test/x",     {"headers": {"X A": "t"}}),
+    ("https://h.test/a\nb",  {}),
+    ("https://h.test:abc/x", {}),
+    ("https://[zz]/x",       {}),
+    ("https:///x",           {}),
+    ("https://h.test/x",     {"params": (("q", "\ud800"),)}),
+    ("https://h.test/x",     {"headers": {"Content-Length": "5"}}),
+    ("https://h.test/x",     {"headers": {"Content-Length": "5,6"}}),
+)
+
+
+@pytest.mark.parametrize(("url", "given"), UNSENDABLE)
+def test_the_mock_refuses_what_no_transport_could_send(url, given):
+    transport = MockTransport(fallback=lambda request: Response(200))
+    with pytest.raises(RequestValidationError, match="not sendable"):
+        transport.send(Request("GET", url, **given))
+    assert transport.calls == []
+
+
+@pytest.mark.parametrize("given", [
+    {"headers": {"X-A": "a \t b", "X-B": ""}},
+    {"headers": {"Content-Length": "05"}, "content": b"hello"},
+    {"headers": {"Content-Length": "5, 5"}, "content": b"hello"},
+    {"headers": {"Content-Length": "9", "Transfer-Encoding": "chunked"}},
+    {"params": (("q", "a\nb"),)},
+])
+def test_the_mock_takes_what_a_transport_sends(given):
+    transport = MockTransport(fallback=lambda request: Response(200))
+    transport.send(Request("POST", "https://h.test/x", **given))
+    assert len(transport.calls) == 1
 
 
 @pytest.mark.parametrize("size", [0, 1, 1024, 5000])
