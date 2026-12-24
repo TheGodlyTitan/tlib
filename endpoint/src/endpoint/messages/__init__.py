@@ -21,6 +21,7 @@ from .query import (
     encode_query,
     query_scalar,
     name_text,
+    read_iterators,
     QueryStyle,
 )
 from .segments import (
@@ -71,6 +72,7 @@ __all__ = (
     "encode_query",
     "fill_address",
     "query_scalar",
+    "read_iterators",
     "read_charset",
     "render_named",
     "same_segment",

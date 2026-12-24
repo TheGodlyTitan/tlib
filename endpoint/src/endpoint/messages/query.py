@@ -3,6 +3,7 @@ from typing import TYPE_CHECKING, TypeGuard
 from collections.abc import Collection, Iterator, Mapping
 from datetime import date, time
 from enum import StrEnum, Enum, Flag
+from operator import is_
 
 from endpoint.errors import RequestValidationError
 
@@ -13,6 +14,7 @@ if TYPE_CHECKING:
 
 __all__ = (
     "encode_collection",
+    "read_iterators",
     "is_collection",
     "flatten_pairs",
     "render_named",
@@ -158,6 +160,29 @@ def encode_collection(
 
     # No cover: every member of the enum has its case above.
     raise AssertionError(f"unhandled {style!r}")  # pragma: no cover
+
+
+def read_iterators(value: object) -> object:
+    """Return `value` with every iterator in it read into a list.
+
+    Mappings and collections are searched. One holding no iterator is
+    returned as it is, not copied.
+    """
+    if isinstance(value, Mapping):
+        entries = [
+            (key, item, read_iterators(item)) for key, item in value.items()
+        ]
+        if all(item is read for _, item, read in entries):
+            return value
+        return {key: read for key, _, read in entries}
+
+    if not is_collection(value):
+        return value
+    items = list(value)
+    read  = [read_iterators(item) for item in items]
+    if not isinstance(value, Iterator) and all(map(is_, items, read)):
+        return value
+    return read
 
 
 def is_collection(value: object) -> TypeGuard[Iterable[object]]:

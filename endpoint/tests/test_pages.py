@@ -1,7 +1,7 @@
 """Covers the page walk an operation declares, in both execution modes."""
 from __future__ import annotations
 from pathlib import Path
-from types import ModuleType, SimpleNamespace
+from types import MappingProxyType, ModuleType, SimpleNamespace
 import asyncio
 import inspect
 
@@ -94,6 +94,35 @@ def test_a_cursor_in_a_body_keeps_its_filters_but_not_its_key(api):
     assert first.headers["Idempotency-Key"] == "k"
     assert last.headers["Idempotency-Key"]  != "k"
     assert last.headers["X-Team"]           == "1"
+
+
+def test_an_iterator_in_options_is_sent_with_every_page_and_call(api):
+    api.transport.script(*answer(
+        {"next": "b"}, {"next": None}, {"next": None},
+        path="/items/search", method="POST",
+    ))
+    options = RequestOptions(params={
+        "g": (letter for letter in "ab"),
+        "m": {"k": [iter("c")]},
+    })
+    api.walk(api.items.search, {"q": "z"}, options=options)
+    api.walk(api.items.search, {"q": "z"}, options=options)
+
+    sent = (("g", "a"), ("g", "b"), ("m[k][0][0]", "c"))
+    assert [call.query for call in api.transport.calls] == [sent] * 3
+
+
+def test_options_holding_no_iterator_keep_their_mapping():
+    params = MappingProxyType({"a": "1", "b": None, "c": {"d": (1,)}})
+    assert RequestOptions(params=params).params is params
+
+
+def test_an_iterator_added_to_made_options_is_refused(api):
+    options = RequestOptions(params={})
+    options.params["g"] = iter("ab")
+    with pytest.raises(RequestValidationError, match="iterator"):
+        api.walk(api.items.linked, options=options)
+    assert api.transport.calls == []
 
 
 def test_a_bound_component_keeps_its_values_on_every_page(api):
