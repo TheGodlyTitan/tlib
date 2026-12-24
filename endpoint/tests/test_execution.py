@@ -6,11 +6,13 @@ an awaited client over the same scripted answers.
 """
 from __future__ import annotations
 from typing import Annotated, Any
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fractions import Fraction
 from decimal import Decimal
 from enum import Enum, auto
 import asyncio
+import pickle
+import copy
 import io
 
 import httpx2
@@ -520,6 +522,95 @@ def test_only_a_303_redirects_a_mutation():
     assert "Content-Type" not in transport.last.headers
 
 
+@pytest.mark.parametrize("target", [
+    "https://other.test:notaport/", "//other.test:8.0/", "https://[::1]:x/",
+])
+def test_a_port_that_is_no_number_is_not_followed(mode, target):
+    """The POST was sent, so it is not reported as never sent."""
+    transport = mode.mock(Route("POST", "/x", 303, headers={"Location": target}))
+    library   = mode.library(transport, {}, MAX_REDIRECTS=1)
+    with pytest.raises(HTTPStatusError) as caught:
+        mode.run(lambda: library.request("POST", "/x", dict))
+    assert caught.value.status_code == 303
+    assert len(transport.calls) == 1
+
+
+@pytest.mark.parametrize("port", ["", ":8443", ":+80", ": 80"])
+def test_a_port_the_transport_can_read_is_followed(mode, port):
+    target    = f"https://u:p@other.test{port}/y"
+    transport = mode.mock(
+        Route("GET", "/x", 302, headers={"Location": target}),
+        routes=[Route.json("GET", "/y", {})],
+    )
+    library = mode.library(transport, {}, MAX_REDIRECTS=1)
+    assert mode.run(lambda: library.request("GET", "/x", dict)) == {}
+
+
+def test_a_303_drops_the_query_and_the_upload(mode):
+    transport = mode.mock(
+        Route("POST", "/books", 303, headers={"Location": "https://cdn.test/x"}),
+        routes=[Route.json("GET", "/x", {})],
+    )
+    library = mode.library(transport, MAX_REDIRECTS=1)
+    mode.run(lambda: library.request(
+        "POST", "/books", dict, params={"q": "1"}, body={"a": b"x"},
+        media_type="multipart/form-data",
+    ))
+    assert (transport.calls[0].query, transport.calls[0].files is None) == (
+        (("q", "1"),), False,
+    )
+    assert (transport.calls[1].query, transport.calls[1].files) == ((), None)
+
+
+def test_a_head_follows_a_307(mode):
+    transport = mode.mock(
+        Route("HEAD", "/books/1", 307, headers={"Location": "/x"}),
+        routes=[Route("HEAD", "/x")],
+    )
+    library = mode.library(transport, MAX_REDIRECTS=1)
+    mode.run(lambda: library.request("HEAD", "/books/1", Response))
+    assert transport.paths() == ["/books/1", "/x"]
+
+
+class Gate(Resource[dict]):
+    PATH = "/gate"
+
+    @operation(OpMethod.GET, "/", status=401)
+    def probe(self) -> Response: ...
+
+
+class AsyncGate(AsyncResource[dict]):
+    PATH = "/gate"
+
+    @operation(OpMethod.GET, "/", status=401)
+    def probe(self) -> Response: ...
+
+
+class Gated(Api):
+    @mount()
+    def gate(self) -> Gate: ...
+
+
+class AsyncGated(AsyncApi):
+    @mount()
+    def gate(self) -> AsyncGate: ...
+
+
+TWINS[Gated] = AsyncGated
+
+
+def test_an_accepted_401_renews_nothing(call):
+    auth = Rotating()
+    reply, transport = call(
+        Gated,
+        [],
+        lambda api: api.gate.probe(),
+        routes = [Route("GET", "/gate", 401)],
+        auth   = auth,
+    )
+    assert (reply.status_code, len(transport.calls), auth.token) == (401, 1, "A")
+
+
 def test_a_redirect_to_another_scheme_is_not_followed():
     transport = MockTransport([moved("file:///etc/passwd")])
     with pytest.raises(HTTPStatusError):
@@ -775,6 +866,147 @@ def test_an_unsigned_call_is_keyed_without_credentials():
     transport = MockTransport([elsewhere])
     Api(transport=transport, cache=cache).follow("https://b.test/y", dict)
     assert transport.last.headers["If-None-Match"] == '"v1"'
+
+
+class Rotating:
+    """A pool of credentials that moves on when one is refused."""
+
+    token = "A"
+
+    def apply(self, request):
+        return request.with_headers({"Authorization": self.token})
+
+    def refresh(self, response):
+        self.token = "B"
+        return True
+
+
+class CoveringSignature:
+    """Signs every header of the request, the validator included."""
+
+    def apply(self, request):
+        covered = ",".join(sorted(request.headers))
+        return request.with_headers({"X-Signature": covered})
+
+
+def numbered(mode, answer):
+    """Return a transport whose answers all carry the ETag ``"1"``."""
+    def respond(request):
+        status, body = answer(request)
+        if status == 200 and "If-None-Match" in request.headers:
+            status, body = 304, b""
+        headers = {"ETag": '"1"', "Content-Type": "application/json"}
+        if status == 302:
+            headers["Location"] = body.decode()
+        return Response(status, headers, body, request)
+
+    return mode.transport(fallback=respond)
+
+
+@pytest.mark.parametrize("first", ["/v/1", None])
+def test_a_redirects_target_is_never_answered_with_another_body(mode, first):
+    """The second target, or the first redirect, carries the same ETag."""
+    latest = [first]
+
+    def answer(request):
+        path = request.url.removeprefix("https://library.test")
+        if path == "/latest" and latest[0]:
+            return 302, latest[0].encode()
+        return 200, b'{"at": "%s"}' % path.encode()
+
+    transport = numbered(mode, answer)
+    library   = mode.library(
+        transport, {"cache": MemoryCache()}, MAX_REDIRECTS=1,
+    )
+    def get():
+        return library.request("GET", "/latest", dict)
+    seen = [mode.run(get)["at"]]
+    latest[0] = "/v/2"
+    seen += [mode.run(get)["at"], mode.run(get)["at"]]
+    assert seen == [first or "/latest", "/v/2", "/v/2"]
+
+
+class TwoCases:
+    """Sets one header under two spellings."""
+
+    def apply(self, request):
+        headers = {**request.headers, "Accept": "a/b", "accept": "c/d"}
+        return replace(request, headers=headers)
+
+
+def test_a_header_named_in_two_cases_does_not_stop_caching(mode):
+    transport = numbered(mode, lambda request: (200, b'{"id": 1}'))
+    library   = mode.library(
+        transport, {"cache": MemoryCache(), "auth": TwoCases()},
+    )
+
+    def get():
+        return library.request("GET", "/x", dict)
+
+    assert [mode.run(get), mode.run(get)] == [{"id": 1}] * 2
+    assert "If-None-Match" in transport.last.headers
+
+
+def test_a_signature_covering_the_validator_still_revalidates(mode):
+    transport = numbered(mode, lambda request: (200, b'{"id": 1}'))
+    library   = mode.library(
+        transport, {"cache": MemoryCache(), "auth": CoveringSignature()},
+    )
+    def get():
+        return library.request("GET", "/x", dict)
+    assert [mode.run(get), mode.run(get), mode.run(get)] == [{"id": 1}] * 3
+    assert len(transport.calls) == 3
+
+
+def test_a_renewed_calls_answer_is_not_kept_for_the_refused_credential(mode):
+    revoked = {"A"}
+
+    def answer(request):
+        token = request.headers["Authorization"]
+        if token in revoked:
+            return 401, b"{}"
+        return 200, b'{"owner": "%s"}' % token.encode()
+
+    auth    = Rotating()
+    library = mode.library(
+        numbered(mode, answer), {"cache": MemoryCache(), "auth": auth},
+    )
+
+    def get():
+        return library.request("GET", "/me", dict)
+
+    assert mode.run(get) == {"owner": "B"}
+    auth.token = "A"
+    revoked.clear()
+    assert mode.run(get) == {"owner": "A"}
+
+
+def test_a_304_does_not_relabel_the_stored_body(mode):
+    stored = Route.json("GET", "/x", {"a": 1}, headers={
+        "ETag": '"1"', "Content-Length": "8", "X-Left": "3",
+    })
+    relabelled = Route("GET", "/x", 304, headers={
+        "Content-Type":     "text/xml",
+        "Content-Length":   "0",
+        "Content-Encoding": "gzip",
+        "X-Left":           "2",
+    })
+    library = mode.library(
+        mode.mock(stored, relabelled), {"cache": MemoryCache()},
+    )
+
+    def get():
+        return library.request("GET", "/x", Result[dict])
+
+    mode.run(get)
+    result = mode.run(get)
+    assert result.value == {"a": 1}
+    assert result.response.headers == {
+        "content-type": "application/json", "content-length": "8",
+        "etag":         '"1"',              "x-left":         "2",
+    }
+
+
 
 
 # ── Streaming ────────────────────────────────────────────────────────────────
@@ -1243,6 +1475,44 @@ def test_an_exception_may_define_its_own_detail_and_constructor():
         get_one(Mapped(transport=transport))
     assert caught.value.seen
     assert caught.value.detail == f"own: {NOT_FOUND}: why"
+
+
+@pytest.mark.parametrize("duplicate", [
+    copy.copy, copy.deepcopy, lambda value: pickle.loads(pickle.dumps(value)),
+], ids=["copy", "deepcopy", "pickle"])
+def test_a_rejected_response_can_be_duplicated(mode, duplicate):
+    route   = Route("GET", "/x", 404, WHY_XML, {"Content-Type": "text/xml"})
+    library = mode.library(mode.mock(route), {"auth": BearerAuth("t")})
+    with pytest.raises(NotFoundError) as caught:
+        mode.run(lambda: library.request("GET", "/x", dict))
+    error = caught.value
+    body  = {"error": {"message": "why"}}
+    assert duplicate(error.response).error_body == body
+    assert duplicate(error).response.status_code == 404
+    assert b"BearerAuth" not in pickle.dumps(error.response)
+
+
+@pytest.mark.parametrize("media, content, body", [
+    ("text/csv", b"", None),
+    ("text/csv; charset=latin-1", "a\n\xe9\n".encode("latin-1"), [{"a": "\xe9"}]),
+])
+def test_an_error_body_read_by_a_codec(mode, media, content, body):
+    route   = Route("GET", "/x", 404, content, {"Content-Type": media})
+    library = mode.library(mode.mock(route))
+    with pytest.raises(NotFoundError) as caught:
+        mode.run(lambda: library.request("GET", "/x", dict))
+    assert caught.value.body == body
+
+
+def test_an_empty_error_body_is_not_explained(mode):
+    seen    = []
+    library = mode.library(
+        mode.mock(Route("GET", "/x", 404)),
+        error_message=staticmethod(seen.append),
+    )
+    with pytest.raises(NotFoundError) as caught:
+        mode.run(lambda: library.request("GET", "/x", dict))
+    assert str(caught.value) and seen == []
 
 
 # ── Imperative Requests ──────────────────────────────────────────────────────

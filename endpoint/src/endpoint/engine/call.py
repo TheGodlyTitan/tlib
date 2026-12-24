@@ -42,6 +42,9 @@ class Call:
     errors : `Mapping[int, ErrorRule]`
         The rules naming the exception a rejected status becomes, which
         a retry policy reads too.
+    sent : `list[Request]` | `None`
+        Where the engine leaves the request as it was last sent, signed and
+        after any redirect. `None` keeps none.
     """
 
     request:   Request
@@ -51,6 +54,11 @@ class Call:
     deadline:  float | None = None
     is_stream: bool         = False
     errors:    Mapping[int, ErrorRule] = field(default_factory=dict)
+    sent:      list[Request] | None = field(
+        default = None,
+        repr    = False,
+        compare = False,
+    )
 
     def without_credentials(self) -> Call:
         """Return this call unsigned, its credential headers removed."""

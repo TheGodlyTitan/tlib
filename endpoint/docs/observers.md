@@ -2,7 +2,8 @@
 
 A client takes two hooks. `on_request` sees every request before it is
 signed and sent. `on_response` sees every response before its status is
-judged. Both run for each attempt and each redirect.
+judged. Both run for each attempt, each redirect, and the resend after
+credentials are renewed.
 
 ## Refusing a request
 

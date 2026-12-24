@@ -274,6 +274,8 @@ def test_an_entry_gives_back_the_response_without_its_cookies():
     None, b"", b"\xff", b"[]", b"{}", b'{"headers": 1, "content": ""}',
     b'{"headers": {"etag": "a"}}', b'{"headers": {"etag": "a"}, "content": "?"}',
     b'{"headers": {}, "content": ""}',
+    # Written before entries said their format.
+    b'{"headers": {"etag": "a"}, "content": ""}',
 ])
 def test_an_entry_that_cannot_be_used_reads_as_absent(stored):
     assert read_entry(stored) is None
