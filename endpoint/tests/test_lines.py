@@ -79,3 +79,28 @@ def test_a_line_arrives_before_the_body_ends_and_leaving_closes_it(mode):
 
     found, closed = read_lines(mode, chunks(), stop=1)
     assert ([json.loads(line) for line in found], closed) == ([{"a": 1}], True)
+
+
+def test_a_break_out_of_the_lines_closes_the_stream(mode):
+    head = Response(200, {"content-type": "text/plain"})
+
+    async def later():
+        yield b"a\nb\n"
+
+    async def close(): ...
+
+    async def go():
+        stream = mode.stream(head, later(), close)
+        async for _ in stream.iter_lines():
+            break
+        # The dropped iterator is closed by the event loop, not at once.
+        await asyncio.sleep(0.01)
+        return stream.closed
+
+    if mode is not BLOCKING:
+        assert asyncio.run(go())
+        return
+    stream = mode.stream(head, iter([b"a\nb\n"]), lambda: None)
+    for _ in stream.iter_lines():
+        break
+    assert stream.closed

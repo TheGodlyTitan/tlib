@@ -36,8 +36,9 @@ class Stream:
 
     Notes
     -----
-    Use the ``with`` form. Breaking out of a bare ``for`` leaves the
-    connection open until the stream is closed or collected.
+    Use the ``with`` form. Breaking out of a bare ``for`` over the chunks
+    leaves the connection open until the stream is closed or collected.
+    Leaving `iter_lines` early closes it.
 
     Examples
     --------
@@ -90,6 +91,10 @@ class Stream:
 
         Reads newline-delimited JSON and server-sent events as they
         arrive. An empty line is yielded too, since one ends an event.
+
+        Leaving ``for line in stream.iter_lines()`` early closes the
+        stream, so the rest cannot be read. An iterator kept in a variable
+        closes it only when the iterator itself is closed or collected.
 
         Raises
         ------
