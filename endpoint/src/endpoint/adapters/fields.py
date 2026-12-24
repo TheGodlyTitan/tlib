@@ -163,9 +163,16 @@ def argument_for(parameter: Any, filled: Mapping[Any, Any]) -> Any:
     """Return what fills a parameter: its argument, default or `Any`."""
     if parameter in filled:
         return filled[parameter]
-    if has_default(parameter):
-        return fill_type(parameter.__default__, filled)
-    return Any
+    if not has_default(parameter):
+        return Any
+    try:
+        default = parameter.__default__
+    except UNRESOLVED as exc:
+        raise DefinitionError(
+            f"the default of {parameter.__name__} cannot be resolved at "
+            f"runtime: {exc}",
+        ) from exc
+    return fill_type(default, filled)
 
 
 def wire_name(spec: Field[Any]) -> str:

@@ -45,7 +45,7 @@ from endpoint import (
     mount,
 )
 from endpoint.testing import MockTransport, Route
-from endpoint.adapters import fields
+from endpoint.adapters import fields, type_arguments
 
 
 ADAPTERS = (
@@ -843,3 +843,40 @@ def test_a_named_tuple_is_refused(target):
     value = [[1, 2]] if target == list[Point] else [1, 2]
     with pytest.raises(DefinitionError, match="named tuple Point"):
         StdlibAdapter().convert(value, target)
+
+
+# A default only a type checker can read, in syntax 3.12 does not have.
+UNREADABLE = """
+class Two[A, C = Ghost]: pass
+class TwoNamed(Two[int, str]): pass
+
+@dataclass
+class Holder[A = Ghost]: x: A
+
+@dataclass
+class HolderNamed(Holder[int]): pass
+"""
+
+
+@pytest.fixture
+def unreadable():
+    if sys.version_info < (3, 13):
+        pytest.skip("type parameter defaults need Python 3.13")
+    names = {"__name__": __name__, "dataclass": dataclass}
+    exec(UNREADABLE, names)  # noqa: S102 -- this file's own text
+    return names
+
+
+def test_an_unreadable_default_is_not_read_for_a_written_argument(unreadable):
+    two = unreadable["Two"]
+    filled = type_arguments(unreadable["TwoNamed"], two)
+    assert list(filled.values()) == [int, str]
+    built = StdlibAdapter().convert({"x": 1}, unreadable["HolderNamed"])
+    assert built.x == 1
+
+
+def test_an_unreadable_default_that_is_needed_is_a_definition_error(
+    unreadable,
+):
+    with pytest.raises(DefinitionError, match="cannot be resolved"):
+        StdlibAdapter().convert({"x": 1}, unreadable["Holder"])

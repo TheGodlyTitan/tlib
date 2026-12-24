@@ -84,7 +84,12 @@ def with_defaults(kind: type, given: dict[Any, Any]) -> dict[Any, Any]:
         # A ``*Ts`` default is left open, to take any number of items.
         if isinstance(parameter, TypeVarTuple) or not has_default(parameter):
             continue
-        default = parameter.__default__
+        try:
+            default = parameter.__default__
+        except UNRESOLVED:
+            # Only a type checker can read it. Left out, so whatever needs
+            # it finds the parameter unfilled.
+            continue
         # ``Pair[int]`` writes the default of ``B = list[A]`` as it is.
         if given.setdefault(parameter, default) == default:
             given[parameter] = fill_parameters(default, given)
