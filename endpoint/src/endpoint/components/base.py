@@ -6,6 +6,8 @@ from copy import copy
 from endpoint.errors import (
     ConfigurationError,
     DefinitionError,
+    HTTPStatusError,
+    check_errors,
 )
 from endpoint.messages import (
     same_segment,
@@ -60,6 +62,13 @@ class BaseComponent:
         The host this component and its children are served from, where
         an API splits itself over several. `None` inherits. Credentials
         are sent to it, since the SDK named it.
+
+    Raises
+    ------
+    `ConfigurationError`
+        When a subclass is defined, if its `ERRORS` is keyed by anything
+        but integers or names something that cannot be called. A value of
+        `None` restores the framework's own class for that status.
     """
 
     PATH:   ClassVar[str]                     = "/"
@@ -67,6 +76,14 @@ class BaseComponent:
     ERRORS: ClassVar[Mapping[int, ErrorRule]] = {}
     AUTH:   ClassVar[bool | None]             = None
     HOST:   ClassVar[str | None]              = None
+
+    def __init_subclass__(cls, **kwargs: object) -> None:
+        """Refuse a class setting that could never work."""
+        super().__init_subclass__(**kwargs)
+        check_errors({
+            status: HTTPStatusError if rule is None else rule
+            for status, rule in cls.error_map().items()
+        })
 
     def __init__(
         self,

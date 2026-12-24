@@ -1,6 +1,7 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
 
+from .configuration import ConfigurationError
 from .status import (
     UnprocessableEntityError,
     AuthenticationError,
@@ -17,12 +18,14 @@ from .status import (
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
+    from typing import Any
     from endpoint.messages import Response
 
 
 __all__ = (
     "response_error",
     "STATUS_ERRORS",
+    "check_errors",
     "status_error",
     "error_class",
     "ErrorRule",
@@ -46,6 +49,26 @@ type ErrorRule = (
     | Callable[[Response], type[HTTPStatusError] | None]
 )
 """One status's exception, or a function choosing it from the response."""
+
+
+def check_errors(rules: Mapping[Any, Any]) -> None:
+    """Raise if an error map could never match, or names no exception.
+
+    Raises
+    ------
+    `ConfigurationError`
+        If a key is not an integer, or a value cannot be called.
+    """
+    for status, rule in rules.items():
+        if not isinstance(status, int):
+            raise ConfigurationError(
+                f"ERRORS names the status {status!r}; write it as an integer",
+            )
+        if not callable(rule):
+            raise ConfigurationError(
+                f"ERRORS maps {status} to {rule!r}, which is neither an "
+                f"exception class nor a function",
+            )
 
 
 def response_error(

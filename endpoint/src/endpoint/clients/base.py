@@ -3,7 +3,10 @@ from typing import TYPE_CHECKING, ClassVar
 from inspect import iscoroutinefunction
 import asyncio
 
-from endpoint.errors import ConfigurationError
+from endpoint.errors import (
+    ConfigurationError,
+    check_errors,
+)
 from endpoint.messages import (
     hide_credentials,
     merge_headers,
@@ -26,7 +29,6 @@ from .checks import (
     check_methods,
     check_adapter,
     check_seconds,
-    check_errors,
     check_auth,
     check_host,
 )

@@ -44,6 +44,7 @@ from .pagination import PaginationError
 from .rules import (
     response_error,
     STATUS_ERRORS,
+    check_errors,
     status_error,
     error_class,
     ErrorRule,
@@ -76,6 +77,7 @@ __all__ = (
     "ResponseError",
     "STATUS_ERRORS",
     "RequestError",
+    "check_errors",
     "status_error",
     "error_class",
     "ErrorRule",

@@ -1,6 +1,5 @@
 """Refuses a client setting that no request could be sent with."""
 from __future__ import annotations
-from typing import TYPE_CHECKING
 from urllib.parse import urlsplit
 from inspect import getattr_static, iscoroutinefunction
 
@@ -10,17 +9,12 @@ from endpoint.messages import (
     is_complete,
 )
 
-if TYPE_CHECKING:
-    from collections.abc import Mapping
-    from typing import Any
-
 
 __all__ = (
     "check_observer",
     "check_methods",
     "check_adapter",
     "check_seconds",
-    "check_errors",
     "check_auth",
     "check_host",
 )
@@ -50,26 +44,6 @@ def check_host(host: str) -> str:
             f"params= instead",
         )
     return host.rstrip("/")
-
-
-def check_errors(rules: Mapping[Any, Any]) -> None:
-    """Raise if an error map could never match, or names no exception.
-
-    Raises
-    ------
-    `ConfigurationError`
-        If a key is not an integer, or a value cannot be called.
-    """
-    for status, rule in rules.items():
-        if not isinstance(status, int):
-            raise ConfigurationError(
-                f"ERRORS names the status {status!r}; write it as an integer",
-            )
-        if not callable(rule):
-            raise ConfigurationError(
-                f"ERRORS maps {status} to {rule!r}, which is neither an "
-                f"exception class nor a function",
-            )
 
 
 def check_methods(setting: str, value: object, *names: str) -> None:

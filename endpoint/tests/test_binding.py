@@ -1,6 +1,7 @@
 """Covers where an argument goes, and which declarations are refused."""
 from __future__ import annotations
 from datetime import date
+from http import HTTPStatus
 from typing import Annotated, Any
 
 import pytest
@@ -9,6 +10,7 @@ from endpoint import (
     RequestValidationError,
     ConfigurationError,
     DefinitionError,
+    NotFoundError,
     RequestOptions,
     AsyncResource,
     PathTemplate,
@@ -466,3 +468,30 @@ class Static:
 def test_a_codec_that_can_be_called_as_it_is_stays_accepted(mode, codec):
     library = mode.library(mode.mock(), CODECS={"text/x": codec})
     assert library.runtime.codecs["text/x"] is codec
+
+
+# ── Component Settings ───────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("errors, match", [
+    ({"404": NotFoundError}, "integer"),
+    ({404: "Missing"}, "neither"),
+    ({"404": None}, "integer"),
+])
+def test_a_components_error_map_is_checked(errors, match):
+    mixin = type("Mixin", (), {"ERRORS": errors})
+    for base in (Resource, AsyncResource):
+        with pytest.raises(ConfigurationError, match=match):
+            type("T", (base,), {"ERRORS": errors})
+        with pytest.raises(ConfigurationError, match=match):
+            type("T", (mixin, base), {})
+
+
+@pytest.mark.parametrize("errors", [
+    None,
+    {404: None},
+    {HTTPStatus.NOT_FOUND: NotFoundError},
+    {404: lambda response: None},
+    [(404, NotFoundError)],
+])
+def test_an_error_map_that_works_stays_accepted(errors):
+    type("T", (Resource,), {"ERRORS": errors})
