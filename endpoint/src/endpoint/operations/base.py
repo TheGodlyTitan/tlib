@@ -2,6 +2,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Concatenate, Self
 from collections.abc import Iterator, Mapping
 from copy import copy
+from dataclasses import replace
 from urllib.parse import urljoin
 
 from endpoint.errors import (
@@ -362,17 +363,18 @@ class BaseOperation[OwnerT: BaseComponent, **P, T](Declaration):
         header = runtime.idempotency_header
         guard  = PageGuard(self.page_limit)
         guard.start(page_token(first.request, header))
-        page = yield plan, runtime, first
-        call = first
+        call = replace(first, reached=[])
+        page = yield plan, runtime, call
         while page is not None:
             following = self.read_next(page, sent)
             if following is None or following == "":
                 return
             if isinstance(following, str):
+                assert call.reached
                 try:
-                    # Relative to the URL requested for the page that gave
-                    # it, not to the one a redirect ended at.
-                    target = urljoin(call.request.url, following)
+                    # Relative to the URL that answered, which a redirect may
+                    # have changed.
+                    target = urljoin(call.reached[0], following)
                     call   = url_call(first, target, header)
                 except ValueError:
                     raise PaginationError(
@@ -387,6 +389,7 @@ class BaseOperation[OwnerT: BaseComponent, **P, T](Declaration):
                     call = restore_headers(call, used, sent)
                 call = renew_key(call, first, header)
             guard.admit(page_token(call.request, header))
+            call = replace(call, reached=[])
             page = yield plan, runtime, call
 
     def read_next(

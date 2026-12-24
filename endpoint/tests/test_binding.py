@@ -1,5 +1,6 @@
 """Covers where an argument goes, and which declarations are refused."""
 from __future__ import annotations
+from dataclasses import replace
 from datetime import date
 from http import HTTPStatus
 from itertools import islice
@@ -845,6 +846,16 @@ def test_an_empty_body_needs_no_media_type():
     assert serve(Items, body=b"", kind="text/html").c.empty() is None
 
 
+def walk_pages(mode, pages, *args, **kwargs):
+    """Return every page of one walk, in either mode."""
+    async def walk():
+        return [page async for page in pages(*args, **kwargs)]
+
+    if mode is BLOCKING:
+        return [*pages(*args, **kwargs)]
+    return asyncio.run(walk())
+
+
 def test_every_page_of_a_walk_is_sent_an_iterator_header():
     class Items(Resource[dict]):
         @operation.get(
@@ -939,6 +950,67 @@ def test_a_relative_next_link_is_resolved_against_the_page_that_gave_it(mode):
         f"{HOST}/v2/items/p3",
         f"{HOST}/v2/items/p3?cursor=4",
     ]
+
+
+class RegionalAuth(BearerAuth):
+    def apply(self, request):
+        signed = super().apply(request)
+        return replace(
+            signed, url=signed.url.replace("library.test", "eu.library.test"),
+        )
+
+
+@pytest.mark.parametrize("target, options, addresses", [
+    ("/moved/deep/p1", {}, [
+        (f"{HOST}/items",         "Bearer key"),
+        (f"{HOST}/moved/deep/p1", "Bearer key"),
+        (f"{HOST}/moved/deep/p2", "Bearer key"),
+    ]),
+    ("/moved/deep/p1", {"cache": MemoryCache()}, [
+        (f"{HOST}/items",         "Bearer key"),
+        (f"{HOST}/moved/deep/p1", "Bearer key"),
+        (f"{HOST}/moved/deep/p2", "Bearer key"),
+    ]),
+    ("https://cdn.test/moved/deep/p1", {}, [
+        (f"{HOST}/items",                  "Bearer key"),
+        ("https://cdn.test/moved/deep/p1", None),
+        ("https://cdn.test/moved/deep/p2", None),
+    ]),
+    (None, {"auth": RegionalAuth("key")}, [
+        ("https://eu.library.test/items", "Bearer key"),
+        ("https://eu.library.test/p2",    "Bearer key"),
+    ]),
+])
+def test_a_relative_next_link_is_resolved_against_the_url_that_answered(
+    mode, target, options, addresses,
+):
+    def answer(request):
+        if target is not None and request.url.endswith("/items"):
+            return Response(302, {"Location": target}, b"", request)
+        body = b"{}" if request.url.endswith("/p2") else b'{"next": "p2"}'
+        return Response(200, {"Content-Type": "application/json"}, body, request)
+
+    base = Resource if mode is BLOCKING else AsyncResource
+
+    def listed(self): ...
+
+    listed.__annotations__ = {"return": dict}
+
+    listing = operation.get("/", next_page=lambda page, sent: page.get("next"))
+    items   = type("Items", (base,), {"PATH": "/items", "list": listing(listed)})
+
+    def c(self): ...
+
+    c.__annotations__ = {"return": items}
+
+    transport = mode.transport(fallback=answer)
+    options   = {"auth": BearerAuth("key"), **options}
+    api       = mode.library(transport, options, MAX_REDIRECTS=1, c=mount()(c))
+    walk_pages(mode, api.c.list.pages)
+    assert [
+        (sent.url, sent.headers.get("Authorization"))
+        for sent in transport.calls
+    ] == addresses
 
 
 def test_an_items_property_that_fails_keeps_its_error():

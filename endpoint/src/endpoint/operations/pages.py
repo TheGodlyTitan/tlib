@@ -54,8 +54,8 @@ def url_call(first: Call, url: str, key_header: str | None) -> Call:
     ----------
     url
         An absolute URL, or one relative to `first`'s. A walk resolves a
-        link against the URL requested for the page that gave it before
-        passing it.
+        link against the URL that answered with it, after any redirect,
+        before passing it.
     key_header
         The header carrying an idempotency key, which belongs to the
         first page alone.
