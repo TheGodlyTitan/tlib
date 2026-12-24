@@ -497,6 +497,11 @@ def test_the_latest_registration_wins_and_older_ones_still_apply():
     assert registry.encode(range(1))      == b"old"
 
 
+def test_a_registry_keeps_one_adapter_per_library():
+    registry = AdapterRegistry()
+    assert registry.adapter_for(int) is registry.adapter_for(str)
+
+
 # ── msgspec ──────────────────────────────────────────────────────────────────
 
 def test_a_body_that_is_not_utf_8_is_a_decoding_error():
