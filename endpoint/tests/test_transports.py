@@ -531,8 +531,20 @@ class LoggedSendsAwaited:
         pass
 
 
+class WrapsBuiltin:
+    """Its `send` claims to wrap something with no signature."""
+
+    @functools.wraps(min)
+    def send(self, request):
+        return Response(200)
+
+    def close(self):
+        pass
+
+
 @pytest.mark.parametrize("kind", [
     HTTPXTransport, AsyncHTTPXTransport, LoggedSends, LoggedSendsAwaited,
+    WrapsBuiltin,
 ])
 def test_a_transport_class_is_refused(mode, kind):
     with pytest.raises(ConfigurationError, match=f"{kind.__name__} is a class"):

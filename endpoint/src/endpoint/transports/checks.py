@@ -50,9 +50,13 @@ def refuse_bare_class(transport: object) -> None:
         return
     plain = getattr_static(transport, "send", None)
     try:
+        names = list(signature(plain).parameters) if isfunction(plain) else []
+    except (TypeError, ValueError):
+        # A wrapper of something with no signature is read on its own.
+        names = []
+    try:
         # A decorator's `*args` hides `self`, so look beneath it. Only where
         # `self` is named: a decorator may supply any other argument.
-        names = list(signature(plain).parameters) if isfunction(plain) else []
         shape = signature(send, follow_wrapped=names[:1] == ["self"])
     except (TypeError, ValueError):
         # One that does not say what it takes is not refused.
