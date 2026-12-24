@@ -137,6 +137,24 @@ def test_reserved_characters_are_encoded():
     assert rendered == "/q/a%20b%3Fc%23d%25e"
 
 
+def test_a_placeholder_name_may_start_with_an_underscore_and_hold_digits():
+    assert PathTemplate.parse("/{_a}/{v2}").params == frozenset({"_a", "v2"})
+
+
+def test_repeated_trailing_slashes_become_one():
+    assert PathTemplate.parse("/a//").template == "/a/"
+
+
+def test_render_names_every_missing_value():
+    with pytest.raises(RequestValidationError, match="value for a, b"):
+        PathTemplate.parse("/{b}/{a}").render({})
+
+
+def test_a_value_refused_as_a_segment_is_named():
+    with pytest.raises(RequestValidationError, match="'id' cannot be sent"):
+        PathTemplate.parse("/{id}").render({"id": ".."})
+
+
 # ── Segment Encoding ─────────────────────────────────────────────────────────
 
 @pytest.mark.parametrize("value, expected", [
