@@ -90,8 +90,13 @@ Later pages raise the operation's own errors, and keep the call's headers and
 `RequestOptions`. A timeout or deadline covers one page, not the walk. An
 idempotency key covers the first page only, however it was given.
 
-A URL may be relative to the first page's. One on another origin is sent
-without credentials.
+A page named by a URL is sent with that URL's query. The listing's query
+arguments, the client's `QUERY_PARAMS` and `options.params` are not added to
+it, though a credential that goes in the query still is.
+
+A relative URL that `next_page` returns is resolved against the URL requested
+for that page, not the one a redirect ended at. A URL on another origin than
+the first page's is sent without credentials.
 
 ## Stopping
 

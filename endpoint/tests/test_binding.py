@@ -2,7 +2,9 @@
 from __future__ import annotations
 from datetime import date
 from http import HTTPStatus
+from itertools import islice
 from typing import Annotated, Any
+import asyncio
 
 import pytest
 
@@ -31,6 +33,7 @@ from endpoint import (
 from endpoint.binding import plan_binding
 from endpoint.clients import CLIENT_NAMES
 from endpoint.components import COMPONENT_NAMES
+from endpoint.operations.pages import page_items
 from endpoint.testing import MockTransport, Route, check_operations
 
 from library import BLOCKING, HOST, serve
@@ -660,3 +663,150 @@ def test_a_retry_policy_without_a_budget_is_refused(mode):
 def test_a_retry_policy_with_a_budget_of_none_is_accepted(mode, policy):
     library = mode.library(mode.mock(), {"retry": policy})
     assert library.runtime.retry is policy
+
+
+# ── Declared Operations ──────────────────────────────────────────────────────
+
+def test_a_lower_case_method_is_sent_in_upper_case():
+    class Items(Resource[dict]):
+        @operation("get", "/")
+        def list(self) -> dict: ...
+
+    api = serve(Items)
+    api.c.list()
+    assert api.transport.last.method == "GET"
+    assert Items.list.method == "GET"
+
+
+@pytest.mark.parametrize("errors, match", [
+    ({"404": NotFoundError}, "integer"),
+    ({404: "Missing"}, "neither"),
+    ({"404": None}, "integer"),
+])
+def test_an_operations_error_map_is_checked(errors, match):
+    with pytest.raises(ConfigurationError, match=match):
+        operation.get("/", errors=errors)(stub)
+
+
+@pytest.mark.parametrize("errors", [
+    {404: None},
+    {HTTPStatus.NOT_FOUND: NotFoundError},
+    {404: lambda response: None},
+    [(404, NotFoundError)],
+])
+def test_an_operations_error_map_that_works_stays_accepted(errors):
+    class Items(Resource[dict]):
+        ERRORS = {404: KeyError}
+
+        @operation.get("/", errors=errors)
+        def list(self) -> dict: ...
+
+    with pytest.raises(NotFoundError):
+        serve(Items, status=404).c.list()
+
+
+def test_every_page_of_a_walk_is_sent_an_iterator_header():
+    class Items(Resource[dict]):
+        @operation.get(
+            "/", next_page=lambda page, sent: {"n": 2} if sent["n"] == 1 else None,
+        )
+        def list(
+            self,
+            fields: Annotated[Any, Header("X-Fields", encoder=",".join)],
+            n:      int = 1,
+        ) -> dict: ...
+
+    api = serve(Items)
+    assert len([*api.c.list.pages(fields=(x for x in ["a", "b"]))]) == 2
+    assert [sent.headers["X-Fields"] for sent in api.transport.calls] == [
+        "a,b", "a,b",
+    ]
+
+
+def test_a_header_encoder_taking_one_item_a_page_goes_on_through_a_walk():
+    class Items(Resource[dict]):
+        @operation.get(
+            "/", next_page=lambda page, sent: {"n": 2} if sent["n"] == 1 else None,
+        )
+        def list(
+            self,
+            marks: Annotated[Any, Header("X-Mark", encoder=next)],
+            n:     int = 1,
+        ) -> dict: ...
+
+    api = serve(Items)
+    assert len([*api.c.list.pages(marks=iter("ab"))]) == 2
+    assert [sent.headers["X-Mark"] for sent in api.transport.calls] == ["a", "b"]
+
+
+def test_a_header_encoder_taking_part_of_a_generator_a_page_does_not_start_over():
+    class Items(Resource[dict]):
+        @operation.get(
+            "/",
+            next_page=lambda page, sent: (
+                {"n": sent["n"] + 1} if sent["n"] < 3 else None
+            ),
+        )
+        def list(
+            self,
+            marks: Annotated[Any, Header(
+                "X-Mark", encoder=lambda marks: ",".join(islice(marks, 2)),
+            )],
+            n:     int = 1,
+        ) -> dict: ...
+
+    api = serve(Items)
+    assert len([*api.c.list.pages(marks=(x for x in "abc"))]) == 3
+    assert [sent.headers["X-Mark"] for sent in api.transport.calls] == [
+        "a,b", "c", "",
+    ]
+
+
+def test_a_relative_next_link_is_resolved_against_the_page_that_gave_it(mode):
+    base = Resource if mode is BLOCKING else AsyncResource
+
+    def listed(self): ...
+
+    listed.__annotations__ = {"return": dict}
+    listing = operation.get("/", next_page=lambda page, sent: page.get("next"))
+    items   = type("Items", (base,), {"PATH": "/items", "list": listing(listed)})
+
+    def c(self): ...
+
+    c.__annotations__ = {"return": items}
+    transport = mode.mock(*(
+        Route.json("GET", path, {"next": link})
+        for path, link in (
+            ("/items",       "/v2/items/p2"),
+            ("/v2/items/p2", "p3"),
+            ("/v2/items/p3", "?cursor=4"),
+            ("/v2/items/p3", None),
+        )
+    ))
+    api = mode.library(transport, c=mount()(c))
+
+    async def walk() -> None:
+        async for _ in api.c.list.pages():
+            pass
+
+    if mode is BLOCKING:
+        list(api.c.list.pages())
+    else:
+        asyncio.run(walk())
+    assert [sent.url for sent in transport.calls] == [
+        f"{HOST}/items",
+        f"{HOST}/v2/items/p2",
+        f"{HOST}/v2/items/p3",
+        f"{HOST}/v2/items/p3?cursor=4",
+    ]
+
+
+def test_an_items_property_that_fails_keeps_its_error():
+    class Page:
+        @property
+        def items(self) -> list[int]:
+            return self.dta
+
+    with pytest.raises(DefinitionError, match="items are") as caught:
+        page_items(Page())
+    assert "dta" in str(caught.value.__cause__)

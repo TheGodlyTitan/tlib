@@ -2,6 +2,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Concatenate, Self
 from collections.abc import Iterator, Mapping
 from copy import copy
+from urllib.parse import urljoin
 
 from endpoint.errors import (
     ResponseValidationError,
@@ -9,6 +10,8 @@ from endpoint.errors import (
     PaginationError,
     EndpointError,
     RequestValidationError,
+    HTTPStatusError,
+    check_errors,
 )
 from endpoint.messages import (
     PathTemplate,
@@ -40,6 +43,9 @@ from endpoint.pagination import PageGuard
 from .plan import RequestPlan
 from .arguments import plan_call
 from .pages import (
+    open_generators,
+    restore_headers,
+    used_headers,
     page_token,
     renew_key,
     url_call,
@@ -89,7 +95,7 @@ class BaseOperation[OwnerT: BaseComponent, **P, T](Declaration):
         page_limit: int,
         formats:    tuple[Format[Any], ...],
     ) -> None:
-        self.method     = str(method)
+        self.method     = str(method).upper()
         self.declared   = PathTemplate.parse(path)
         self.fn         = fn
         self.response   = response
@@ -106,6 +112,12 @@ class BaseOperation[OwnerT: BaseComponent, **P, T](Declaration):
         self.name       = fn.__name__
         self.owner: type[Any] | None = None
         self.others: dict[Format[Any], Self] = {}
+
+        # A `None` restores the framework's own class for that status.
+        check_errors({
+            code: HTTPStatusError if rule is None else rule
+            for code, rule in self.errors.items()
+        })
 
         # Copied rather than via update_wrapper, which types its target as
         # a callable and a descriptor is not one.
@@ -340,19 +352,28 @@ class BaseOperation[OwnerT: BaseComponent, **P, T](Declaration):
             value = sent[spec.name]
             if isinstance(value, Iterator):
                 sent[spec.name] = [*value]
+        # A header's encoder is handed a generator itself, so one it reads to
+        # the end for the first page has nothing left for the next.
+        unread  = open_generators(binding.headers, sent)
+        options = sent.get(binding.options or "")
         plan, runtime, first = self.prepare(component, (), sent)
+        used    = used_headers(first, unread)
 
         header = runtime.idempotency_header
         guard  = PageGuard(self.page_limit)
         guard.start(page_token(first.request, header))
         page = yield plan, runtime, first
+        call = first
         while page is not None:
             following = self.read_next(page, sent)
             if following is None or following == "":
                 return
             if isinstance(following, str):
                 try:
-                    call = url_call(first, following, header)
+                    # Relative to the URL requested for the page that gave
+                    # it, not to the one a redirect ended at.
+                    target = urljoin(call.request.url, following)
+                    call   = url_call(first, target, header)
                 except ValueError:
                     raise PaginationError(
                         f"{self.fn.__qualname__!r} was given a next page "
@@ -361,6 +382,9 @@ class BaseOperation[OwnerT: BaseComponent, **P, T](Declaration):
             else:
                 sent = {**sent, **following}
                 call = self.prepare(component, (), sent)[2]
+                # Other options may set the header themselves.
+                if sent.get(binding.options or "") is options:
+                    call = restore_headers(call, used, sent)
                 call = renew_key(call, first, header)
             guard.admit(page_token(call.request, header))
             page = yield plan, runtime, call
