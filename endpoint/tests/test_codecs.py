@@ -108,6 +108,11 @@ def test_a_csv_row_shorter_than_its_header_is_refused(content):
         CSVCodec().decode(content)
 
 
+def test_a_long_csv_row_is_refused_wherever_it_is():
+    with pytest.raises(ResponseDecodingError, match="row 2 has more cells"):
+        CSVCodec().decode(b"a\n1\n1,2\n")
+
+
 def test_a_blank_csv_line_and_an_empty_cell_are_not_a_short_row():
     rows = CSVCodec().decode(b"a,b\n\n1,\n")
     assert rows == [{"a": "1", "b": ""}]

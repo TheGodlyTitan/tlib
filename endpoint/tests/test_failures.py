@@ -141,7 +141,7 @@ def test_a_value_its_own_type_refuses_is_a_validation_error(body, target):
 
 # ── Requests ─────────────────────────────────────────────────────────────────
 
-@pytest.mark.parametrize("rows", [5, [1]])
+@pytest.mark.parametrize("rows", [5, [1], [[1]]])
 def test_rows_that_are_not_mappings_are_an_encoding_error(rows):
     with pytest.raises(RequestEncodingError):
         CSVCodec().encode(rows)
