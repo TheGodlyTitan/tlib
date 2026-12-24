@@ -3,6 +3,7 @@
 This module leaves it out on purpose, as an SDK may. Python 3.14 then reads
 each annotation late, in the class's own scope.
 """
+from typing import TYPE_CHECKING
 import sys
 
 import pytest
@@ -41,3 +42,38 @@ def test_a_name_that_is_not_there_is_still_refused():
 
     with pytest.raises(DefinitionError, match="annotates 'ids' as 'Missing'"):
         serve(Books).c.find(1)
+
+
+@pytest.mark.skipif(sys.version_info < (3, 14), reason="evaluated at once")
+def test_a_name_an_enclosing_function_never_assigns():
+    if TYPE_CHECKING:
+        from nowhere import Absent
+
+    class Books(Resource[Book]):
+        @operation.get("/", response=Book)
+        def find(self, key: int) -> Absent: ...
+
+    class Shelves(Resource[Book]):
+        @operation.get("/")
+        def find(self, key: Absent) -> Book: ...
+
+    assert serve(Books, b'{"id": 1}').c.find(2) == Book(1)
+    with pytest.raises(DefinitionError, match="annotates 'key' as 'Absent'"):
+        serve(Shelves).c.find(1)
+
+
+@pytest.mark.skipif(sys.version_info < (3, 14), reason="evaluated at once")
+def test_a_class_in_the_body_survives_a_hidden_type():
+    class Books(Resource[Book]):
+        class Filter(str):
+            pass
+
+        @operation.get("/")
+        def list(self) -> list[Book]: ...
+
+        @operation.get("/search")
+        def search(self, ids: list[int], f: Filter) -> list[Book]: ...
+
+    api = serve(Books, b"[]")
+    assert api.c.search([1], Books.Filter("x")) == []
+    assert api.transport.last.query == (("ids", "1"), ("f", "x"))

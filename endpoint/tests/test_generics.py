@@ -449,3 +449,74 @@ def test_a_parameter_nothing_fills_uses_its_default():
         def settled(self) -> Settled: ...
 
     assert type(Api(transport=MockTransport(ROUTES)).settled.one()) is Plain
+
+
+def test_a_wrapped_declaration_is_read_in_its_own_module():
+    wrapper = ModuleType("wrapper")
+    exec(
+        "import functools\n"
+        "class Theirs: pass\n"
+        "def wrap(fn):\n"
+        "    @functools.wraps(fn)\n"
+        "    def inner(*args): return fn(*args)\n"
+        "    return inner\n",
+        wrapper.__dict__,
+    )
+    source = ModuleType("wrapped")
+    source.wrap = wrapper.wrap
+    exec(
+        "from __future__ import annotations\n"
+        "class Local: pass\n"
+        "@wrap\n"
+        "def go(self, f: Local, g: Theirs) -> Missing: ...\n",
+        source.__dict__,
+    )
+    assert type_hints(source.go) == {"f": source.Local, "g": wrapper.Theirs}
+
+
+def test_an_operations_own_type_parameter_survives_another_failure():
+    source = ModuleType("own_parameter")
+    exec(
+        "from __future__ import annotations\n"
+        "M = int\n"
+        "def go[M](self, x: list[M]) -> Missing: ...\n",
+        source.__dict__,
+    )
+    [parameter] = source.go.__type_params__
+    assert type_hints(source.go) == {"x": list[parameter]}
+
+
+def test_a_class_in_the_body_fills_only_a_name_the_module_lacks():
+    source = ModuleType("nested_class")
+    exec(
+        "from __future__ import annotations\n"
+        "class Local: pass\n"
+        "class Books:\n"
+        "    class Local: pass\n"
+        "    class Filter: pass\n"
+        "    def go(self, f: Filter, g: Local) -> Missing: ...\n",
+        source.__dict__,
+    )
+    books = source.Books
+    assert type_hints(books.go, books) == {
+        "f": books.Filter, "g": source.Local,
+    }
+
+
+@pytest.mark.parametrize("name, annotation", [
+    ("list", "list[int]"),
+    ("dict", "dict[str, int]"),
+    ("type", "type[int]"),
+    ("int", "int"),
+])
+def test_a_class_in_the_body_does_not_hide_a_builtin(name, annotation):
+    source = ModuleType("nested_builtin")
+    exec(
+        "from __future__ import annotations\n"
+        "class Books:\n"
+        f"    class {name}: pass\n"
+        f"    def go(self, x: {annotation}) -> Missing: ...\n",
+        source.__dict__,
+    )
+    books = source.Books
+    assert type_hints(books.go, books) == {"x": eval(annotation)}
