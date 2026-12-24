@@ -256,6 +256,17 @@ def test_a_header_parameter_reads_underscores_as_hyphens():
     assert plan.headers[0].wire == "if-match"
 
 
+def test_every_underscore_of_a_name_is_a_hyphen_and_an_alias_is_kept():
+    def op(
+        self,
+        x_api_key: Annotated[str, Header()]        = "",
+        tag:       Annotated[str, Header("X_Tag")] = "",
+    ) -> None: ...
+
+    plan = plan_for(op)
+    assert [spec.wire for spec in plan.headers] == ["x-api-key", "X_Tag"]
+
+
 def test_var_positional_is_rejected():
     def op(self, *args: str) -> None: ...
 
