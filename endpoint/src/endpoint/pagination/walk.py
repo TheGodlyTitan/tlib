@@ -38,7 +38,7 @@ def paginate[PageT, TokenT: Hashable](
     `PaginationError`
         If a page names one already visited, or more than `limit` exist.
         The token of `first` is not known, so a page that names `first`
-        has it fetched once more before the walk stops.
+        is followed like any other, and `first` can be yielded twice.
 
     Examples
     --------
