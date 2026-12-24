@@ -80,7 +80,7 @@ class Request:
 
     @property
     def is_idempotent(self) -> bool:
-        """Return whether repeating this request is safe."""
+        """Return whether the method alone makes a repeat safe."""
         return self.method.upper() in IDEMPOTENT_METHODS
 
     @property
