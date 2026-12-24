@@ -104,3 +104,12 @@ def test_a_break_out_of_the_lines_closes_the_stream(mode):
     for _ in stream.iter_lines():
         break
     assert stream.closed
+
+
+@pytest.mark.parametrize("charset", [
+    "base64", "hex", "rot13", "zip", "bz2", "uu", "quopri", "undefined", "a\0b",
+])
+def test_a_charset_that_reads_no_text_is_an_endpoint_error(mode, charset):
+    kind = f"text/plain; charset={charset}"
+    with pytest.raises(ResponseDecodingError, match="not valid"):
+        read_lines(mode, [b"a\n"], kind)

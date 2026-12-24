@@ -19,7 +19,8 @@ class LineReader:
     Raises
     ------
     `ResponseDecodingError`
-        If the charset is unknown, or the bytes are not valid in it.
+        If the charset is unknown or does not give text, or the bytes are not
+        valid in it.
     """
 
     def __init__(self, charset: str | None) -> None:
@@ -27,7 +28,9 @@ class LineReader:
         self.partial: list[str] = []
         try:
             codec = codecs.lookup(self.charset)
-        except LookupError as exc:
+            # Refuses a codec such as base64, which does not give text.
+            "".encode(self.charset)
+        except (ValueError, LookupError) as exc:
             raise self.failure() from exc
 
         # A byte order mark before UTF-8 text is dropped.
