@@ -51,17 +51,14 @@ cannot prove is not written down anywhere: no suspicions, no list of leads, and
 nothing left for a later hunt. Skip what a linter reports, matters of taste, and
 what the docs or a comment say is intended. No findings is a good result.
 
-If the fix would cost more than the harm, it is still a `low` finding. Give it a
-question that recommends keeping today's behavior, so the owner can decline it.
-
 Never look at what other agents have reported. If two find the same bug, both
 report it, and the main agent merges them.
 
 ## Question
 
 Ask the owner when the fix would change the public API or a design, add a
-dependency, or make input that works today fail or give a different result, or
-when the fix costs more than the harm. Give today's behavior, the choices and
+dependency, or make input that works today fail or give a different result.
+Give today's behavior, the choices and
 what each one breaks, on one line: `<question> Recommended: <answer, and why>`.
 Otherwise write `none`.
 

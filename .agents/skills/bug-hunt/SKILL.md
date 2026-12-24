@@ -136,15 +136,14 @@ report is verified:
 
 Report once: findings by severity, the worst problems in plain words, what was
 rejected and why, the modules skipped, what could not be tested, and the
-questions in three groups:
+questions in two groups:
 
 1. **Changes something that works today.** Give each choice and what it breaks.
-2. **Keep it as it is?** Real, but the fix costs more than the harm.
-3. **The rest**, which one reply can accept.
+2. **The rest**, which one reply can accept.
 
 The owner can answer in `findings.md` or in chat; record chat answers with
 `--answer`. "Accept the recommendations" answers them all. **Never answer for the
-owner.** When the answer keeps today's behavior for good, also set
+owner.** When the answer confirms today's behavior is right, also set
 `--status declined --note <reason>`.
 
 Then stop. Fixing starts only when the owner asks for `bug-fix`.
@@ -159,7 +158,7 @@ The status is in `findings.md` only. The script refuses any other move.
 | `open` | Confirmed. With no answer to its question, it waits | Any below |
 | `rejected` | Checked, and not a real bug | |
 | `duplicate` | Repeats another finding, named in the note | `open` |
-| `declined` | Real, but the owner keeps today's behavior for good | `open` |
+| `declined` | The owner confirms today's behavior is right | `open` |
 | `deferred` | Real, but not now | `open` |
 | `blocked` | `bug-fix` could not fix it | `open` |
 | `stale` | The code no longer has it | |

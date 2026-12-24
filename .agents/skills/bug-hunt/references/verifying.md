@@ -31,8 +31,7 @@ save before the next one:
 | `confirmed` | The problem is real, however small | A warning for the fixer, or `none` |
 | `rejected` | Wrong, intended or not reproducible | The reason |
 
-"Not worth fixing" is not a verdict. Confirm it as `low`, with a question that
-recommends keeping today's behavior. Never delete a finding or change an ID. Do
+"Not worth fixing" is not a verdict. Never delete a finding or change an ID. Do
 not judge whether another finding repeats this one: the main agent does that.
 
 **A new problem you meet** is proved and written up at once, as `hunting.md` says,

@@ -41,7 +41,7 @@ run from the repository root. The bug-hunt skill lists its commands.
 4. Ask the owner any unanswered questions together, once, with their
    recommended answers. Record the replies with `--answer`. **Never answer for
    the owner.** Unanswered findings are left alone, and the rest go ahead. When
-   an answer keeps today's behavior for good, set
+   an answer confirms today's behavior is right, set
    `--status declined --note <reason>`.
 5. Choose the model that fixes each area with something to fix, the lowest that
    fits, and record it: `findings.py assign <findings.md> <area>... --fixer
@@ -89,7 +89,7 @@ Then record every finding in the batch:
 | Failed twice, or broke the merge | `--status blocked --note <why>` |
 | The fix turned out to need the owner | `--question "<question> Recommended: <answer>"` |
 | The owner said not now | `--status deferred --note <reason>` |
-| The owner keeps today's behavior for good | `--status declined --note <reason>` |
+| The owner confirms today's behavior is right | `--status declined --note <reason>` |
 
 Commit `findings.md` to `<run>/fixes`. Start the lane's next batch only after
 this, from the updated branch.
@@ -109,7 +109,7 @@ anything less.
 
 ## Declined findings
 
-The next hunt does not read this one, so it would report a declined bug again.
+The next hunt does not read this one, so it could report the behavior again.
 Say what the code does, and that it is meant, in the docstring or guide the
 finding names. One agent writes them all as one batch, and another checks it.
 Leave out what no reader needs, such as input nobody would send, and say so in
