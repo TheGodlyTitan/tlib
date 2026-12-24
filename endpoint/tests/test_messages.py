@@ -226,3 +226,12 @@ def test_an_empty_content_type_is_unlabelled(header):
 def test_a_codec_that_fails_outright_is_a_decoding_error(charset, content):
     with pytest.raises(ResponseDecodingError):
         decode_text(content, charset)
+
+
+@pytest.mark.parametrize("charset", ["undefined", "a\0b"])
+def test_an_unusable_charset_is_a_decoding_error(charset):
+    with pytest.raises(ResponseDecodingError):
+        Response(200, {}, b"x").text(charset)
+    labelled = {"content-type": f"text/plain; charset={charset}"}
+    with pytest.raises(ResponseDecodingError):
+        Response(200, labelled, b"x").text()
