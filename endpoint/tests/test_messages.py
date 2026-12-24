@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone, UTC
 from decimal import Decimal
 from enum import Enum
+from time import process_time
 
 import pytest
 
@@ -259,7 +260,10 @@ def test_links_follow_the_header_grammar(header, links):
 
 
 def test_a_link_header_of_unclosed_urls_is_read_at_once():
-    assert Response(200, {"Link": "<" * 100_000}).links == {}
+    start = process_time()
+    assert Response(200, {"Link": "<" * 30_000}).links == {}
+    # Under a millisecond, and over three seconds if the time is quadratic.
+    assert process_time() - start < 1
 
 
 @pytest.mark.parametrize("value", [
