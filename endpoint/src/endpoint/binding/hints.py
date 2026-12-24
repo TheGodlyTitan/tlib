@@ -1,5 +1,6 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING, get_type_hints, get_origin, Annotated, get_args
+from contextlib import suppress
 from inspect import signature
 import sys
 
@@ -141,10 +142,13 @@ def enclosed_names(fn: Callable[..., Any]) -> dict[str, Any]:
     if not cells:
         return {}
     names = annotate.__code__.co_freevars
-    return {
-        name: cell.cell_contents for name, cell in zip(names, cells)
-        if name != "__classdict__"
-    }
+    found: dict[str, Any] = {}
+    for name, cell in zip(names, cells):
+        # A name not yet assigned leaves its cell empty.
+        with suppress(ValueError):
+            if name != "__classdict__":
+                found[name] = cell.cell_contents
+    return found
 
 
 def declared_arguments(fn: Callable[..., Any]) -> dict[str, Parameter]:
