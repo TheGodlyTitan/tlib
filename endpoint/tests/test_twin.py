@@ -78,6 +78,8 @@ def test_the_module_runs_from_a_command_line(files, monkeypatch):
     ("await(f())", "async or await"),
     ("x: Awaitable[a[b[c[d]]]]", "Awaitable"),
     ("x = (", "not valid Python"),
+    ("from contextlib import aclosing", "aclosing"),
+    ("with contextlib.aclosing(x): pass", "aclosing"),
     ('get("/exports/generate_async")', "rename '/exports/generate_async'"),
     ('q(alias="mode_async")', "rename 'mode_async'"),
     ('x = f"{y}/run_async"', "rename '/run_async'"),
@@ -122,6 +124,41 @@ def test_a_docstring_or_a_keyword_name_is_not_refused(kept):
 def test_the_names_a_module_exports_are_renamed(listed):
     body = write_twin(listed, "aio.py")
     assert body.endswith(listed.replace("fetch_async", "fetch"))
+
+
+@pytest.mark.parametrize("source, result", [
+    (
+        "from contextlib import asynccontextmanager\n"
+        "@asynccontextmanager\n"
+        "async def s():\n"
+        "    yield 1\n"
+        "def go():\n"
+        "    with s() as v:\n"
+        "        return v\n",
+        1,
+    ),
+    ("async def go():\n    return await anext(aiter([1]))\n", 1),
+    (
+        "class C:\n"
+        "    def __aiter__(self): return self\n"
+        "    async def __anext__(self): raise StopAsyncIteration\n"
+        "async def go():\n"
+        "    async for x in C(): pass\n"
+        "    return 'ok'\n",
+        "ok",
+    ),
+    (
+        "class P:\n"
+        "    def anext(self): return 1\n"
+        "def go():\n"
+        "    return P().anext()\n",
+        1,
+    ),
+])
+def test_the_twin_of_an_awaited_library_name_runs(source, result):
+    made = {"__name__": "made"}
+    exec(write_twin(source, "aio.py"), made)
+    assert made["go"]() == result
 
 
 def test_a_source_is_not_written_over(files):

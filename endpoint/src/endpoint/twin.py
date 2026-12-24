@@ -48,7 +48,10 @@ REWRITES: tuple[tuple[str, str], ...] = (
     (r"\basync (?=def |with |for )",  ""),
     (r"\bawait ",                     ""),
     (r"\bAwaitable\[((?:[^\[\]]|\[(?:[^\[\]]|\[[^\[\]]*\])*\])+)\]", r"\1"),
-    (r"\b__a(iter|enter|exit)__\b",   r"__\1__"),
+    (r"\b__a(iter|next|enter|exit)__\b", r"__\1__"),
+    (r"(?<![.\w])(?<!def )a(iter|next)\(", r"\1("),
+    (r"\bStopAsyncIteration\b",       "StopIteration"),
+    (r"\basynccontextmanager\b",      "contextmanager"),
 )
 """Each pattern and what it becomes, applied in order.
 
@@ -146,6 +149,11 @@ def awaited_part(node: ast.AST) -> str | None:
             return "asyncio"
         case ast.Attribute(attr="aclose"):
             return "aclose"
+        case (
+            ast.alias(name="aclosing")
+            | ast.Attribute(value=ast.Name(id="contextlib"), attr="aclosing")
+        ):
+            return "aclosing"
         case ast.Subscript(value=ast.Name(id="Awaitable")):
             return "Awaitable"
     return "async or await" if isinstance(node, AWAITED_NODES) else None
