@@ -523,3 +523,26 @@ def test_binding_a_fixed_name_to_an_unwritable_value_names_it(base, value):
                     prefix=PathTemplate.parse("/{kind}"))
     with pytest.raises(DefinitionError, match="kind is fixed"):
         things.bind(kind=value)
+
+
+class Unbudgeted:
+    def next_delay(self, attempt, response):
+        return None
+
+    def should_retry_error(self, response, error):
+        return False
+
+
+class Budgeted(Unbudgeted):
+    budget = None
+
+
+def test_a_retry_policy_without_a_budget_is_refused(mode):
+    with pytest.raises(ConfigurationError, match="budget"):
+        mode.library(mode.mock(), {"retry": Unbudgeted()})
+
+
+@pytest.mark.parametrize("policy", [RetryPolicy(budget=None), Budgeted()])
+def test_a_retry_policy_with_a_budget_of_none_is_accepted(mode, policy):
+    library = mode.library(mode.mock(), {"retry": policy})
+    assert library.runtime.retry is policy

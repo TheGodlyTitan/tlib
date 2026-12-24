@@ -156,6 +156,12 @@ class BaseClient:
         check_bound(type(self), bound or {})
         if retry is not None:
             check_methods("retry=", retry, "next_delay", "should_retry_error")
+            # Read after every accepted response.
+            if not hasattr(retry, "budget"):
+                raise ConfigurationError(
+                    f"retry= was given {type(retry).__name__}, which has no "
+                    f"budget; subclass RetryPolicy, or set budget = None",
+                )
         cache = self.check_cache(cache)
         if cache is not None:
             check_methods("cache=", cache, "get", "set")
