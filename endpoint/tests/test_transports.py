@@ -392,6 +392,38 @@ def test_a_transport_waits_half_a_minute_unless_told(kind):
     asyncio.run(go())
 
 
+@pytest.mark.parametrize("kind", [HTTPXTransport, AsyncHTTPXTransport])
+def test_a_transport_class_is_refused(mode, kind):
+    with pytest.raises(ConfigurationError, match=f"{kind.__name__} is a class"):
+        mode.client(host="https://a.test", transport=kind)
+
+
+class ClassSends:
+    @staticmethod
+    def send(request):
+        return Response(200)
+
+    @staticmethod
+    def close():
+        pass
+
+
+class ClassSendsAwaited:
+    @classmethod
+    async def send(cls, request):
+        return Response(200)
+
+    @classmethod
+    async def close(cls):
+        pass
+
+
+def test_a_class_that_sends_without_an_instance_is_a_transport(mode):
+    kind = ClassSends if mode is BLOCKING else ClassSendsAwaited
+    api  = mode.client(host="https://a.test", transport=kind)
+    assert mode.run(lambda: api.request("GET", "/", bytes)) == b""
+
+
 def test_a_requests_own_timeout_replaces_the_clients():
     seen    = []
     session = httpx2.Client(

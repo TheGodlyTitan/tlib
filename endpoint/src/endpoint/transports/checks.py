@@ -1,6 +1,6 @@
 """Refuses a transport of the wrong execution mode."""
 from __future__ import annotations
-from inspect import iscoroutinefunction
+from inspect import iscoroutinefunction, signature
 
 from endpoint.errors import ConfigurationError
 
@@ -28,6 +28,34 @@ def sends_coroutine(transport: object) -> bool:
     return iscoroutinefunction(send)
 
 
+def refuse_bare_class(transport: object) -> None:
+    """Raise if `transport` is a class whose `send` needs an instance.
+
+    A class whose `send` takes a request as it is, a static or class
+    method, serves as a transport and passes.
+
+    Raises
+    ------
+    `ConfigurationError`
+        If `send` cannot be called with a request alone.
+    """
+    send = getattr(transport, "send", None)
+    # With no `send`, it is left to the checks after.
+    if not isinstance(transport, type) or not callable(send):
+        return
+    try:
+        shape = signature(send, follow_wrapped=False)
+    except (TypeError, ValueError):
+        # One that does not say what it takes is not refused.
+        return
+    try:
+        shape.bind(None)
+    except TypeError:
+        raise ConfigurationError(
+            f"{transport.__name__} is a class; pass an instance of it",
+        ) from None
+
+
 def require_sync(transport: object) -> SyncTransport:
     """Return `transport` if it can serve a blocking client.
 
@@ -36,8 +64,9 @@ def require_sync(transport: object) -> SyncTransport:
     `ConfigurationError`
         If the object has no `send`, or if its `send` is a coroutine
         function, which means an async transport reached a blocking
-        client.
+        client. Also for a class passed in place of an instance.
     """
+    refuse_bare_class(transport)
     if not isinstance(transport, SyncTransport):
         raise ConfigurationError(
             f"{type(transport).__name__} declares no send() and close(); a "
@@ -60,8 +89,9 @@ def require_async(transport: object) -> AsyncTransport:
     `ConfigurationError`
         If the object has no `send`, or if its `send` is not a coroutine
         function, which means a blocking transport reached an async
-        client.
+        client. Also for a class passed in place of an instance.
     """
+    refuse_bare_class(transport)
     if not isinstance(transport, AsyncTransport):
         raise ConfigurationError(
             f"{type(transport).__name__} declares no send() and close(); an "
