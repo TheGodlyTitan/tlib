@@ -4,9 +4,10 @@ from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
 from enum import Enum
-from typing import Annotated, Any, Literal, NewType, TypedDict
+from typing import Annotated, Any, Generic, Literal, NewType, TypedDict
 import sys
 
+import typing_extensions
 import msgspec
 import pydantic
 import pytest
@@ -390,6 +391,28 @@ type Many[A, *Ts] = tuple[A, *Ts]
     ([1, "a", "2026-01-02"], Many[int, str, date], (1, "a", date(2026, 1, 2))),
 ])
 def test_a_variadic_parameter_takes_all_its_arguments(value, target, expected):
+    assert StdlibAdapter().convert(value, target) == expected
+
+
+# From typing_extensions, since Python 3.12 cannot write ``[T = Dot]``.
+Kept  = typing_extensions.TypeVar("Kept", default=Dot)
+Items = typing_extensions.TypeAliasType("Items", list[Kept], type_params=(Kept,))
+
+
+@dataclass
+class Page(Generic[Kept]):  # noqa: UP046
+    item: Kept
+
+
+type Pages = Page
+
+
+@pytest.mark.parametrize("value, target, expected", [
+    ({"item": {"id": 1}}, Page, Page(Dot(1))),
+    ({"item": {"id": 1}}, Pages, Page(Dot(1))),
+    ([{"id": 1}], Items, [Dot(1)]),
+])
+def test_a_bare_generic_takes_its_parameters_default(value, target, expected):
     assert StdlibAdapter().convert(value, target) == expected
 
 

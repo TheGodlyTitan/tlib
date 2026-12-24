@@ -15,7 +15,7 @@ from inspect import get_annotations
 
 from endpoint.errors import DefinitionError
 
-from .generics import fill_parameters, type_arguments
+from .generics import fill_parameters, has_default, type_arguments
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -117,8 +117,8 @@ def open_alias(target: Any) -> Any:
                 f"type alias {alias.__name__} cannot be resolved at "
                 f"runtime: {exc}",
             ) from exc
-        if alias is origin:
-            filled = bind_arguments(origin.__type_params__, get_args(target))
+        if alias.__type_params__:
+            filled = bind_arguments(alias.__type_params__, get_args(target))
             value  = fill_type(value, filled)
         target = value
 
@@ -132,7 +132,7 @@ def is_alias(target: Any) -> bool:
 def fill_type(hint: Any, filled: Mapping[Any, Any]) -> Any:
     """Return `hint` with each type parameter replaced by its argument."""
     if isinstance(hint, TypeVar):
-        return filled.get(hint, Any)
+        return argument_for(hint, filled)
     parameters = getattr(hint, "__parameters__", ())
     if not parameters or isinstance(hint, type):
         return hint
@@ -147,8 +147,17 @@ def fill_type(hint: Any, filled: Mapping[Any, Any]) -> Any:
         if isinstance(name, TypeVarTuple):
             given.extend(filled[name])
         else:
-            given.append(filled.get(name, Any))
+            given.append(argument_for(name, filled))
     return hint[tuple(given)]
+
+
+def argument_for(parameter: Any, filled: Mapping[Any, Any]) -> Any:
+    """Return what fills a parameter: its argument, default or `Any`."""
+    if parameter in filled:
+        return filled[parameter]
+    if has_default(parameter):
+        return fill_type(parameter.__default__, filled)
+    return Any
 
 
 def bind_arguments(
