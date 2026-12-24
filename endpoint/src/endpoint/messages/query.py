@@ -2,7 +2,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, TypeGuard
 from collections.abc import Collection, Iterator, Mapping
 from datetime import date, time
-from enum import StrEnum, Enum
+from enum import StrEnum, Enum, Flag
 
 from endpoint.errors import RequestValidationError
 
@@ -135,10 +135,11 @@ def encode_collection(
 def is_collection(value: object) -> TypeGuard[Iterable[object]]:
     """Return whether a value is sent as several, not as one.
 
-    Any collection or iterator but text, bytes and a mapping.
+    Any collection or iterator but text, bytes, a mapping and an enum
+    flag, which iterates over its bits but is one number on the wire.
     """
     return isinstance(value, (Collection, Iterator)) and not isinstance(
-        value, (str, bytes, bytearray, memoryview, Mapping),
+        value, (str, bytes, bytearray, memoryview, Mapping, Flag),
     )
 
 
