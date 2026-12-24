@@ -52,7 +52,10 @@ def type_hints(
     """
     scope = {
         parameter.__name__: parameter
-        for parameter in getattr(owner, "__type_params__", ())
+        for parameter in (
+            *getattr(owner, "__type_params__", ()),
+            *getattr(fn, "__type_params__", ()),
+        )
     }
     try:
         hints = get_type_hints(fn, localns=scope or None, include_extras=True)

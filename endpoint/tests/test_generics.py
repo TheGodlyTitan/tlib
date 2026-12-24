@@ -472,3 +472,15 @@ def test_a_wrapped_declaration_is_read_in_its_own_module():
         source.__dict__,
     )
     assert type_hints(source.go) == {"f": source.Local, "g": wrapper.Theirs}
+
+
+def test_an_operations_own_type_parameter_survives_another_failure():
+    source = ModuleType("own_parameter")
+    exec(
+        "from __future__ import annotations\n"
+        "M = int\n"
+        "def go[M](self, x: list[M]) -> Missing: ...\n",
+        source.__dict__,
+    )
+    [parameter] = source.go.__type_params__
+    assert type_hints(source.go) == {"x": list[parameter]}
