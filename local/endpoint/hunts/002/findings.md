@@ -6,7 +6,7 @@
 - Approved: 2026-12-24
 - Focus: problems left over from the fixes of hunt 001
 - Combined run: in groups only, on both Pythons: each area's fixes together, then most of the later source fixes together. All pass but one test case, which messages.origins-02 changes on purpose. All findings at once was not run
-- Count: 98 findings: 43 fixed, 52 open, 1 blocked, 1 waiting, 1 declined
+- Count: 98 findings: 45 fixed, 50 open, 1 blocked, 1 waiting, 1 declined
 
 ## Baseline
 
@@ -139,8 +139,8 @@ evidence and the fix.
 | [testing.sendable-02](modules/testing.sendable.md) | The mock accepts a header named twice in different case that the real transport refuses | low | open | none | none | none | none |
 | [testing.sent_headers-01](modules/testing.sent_headers.md) | A test can pass saying a credential was not sent, when it was, by asking `headers.keys()`, `items()`, `copy()` or `pop()` | low | fixed | none | none | a2f967d | none |
 | [testing.transport-01](modules/testing.transport.md) | The mock transport crashes with a raw `ValueError` on a URL whose user name or password holds a bracket | low | fixed | none | none | 5083c28 | none |
-| [transports.checks-01](modules/transports.checks.md) | A transport class with a decorated `send` is accepted, and the first call fails with a raw `TypeError` | low | open | none | none | none | none |
-| [transports.checks-02](modules/transports.checks.md) | On Python 3.14, a transport class is met with a raw `NameError` when `send` has an annotation imported for type checking only | low | open | none | transports.checks-01 | none | none |
+| [transports.checks-01](modules/transports.checks.md) | A transport class with a decorated `send` is accepted, and the first call fails with a raw `TypeError` | low | fixed | none | none | f790ab6 c52dac5 | none |
+| [transports.checks-02](modules/transports.checks.md) | On Python 3.14, a transport class is met with a raw `NameError` when `send` has an annotation imported for type checking only | low | fixed | none | transports.checks-01 | d01f2cd | none |
 | [transports.httpx-02](modules/transports.httpx.md) | The guide does not tell transport authors to keep `is_foreign`, so a wrapper can send cookies to other hosts | low | open | none | none | none | none |
 | [transports.httpx-03](modules/transports.httpx.md) | A `Decimal` or `Fraction` timeout works for one call but crashes when given to the transport | low | open | none | transports.httpx-01 | none | none |
 | [transports.httpx-04](modules/transports.httpx.md) | The timeout test can fail on a busy machine with nothing wrong | low | fixed | none | none | 20cd7d3 | none |
