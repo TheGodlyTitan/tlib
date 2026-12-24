@@ -210,6 +210,11 @@ def test_ten_successes_earn_one_whole_retry():
     assert budget.tokens >= 0
 
 
+def test_a_budget_may_be_empty_or_earn_nothing():
+    assert not RetryBudget(capacity=0).spend()
+    assert RetryBudget(refill=0).refill == 0
+
+
 def test_a_success_earns_and_a_failure_does_not(mode, clock):
     budget    = RetryBudget(capacity=2, refill=0.5)
     policy    = RetryPolicy(max_attempts=2, base_delay=0.0, budget=budget)
