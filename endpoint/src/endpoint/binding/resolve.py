@@ -64,9 +64,10 @@ def plan_binding(
     ------
     `DefinitionError`
         If the signature declares ``*args`` or ``**kwargs``, if two
-        parameters claim the body or one wire name, if a parameter is
-        marked `Path` but matches no placeholder in `path`, or if an
-        annotation cannot be resolved.
+        parameters claim the body, one wire name or the request options,
+        if the options have a default that would be dropped, if a
+        parameter is marked `Path` but matches no placeholder in `path`,
+        or if an annotation cannot be resolved.
     """
     parameters = declared_arguments(fn)
     hints      = type_hints(fn, owner)
@@ -88,6 +89,20 @@ def plan_binding(
                 raise DefinitionError(
                     f"operation {fn.__qualname__!r} requires {name!r}; "
                     f"request options must default to None",
+                )
+            default = parameter.default
+            if not (
+                default is None or default is ... or default == RequestOptions()
+            ):
+                raise DefinitionError(
+                    f"operation {fn.__qualname__!r} gives {name!r} a default "
+                    f"that is never applied; request options must default "
+                    f"to None",
+                )
+            if options is not None:
+                raise DefinitionError(
+                    f"operation {fn.__qualname__!r} declares request options "
+                    f"twice, as {options!r} and {name!r}",
                 )
             options = name
             continue
@@ -136,7 +151,7 @@ def resolve_marker(
 
     An explicit marker inside `Annotated` is returned unchanged, wherever a
     ``type`` alias or a union with `None` puts it. Anything
-    else is inferred by the rule this module's docstring states.
+    else is inferred by the rule the `endpoint.binding` docstring states.
 
     Raises
     ------
@@ -148,6 +163,10 @@ def resolve_marker(
     """
     try:
         explicit = annotated_marker(annotation)
+    except DefinitionError as exc:
+        raise DefinitionError(
+            f"{qualname!r} annotates {name!r}: {exc}",
+        ) from exc
     except UNRESOLVED as exc:
         raise DefinitionError(
             f"{qualname!r} annotates {name!r} with a type alias that cannot "

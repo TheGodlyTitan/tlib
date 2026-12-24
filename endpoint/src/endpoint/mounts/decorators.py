@@ -1,6 +1,8 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING, overload
 
+from endpoint.binding import check_called
+
 from .declared import Mount
 
 if TYPE_CHECKING:
@@ -59,6 +61,7 @@ def mount[CompT: BaseComponent](
             def bills(self) -> Bills: ...
     """
     where = statics.pop("path", None) if path is ... else path
+    check_called("mount", where)
 
     def decorate(fn: Callable[..., CompT]) -> Mount[CompT]:
         return Mount(path=where, fn=fn, statics=statics)

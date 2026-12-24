@@ -88,6 +88,47 @@ def test_aliased_options_are_not_sent():
     assert api.transport.last.timeout == 3
 
 
+@pytest.mark.parametrize("default", [
+    RequestOptions(timeout=60),
+    RequestOptions(headers={"X-Trace": "1"}),
+    {"timeout": 60},
+], ids=["timeout", "headers", "mapping"])
+def test_a_default_for_options_that_would_be_dropped_is_refused(default):
+    class Patient(Resource[dict]):
+        @operation.get("/")
+        def get(self, options: RequestOptions = default) -> dict: ...
+
+    with pytest.raises(DefinitionError, match="must default to None"):
+        serve(Patient).c.get()
+
+
+@pytest.mark.parametrize("default", [
+    None, ..., RequestOptions(),
+], ids=["none", "ellipsis", "empty"])
+def test_a_default_for_options_that_says_nothing_is_accepted(default):
+    class Plain(Resource[dict]):
+        @operation.get("/")
+        def get(self, options: RequestOptions | None = default) -> dict: ...
+
+    api = serve(Plain)
+    api.c.get()
+    api.c.get(options=RequestOptions(timeout=3))
+    assert api.transport.last.timeout == 3
+
+
+def test_a_second_request_options_parameter_is_refused():
+    class Items(Resource[dict]):
+        @operation.get("/")
+        def list(
+            self,
+            first:  RequestOptions | None = None,
+            second: Options               = None,
+        ) -> dict: ...
+
+    with pytest.raises(DefinitionError, match="twice.*'first' and 'second'"):
+        serve(Items).c.list()
+
+
 def test_a_union_of_two_markers_is_refused():
     class Items(Resource[dict]):
         @operation.get("/")
@@ -96,7 +137,9 @@ def test_a_union_of_two_markers_is_refused():
             size: Annotated[int, Query("a")] | Annotated[str, Query("b")],
         ) -> dict: ...
 
-    with pytest.raises(DefinitionError, match="two parameter markers"):
+    with pytest.raises(
+        DefinitionError, match="list' annotates 'size'.*two parameter markers",
+    ):
         serve(Items).c.list(1)
 
 
@@ -450,6 +493,20 @@ def test_the_kept_names_are_every_attribute_there_is():
         for cls in classes:
             missed = {name for name in dir(cls) if not name.startswith("__")}
             assert not missed - kept, cls
+
+
+@pytest.mark.parametrize(("written", "decorator"), [
+    ("mount", mount),
+    ("operation", operation),
+    ("operation.get", operation.get),
+    ("operation.post", operation.post),
+    ("operation.put", operation.put),
+    ("operation.patch", operation.patch),
+    ("operation.delete", operation.delete),
+])
+def test_a_decorator_without_parentheses_is_refused(written, decorator):
+    with pytest.raises(DefinitionError, match=f"write @{written}\\(.*parentheses"):
+        decorator(stub)
 
 
 @pytest.mark.parametrize("base", [Client, AsyncClient])
