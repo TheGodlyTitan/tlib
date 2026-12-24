@@ -76,6 +76,16 @@ def test_bytes_that_are_not_json_are_a_decoding_error(kind):
     for target in (None, dict):
         with pytest.raises(ResponseDecodingError):
             kind().decode(b"{cut", target)
+    with pytest.raises(ResponseDecodingError):
+        kind().decode(b'"\xe9"', None)  # Latin-1
+
+
+@pytest.mark.parametrize("body", [
+    b"\xef\xbb\xbf[1.5]", "[1.5]".encode("utf-16"),
+])
+def test_json_in_a_unicode_encoding_is_read_with_float_numbers(body):
+    [number] = DictAdapter().decode(body, None)
+    assert type(number) is float
 
 
 @each_adapter
