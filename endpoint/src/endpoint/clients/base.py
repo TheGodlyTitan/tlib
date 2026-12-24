@@ -160,13 +160,17 @@ class BaseClient:
         if cache is not None:
             check_methods("cache=", cache, "get", "set")
 
-        # Within one class, a bare key wins over one with parameters.
+        # Within one class, a bare key wins over one with parameters, and
+        # one with no padding wins over one with it.
         codecs = {
             bare_media(media): codec
             for mapping in inherited_maps(type(self), "CODECS")
             for media, codec in sorted(
                 mapping.items(),
-                key=lambda item: item[0] == bare_media(item[0]),
+                key=lambda item: (
+                    ";" not in str(item[0]),
+                    str(item[0]).lower() == bare_media(item[0]),
+                ),
             )
         }
         for media, codec in codecs.items():

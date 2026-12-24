@@ -473,6 +473,40 @@ def test_a_bare_codec_key_wins_over_one_with_parameters(mode):
     assert library.runtime.codecs["text/x"] is bare
 
 
+@pytest.mark.parametrize("bare", ["text/x", "Text/X", "text/x "])
+@pytest.mark.parametrize("bare_first", [True, False])
+def test_a_bare_codec_key_wins_however_it_is_written(mode, bare, bare_first):
+    wanted, other = XMLCodec(), XMLCodec()
+    pairs         = [(bare, wanted), ("text/x; v=1", other)]
+    codecs        = dict(pairs if bare_first else reversed(pairs))
+    library       = mode.library(mode.mock(), CODECS=codecs)
+    assert library.runtime.codecs["text/x"] is wanted
+
+
+@pytest.mark.parametrize("exact_first", [True, False])
+def test_an_exact_codec_key_wins_over_a_padded_one(mode, exact_first):
+    wanted, other = XMLCodec(), XMLCodec()
+    pairs         = [("Text/X", wanted), ("text/x ", other)]
+    codecs        = dict(pairs if exact_first else reversed(pairs))
+    library       = mode.library(mode.mock(), CODECS=codecs)
+    assert library.runtime.codecs["text/x"] is wanted
+
+
+@pytest.mark.parametrize("parent, child", [
+    ("text/x", "Text/X; v=1"), ("Text/X; v=1", "text/x"), ("text/x", "text/x "),
+])
+def test_a_subclass_codec_key_replaces_a_parents(parent, child):
+    old, new = CSVCodec(), CSVCodec()
+
+    class One(Client):
+        HOST, CODECS = "https://a.test", {parent: old}
+
+    class Two(One):
+        CODECS = {child: new}
+
+    assert Two(transport=MockTransport()).runtime.codecs["text/x"] is new
+
+
 def test_a_subclass_codec_wins_in_any_case():
     a, b, c = CSVCodec(), CSVCodec(), CSVCodec()
 
