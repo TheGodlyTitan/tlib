@@ -8,6 +8,7 @@ from endpoint.errors import RequestValidationError
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Sequence
+    from typing import Any
 
 
 __all__ = (
@@ -15,6 +16,7 @@ __all__ = (
     "is_collection",
     "flatten_pairs",
     "render_named",
+    "encode_params",
     "encode_query",
     "query_scalar",
     "name_text",
@@ -74,6 +76,26 @@ def encode_query(
         return encode_collection(name, items, style)
 
     return [(name, render_named(name, value, text))]
+
+
+def encode_params(params: Mapping[str, object]) -> list[tuple[str, str]]:
+    """Return a mapping of query parameters as pairs, `None` left out.
+
+    Each value is written as `encode_query` writes it, repeating the name
+    of a collection. Bytes are kept, since a URL can be written from them.
+
+    Raises
+    ------
+    `RequestValidationError`
+        If a value has no text form.
+    """
+    pairs: list[tuple[str, Any]] = []
+    for name, value in params.items():
+        if isinstance(value, bytes):
+            pairs.append((name_text(name), value))
+        elif value is not None:
+            pairs += encode_query(name, value, QueryStyle.REPEAT)
+    return pairs
 
 
 def flatten_pairs(

@@ -9,8 +9,10 @@ from endpoint.messages import (
     IDEMPOTENT_METHODS,
     RequestOptions,
     merge_headers,
+    encode_params,
     encode_query,
     is_complete,
+    name_text,
     JSON_MEDIA,
     QueryStyle,
     OpMethod,
@@ -80,7 +82,8 @@ def build_call(
     ------
     `RequestValidationError`
         If an idempotency key is given and the client declares no header
-        to carry it, or a header's value is not text.
+        to carry it, a header's value is not text, or a parameter in
+        `options` has no text form.
     """
     options = options or RequestOptions()
 
@@ -118,13 +121,9 @@ def build_call(
         pair for pair in runtime.query_params
         if defaults and pair[0] not in named
     ]
-    extra = [
-        (name, value) for name, value in options.params.items()
-        if value is not None
-    ]
-    declared = [
-        pair for pair in (*base, *query) if pair[0] not in options.params
-    ]
+    extra    = encode_params(options.params)
+    replaced = {name_text(name) for name in options.params}
+    declared = [pair for pair in (*base, *query) if pair[0] not in replaced]
     timeout  = options.timeout
     deadline = options.deadline
 
