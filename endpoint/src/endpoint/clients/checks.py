@@ -2,6 +2,7 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
 from urllib.parse import urlsplit
+from inspect import iscoroutinefunction
 
 from endpoint.errors import ConfigurationError
 from endpoint.messages import (
@@ -15,6 +16,7 @@ if TYPE_CHECKING:
 
 
 __all__ = (
+    "check_observer",
     "check_adapter",
     "check_seconds",
     "check_errors",
@@ -75,7 +77,8 @@ def check_auth(auth: object) -> None:
     Raises
     ------
     `ConfigurationError`
-        If they have no `apply`, or are a class instead of an instance.
+        If they have no `apply`, are a class instead of an instance, or
+        `apply` is a coroutine function.
     """
     if auth is None:
         return
@@ -85,6 +88,32 @@ def check_auth(auth: object) -> None:
         raise ConfigurationError(
             f"auth= needs an object with an apply() method, such as "
             f"BearerAuth(token); got {kind}",
+        )
+    if iscoroutinefunction(getattr(auth, "apply", None)):
+        raise ConfigurationError(
+            f"{type(auth).__name__}.apply() is a coroutine function; it is "
+            f"never awaited, so write it with def",
+        )
+
+
+def check_observer(name: str, observer: object) -> None:
+    """Raise if an observer is neither `None` nor a plain function.
+
+    Raises
+    ------
+    `ConfigurationError`
+        If it cannot be called, or must be awaited, which nothing does.
+    """
+    if observer is None:
+        return
+    # The second test is for an object with `async def __call__`.
+    awaited = iscoroutinefunction(observer) or iscoroutinefunction(
+        type(observer).__call__ if callable(observer) else None,
+    )
+    if awaited or not callable(observer):
+        raise ConfigurationError(
+            f"{name}= needs a function written with def; it is called, "
+            f"never awaited",
         )
 
 
