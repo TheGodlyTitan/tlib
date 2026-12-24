@@ -46,9 +46,11 @@ class RetryBudget:
         """Take one token, returning whether one was available."""
         with self._lock:
             # Earned fractions can add up to just under 1.
-            if self.tokens < 1 - 1e-9:
+            # Compared as a float, so a `Decimal` never meets one directly.
+            if self.tokens < 1 and float(1 - self.tokens) > 1e-9:
                 return False
-            self.tokens = max(self.tokens - 1, 0.0)
+            # Not a clamp to 0: this keeps the type the settings came in.
+            self.tokens -= min(self.tokens, 1)
             return True
 
     def earn(self) -> None:

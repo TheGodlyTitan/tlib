@@ -3,7 +3,9 @@
 `clock` replaces time, so the waits are asserted and never made.
 """
 from __future__ import annotations
+from fractions import Fraction
 from typing import Annotated
+from decimal import Decimal
 from threading import Event, Lock, Thread
 
 import pytest
@@ -209,6 +211,19 @@ def test_ten_successes_earn_one_whole_retry():
     assert budget.spend()
     assert not budget.spend()
     assert budget.tokens >= 0
+
+
+@pytest.mark.parametrize("number, parts", [(float, 10), (Decimal, 3), (Fraction, 3)])
+def test_a_retry_earned_through_rounding_keeps_the_number_type(number, parts):
+    budget = RetryBudget(number(2), number(1) / number(parts))
+    while budget.spend():
+        pass
+    for _ in range(parts):
+        budget.earn()
+    assert budget.spend()
+    assert (type(budget.tokens), budget.tokens) == (number, 0)
+    budget.earn()
+    assert type(budget.tokens) is number
 
 
 def test_a_budget_may_be_empty_or_earn_nothing():
