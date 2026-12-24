@@ -496,6 +496,43 @@ def test_pydantic_reads_past_a_byte_order_mark():
         PydanticAdapter().decode(b"\xef\xbb\xbf", list[int])
 
 
+@dataclass
+class Holder:
+    held: Any
+
+
+class Loose(pydantic.BaseModel):
+    value: float = 0
+    other: Any   = None
+
+
+@pydantic.dataclasses.dataclass
+class LooseData:
+    other: Any = None
+
+
+@pytest.mark.parametrize("value", [
+    {"a": float("nan")},
+    Loose(value=float("inf")),
+    Loose(other=float("nan")),
+    [Loose(other={"a": {float("inf")}})],
+    LooseData([float("-inf")]),
+    Holder(Loose(other=float("nan"))),
+])
+def test_pydantic_refuses_a_float_json_cannot_hold(value):
+    with pytest.raises(RequestEncodingError, match="Out of range float"):
+        PydanticAdapter().encode(value)
+
+
+def test_pydantic_still_sends_a_null_beside_other_values():
+    value = [Loose(other=[None, "null", Decimal("NaN"), b"x", date(2026, 1, 2)]), None]
+    sent  = PydanticAdapter().encode(value)
+    assert sent == (
+        b'[{"value": 0.0, "other": [null, "null", "NaN", "x", "2026-01-02"]},'
+        b" null]"
+    )
+
+
 # ── Generic Bases, Aliases And Unions ────────────────────────────────────────
 
 @dataclass

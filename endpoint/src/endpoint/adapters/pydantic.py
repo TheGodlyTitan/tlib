@@ -1,7 +1,9 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING, get_args
+from contextlib import suppress
 from functools import partial
 from codecs import BOM_UTF8
+from math import isfinite
 import json
 
 from endpoint.errors import (
@@ -120,7 +122,11 @@ class PydanticAdapter:
         if isinstance(value, bytes):
             return value
         try:
-            return json.dumps(value, default=self.dump_model).encode("utf-8")
+            content = json.dumps(value, default=self.dump_model, allow_nan=False)
+            # Pydantic writes a NaN or infinity in an `Any` field as null.
+            if "null" in content:
+                refuse_non_finite(value)
+            return content.encode("utf-8")
         except (TypeError, ValueError) as exc:
             raise RequestEncodingError(
                 f"cannot serialise {type(value).__name__} as JSON: {exc}",
@@ -128,15 +134,41 @@ class PydanticAdapter:
 
     def dump_model(self, value: Any) -> Any:
         """Return one object `json` cannot write as plain values."""
-        dump = getattr(value, "model_dump", None)
-        if dump is None:
-            # A Pydantic dataclass, whose aliases only Pydantic knows. `vars`,
-            # as an inherited serializer lacks a stdlib subclass's own fields.
-            serializer = vars(type(value)).get("__pydantic_serializer__")
-            if serializer is None:
-                return plain_value(value)
-            dump = partial(serializer.to_python, value)
-        return dump(mode="json", by_alias=True, exclude_none=True)
+        return plain_model(value, "json")
+
+
+def plain_model(value: Any, mode: str) -> Any:
+    """Return a model dumped in `mode`, or anything else as plain values."""
+    dump = getattr(value, "model_dump", None)
+    if dump is None:
+        # A Pydantic dataclass, whose aliases only Pydantic knows. `vars`, as
+        # an inherited serializer lacks a stdlib subclass's own fields.
+        serializer = vars(type(value)).get("__pydantic_serializer__")
+        if serializer is None:
+            return plain_value(value)
+        dump = partial(serializer.to_python, value)
+    return dump(mode=mode, by_alias=True, exclude_none=True)
+
+
+def refuse_non_finite(value: Any) -> None:
+    """Raise `ValueError` if `value` holds a NaN or infinite float."""
+    pending = [value]
+    while pending:
+        item = pending.pop()
+        if isinstance(item, float):
+            if not isfinite(item):
+                raise ValueError(
+                    "Out of range float values are not JSON compliant",
+                )
+        elif isinstance(item, dict):
+            pending += item.values()
+        elif isinstance(item, (list, tuple, set, frozenset)):
+            pending += item
+        elif item is not None and not isinstance(item, (str, int)):
+            # What has no plain form in Python mode, a set of models for one,
+            # is left as JSON mode wrote it.
+            with suppress(TypeError, ValueError):
+                pending.append(plain_model(item, "python"))
 
 
 def unbuildable(target: Any, exc: Exception) -> DefinitionError:
