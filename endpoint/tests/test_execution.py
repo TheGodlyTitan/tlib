@@ -507,6 +507,55 @@ def test_a_303_drops_the_query_and_the_upload(mode):
     assert (transport.calls[1].query, transport.calls[1].files) == ((), None)
 
 
+def test_a_head_follows_a_307(mode):
+    transport = mode.mock(
+        Route("HEAD", "/books/1", 307, headers={"Location": "/x"}),
+        routes=[Route("HEAD", "/x")],
+    )
+    library = mode.library(transport, MAX_REDIRECTS=1)
+    mode.run(lambda: library.request("HEAD", "/books/1", Response))
+    assert transport.paths() == ["/books/1", "/x"]
+
+
+class Gate(Resource[dict]):
+    PATH = "/gate"
+
+    @operation(OpMethod.GET, "/", status=401)
+    def probe(self) -> Response: ...
+
+
+class AsyncGate(AsyncResource[dict]):
+    PATH = "/gate"
+
+    @operation(OpMethod.GET, "/", status=401)
+    def probe(self) -> Response: ...
+
+
+class Gated(Api):
+    @mount()
+    def gate(self) -> Gate: ...
+
+
+class AsyncGated(AsyncApi):
+    @mount()
+    def gate(self) -> AsyncGate: ...
+
+
+TWINS[Gated] = AsyncGated
+
+
+def test_an_accepted_401_renews_nothing(call):
+    auth = Rotating()
+    reply, transport = call(
+        Gated,
+        [],
+        lambda api: api.gate.probe(),
+        routes = [Route("GET", "/gate", 401)],
+        auth   = auth,
+    )
+    assert (reply.status_code, len(transport.calls), auth.token) == (401, 1, "A")
+
+
 def test_a_redirect_to_another_scheme_is_not_followed():
     transport = MockTransport([moved("file:///etc/passwd")])
     with pytest.raises(HTTPStatusError):
