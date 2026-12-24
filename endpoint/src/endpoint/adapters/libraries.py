@@ -26,6 +26,9 @@ OWNING_ADAPTERS: dict[str, str] = {
 MODEL_LIBRARIES: frozenset[str] = frozenset(OWNING_ADAPTERS)
 """Packages whose types only their own adapter can build."""
 
+PLAIN_LEAVES: frozenset[type] = frozenset({str, int, float, bool, type(None)})
+"""Classes a body is mostly made of, none from a model library."""
+
 
 def require_library(name: str) -> None:
     """Raise if an adapter's model library cannot be imported.
@@ -90,7 +93,8 @@ def value_libraries(value: Any) -> frozenset[str]:
     while pending:
         item = pending.pop()
         if not isinstance(item, (dict, list, tuple, set, frozenset)):
-            found |= model_libraries(type(item))
+            if type(item) not in PLAIN_LEAVES:
+                found |= model_libraries(type(item))
         elif id(item) not in seen:
             seen[id(item)] = item
             pending += item.values() if isinstance(item, dict) else item
