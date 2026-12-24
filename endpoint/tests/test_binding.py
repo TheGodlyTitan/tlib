@@ -314,6 +314,28 @@ def test_an_encoder_applies_however_a_value_arrives():
         api.c.pinned.get(date(2026, 1, 3))
 
 
+class Joined(Resource[dict]):
+    @operation.get("/{ids}")
+    def get(
+        self,
+        ids:  Annotated[list[int], Path(encoder=lambda v: f"p{v}")],
+        each: Annotated[Any, Query(encoder=lambda v: f"q{v}")],
+        tags: Annotated[list[int], Header(encoder=lambda v: f"h{v}")],
+    ) -> dict: ...
+
+
+@pytest.mark.parametrize("each, pairs", [
+    ([5, 6], (("each", "q5"), ("each", "q6"))),
+    ({"a": 5, "b": [6]}, (("each[a]", "q5"), ("each[b][0]", "q6"))),
+])
+def test_only_a_query_encodes_a_collection_item_by_item(each, pairs):
+    api = serve(Joined)
+    api.c.get(ids=[1, 2], each=each, tags=[3, 4])
+    sent = api.transport.last
+    assert sent.path == "/p%5B1,%202%5D"
+    assert (sent.query, sent.headers["tags"]) == (pairs, "h[3, 4]")
+
+
 class Data(Resource[dict]):
     PATH = "/data/{region}"
 

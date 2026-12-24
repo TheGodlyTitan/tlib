@@ -102,8 +102,10 @@ from endpoint import Query, Path, Header, Body, QueryStyle
 | `Header(alias=...)` | A request header | Underscores become hyphens: `if_match` sends `if-match` |
 | `Body(media_type=...)` | The request body | JSON by default; any type with a codec, such as `FORM_MEDIA`; `multipart/form-data` sends files and fields |
 
-`Path`, `Query` and `Header` also take `encoder=`, a function from one
-value to its text, for an API that reads a value differently:
+`Path`, `Query` and `Header` also take `encoder=`, a function from a value
+to its text, for an API that reads it differently. `Query` calls it once for
+each item of a list and each value of a mapping; `Path` and `Header` pass it
+the whole value:
 
 ```python
 latitude: Annotated[float, Query(encoder=lambda v: f"{v:.4f}")]

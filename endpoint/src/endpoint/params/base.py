@@ -27,8 +27,9 @@ class Param:
         `None` uses the parameter name unchanged.
     encoder : `Callable[[Any], str]` | `None`
         Renders one value as text, where the default rendering is not
-        what the API reads. Applied to each item of a collection.
-        Ignored for a body, which a codec encodes.
+        what the API reads. `Query` applies it to each item of a
+        collection, or each value in a mapping; `Path` and `Header` give
+        it the whole value. Ignored for a body, which a codec encodes.
     """
 
     alias:   str | None                  = None
