@@ -16,6 +16,7 @@ from endpoint import (
 from endpoint.messages import (
     fill_address,
     same_origin,
+    decode_text,
     ROOT_PATH,
 )
 from endpoint.messages.origins import origin_of
@@ -215,3 +216,13 @@ def test_a_date_too_large_reads_as_absent(value):
 @pytest.mark.parametrize("header", ["", "  ", "; charset=utf-8"])
 def test_an_empty_content_type_is_unlabelled(header):
     assert Response(200, {"content-type": header}).media_type is None
+
+
+@pytest.mark.parametrize("charset, content", [
+    ("undefined", b"x"),
+    ("punycode", b"YWI=\n"),
+    ("a\0b", b"x"),
+])
+def test_a_codec_that_fails_outright_is_a_decoding_error(charset, content):
+    with pytest.raises(ResponseDecodingError):
+        decode_text(content, charset)
