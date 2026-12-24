@@ -48,7 +48,7 @@ class Request:
         `None` for every other body form.
     timeout : `float` | `None`
         Seconds to wait for this request. `None` defers to the
-        transport's own configuration.
+        transport's own configuration, and ``math.inf`` sets no limit.
     idempotency_key : `str` | `None`
         The key the request carries, already among its headers. Its
         presence makes any method safe to repeat.
