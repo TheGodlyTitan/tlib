@@ -66,9 +66,10 @@ credentials.
 - Credentials go to the client's own origin and to a `HOST` a component
   declares. A redirect or link to any other origin is sent without them.
 - They stay off for the rest of a redirect chain, even if it returns.
-- A cookie with no domain, given as `HTTPXTransport(cookies=...)` or to the
-  async one, stays off in the same places. One with a domain goes wherever that
-  allows. A client you lend the transport sends its cookies as it would itself.
+- Cookies given as `HTTPXTransport(cookies=...)`, or to the async one, stay off
+  in the same places, whatever domain they name. So does a `Cookie` in that
+  transport's `headers=`. A client you lend the transport sends its cookies as
+  it would itself.
 - `Request`, `Response` and `Runtime` hide headers, parameters and body in
   their `repr`, and auth objects mask their secrets.
 - An error about a header that cannot be sent does not show its value.

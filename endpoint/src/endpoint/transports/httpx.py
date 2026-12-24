@@ -46,11 +46,11 @@ class HTTPXTransport:
     timeout
         Seconds a new client waits. `None` is 30.
     options
-        Passed to the new client. ``cookies`` with no domain go to the
-        client's own origin and a component's `HOST`, not where a redirect
-        or link leads off them; one with a domain goes wherever that allows.
-        No cookie a server sets is kept: pass a `client` to keep them. A
-        response can still expire one given with a domain.
+        Passed to the new client. ``cookies`` go to the client's own origin
+        and a component's `HOST`, whatever domain they name, and not where
+        a redirect or link leads off them. No cookie a server sets is kept:
+        pass a `client` to keep them. A response can still expire one given
+        with a domain.
 
     Raises
     ------

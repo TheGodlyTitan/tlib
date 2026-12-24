@@ -13,8 +13,6 @@ from endpoint.errors import (
 )
 from endpoint.messages import Headers, Response
 
-from .sent_cookies import drop_unbound_cookies
-
 if TYPE_CHECKING:
     from collections.abc import Iterator
     from typing import Any
@@ -209,7 +207,7 @@ def build_call(
     ----------
     owned
         Whether Endpoint made `client`. A foreign request then goes without
-        the cookies that have no domain.
+        the client's cookies, keeping only a ``Cookie`` header it names.
     """
     import httpx2
 
@@ -221,6 +219,6 @@ def build_call(
         ]
         whole     = httpx2.URL(complete_url(request.with_params(extra)))
         built.url = built.url.copy_with(query=whole.query)
-    if owned and request.is_foreign:
-        drop_unbound_cookies(client, request, built)
+    if owned and request.is_foreign and "cookie" not in Headers(request.headers):
+        built.headers.pop("cookie", None)
     return built
