@@ -9,6 +9,7 @@ from typing import Annotated
 from datetime import datetime, timedelta, UTC
 from email.utils import format_datetime
 from functools import partial
+from enum import Enum
 import inspect
 
 import pytest
@@ -633,6 +634,16 @@ def test_api_key_auth_can_go_in_the_query():
     request = Request(method="GET", url="https://x.test/")
     applied = ApiKeyAuth("k", name="api_key", location="query").apply(request)
     assert ("api_key", "k") in applied.params
+
+
+def test_api_key_auth_names_an_enum_member_by_its_value():
+    class Name(str, Enum):
+        KEY = "api_key"
+
+    request = Request(method="GET", url="https://x.test/")
+    applied = ApiKeyAuth("k", name=Name.KEY, location="query").apply(request)
+    # A member equals its value, so only its type tells the two apart.
+    assert [(type(name), name) for name, _ in applied.params] == [(str, "api_key")]
 
 
 def test_basic_auth_encodes_the_pair():
