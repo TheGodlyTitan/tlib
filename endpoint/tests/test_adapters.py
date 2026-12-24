@@ -1,7 +1,7 @@
 """Covers the contract every adapter keeps, and what each does alone."""
 from __future__ import annotations
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, time
 from decimal import Decimal
 from collections.abc import Container, Iterable, MutableSet, Set, Sized
 from collections import UserString, deque
@@ -22,6 +22,7 @@ from typing import (
     runtime_checkable,
 )
 import sys
+import re
 
 import typing_extensions
 import msgspec
@@ -1168,3 +1169,41 @@ def test_a_type_that_is_not_built_from_a_list_is_left_as_it_was(
     built = StdlibAdapter().convert(value, target)
     assert built == expected
     assert type(built) is type(expected)
+
+
+# ── Promises Of The Standard Walk ────────────────────────────────────────────
+
+@dataclass
+class Numbered:
+    id: int
+
+
+@dataclass
+class Paired:
+    a: int
+    b: int
+
+
+class Wrapped(TypedDict):
+    n: Numbered
+
+
+@pytest.mark.parametrize("value, target, expected", [
+    (3, float | str, 3),
+    ({"id": 1}, dict[str, Any] | Numbered, {"id": 1}),
+    ("10:30", time, time(10, 30)),
+])
+def test_the_standard_walk_keeps_what_it_promises(value, target, expected):
+    built = StdlibAdapter().convert(value, target)
+    assert built == expected
+    assert type(built) is type(expected)
+
+
+@pytest.mark.parametrize("value, target, message", [
+    ([{"id": 1}, 2], list[Numbered], "$[1]: expected an object"),
+    ({"n": 1}, Wrapped, "$.n: expected an object"),
+    ({}, Paired, "missing a, b"),
+])
+def test_a_refusal_says_where_and_what_is_missing(value, target, message):
+    with pytest.raises(ResponseValidationError, match=re.escape(message)):
+        StdlibAdapter().convert(value, target)
