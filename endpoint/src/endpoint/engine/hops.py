@@ -1,6 +1,6 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 from dataclasses import replace
 from functools import partial
 import time
@@ -140,14 +140,20 @@ def redirect_request(request: Request, response: Response) -> Request | None:
 
     GET and HEAD follow every redirect status. Any other method follows
     303 alone, as a GET, because the rest would send a mutation to an
-    address its caller never named. A malformed address is not followed.
+    address its caller never named. An address that does not parse, or
+    whose port is not a number, is not followed.
     """
     location = response.headers.get("location")
     if location is None or response.status_code not in REDIRECT_STATUSES:
         return None
 
     try:
-        url = urljoin(request.url, location)
+        url  = urljoin(request.url, location)
+        host = urlsplit(url).netloc.rpartition("@")[2]
+        port = host.rpartition("]")[2].partition(":")[2]
+        if port:
+            # As HTTPX reads it, which takes ``+80`` and ``-1`` too.
+            int(port)
     except ValueError:
         return None
     if not url.lower().startswith(("http://", "https://")):

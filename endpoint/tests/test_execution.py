@@ -465,6 +465,30 @@ def test_only_a_303_redirects_a_mutation():
     assert "Content-Type" not in transport.last.headers
 
 
+@pytest.mark.parametrize("target", [
+    "https://other.test:notaport/", "//other.test:8.0/", "https://[::1]:x/",
+])
+def test_a_port_that_is_no_number_is_not_followed(mode, target):
+    """The POST was sent, so it is not reported as never sent."""
+    transport = mode.mock(Route("POST", "/x", 303, headers={"Location": target}))
+    library   = mode.library(transport, {}, MAX_REDIRECTS=1)
+    with pytest.raises(HTTPStatusError) as caught:
+        mode.run(lambda: library.request("POST", "/x", dict))
+    assert caught.value.status_code == 303
+    assert len(transport.calls) == 1
+
+
+@pytest.mark.parametrize("port", ["", ":8443", ":+80", ": 80"])
+def test_a_port_the_transport_can_read_is_followed(mode, port):
+    target    = f"https://u:p@other.test{port}/y"
+    transport = mode.mock(
+        Route("GET", "/x", 302, headers={"Location": target}),
+        routes=[Route.json("GET", "/y", {})],
+    )
+    library = mode.library(transport, {}, MAX_REDIRECTS=1)
+    assert mode.run(lambda: library.request("GET", "/x", dict)) == {}
+
+
 def test_a_redirect_to_another_scheme_is_not_followed():
     transport = MockTransport([moved("file:///etc/passwd")])
     with pytest.raises(HTTPStatusError):
