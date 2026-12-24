@@ -514,14 +514,41 @@ class LooseData:
 @pytest.mark.parametrize("value", [
     {"a": float("nan")},
     Loose(value=float("inf")),
-    Loose(other=float("nan")),
-    [Loose(other={"a": {float("inf")}})],
-    LooseData([float("-inf")]),
-    Holder(Loose(other=float("nan"))),
+    Holder(Loose(value=float("nan"))),
 ])
 def test_pydantic_refuses_a_float_json_cannot_hold(value):
     with pytest.raises(RequestEncodingError, match="Out of range float"):
         PydanticAdapter().encode(value)
+
+
+def nan_as_null(value: float) -> float | None:
+    return None if value != value else value
+
+
+class Serialized(pydantic.BaseModel):
+    value: Annotated[
+        float, pydantic.PlainSerializer(nan_as_null, when_used="json"),
+    ]
+
+
+class Encoded(pydantic.BaseModel):
+    model_config = pydantic.ConfigDict(json_encoders={float: nan_as_null})
+
+    value: float
+
+
+@pytest.mark.parametrize("model", [Serialized, Encoded])
+def test_pydantic_sends_a_null_a_json_serializer_chose(model):
+    sent = PydanticAdapter().encode(model(value=float("nan")))
+    assert sent == b'{"value": null}'
+
+
+# Pydantic writes these itself, and its null cannot be told from a chosen one.
+@pytest.mark.parametrize("value", [
+    Loose(other=float("nan")), LooseData(float("inf")),
+])
+def test_pydantic_sends_a_nan_in_an_any_field_as_null(value):
+    assert b'"other": null' in PydanticAdapter().encode(value)
 
 
 def test_pydantic_still_sends_a_null_beside_other_values():
