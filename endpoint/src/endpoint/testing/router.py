@@ -148,12 +148,12 @@ class MockRouter:
         host   = split.netloc.rpartition("@")[2]
         origin = f"{split.scheme}://{host}".lower()
         method = request.method.upper()
-        route: Any = None
-        for path in (f"{origin}{call.path}", call.path):
-            queue = self.queues.get((method, path))
-            route = queue.pop(0) if queue else self.routes.get((method, path))
-            if route is not None:
-                break
+        keys   = ((method, f"{origin}{call.path}"), (method, call.path))
+        # A scripted answer comes before any plain route, the host's included.
+        queue = next((found for key in keys if (found := self.queues.get(key))), None)
+        route: Any = queue.pop(0) if queue else next(
+            (plain for key in keys if (plain := self.routes.get(key))), None,
+        )
         if isinstance(route, Exception):
             raise route
 

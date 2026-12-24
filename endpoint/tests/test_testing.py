@@ -83,6 +83,18 @@ def test_a_recorded_header_is_found_in_any_case():
     assert asdict(transport.last)["headers"] == sent
 
 
+def test_a_scripted_answer_comes_before_a_hosts_plain_route():
+    transport = MockTransport([
+        Route("GET", "/x", 200, host="https://h.test"),
+        Route("GET", "/x", 201),
+    ])
+    transport.script(Route("GET", "/x", 503))
+    transport.script(Route("GET", "/x", 502, host="https://h.test"))
+    request = Request("GET", "https://h.test/x")
+    given   = [transport.send(request).status_code for _ in range(3)]
+    assert given == [502, 503, 200]
+
+
 UNSENDABLE = (
     ("https://h.test/x",     {"headers": {"X-A": "t\n"}}),
     ("https://h.test/x",     {"headers": {"X-A": " t"}}),
