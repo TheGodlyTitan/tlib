@@ -1,6 +1,6 @@
 # Verifying an area
 
-You did not write this report. Try to prove its findings wrong. Trust no output
+You did not write these reports. Finish one before starting the next. Try to prove its findings wrong. Trust no output
 until you have produced it yourself.
 
 For each finding, stop at the first step that rejects it:
@@ -18,7 +18,9 @@ For each finding, stop at the first step that rejects it:
    for a smaller or better placed change. Try it in a scratch copy when the
    finding is `high` or `medium` or you have any doubt. A wrong fix does not
    reject a real problem: correct the fix.
-7. **Are Files and Question complete?**
+7. **Could someone fix it from this alone?** Check that **Cause** names the real
+   fault and not a symptom, that **Context** misses no caller or twin, and that
+   **Files** and **Question** are complete.
 
 Edit the finding in place so that it reads correctly on its own, and save after
 each one. Under **Verified**, say what you ran and what you changed. Set:
@@ -27,7 +29,7 @@ each one. Under **Verified**, say what you ran and what you changed. Set:
 |---|---|---|
 | `open` | The problem is real | `none` |
 | `rejected` | Wrong, intended, known or not reproducible | The reason |
-| `duplicate` | Another finding in the report has the same cause | `Repeats <ID>` |
+| `duplicate` | Another finding in the area has the same cause | `Repeats <ID>` |
 
 Never change an ID. If you find a new problem, put it under **Unproven** with
 its evidence, since nobody would verify it.
@@ -35,10 +37,10 @@ its evidence, since nobody would verify it.
 In a report with no findings, read the code as a skeptic and check that the
 reasons under **Considered** hold.
 
-Set `Stage: verified` and run `findings.py check <report>` until it is clean.
+Set `Stage: verified` on each report as you finish it, and run `findings.py check <report>` until it is clean.
 
-Reply with this and nothing else, adding any mistake the hunter kept making:
+Reply with one line per module and nothing else, adding any mistake the hunter kept making:
 
 ```
-<area> | open <IDs> | rejected <IDs> | duplicate <IDs> | new <one line, or none>
+<module> | open <IDs> | rejected <IDs> | duplicate <IDs> | new <one line, or none>
 ```

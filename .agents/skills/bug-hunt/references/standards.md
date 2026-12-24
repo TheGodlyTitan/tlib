@@ -53,7 +53,8 @@ write `none`. Leave `Answer` as `none`.
 List every source, test and docs file the fix should change, from the
 repository root, in backticks. Findings that share a file are fixed one after
 another and all others at the same time, so a missing file causes a conflict
-and an extra one costs speed. Leave out the changelog.
+and an extra one costs speed. Test files are the exception: sharing one does not
+hold a fix back. Leave out the changelog.
 
 ## Safety
 

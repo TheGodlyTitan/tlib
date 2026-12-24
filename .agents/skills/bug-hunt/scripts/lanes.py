@@ -1,42 +1,36 @@
 """Split open findings into lanes that can be fixed at the same time."""
 
-from checks import SEVERITIES
-from finding import Finding
+from pathlib import PurePosixPath
+
+from tracker import Entry
 
 BATCH = 8  # Findings one fix agent handles.
 DONE  = ("fixed", "stale", "rejected")
 
 
-def rank(finding: Finding) -> tuple[int, str]:
-    """Return the sort key: worst severity first, then ID."""
-    severity = finding.fields.get("Severity", "")
-    place    = SEVERITIES.index(severity) if severity in SEVERITIES else len(SEVERITIES)
-    return place, finding.ident
-
-
 def select(
-    found: list[Finding],
-    only:  set[str],
-) -> tuple[dict[str, Finding], dict[str, str]]:
+    entries: list[Entry],
+    only:    set[str],
+) -> tuple[dict[str, Entry], dict[str, str]]:
     """Return the findings ready to fix, and why each other open one is not."""
-    ready:   dict[str, Finding] = {}
-    skipped: dict[str, str]     = {}
-    by_id = {finding.ident: finding for finding in found}
-    for finding in found:
-        if finding.status != "open":
+    ready:   dict[str, Entry] = {}
+    skipped: dict[str, str]   = {}
+    by_id = {entry.ident: entry for entry in entries}
+    for entry in entries:
+        if entry.status != "open":
             continue
-        if finding.is_waiting:
-            skipped[finding.ident] = "waiting for the owner's answer"
-        elif only and not only & {finding.ident, finding.fields["Severity"]}:
-            skipped[finding.ident] = "outside --only"
+        if entry.is_waiting:
+            skipped[entry.ident] = "waiting for the owner's answer"
+        elif only and not only & {entry.ident, entry.severity}:
+            skipped[entry.ident] = "outside --only"
         else:
-            ready[finding.ident] = finding
+            ready[entry.ident] = entry
     # Dropping one finding can strand another, so repeat until nothing changes.
     changed = True
     while changed:
         changed = False
-        for ident, finding in list(ready.items()):
-            for other in finding.depends:
+        for ident, entry in list(ready.items()):
+            for other in entry.needs:
                 if other not in ready and by_id[other].status not in DONE:
                     skipped[ident] = f"depends on {other}, which is not being fixed"
                     del ready[ident]
@@ -45,8 +39,14 @@ def select(
     return ready, skipped
 
 
-def group(ready: dict[str, Finding]) -> list[list[Finding]]:
-    """Return findings joined by a shared file or a dependency."""
+def is_test(path: str) -> bool:
+    """Return whether a file only holds tests."""
+    name = PurePosixPath(path)
+    return "tests" in name.parts or name.name.startswith("test_")
+
+
+def group(ready: dict[str, Entry]) -> list[list[Entry]]:
+    """Return findings joined by a shared source file or a dependency."""
     parent = {ident: ident for ident in ready}
 
     def top(ident: str) -> str:
@@ -55,25 +55,26 @@ def group(ready: dict[str, Finding]) -> list[list[Finding]]:
         return ident
 
     owner: dict[str, str] = {}
-    for ident, finding in ready.items():
-        for path in finding.files:
+    for ident, entry in ready.items():
+        # Added tests merge by keeping both sides, so they join nothing.
+        for path in (name for name in entry.files if not is_test(name)):
             parent[top(ident)] = top(owner.setdefault(path, ident))
-        for other in finding.depends:
+        for other in entry.needs:
             if other in ready:
                 parent[top(ident)] = top(other)
-    groups: dict[str, list[Finding]] = {}
-    for ident, finding in ready.items():
-        groups.setdefault(top(ident), []).append(finding)
+    groups: dict[str, list[Entry]] = {}
+    for ident, entry in ready.items():
+        groups.setdefault(top(ident), []).append(entry)
     return list(groups.values())
 
 
-def order(members: list[Finding]) -> list[Finding]:
+def order(members: list[Entry]) -> list[Entry]:
     """Return a group worst first, with each dependency before its user."""
-    left   = sorted(members, key=rank)
-    result: list[Finding] = []
+    left   = sorted(members, key=lambda entry: entry.rank)
+    result: list[Entry] = []
     while left:
-        waiting = {finding.ident for finding in left}
-        free    = next((f for f in left if not waiting & set(f.depends)), None)
+        waiting = {entry.ident for entry in left}
+        free    = next((e for e in left if not waiting & set(e.needs)), None)
         if free is None:
             raise ValueError(f"circular Depends among {sorted(waiting)}")
         result.append(free)
@@ -81,11 +82,11 @@ def order(members: list[Finding]) -> list[Finding]:
     return result
 
 
-def make_lanes(ready: dict[str, Finding]) -> list[list[list[Finding]]]:
-    """Return lanes of batches. Lanes share no file; batches in one do."""
+def make_lanes(ready: dict[str, Entry]) -> list[list[list[Entry]]]:
+    """Return lanes of batches. Two lanes never share a source file."""
     groups = [order(members) for members in group(ready)]
-    groups.sort(key=lambda members: min(rank(finding) for finding in members))
-    lanes: list[list[Finding]] = []
+    groups.sort(key=lambda members: min(entry.rank for entry in members))
+    lanes: list[list[Entry]] = []
     for members in groups:
         room = next((x for x in lanes if len(x) + len(members) <= BATCH), None)
         if room is None:

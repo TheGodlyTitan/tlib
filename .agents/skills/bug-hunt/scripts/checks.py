@@ -1,11 +1,11 @@
-"""Format checks for area reports and findings.md. They never judge truth."""
+"""Format checks for module reports and the tracker. They never judge truth."""
 
 import re
 from pathlib import Path
 
 from finding import FIELDS, PARTS, Finding, is_none, parse_findings
+from tracker import LEVELS, Entry
 
-SEVERITIES = ("high", "medium", "low")
 TYPES = (
     "bug",
     "contract",
@@ -22,89 +22,78 @@ TYPES = (
     "docs",
     "other",
 )
-HUNT_STATUSES = ("unverified", "open", "rejected", "duplicate")
-FIX_STATUSES  = ("fixed", "stale", "blocked", "deferred")
-NEED_NOTE     = ("rejected", "duplicate", "stale", "blocked", "deferred")
-STAGES        = ("hunting", "hunted", "verified")
+REPORT_STATUSES  = ("unverified", "open", "rejected", "duplicate")
+TRACKER_STATUSES = (
+    "open",
+    "rejected",
+    "duplicate",
+    "fixed",
+    "stale",
+    "blocked",
+    "deferred",
+)
+STAGES = ("todo", "hunted", "verified")
 
-PLACEHOLDER = re.compile(r"^<[^<>]+>$", re.DOTALL)
+IDENT    = re.compile(r"[A-Za-z_][\w.]*-\d{2,}")
+TEMPLATE = Path(__file__).resolve().parent.parent / "assets" / "report.md"
+
+
+def template_lines() -> set[str]:
+    """Return the template's lines that must be filled in."""
+    # Comparing whole lines leaves real XML or generics in evidence alone.
+    lines = TEMPLATE.read_text(encoding="utf-8").splitlines()
+    return {line.strip() for line in lines if "<" in line}
 
 
 def stage_of(lines: list[str]) -> str:
-    """Return the stage an area report says it is in."""
+    """Return the stage a module report says it is in."""
     values = [line[9:].strip() for line in lines if line.startswith("- Stage: ")]
     return values[0] if values else ""
 
 
-def finding_problems(finding: Finding, statuses: tuple[str, ...]) -> list[str]:
-    """Return what is wrong with one finding on its own."""
-    fields, status = finding.fields, finding.status
-    problems  = [f"no '- {name}:' line" for name in FIELDS if name not in fields]
+def question_problems(question: str) -> list[str]:
+    """Return a problem if a question gives no recommendation."""
+    if is_none(question) or "Recommended:" in question:
+        return []
+    return ["Question needs a 'Recommended:' answer"]
+
+
+def finding_problems(finding: Finding) -> list[str]:
+    """Return what is wrong with one finding in a report."""
+    fields   = finding.fields
+    problems = [f"no '- {name}:' line" for name in FIELDS if name not in fields]
+    unfilled = template_lines()
     problems += [
-        f"{name} is still a placeholder"
-        for name, value in (fields | finding.parts).items()
-        if PLACEHOLDER.match(value.strip())
+        f"{name} still has template text"
+        for name in FIELDS
+        if f"- {name}: {fields.get(name)}" in unfilled
     ]
-    if fields.get("Severity") not in SEVERITIES:
-        problems.append(f"severity must be one of {", ".join(SEVERITIES)}")
-    if fields.get("Type") not in TYPES:
-        problems.append(f"type must be one of {", ".join(TYPES)}")
-    if status not in statuses:
-        problems.append(f"status must be one of {", ".join(statuses)}")
+    problems += [
+        f"'### {name}' still has template text: {line.strip()[:40]}"
+        for name, text in finding.parts.items()
+        for line in text.splitlines()
+        if line.strip() in unfilled
+    ]
+    for name, allowed in {
+        "Severity": LEVELS,
+        "Type": TYPES,
+        "Status": REPORT_STATUSES,
+    }.items():
+        if fields.get(name) not in allowed:
+            problems.append(f"{name} must be one of {", ".join(allowed)}")
     for name in PARTS:
-        needed = name != "Verified" or status != "unverified"
+        needed = name != "Verified" or finding.status != "unverified"
         if needed and not finding.parts.get(name):
             problems.append(f"no text under '### {name}'")
     if not finding.files:
         problems.append("Files needs at least one path in backticks")
-    question = fields.get("Question", "")
-    if not is_none(question) and "Recommended:" not in question:
-        problems.append("Question needs a 'Recommended:' answer")
-    if status in NEED_NOTE and is_none(fields.get("Note", "")):
-        problems.append(f"{status} needs a reason in Note")
-    if status == "fixed" and is_none(fields.get("Commit", "")):
-        problems.append("fixed needs a Commit")
-    return problems
+    if finding.status in ("rejected", "duplicate") and is_none(fields.get("Note", "")):
+        problems.append(f"{finding.status} needs a reason in Note")
+    return problems + question_problems(fields.get("Question", ""))
 
 
-def cycle_problems(findings: dict[str, Finding]) -> list[str]:
-    """Return each finding that depends on itself, directly or not."""
-    problems: list[str] = []
-    for ident in findings:
-        reached: set[str] = set()
-        queue = list(findings[ident].depends)
-        while queue:
-            current = queue.pop()
-            if current in findings and current not in reached:
-                reached.add(current)
-                queue += findings[current].depends
-        if ident in reached:
-            problems.append(f"{ident}: depends on itself through {sorted(reached)}")
-    return problems
-
-
-def link_problems(found: list[Finding]) -> list[str]:
-    """Return repeated IDs and broken links between findings."""
-    by_id = {finding.ident: finding for finding in found}
-    problems: list[str] = []
-    seen:     set[str]  = set()
-    for finding in found:
-        if finding.ident in seen:
-            problems.append(f"{finding.ident}: listed twice")
-        seen.add(finding.ident)
-        for other in finding.depends:
-            if other not in by_id:
-                problems.append(f"{finding.ident}: depends on unknown {other}")
-            elif by_id[other].status == "duplicate":
-                problems.append(f"{finding.ident}: depends on duplicate {other}")
-        named = set(re.findall(r"[\w-]+-\d{2,}", finding.fields.get("Note", "")))
-        if finding.status == "duplicate" and not (named - {finding.ident}) & set(by_id):
-            problems.append(f"{finding.ident}: Note must name the finding it repeats")
-    return problems + cycle_problems(by_id)
-
-
-def check_area(path: Path, root: Path) -> list[str]:
-    """Return every problem in one area report."""
+def check_report(path: Path, root: Path) -> list[str]:
+    """Return every problem in one module report."""
     lines = path.read_text(encoding="utf-8").splitlines()
     found = parse_findings(lines)
     stage = stage_of(lines)
@@ -113,10 +102,10 @@ def check_area(path: Path, root: Path) -> list[str]:
         problems.append(f"Stage must be one of {", ".join(STAGES)}")
     seen: set[str] = set()
     for finding in found:
+        own = finding_problems(finding)
         if finding.ident in seen:
-            problems.append(f"{finding.ident}: listed twice")
+            own.append("listed twice")
         seen.add(finding.ident)
-        own = finding_problems(finding, HUNT_STATUSES)
         if finding.ident.rpartition("-")[0] != path.stem:
             own.append(f"ID must start with '{path.stem}-'")
         if stage == "verified" and finding.status == "unverified":
@@ -135,13 +124,46 @@ def check_area(path: Path, root: Path) -> list[str]:
     return problems
 
 
-def check_document(lines: list[str]) -> list[str]:
-    """Return every problem in the findings of findings.md."""
-    found    = parse_findings(lines)
-    statuses = HUNT_STATUSES[1:] + FIX_STATUSES
-    problems = [
-        f"{finding.ident}: {problem}"
-        for finding in found
-        for problem in finding_problems(finding, statuses)
+def entry_problems(entry: Entry, by_id: dict[str, Entry]) -> list[str]:
+    """Return what is wrong with one tracker row."""
+    problems = question_problems(entry.question)
+    if entry.severity not in LEVELS:
+        problems.append(f"Severity must be one of {", ".join(LEVELS)}")
+    if entry.status not in TRACKER_STATUSES:
+        problems.append(f"Status must be one of {", ".join(TRACKER_STATUSES)}")
+    elif entry.status not in ("open", "fixed") and is_none(entry.note):
+        problems.append(f"{entry.status} needs a reason in Note")
+    if entry.status == "fixed" and is_none(entry.commit):
+        problems.append("fixed needs a Commit")
+    if entry.status == "duplicate":
+        named = set(IDENT.findall(entry.note)) - {entry.ident}
+        if not named & set(by_id):
+            problems.append("Note must name the finding it repeats")
+    if entry.status == "open" and not entry.files:
+        problems.append(f"{entry.report} has no such finding, or no Files")
+    for other in entry.needs:
+        if other not in by_id:
+            problems.append(f"depends on unknown {other}")
+        elif by_id[other].status == "duplicate":
+            problems.append(f"depends on duplicate {other}")
+    reached: set[str] = set()
+    queue = list(entry.needs)
+    while queue:
+        current = queue.pop()
+        if current in by_id and current not in reached:
+            reached.add(current)
+            queue += by_id[current].needs
+    if entry.ident in reached:
+        problems.append("depends on itself")
+    return problems
+
+
+def check_tracker(entries: list[Entry]) -> list[str]:
+    """Return every problem in the tracker."""
+    by_id  = {entry.ident: entry for entry in entries}
+    idents = [entry.ident for entry in entries]
+    return [f"{i}: listed twice" for i in by_id if idents.count(i) > 1] + [
+        f"{entry.ident}: {problem}"
+        for entry in entries
+        for problem in entry_problems(entry, by_id)
     ]
-    return problems + link_problems(found)

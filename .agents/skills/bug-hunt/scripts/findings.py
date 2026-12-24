@@ -2,7 +2,8 @@
 
 Usage, from the repository root:
     python findings.py new <hunts-dir> <scope>
-    python findings.py check <run-dir or area report>
+    python findings.py split <run-dir>
+    python findings.py check <run-dir or module report>...
     python findings.py combine <run-dir>
     python findings.py finish <run-dir>
     python findings.py show <findings.md> <ID>...
@@ -19,18 +20,16 @@ import subprocess
 import sys
 from pathlib import Path
 
-from checks import check_area, check_document, stage_of
-from finding import Finding, parse_findings, paths_in, prose_lines, section
-from lanes import make_lanes, rank, select
+from checks import check_report, check_tracker, stage_of
+from finding import parse_findings, paths_in, section
+from lanes import make_lanes, select
+from tracker import LEVELS, Entry, load, store, table
 
-TEMPLATE = Path(__file__).resolve().parent.parent / "assets" / "findings.md"
-START    = "<!-- index:start -->"
-END      = "<!-- index:end -->"
+ASSETS   = Path(__file__).resolve().parent.parent / "assets"
 EDITABLE = (
     "severity",
-    "files",
-    "depends",
     "status",
+    "depends",
     "question",
     "answer",
     "commit",
@@ -70,53 +69,19 @@ def header(lines: list[str], name: str) -> str:
     values = [line[len(prefix) :] for line in lines[:12] if line.startswith(prefix)]
     if not values:
         raise ValueError(f"findings.md has no '- {name}:' line")
-    return values[0].strip()
+    return values[0].strip().strip("`")
 
 
-def rows(lines: list[str], title: str) -> list[list[str]]:
-    """Return the filled rows of the table in a section."""
-    start, end = section(lines, title)
-    cells = [
-        [cell.strip() for cell in re.split(r"(?<!\\)\|", line.strip())[1:-1]]
-        for line in lines[start + 1 : end]
-        if line.startswith("|")
-    ]
-    return [row for row in cells[2:] if row and not row[0].startswith("<")]
-
-
-def with_index(lines: list[str]) -> list[str]:
-    """Return the document with its generated index rebuilt."""
-    found   = sorted(parse_findings(lines), key=rank)
-    waiting = [finding for finding in found if finding.is_waiting]
-    count   = {
-        status: sum(finding.status == status for finding in found)
-        for status in dict.fromkeys(finding.status for finding in found)
-    }
-    summary = ", ".join(f"{number} {status}" for status, number in count.items())
-
-    index = [START, "## Index", "", "Generated. Do not edit.", ""]
-    index += [f"**{len(found)} findings:** {summary or "none"}.", ""]
-    if waiting:
-        index += ["**Waiting for the owner.** Not fixed until answered.", ""]
-        index += ["| ID | Question |", "|---|---|"]
-        index += [f"| {f.ident} | {cell(f.fields["Question"])} |" for f in waiting]
-        index += [""]
-    if found:
-        index += ["| ID | Finding | Severity | Status |", "|---|---|---|---|"]
-        index += [
-            f"| {f.ident} | {cell(f.title)} | {f.fields.get("Severity")} "
-            f"| {"waiting" if f.is_waiting else f.status} |"
-            for f in found
-        ]
-        index += [""]
-    if START not in lines or END not in lines:
-        raise ValueError("findings.md has lost its index markers")
-    return lines[: lines.index(START)] + index + lines[lines.index(END) :]
-
-
-def cell(text: str) -> str:
-    """Return text that cannot break out of a table cell."""
-    return re.sub(r"(?<!\\)\|", r"\\|", text)
+def tracked(path: Path) -> list[Entry]:
+    """Return the tracker's entries, each with the files its report lists."""
+    entries = load(read(path))
+    files: dict[str, list[str]] = {}
+    for report in {entry.report for entry in entries}:
+        for finding in parse_findings(read(path.parent / report)):
+            files[finding.ident] = finding.files
+    for entry in entries:
+        entry.files = files.get(entry.ident, [])
+    return entries
 
 
 def bullets(lines: list[str], title: str) -> list[str]:
@@ -133,116 +98,178 @@ def bullets(lines: list[str], title: str) -> list[str]:
 
 def new(hunts: Path, scope: str) -> list[str]:
     """Create the next run folder and print its path."""
-    scope = scope.replace("\\", "/").rstrip("/")
+    scope = scope.replace("\\", "/").removeprefix("./").rstrip("/")
     if not git("ls-files", "--", scope):
         raise ValueError(f"no tracked files under {scope}")
     if dirty := git("status", "--porcelain", "--", scope):
         return [f"uncommitted changes in scope, commit them first:\n{dirty}"]
     used = [int(p.name) for p in hunts.glob("*") if re.fullmatch(r"\d{3}", p.name)]
     run  = hunts / f"{max(used, default=0) + 1:03d}"
-    (run / "areas").mkdir(parents=True)
-    text = TEMPLATE.read_text(encoding="utf-8")
-    name = f"{hunts.resolve().parent.name}-{run.name}"
-    for key, value in {
-        "{run}": name,
-        "{scope}": scope,
-        "{commit}": git("rev-parse", "--short=12", "HEAD"),
-    }.items():
-        text = text.replace(key, value)
+    (run / "modules").mkdir(parents=True)
+    text = (ASSETS / "findings.md").read_text(encoding="utf-8")
+    text = text.replace("{run}", f"{hunts.resolve().parent.name}-{run.name}")
+    text = text.replace("{scope}", scope)
+    text = text.replace("{commit}", git("rev-parse", "--short=12", "HEAD"))
     write(run / "findings.md", text.splitlines())
     print((run / "findings.md").as_posix())
     return []
 
 
-def area_paths(run: Path) -> list[Path]:
-    """Return the run's area reports."""
-    return sorted((run / "areas").glob("*.md"))
+def report_name(path: str, scope: str) -> str:
+    """Return the report name of a file, such as `codecs.csv_codec`."""
+    inside = path.removeprefix(f"{scope}/") if path != scope else Path(path).name
+    return inside.removesuffix(".py").replace("/", ".")
 
 
-def combine(run: Path) -> list[str]:
-    """Add each verified area to findings.md. Never change what is there."""
-    target = run / "findings.md"
-    lines  = read(target)
-    known  = {finding.ident for finding in parse_findings(lines)}
-
-    problems: list[str] = []
-    for path in area_paths(run):
-        area = read(path)
-        if stage_of(area) != "verified":
+def assigned(lines: list[str]) -> tuple[dict[str, dict[str, str]], list[str]]:
+    """Return report name to file for each area, and what is left out."""
+    scope  = header(lines, "Scope")
+    listed = git(
+        "ls-tree",
+        "-r",
+        "--full-tree",
+        "--name-only",
+        header(lines, "Commit"),
+        "--",
+        scope,
+    ).splitlines()
+    areas: dict[str, dict[str, str]] = {}
+    owner: dict[str, str] = {}
+    problems: list[str]   = []
+    # `skipped` goes first, so it can take single files out of a folder.
+    rows = [(row[0].strip("`"), row[2]) for row in table(lines, "Areas", 3)]
+    rows.sort(key=lambda row: row[0] != "skipped")
+    for area, cell in rows:
+        # `cross` looks between modules, so it has one report and owns no file.
+        if area == "cross":
+            areas[area] = {"cross": cell}
             continue
-        if wrong := check_area(path, Path.cwd()):
-            problems += [f"{path.as_posix()}: {problem}" for problem in wrong]
-            continue
-        for title in ("Minor", "Unproven"):
-            extra  = [f"- {path.stem}: {b[2:]}" for b in bullets(area, title)]
-            _, end = section(lines, title)
-            if end < 0:
-                raise ValueError(f"findings.md has no '## {title}' section")
-            while not lines[end - 1].strip():
-                end -= 1
-            lines[end:end] = [line for line in extra if line not in lines]
-        for finding in parse_findings(area):
-            if finding.ident not in known:
-                block = "\n".join(area[finding.start : finding.end]).rstrip()
-                lines = [*lines, "", *block.splitlines()]
+        paths = paths_in(cell)
+        files = [
+            name
+            for name in listed
+            if any(name == path or name.startswith(f"{path}/") for path in paths)
+            and owner.get(name) != "skipped"
+        ]
+        if not files:
+            problems.append(f"area {area}: matches no file")
+        for name in files:
+            if name in owner:
+                problems.append(f"{name}: in both {owner[name]} and {area}")
+            owner[name] = area
+        areas[area] = {report_name(name, scope): name for name in files}
+    problems += [f"{name}: in no area" for name in listed if name not in owner]
+    areas.pop("skipped", None)
+    return areas, problems
+
+
+def split(run: Path) -> list[str]:
+    """Create an empty report for every module and print each area's size."""
+    lines = read(run / "findings.md")
+    areas, problems = assigned(lines)
     if problems:
         return problems
-    lines = with_index(lines)
-    if problems := check_document(lines):
-        return problems
-    write(target, lines)
+    # The example finding is for reading. A clean module has nothing to delete.
+    template = read(ASSETS / "report.md")
+    example  = next(i for i, x in enumerate(template) if x.startswith("## <module>"))
+    template = template[:example] + template[section(template, "Considered")[0] :]
+    for area, modules in areas.items():
+        size = 0
+        for module, name in modules.items():
+            path = run / "modules" / f"{module}.md"
+            if not path.exists():
+                filled = [x.replace("{module}", module) for x in template]
+                write(path, [x.replace("{file}", name) for x in filled])
+            if area != "cross":
+                text  = git("show", f"{header(lines, "Commit")}:{name}")
+                size += len(text.splitlines())
+        print(f"{area}: {size} lines, reports: {" ".join(modules)}")
     return []
 
 
-def coverage_problems(run: Path, lines: list[str]) -> list[str]:
-    """Return what the run has not planned, hunted or verified."""
-    areas = {row[0].strip("`"): row for row in rows(lines, "Areas")}
-    done  = {path.stem: stage_of(read(path)) for path in area_paths(run)}
-    problems = [
-        f"area {name}: {done.get(name, "not started")}"
-        for name in areas
-        if name != "skipped" and done.get(name) != "verified"
-    ]
-    problems += [
-        f"area {name}: not in the Areas table" for name in done if name not in areas
-    ]
-    # `cross` reads the whole scope, so counting it would hide a missed file.
-    paths = [
-        path
-        for name, row in areas.items()
-        if name != "cross"
-        for path in paths_in(row[-1])
-    ]
-    commit, scope = header(lines, "Commit"), header(lines, "Scope").strip("`")
-    tracked = git("ls-tree", "-r", "--full-tree", "--name-only", commit, "--", scope)
-    problems += [
-        f"{name}: in no area"
-        for name in tracked.splitlines()
-        if not any(name == path or name.startswith(f"{path}/") for path in paths)
-    ]
-    if not rows(lines, "Baseline"):
-        problems.append("the Baseline table is empty")
+def combine(run: Path) -> list[str]:
+    """Add each verified report to the tracker. Never change a row there."""
+    target  = run / "findings.md"
+    lines   = read(target)
+    entries = tracked(target)
+    known   = {entry.ident for entry in entries}
+    before  = check_tracker(entries)
+
+    problems: list[str] = []
+    for path in sorted((run / "modules").glob("*.md")):
+        report = read(path)
+        if stage_of(report) != "verified":
+            continue
+        if wrong := check_report(path, Path.cwd()):
+            problems += [f"{path.stem}: {problem}" for problem in wrong]
+            continue
+        for title in ("Minor", "Unproven"):
+            extra  = [f"- {path.stem}: {b[2:]}" for b in bullets(report, title)]
+            _, end = section(lines, title)
+            while not lines[end - 1].strip():
+                end -= 1
+            fresh = [line for line in extra if line not in lines]
+            # The first bullet needs a blank line after the paragraph.
+            if fresh and not lines[end - 1].startswith("- "):
+                fresh.insert(0, "")
+            lines[end:end] = fresh
+        for finding in parse_findings(report):
+            if finding.ident in known:
+                continue
+            fields   = finding.fields
+            question = fields["Question"] if finding.status == "open" else "none"
+            entries.append(
+                Entry(
+                    ident    = finding.ident,
+                    report   = f"modules/{path.name}",
+                    title    = finding.title,
+                    severity = fields["Severity"],
+                    status   = finding.status,
+                    depends  = fields["Depends"],
+                    note     = fields["Note"],
+                    question = question,
+                    files    = finding.files,
+                ),
+            )
+    # A dependency on a module still being verified resolves later.
+    late = [p for p in check_tracker(entries) if p not in before]
+    problems += [p for p in late if "depends on unknown" not in p]
+    if not problems:
+        write(target, store(lines, entries))
     return problems
 
 
 def check(target: Path) -> list[str]:
-    """Check one area report, or a run and where each area stands."""
-    if target.is_file() and target.parent.name == "areas":
-        return check_area(target, Path.cwd())
-    run      = target.parent if target.is_file() else target
-    lines    = read(run / "findings.md")
-    known    = {finding.ident for finding in parse_findings(lines)}
-    problems = check_document(lines)
-    for path in area_paths(run):
-        problems += [f"{path.stem}: {p}" for p in check_area(path, Path.cwd())]
-        area = read(path)
-        if stage_of(area) == "verified":
+    """Check one module report, or a run and where each module stands."""
+    if target.is_file() and target.parent.name == "modules":
+        return [f"{target.stem}: {p}" for p in check_report(target, Path.cwd())]
+    run     = target.parent if target.is_file() else target
+    lines   = read(run / "findings.md")
+    entries = tracked(run / "findings.md")
+    known   = {entry.ident for entry in entries}
+
+    areas, problems = assigned(lines)
+    problems += check_tracker(entries)
+    if not table(lines, "Baseline", 3):
+        problems.append("the Baseline table is empty")
+    reports = {path.stem: path for path in (run / "modules").glob("*.md")}
+    for area, modules in areas.items():
+        for module in modules:
+            path = reports.pop(module, None)
+            if path is None:
+                problems.append(f"{area}: {module}: no report, run split")
+                continue
+            problems += [f"{module}: {p}" for p in check_report(path, Path.cwd())]
+            report = read(path)
+            if stage_of(report) != "verified":
+                problems.append(f"{area}: {module}: {stage_of(report)}")
+                continue
             problems += [
-                f"{f.ident}: not in findings.md, run combine"
-                for f in parse_findings(area)
-                if f.ident not in known
+                f"{finding.ident}: not in findings.md, run combine"
+                for finding in parse_findings(report)
+                if finding.ident not in known
             ]
-    return problems + coverage_problems(run, lines)
+    return problems + [f"{name}: report is in no area" for name in sorted(reports)]
 
 
 def finish(run: Path) -> list[str]:
@@ -257,62 +284,65 @@ def finish(run: Path) -> list[str]:
     return []
 
 
-def pick(found: list[Finding], idents: list[str]) -> list[Finding]:
+def pick(entries: list[Entry], idents: list[str]) -> list[Entry]:
     """Return the named findings, refusing an unknown ID."""
-    by_id = {finding.ident: finding for finding in found}
+    by_id = {entry.ident: entry for entry in entries}
     if unknown := [ident for ident in idents if ident not in by_id]:
         raise ValueError(f"unknown ID: {", ".join(unknown)}")
     return [by_id[ident] for ident in idents]
 
 
 def show(path: Path, idents: list[str]) -> list[str]:
-    """Print the run's header and baseline, then only the named findings."""
+    """Print the baseline, then each finding's tracked state and its report."""
     lines  = read(path)
-    chosen = pick(parse_findings(lines), idents)
-    first  = next(i for i, line in prose_lines(lines) if line.startswith("## "))
+    chosen = pick(load(lines), idents)
 
     start, end = section(lines, "Baseline")
-    print("\n".join([*lines[:first], *lines[start:end]]))
-    for finding in chosen:
-        print("\n".join(lines[finding.start : finding.end]).rstrip() + "\n")
+    print("\n".join(lines[start:end]))
+    for entry in chosen:
+        print(f"<!-- State from findings.md, which wins over the report. {entry.ident}")
+        for name in EDITABLE:
+            print(f"{name}: {getattr(entry, name)}")
+        print("-->")
+        report  = read(path.parent / entry.report)
+        matches = [f for f in parse_findings(report) if f.ident == entry.ident]
+        if not matches:
+            raise ValueError(f"{entry.report} has no {entry.ident}")
+        print("\n".join(report[matches[0].start : matches[0].end]).rstrip() + "\n")
     return []
 
 
 def change(path: Path, idents: list[str], values: dict[str, str]) -> list[str]:
-    """Set fields on the named findings and rebuild the index."""
-    lines  = read(path)
-    before = check_document(lines)
+    """Set fields on the named rows."""
+    entries = tracked(path)
+    before  = check_tracker(entries)
     # An answer to an earlier question must not approve a new one.
     if "question" in values:
         values = {"answer": "none"} | values
-    for finding in pick(parse_findings(lines), idents):
+    for entry in pick(entries, idents):
         for name, value in values.items():
-            label = name.capitalize()
-            if label not in finding.field_lines:
-                raise ValueError(f"{finding.ident} has no '- {label}:' line")
-            lines[finding.field_lines[label]] = f"- {label}: {" ".join(value.split())}"
-    if problems := [p for p in check_document(lines) if p not in before]:
+            setattr(entry, name, " ".join(value.split()) or "none")
+    if problems := [p for p in check_tracker(entries) if p not in before]:
         return problems
-    write(path, with_index(lines))
+    write(path, store(read(path), entries))
     return []
 
 
 def plan(path: Path, only: str) -> list[str]:
     """Print the lanes that can be fixed at the same time."""
-    lines = read(path)
-    if header(lines, "Hunt") != "finished":
+    if header(read(path), "Hunt") != "finished":
         return ["the hunt is not finished: run bug-hunt again to resume it"]
-    if problems := check_document(lines):
+    entries = tracked(path)
+    if problems := check_tracker(entries):
         return problems
-    found  = parse_findings(lines)
     wanted = {word for word in re.split(r"[,\s]+", only) if word}
-    pick(found, sorted(wanted - {"high", "medium", "low"}))
-    ready, skipped = select(found, wanted)
+    pick(entries, sorted(wanted - set(LEVELS)))
+    ready, skipped = select(entries, wanted)
     for number, lane in enumerate(make_lanes(ready), 1):
         print(f"Lane {number}")
         for step, batch in enumerate(lane, 1):
-            files = sorted({name for finding in batch for name in finding.files})
-            print(f"  batch {number}.{step}: {" ".join(f.ident for f in batch)}")
+            files = sorted({name for entry in batch for name in entry.files})
+            print(f"  batch {number}.{step}: {" ".join(e.ident for e in batch)}")
             print(f"    files: {" ".join(files)}")
     if not ready:
         print("nothing to fix")
@@ -328,7 +358,8 @@ def parse_args() -> argparse.Namespace:
     command  = commands.add_parser("new")
     command.add_argument("path", type=Path)
     command.add_argument("scope")
-    for name in ("check", "combine", "finish"):
+    commands.add_parser("check").add_argument("paths", type=Path, nargs="+")
+    for name in ("split", "combine", "finish"):
         commands.add_parser(name).add_argument("path", type=Path)
     for name in ("show", "set"):
         command = commands.add_parser(name)
@@ -347,8 +378,10 @@ def run_command(args: argparse.Namespace) -> list[str]:
     match args.command:
         case "new":
             return new(args.path, args.scope)
+        case "split":
+            return split(args.path)
         case "check":
-            return check(args.path)
+            return [problem for path in args.paths for problem in check(path)]
         case "combine":
             return combine(args.path)
         case "finish":
@@ -375,7 +408,7 @@ def main() -> int:
         return 2
     for problem in problems:
         print(problem)
-    if not problems and args.command not in ("new", "show", "plan"):
+    if not problems and args.command in ("check", "combine", "finish", "set"):
         print("ok")
     return 1 if problems else 0
 

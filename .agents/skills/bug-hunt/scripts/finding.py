@@ -1,4 +1,4 @@
-"""The finding format: the one place that knows how a finding is written."""
+"""The report format: how a finding is written in a module report."""
 
 import re
 from collections.abc import Iterator
@@ -12,13 +12,19 @@ FIELDS = (
     "Depends",
     "Status",
     "Question",
-    "Answer",
-    "Commit",
     "Note",
 )
-PARTS = ("Problem", "Evidence", "Fix", "Test", "Verified")
+PARTS = (
+    "Problem",
+    "Evidence",
+    "Cause",
+    "Context",
+    "Fix",
+    "Test",
+    "Verified",
+)
 
-HEADING = re.compile(r"^## ([a-z][a-z0-9_-]*-\d{2,}): (.+)$")
+HEADING = re.compile(r"^## ([A-Za-z_][\w.]*-\d{2,}): (.+)$")
 FIELD   = re.compile(r"^- ([A-Z][a-z]+):\s*(.*)$")
 FENCE   = re.compile(r"^\s*(`{3,}|~{3,})(.*)$")
 TICKED  = re.compile(r"`([^`]+)`")
@@ -26,15 +32,14 @@ TICKED  = re.compile(r"`([^`]+)`")
 
 @dataclass
 class Finding:
-    """One finding, with the line numbers needed to edit it in place."""
+    """One finding in a module report, with the lines it covers."""
 
-    ident:       str
-    title:       str
-    start:       int
-    end:         int
-    fields:      dict[str, str]
-    field_lines: dict[str, int]
-    parts:       dict[str, str]
+    ident:  str
+    title:  str
+    start:  int
+    end:    int
+    fields: dict[str, str]
+    parts:  dict[str, str]
 
     @property
     def files(self) -> list[str]:
@@ -42,22 +47,9 @@ class Finding:
         return paths_in(self.fields.get("Files", ""))
 
     @property
-    def depends(self) -> list[str]:
-        """Return the IDs that must be fixed first."""
-        value = self.fields.get("Depends", "none")
-        return [] if is_none(value) else re.split(r"[,\s]+", value.strip())
-
-    @property
     def status(self) -> str:
         """Return the status word."""
         return self.fields.get("Status", "")
-
-    @property
-    def is_waiting(self) -> bool:
-        """Return whether the fix needs an answer the owner has not given."""
-        asked    = not is_none(self.fields.get("Question", ""))
-        answered = not is_none(self.fields.get("Answer", ""))
-        return self.status == "open" and asked and not answered
 
 
 def is_none(value: str) -> bool:
@@ -108,12 +100,10 @@ def parse_findings(lines: list[str]) -> list[Finding]:
             (i, line[4:].strip()) for i, line in inside if line.startswith("### ")
         ]
         top    = heads[0][0] if heads else end
-        fields:      dict[str, str] = {}
-        field_lines: dict[str, int] = {}
+        fields: dict[str, str] = {}
         for i, line in inside:
             if i < top and (field := FIELD.match(line)):
-                fields[field[1]]      = field[2].strip()
-                field_lines[field[1]] = i
+                fields[field[1]] = field[2].strip()
         stops = [i for i, _ in heads[1:]] + [end]
         parts = {
             name: "\n".join(lines[i + 1 : stop]).strip()
@@ -125,7 +115,6 @@ def parse_findings(lines: list[str]) -> list[Finding]:
             start,
             end,
             fields,
-            field_lines,
             parts,
         )
         found.append(finding)

@@ -7,7 +7,7 @@ batch branch and change nothing else.
 For each finding:
 
 1. Read its commit. Does it fix the cause, and only that? Does it follow the
-   owner's **Answer**?
+   owner's `answer`?
 2. Undo only the source change. Its test must fail.
 3. Run the finding's evidence. The problem must be gone.
 4. Try unusual input that works before the fix, and both the blocking and async
