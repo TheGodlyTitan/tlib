@@ -3,20 +3,25 @@ from typing import TYPE_CHECKING, TypeGuard
 from collections.abc import Collection, Iterator, Mapping
 from datetime import date, time
 from enum import StrEnum, Enum, Flag
+from operator import is_
 
 from endpoint.errors import RequestValidationError
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Sequence
+    from typing import Any
 
 
 __all__ = (
     "encode_collection",
+    "read_iterators",
     "is_collection",
     "flatten_pairs",
     "render_named",
+    "encode_params",
     "encode_query",
     "query_scalar",
+    "name_text",
     "QueryStyle",
 )
 
@@ -45,7 +50,8 @@ def encode_query(
     """Return `value` as query pairs, in the convention `style` names.
 
     A collection renders per `style`; a scalar renders as one pair
-    regardless of it. A mapping renders as ``name[key]`` pairs.
+    regardless of it. A mapping renders as ``name[key]`` pairs, and a
+    collection inside one as ``name[key][0]`` whatever `style` is.
 
     Parameters
     ----------
@@ -63,6 +69,7 @@ def encode_query(
     `RequestValidationError`
         If `value`, or something in it, has no text form.
     """
+    name = name_text(name)
     text = render or query_scalar
     if isinstance(value, Mapping):
         return flatten_pairs(name, value, text)
@@ -72,6 +79,26 @@ def encode_query(
         return encode_collection(name, items, style)
 
     return [(name, render_named(name, value, text))]
+
+
+def encode_params(params: Mapping[str, object]) -> list[tuple[str, str]]:
+    """Return a mapping of query parameters as pairs, `None` left out.
+
+    Each value is written as `encode_query` writes it, repeating the name
+    of a collection. Bytes are kept, since a URL can be written from them.
+
+    Raises
+    ------
+    `RequestValidationError`
+        If a value has no text form.
+    """
+    pairs: list[tuple[str, Any]] = []
+    for name, value in params.items():
+        if isinstance(value, bytes):
+            pairs.append((name_text(name), value))
+        elif value is not None:
+            pairs += encode_query(name, value, QueryStyle.REPEAT)
+    return pairs
 
 
 def flatten_pairs(
@@ -90,7 +117,10 @@ def flatten_pairs(
         If something in `value` has no text form.
     """
     if isinstance(value, Mapping):
-        children = [(f"{name}[{key}]", item) for key, item in value.items()]
+        children = [
+            (f"{name}[{key_text(name, key)}]", item)
+            for key, item in value.items()
+        ]
     elif is_collection(value):
         children = [(f"{name}[{at}]", item) for at, item in enumerate(value)]
     elif value is None:
@@ -132,6 +162,29 @@ def encode_collection(
     raise AssertionError(f"unhandled {style!r}")  # pragma: no cover
 
 
+def read_iterators(value: object) -> object:
+    """Return `value` with every iterator in it read into a list.
+
+    Mappings and collections are searched. One holding no iterator is
+    returned as it is, not copied.
+    """
+    if isinstance(value, Mapping):
+        entries = [
+            (key, item, read_iterators(item)) for key, item in value.items()
+        ]
+        if all(item is read for _, item, read in entries):
+            return value
+        return {key: read for key, _, read in entries}
+
+    if not is_collection(value):
+        return value
+    items = list(value)
+    read  = [read_iterators(item) for item in items]
+    if not isinstance(value, Iterator) and all(map(is_, items, read)):
+        return value
+    return read
+
+
 def is_collection(value: object) -> TypeGuard[Iterable[object]]:
     """Return whether a value is sent as several, not as one.
 
@@ -153,6 +206,34 @@ def render_named(
         return render(value)
     except RequestValidationError as exc:
         raise RequestValidationError(f"{name!r} cannot be sent: {exc}") from exc
+
+
+def key_text(name: str, key: object) -> str:
+    """Return a mapping key as text, written as a value is.
+
+    An enum member whose class writes its own text is written with it.
+    """
+    if isinstance(key, Enum) and writes_itself(key):
+        key = str(key)
+    return render_named(name, key, query_scalar)
+
+
+def writes_itself(member: Enum) -> bool:
+    """Return whether an enum's text is not the inherited ``Class.MEMBER``."""
+    return type(member).__str__ not in (Enum.__str__, Flag.__str__)
+
+
+def name_text(name: str) -> str:
+    """Return a parameter name as text, an enum member as its value.
+
+    A member whose class writes its own text, or whose value has none, is
+    returned as given.
+    """
+    if (not isinstance(name, Enum)
+            or writes_itself(name)
+            or not isinstance(name.value, (str, int, float, date, time))):
+        return name
+    return query_scalar(name)
 
 
 def query_scalar(value: object) -> str:

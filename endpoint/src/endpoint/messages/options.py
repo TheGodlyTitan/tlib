@@ -1,9 +1,11 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
 from dataclasses import dataclass, field
+from collections.abc import Mapping
+
+from .query import read_iterators
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
     from types import EllipsisType
 
 
@@ -35,7 +37,8 @@ class RequestOptions:
         the declared one of that name.
     params : `Mapping[str, str | None]`
         Extra query parameters, winning over every declared one. `None`
-        leaves out the declared one of that name.
+        leaves out the declared one of that name. An iterator in it is
+        read into a list when the options are made.
     """
 
     timeout:         float | EllipsisType | None = ...
@@ -52,3 +55,9 @@ class RequestOptions:
         default_factory = dict,
         repr            = False,
     )
+
+    def __post_init__(self) -> None:
+        # One set of options is sent with every page and every reuse, and an
+        # iterator would be empty after the first.
+        if isinstance(self.params, Mapping):
+            object.__setattr__(self, "params", read_iterators(self.params))

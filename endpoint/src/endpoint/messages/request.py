@@ -33,10 +33,11 @@ class Request:
     ----------
     url : `str`
         The absolute URL, path parameters already substituted and
-        encoded. Query parameters are not in it; they are in `params`.
+        encoded. One an API or a caller supplied keeps the query it came
+        with.
     params : `tuple[tuple[str, str], ...]`
-        Query parameters as ordered pairs rather than a mapping, so a
-        repeated key survives.
+        Query parameters to send after any already in `url`. Ordered
+        pairs rather than a mapping, so a repeated key survives.
     headers : `Mapping[str, str]`
         Read-only. `with_headers` returns a copy that carries more.
     content : `bytes` | `None`
@@ -73,18 +74,13 @@ class Request:
     idempotency_key: str | None          = None
 
     def __post_init__(self) -> None:
-        for name, value in self.headers.items():
-            if not isinstance(value, str):
-                raise RequestValidationError(
-                    f"header {name!r} must be text, got "
-                    f"{type(value).__name__}",
-                )
+        check_headers(self.headers)
         headers = MappingProxyType(dict(self.headers))
         object.__setattr__(self, "headers", headers)
 
     @property
     def is_idempotent(self) -> bool:
-        """Return whether repeating this request is safe."""
+        """Return whether the method alone makes a repeat safe."""
         return self.method.upper() in IDEMPOTENT_METHODS
 
     @property
@@ -105,7 +101,14 @@ class Request:
 
         Used by authentication and middleware, which add headers without
         owning the rest of the request.
+
+        Raises
+        ------
+        `RequestValidationError`
+            If a value in `extra` is not text.
         """
+        # Before the merge, which would read `None` as "leave this out".
+        check_headers(extra)
         return replace(self, headers=merge_headers(self.headers, extra))
 
     def with_params(self, extra: Sequence[tuple[str, str]]) -> Request:
@@ -127,3 +130,12 @@ class Request:
         values = {spec.name: getattr(self, spec.name) for spec in fields(self)}
         values["headers"] = dict(self.headers)
         return type(self), tuple(values.values())
+
+
+def check_headers(headers: Mapping[str, str]) -> None:
+    """Raise if a header's value is not text."""
+    for name, value in headers.items():
+        if not isinstance(value, str):
+            raise RequestValidationError(
+                f"header {name!r} must be text, got {type(value).__name__}",
+            )

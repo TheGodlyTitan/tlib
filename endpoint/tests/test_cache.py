@@ -6,7 +6,13 @@ import sqlite3
 
 import pytest
 
-from endpoint import MemoryCache, Request, Response, SQLiteCache
+from endpoint import (
+    RequestValidationError,
+    MemoryCache,
+    SQLiteCache,
+    Response,
+    Request,
+)
 from endpoint.cache import memory, request_key, sqlite
 from endpoint.engine.entries import read_entry, write_entry
 
@@ -230,6 +236,12 @@ def test_a_key_shows_no_credential():
     key    = request_key(signed)
     assert "s3cr3t" not in key
     assert len(key) == 64
+
+
+@pytest.mark.parametrize("value", [None, 5])
+def test_an_added_header_that_is_not_text_is_refused(value):
+    with pytest.raises(RequestValidationError, match="'X-Key' must be text"):
+        BASE.with_headers({"X-Key": value})
 
 
 # ── Entries ──────────────────────────────────────────────────────────────────

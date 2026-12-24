@@ -7,6 +7,7 @@ from endpoint.messages import (
     merge_headers,
     encode_query,
     render_named,
+    name_text,
     check_fixed,
     JSON_MEDIA,
 )
@@ -155,7 +156,7 @@ def encode_argument(
     assert isinstance(marker, Query)
 
     if value is None:
-        return [(spec.wire, "")] if marker.send_none else []
+        return [(name_text(spec.wire), "")] if marker.send_none else []
     if not marker.spread:
         return encode_query(spec.wire, value, marker.style, marker.render)
 

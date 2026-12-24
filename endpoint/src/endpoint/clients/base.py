@@ -4,11 +4,13 @@ from inspect import iscoroutinefunction
 import asyncio
 
 from endpoint.errors import (
+    RequestValidationError,
     ConfigurationError,
     check_errors,
 )
 from endpoint.messages import (
     hide_credentials,
+    encode_params,
     merge_headers,
     fill_address,
     PathTemplate,
@@ -103,9 +105,10 @@ class BaseClient:
         If a setting could never work: no host or one that is not a URL,
         `ERRORS` keyed by anything but integers, credentials, an adapter, a
         cache, a retry policy or a codec of the wrong kind, a time limit
-        that is not positive, a name in `bound` that no path beneath the
-        client declares, an observer or `apply` that would need awaiting,
-        or an async `refresh` on a blocking client.
+        that is not positive, a default query parameter with no text form,
+        a name in `bound` that no path beneath the client declares, an
+        observer or `apply` that would need awaiting, or an async `refresh`
+        on a blocking client.
     """
 
     HOST:         ClassVar[str | None]                    = None
@@ -192,11 +195,16 @@ class BaseClient:
             ]
             check_methods(f"CODECS[{media!r}]", codec, *(used or ways))
 
+        kind     = type(self)
+        defaults = {**merge_declared(kind, "QUERY_PARAMS"), **(params or {})}
+        try:
+            query_params = tuple(encode_params(defaults))
+        except RequestValidationError as exc:
+            raise ConfigurationError(f"params= or QUERY_PARAMS: {exc}") from exc
+
         chosen = transport if transport is not None else (
             self.default_transport()
         )
-        kind     = type(self)
-        defaults = {**merge_declared(kind, "QUERY_PARAMS"), **(params or {})}
         declared: dict[str, str] = {}
         for each in inherited_maps(kind, "HEADERS"):
             declared = merge_headers(declared, each)
@@ -219,7 +227,7 @@ class BaseClient:
             adapter            = adapter,
             auth               = auth,
             headers            = merge_headers(declared, headers or {}),
-            query_params       = tuple(defaults.items()),
+            query_params       = query_params,
             timeout            = timeout,
             cache              = cache,
             on_response        = on_response,

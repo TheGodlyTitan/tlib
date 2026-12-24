@@ -6,6 +6,7 @@ an awaited client over the same scripted answers.
 """
 from __future__ import annotations
 from typing import Annotated, Any
+from enum import Enum, auto
 import asyncio
 import io
 
@@ -500,6 +501,59 @@ def test_a_key_with_nowhere_to_go_is_refused():
     with pytest.raises(RequestValidationError, match="IDEMPOTENCY_HEADER"):
         Api(transport=transport).items.add({}, options=options)
     assert transport.calls == []
+
+
+# ── Query Parameters ─────────────────────────────────────────────────────────
+
+class Term(str, Enum):
+    GTE = "gte"
+
+
+class Plain(Enum):
+    LTE = "lte"
+
+
+class Worded(Enum):
+    ONE = auto()
+
+    def __str__(self) -> str:
+        return "one"
+
+
+@pytest.mark.parametrize("name, sent", [
+    (Term.GTE, "gte"), (Plain.LTE, "lte"), (Worded.ONE, "one"),
+])
+def test_an_enum_parameter_name_is_sent_as_its_value(call, name, sent):
+    def operate(client):
+        return client.request("GET", "/items/1", dict, params={name: 5})
+
+    _, transport = call(Api, [OK], operate)
+    assert [(str(k), v) for k, v in transport.last.query] == [(sent, "5")]
+
+
+def test_an_option_parameter_is_written_like_any_query_value(call):
+    params  = {"id": [1, 2], "f": True, "none": [], "raw": b"x", Plain.LTE: 5}
+    options = RequestOptions(params=params)
+
+    def operate(client):
+        return client.request(
+            "GET", "/items/1", dict, params={"none": 1}, options=options,
+        )
+
+    _, transport = call(Api, [OK], operate)
+    assert transport.last.query == (
+        ("id", "1"), ("id", "2"), ("f", "true"), ("raw", b"x"), ("lte", "5"),
+    )
+
+
+def test_an_option_replaces_the_default_its_enum_name_stands_for(call):
+    options = RequestOptions(params={Plain.LTE: "2"})
+
+    def operate(client):
+        return client.request("GET", "/items/1", dict, options=options)
+
+    _, transport = call(Api, [OK], operate, params={"lte": "1"})
+    assert transport.last.query == (("lte", "2"),)
 
 
 # ── The Request Hook ─────────────────────────────────────────────────────────
