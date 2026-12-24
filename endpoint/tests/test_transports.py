@@ -378,6 +378,28 @@ def test_a_response_with_no_time_reads_as_none():
     assert read_elapsed(unread) is None
 
 
+@pytest.mark.parametrize("streamed", [False, True])
+@pytest.mark.parametrize("length", ["1", "100", "x", "6, 7"])
+def test_a_wrong_content_length_is_refused(mode, server, length, streamed):
+    request = Request(
+        "POST", f"{server.url}/post", content=b"abcdef",
+        headers={"Content-Length": length},
+    )
+
+    async def awaited() -> None:
+        async with AsyncHTTPXTransport() as transport:
+            send = transport.stream if streamed else transport.send
+            await send(request)
+
+    with pytest.raises(RequestValidationError, match="Content-Length"):
+        if mode is AWAITED:
+            asyncio.run(awaited())
+        else:
+            with HTTPXTransport() as transport:
+                send = transport.stream if streamed else transport.send
+                send(request)
+
+
 def test_a_url_httpx_cannot_send_is_refused(send):
     with pytest.raises(RequestValidationError, match="not sendable"):
         send("GET", "https://library.test:port/")

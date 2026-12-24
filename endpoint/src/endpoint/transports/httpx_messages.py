@@ -103,7 +103,8 @@ def translate_errors(request: Request) -> Iterator[None]:
     `TransportError`
         If the request failed in any other way.
     `RequestValidationError`
-        If the URL or a header cannot be sent at all.
+        If the URL or a header cannot be sent at all, or the body does not
+        match a ``Content-Length`` header.
 
     Notes
     -----
@@ -112,13 +113,21 @@ def translate_errors(request: Request) -> Iterator[None]:
     """
     import httpx2
 
+    wrong_length = (
+        f"{request} is not sendable: its body does not match its "
+        f"Content-Length header"
+    )
     try:
         yield
     except httpx2.TimeoutException as exc:
         raise EndpointTimeoutError(f"{request} timed out") from exc
     except httpx2.LocalProtocolError as exc:
         # HTTP/2 also raises this for a connection that ended, which may pass.
-        if "header" in str(exc).lower():
+        text = str(exc).lower()
+        # A refused header's value is quoted, and may hold the same words.
+        if "content-length" in text and "illegal" not in text:
+            raise RequestValidationError(wrong_length) from None
+        if "header" in text:
             raise RequestValidationError(
                 f"{request} is not sendable: a header is not valid HTTP; "
                 f"check for a line break in its value",
@@ -133,6 +142,12 @@ def translate_errors(request: Request) -> Iterator[None]:
         raise TransportError(f"{request} failed: {exc}") from exc
     except httpx2.InvalidURL as exc:
         raise RequestValidationError(f"{request} is not sendable: {exc}") from exc
+    except Exception as exc:
+        # HTTPX lets h11's own through while it writes a body. Known by its
+        # module, since httpx2 does not install h11 on every platform.
+        if type(exc).__module__.partition(".")[0] != "h11":
+            raise
+        raise RequestValidationError(wrong_length) from None
 
 
 def complete_url(request: Request) -> str:
