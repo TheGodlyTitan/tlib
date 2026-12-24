@@ -9,6 +9,8 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Self
 from dataclasses import replace
 
+from endpoint.errors import TransportError
+
 from .lines import LineReader
 
 if TYPE_CHECKING:
@@ -54,9 +56,12 @@ class Stream:
         self.closed   = False
         self._chunks  = chunks
         self._closer  = closer
+        self._failure: Exception | None = None
 
     def __iter__(self) -> Iterator[bytes]:
         """Yield each chunk, closing the response after the last."""
+        if self._failure is not None:
+            raise self._failure
         try:
             # Not ``yield from``, which closes the source on a break.
             for chunk in self._chunks:
@@ -64,7 +69,16 @@ class Stream:
         except GeneratorExit:
             # A break: what is left can still be read.
             raise
+        except Exception as exc:
+            # The source is finished now: without this, the next read is empty.
+            self._failure = exc
+            self.close()
+            raise
         except BaseException:
+            # Not kept: raised again, it would look like a new interrupt.
+            self._failure = TransportError(
+                "the stream was interrupted before the body ended",
+            )
             self.close()
             raise
         self.close()

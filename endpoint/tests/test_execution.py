@@ -703,6 +703,26 @@ def test_a_break_leaves_a_stream_open_until_the_block_ends():
     assert released == [1] and stream.closed and kept.closed
 
 
+def test_a_read_that_failed_fails_again():
+    def lost():
+        yield b"a"
+        raise TransportError("lost")
+
+    def interrupted():
+        yield b"a"
+        raise KeyboardInterrupt
+
+    stream = Stream(Response(200), lost(), lambda: None)
+    for _ in range(2):
+        with pytest.raises(TransportError, match="lost"):
+            stream.read()
+    stream = Stream(Response(200), interrupted(), lambda: None)
+    with pytest.raises(KeyboardInterrupt):
+        stream.read()
+    with pytest.raises(TransportError, match="interrupted"):
+        stream.read()
+
+
 def test_a_rejected_stream_raises_with_its_body():
     transport = MockTransport([
         Route.json("GET", "/items/raw", {"why": "gone"}, 404),
