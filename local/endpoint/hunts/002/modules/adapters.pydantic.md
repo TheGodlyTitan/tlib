@@ -1,6 +1,6 @@
 # Module: adapters.pydantic
 
-- Stage: verified
+- Stage: hunted
 - File: endpoint/src/endpoint/adapters/pydantic.py
 
 ## adapters.pydantic-01: With `PydanticAdapter`, a null or odd value in an enum, validator or dataclass can let a raw Python error out
@@ -227,6 +227,86 @@ In `endpoint/tests/test_adapters.py`, the Pydantic section: the three types of t
 - Ran the script on 3.14.3, on 3.12.10 and with the oldest dependencies on 3.12: the output is as shown.
 - Tried with this area's other fixes in one scratch copy, the eight known faults of `tests/test_properties.py` turned into ordinary tests: the full suite passes on 3.14 (3038 passed) and 3.12 (3030 passed) but for the one test messages.origins-02 changes on purpose. ruff and mypy are clean.
 - Changed: removed the claim that Pydantic 2.4.2 already gives `DefinitionError` for the first type. It gives `AttributeError`, like the newest.
+
+## adapters.pydantic-03: Sending a Pydantic model that could not be built raises a raw Python or Pydantic error
+
+- Severity: low
+- Type: contract
+- Where: `endpoint/src/endpoint/adapters/pydantic.py:142`, `PydanticAdapter.encode`
+- Files: `endpoint/src/endpoint/adapters/pydantic.py`, `endpoint/tests/test_adapters.py`
+- Depends: none
+- After: adapters.pydantic-02
+- Question: none
+- Note: none
+- Verdict: none
+
+### Problem
+
+A request body is made with `model_construct`, which skips validation, from a model whose type hook fails or whose annotation names nothing. Sending it raises an error that `except EndpointError` misses.
+
+- **Actual:** `KeyError`, or whatever the hook raised, and `PydanticUserError`.
+- **Expected:** `RequestEncodingError`, as for every other body the adapter cannot write. `endpoint/docs/guides/errors.md:3` says "Every exception derives from `EndpointError`".
+- **Who meets it:** someone writing a new request model and filling it with `model_construct`. Calling the class normally fails in their own code first, so low.
+
+### Evidence
+
+```python
+from pydantic import BaseModel, ConfigDict
+from endpoint import PydanticAdapter
+
+class Money:                    # a type whose own hook fails
+    @classmethod
+    def __get_pydantic_core_schema__(cls, source, handler): return {}["amount"]
+
+class Order(BaseModel):
+    model_config = ConfigDict(defer_build=True)
+    total: Money
+
+class Note(BaseModel):
+    text: "Txet"                # a typing mistake
+
+for body in (Order.model_construct(total=1), Note.model_construct(text="x")):
+    try: print(PydanticAdapter().encode(body))
+    except Exception as exc: print(type(body).__name__, "->", type(exc).__name__)
+```
+
+```text
+Order -> KeyError
+Note -> PydanticUserError
+```
+
+Python 3.14 and 3.12 with Pydantic 2.14.4. With 2.4.2 on 3.12, `Order` is the same and `Note` gives `RequestEncodingError`.
+
+### Cause
+
+`json.dumps` calls `dump_model`, whose `model_dump` makes Pydantic try the build again. Line 142 catches only `(TypeError, ValueError, RecursionError)`. `PydanticUserError` is a `RuntimeError` on newer Pydantic, and the hook may raise anything.
+
+### Context
+
+- **Callers:** `AdapterRegistry.encode` passes the error on
+- **Same fault elsewhere:** `decode` and `convert` are adapters.pydantic-02. An error from a field or model serializer already becomes `RequestEncodingError`
+- **Must keep working:** a NaN is still `RequestEncodingError`
+- **Useful:** `REFUSALS`, already imported there, holds `TypeError` and `ValueError`
+
+### Fix
+
+```python
+        from pydantic import PydanticUserError
+
+        ...
+        except (PydanticUserError, RecursionError, *REFUSALS) as exc:
+```
+
+- **Tried:** yes, in a scratch copy: the script gives `RequestEncodingError` twice on 3.14, 3.12, and 3.12 with Pydantic 2.4.2. The full suite was not run with it
+- **Behavior changes:** the class of these errors only
+- **Trade-offs:** none
+- **Rejected:** none
+
+### Test
+
+In `endpoint/tests/test_adapters.py`, the Pydantic section: both bodies of the script raise `RequestEncodingError`.
+
+### Verified
 
 ## Checked
 

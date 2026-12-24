@@ -6,7 +6,7 @@
 - Approved: 2026-12-24
 - Focus: problems left over from the fixes of hunt 001
 - Combined run: in groups only, on both Pythons: each area's fixes together, then most of the later source fixes together. All pass but one test case, which messages.origins-02 changes on purpose. All findings at once was not run
-- Count: 96 findings: 36 fixed, 3 unverified, 56 open, 1 declined
+- Count: 97 findings: 36 fixed, 4 unverified, 56 open, 1 declined
 
 ## Baseline
 
@@ -85,6 +85,7 @@ evidence and the fix.
 | [adapters.msgspec-04](modules/adapters.msgspec.md) | On the oldest supported msgspec, a huge whole number for a `float` field raises a raw `SystemError` | low | open | none | adapters.msgspec-01 | none | none |
 | [adapters.msgspec-05](modules/adapters.msgspec.md) | `MsgspecAdapter` reports some types it cannot build as a raw error or a bad response | low | unverified | adapters.msgspec-01 | adapters.msgspec-03, adapters.msgspec-04 | none | The second case is the trade-off adapters.msgspec-01 names and accepts. The first is not covered by any finding. |
 | [adapters.pydantic-02](modules/adapters.pydantic.md) | With `PydanticAdapter`, a type that cannot be built can let a raw Python error out | low | open | none | adapters.pydantic-01 | none | Put the errors only in the clause around `adapter_for`. In the one that validates, they would blame the model for a bad value. |
+| [adapters.pydantic-03](modules/adapters.pydantic.md) | Sending a Pydantic model that could not be built raises a raw Python or Pydantic error | low | unverified | none | adapters.pydantic-02 | none | none |
 | [adapters.registry-01](modules/adapters.registry.md) | A Pydantic dataclass inside a standard dataclass silently loses its aliased values | low | open | none | none | none | none |
 | [adapters.stdlib-01](modules/adapters.stdlib.md) | `StdlibAdapter` lets a raw error out for a number of over 4,300 digits or a signalling NaN | low | open | none | adapters.structure-01 | none | none |
 | [adapters.structure-02](modules/adapters.structure.md) | `StdlibAdapter` accepts items for a type that says the list is empty | low | open | none | none | none | Legitimate: the result breaks the declared type, and the other two adapters refuse it |
