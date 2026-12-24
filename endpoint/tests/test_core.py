@@ -44,7 +44,12 @@ from endpoint import (
     Body,
 )
 from endpoint.errors import (
-    STATUS_ERRORS,
+    UnprocessableEntityError,
+    AuthenticationError,
+    NotModifiedError,
+    BadRequestError,
+    ForbiddenError,
+    ConflictError,
     status_error,
 )
 from endpoint.messages import (
@@ -274,7 +279,16 @@ def test_a_duplicated_argument_is_rejected():
 
 # ── Error Mapping ────────────────────────────────────────────────────────────
 
-@pytest.mark.parametrize("status, expected", sorted(STATUS_ERRORS.items()))
+@pytest.mark.parametrize("status, expected", [
+    (304, NotModifiedError),
+    (400, BadRequestError),
+    (401, AuthenticationError),
+    (403, ForbiddenError),
+    (404, NotFoundError),
+    (409, ConflictError),
+    (422, UnprocessableEntityError),
+    (429, RateLimitError),
+])
 def test_each_mapped_status_resolves(status, expected):
     assert status_error(status) is expected
 
