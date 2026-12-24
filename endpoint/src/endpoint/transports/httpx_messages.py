@@ -126,7 +126,9 @@ def translate_errors(request: Request) -> Iterator[None]:
     -----
     HTTPX quotes a header it refuses, value included, so neither its text
     nor its exception is passed on for those. Nor for a URL it refuses
-    that may hold a password, since it quotes the part it cannot read.
+    that may hold a password, since it quotes the part it cannot read, nor
+    for a malformed response, since it quotes the line, which may hold a
+    cookie or a token.
     """
     import httpx2
 
@@ -160,6 +162,13 @@ def translate_errors(request: Request) -> Iterator[None]:
         if isinstance(exc, httpx2.UnsupportedProtocol) and "@" in request.url:
             raise TransportError(
                 f"{request} failed: its protocol is not supported",
+            ) from None
+        # What the server sent is quoted after the colon.
+        kind = str(exc).partition(":")[0]
+        if kind.lower().startswith(("illegal ", "invalid url in location")):
+            raise TransportError(
+                f"{request} failed: the server sent an "
+                f"{kind[0].lower()}{kind[1:]}",
             ) from None
         raise TransportError(f"{request} failed: {exc}") from exc
     except httpx2.InvalidURL as exc:
