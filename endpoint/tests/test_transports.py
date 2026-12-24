@@ -7,6 +7,7 @@ server sets none.
 from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
 from threading import Thread
+import functools
 import asyncio
 import socket
 import traceback
@@ -498,7 +499,53 @@ def test_a_transport_waits_half_a_minute_unless_told(kind):
     asyncio.run(go())
 
 
-@pytest.mark.parametrize("kind", [HTTPXTransport, AsyncHTTPXTransport])
+def logged(send):
+    @functools.wraps(send)
+    def inner(*args, **kwargs):
+        return send(*args, **kwargs)
+    return inner
+
+
+def logged_awaited(send):
+    @functools.wraps(send)
+    async def inner(*args, **kwargs):
+        return await send(*args, **kwargs)
+    return inner
+
+
+class LoggedSends:
+    @logged
+    def send(self, request):
+        return Response(200)
+
+    def close(self):
+        pass
+
+
+class LoggedSendsAwaited:
+    @logged_awaited
+    async def send(self, request):
+        return Response(200)
+
+    async def close(self):
+        pass
+
+
+class WrapsBuiltin:
+    """Its `send` claims to wrap something with no signature."""
+
+    @functools.wraps(min)
+    def send(self, request):
+        return Response(200)
+
+    def close(self):
+        pass
+
+
+@pytest.mark.parametrize("kind", [
+    HTTPXTransport, AsyncHTTPXTransport, LoggedSends, LoggedSendsAwaited,
+    WrapsBuiltin,
+])
 def test_a_transport_class_is_refused(mode, kind):
     with pytest.raises(ConfigurationError, match=f"{kind.__name__} is a class"):
         mode.client(host="https://a.test", transport=kind)
@@ -527,6 +574,59 @@ class ClassSendsAwaited:
 def test_a_class_that_sends_without_an_instance_is_a_transport(mode):
     kind = ClassSends if mode is BLOCKING else ClassSendsAwaited
     api  = mode.client(host="https://a.test", transport=kind)
+    assert mode.run(lambda: api.request("GET", "/", bytes)) == b""
+
+
+def supplying(place):
+    """Return a decorator giving `send` one argument beside the request."""
+    def decorate(send):
+        @functools.wraps(send)
+        def inner(request):
+            if place == "first":
+                return send("given", request)
+            if place == "last":
+                return send(request, "given")
+            return send(request, given="given")
+        return inner
+    return decorate
+
+
+def supplying_awaited(place):
+    def decorate(send):
+        @functools.wraps(send)
+        async def inner(request):
+            return await supplying(place)(send)(request)
+        return inner
+    return decorate
+
+
+@pytest.mark.parametrize("place", ["first", "last", "keyword"])
+def test_a_class_whose_decorator_supplies_an_argument_is_a_transport(mode, place):
+    def send(*args, **kwargs):
+        return Response(200)
+
+    def named_first(given, request):
+        return send()
+
+    def named_after(request, given):
+        return send()
+
+    async def named_first_awaited(given, request):
+        return send()
+
+    async def named_after_awaited(request, given):
+        return send()
+
+    if mode is BLOCKING:
+        plain = named_first if place == "first" else named_after
+        kind  = type("Given", (ClassSends,), {"send": supplying(place)(plain)})
+    else:
+        plain = named_first_awaited if place == "first" else named_after_awaited
+        kind  = type(
+            "Given", (ClassSendsAwaited,),
+            {"send": supplying_awaited(place)(plain)},
+        )
+    api = mode.client(host="https://a.test", transport=kind)
     assert mode.run(lambda: api.request("GET", "/", bytes)) == b""
 
 
