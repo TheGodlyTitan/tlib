@@ -484,3 +484,20 @@ def test_an_operations_own_type_parameter_survives_another_failure():
     )
     [parameter] = source.go.__type_params__
     assert type_hints(source.go) == {"x": list[parameter]}
+
+
+def test_a_class_in_the_body_fills_only_a_name_the_module_lacks():
+    source = ModuleType("nested_class")
+    exec(
+        "from __future__ import annotations\n"
+        "class Local: pass\n"
+        "class Books:\n"
+        "    class Local: pass\n"
+        "    class Filter: pass\n"
+        "    def go(self, f: Filter, g: Local) -> Missing: ...\n",
+        source.__dict__,
+    )
+    books = source.Books
+    assert type_hints(books.go, books) == {
+        "f": books.Filter, "g": source.Local,
+    }

@@ -60,3 +60,20 @@ def test_a_name_an_enclosing_function_never_assigns():
     assert serve(Books, b'{"id": 1}').c.find(2) == Book(1)
     with pytest.raises(DefinitionError, match="annotates 'key' as 'Absent'"):
         serve(Shelves).c.find(1)
+
+
+@pytest.mark.skipif(sys.version_info < (3, 14), reason="evaluated at once")
+def test_a_class_in_the_body_survives_a_hidden_type():
+    class Books(Resource[Book]):
+        class Filter(str):
+            pass
+
+        @operation.get("/")
+        def list(self) -> list[Book]: ...
+
+        @operation.get("/search")
+        def search(self, ids: list[int], f: Filter) -> list[Book]: ...
+
+    api = serve(Books, b"[]")
+    assert api.c.search([1], Books.Filter("x")) == []
+    assert api.transport.last.query == (("ids", "1"), ("f", "x"))

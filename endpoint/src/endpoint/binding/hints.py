@@ -68,8 +68,15 @@ def type_hints(
     # One at a time, so that one failure does not lose the others. Python 3.14
     # reads a name in the class's scope, where an operation called `list` hides
     # the type. The text is then read in the module's. A decorator's module is
-    # read too, and the module of the function it wraps wins.
+    # read too, and the module of the function it wraps wins. A class declared
+    # in the owner's body fills a name that none of these has, and only its
+    # classes do, so an operation hides nothing.
+    nested   = {
+        name: value for name, value in getattr(owner, "__dict__", {}).items()
+        if isinstance(value, type)
+    }
     known    = {
+        **nested,
         **getattr(fn, "__globals__", {}),
         **getattr(unwrap(fn), "__globals__", {}),
         **enclosed_names(fn),
