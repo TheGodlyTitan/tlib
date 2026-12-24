@@ -958,6 +958,25 @@ def test_closing_twice_releases_once(mode):
     assert released == [1]
 
 
+def test_two_tasks_closing_at_once_release_once():
+    async def go():
+        released = []
+
+        async def closer():
+            # Lets the second task in while the first is still releasing.
+            await asyncio.sleep(0)
+            released.append(1)
+
+        async def chunks():
+            yield b""
+
+        stream = AsyncStream(Response(200), chunks(), closer)
+        await asyncio.gather(stream.close(), stream.close())
+        assert released == [1]
+
+    asyncio.run(go())
+
+
 def test_a_closer_that_fails_is_not_run_again(mode):
     calls = []
 
