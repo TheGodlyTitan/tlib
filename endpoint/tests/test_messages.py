@@ -292,3 +292,12 @@ def test_space_before_a_parameter_is_not_part_of_the_value():
     label    = 'text/plain ; charset="latin-1" ; a=1'
     response = Response(200, {"content-type": label})
     assert (response.media_type, response.charset) == ("text/plain", "latin-1")
+
+
+@pytest.mark.parametrize("zone", ["", " -0000"])
+def test_a_date_without_a_zone_is_utc(zone):
+    response = Response(429, {
+        "retry-after": f"Wed, 21 Oct 2026 07:28:00{zone}",
+        "date":        "Wed, 21 Oct 2026 07:27:30 GMT",
+    })
+    assert response.retry_after == 30
