@@ -135,7 +135,7 @@ parameters, errors and examples: `python -m pydoc endpoint.RetryPolicy`.
 | `ResponseDecodingError` | A response body was not valid for its declared media type. |
 | `ResponseError` | A response arrived but could not be turned into a result. |
 | `ResponseValidationError` | A decoded body did not satisfy the operation's response model. |
-| `TransportError` | The network call failed before a response arrived. |
+| `TransportError` | The network call failed before the whole response arrived. |
 | `UnprocessableEntityError` | HTTP 422. The request parsed but failed the API's validation. |
 
 ## `endpoint.testing`

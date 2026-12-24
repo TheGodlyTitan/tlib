@@ -11,10 +11,12 @@ __all__ = (
 
 
 class TransportError(EndpointError):
-    """The network call failed before a response arrived.
+    """The network call failed before the whole response arrived.
 
-    Wraps the underlying transport's own error, which stays available as
-    `__cause__`.
+    The server may have acted on the request, and a stream may raise this
+    after its status. The underlying transport's own error is usually
+    `__cause__`; it is left out where its text may quote a header or a
+    password.
     """
 
 
