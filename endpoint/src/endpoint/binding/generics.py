@@ -76,8 +76,14 @@ def type_argument(value: object, generic: type) -> Any:
     [parameter]  = own_parameters(generic)
     origin, args = named_arguments(value, generic)
 
-    given = dict(zip(own_parameters(origin), args))
-    found = type_arguments(origin, generic).get(parameter, parameter)
+    # What was written wins over the default.
+    given = {
+        **type_arguments(origin, origin),
+        **dict(zip(own_parameters(origin), args)),
+    }
+    found = parameter
+    if origin is not generic:
+        found = type_arguments(origin, generic).get(parameter, parameter)
     found = fill_parameters(found, given)
     # A ``*Ts`` given one type is that type here.
     if isinstance(parameter, TypeVarTuple) and isinstance(found, tuple):

@@ -32,7 +32,7 @@ from endpoint import (
     Client,
     mount,
 )
-from endpoint.testing import MockTransport
+from endpoint.testing import MockTransport, Route
 from endpoint.adapters import fields
 
 
@@ -755,3 +755,42 @@ class TwoCells(Row[int, Dot]): ...
 def test_a_variadic_base_takes_all_its_arguments():
     built = StdlibAdapter().convert({"cells": [1, {"id": 1}]}, TwoCells)
     assert built.cells == (1, Dot(1))
+
+
+class Defaulted(Resource, Generic[Kept]):  # noqa: UP046
+    PATH = "/d"
+
+    @operation("GET", "/one")
+    def one(self) -> Kept: ...
+
+
+class DefaultedApi(Client):
+    HOST = "https://api.test"
+
+    @mount()
+    def bare(self) -> Defaulted: ...
+
+
+class Forwarded(Page[Kept]): ...
+
+
+@pytest.mark.parametrize("value, filled", [
+    (Defaulted.__new__(Defaulted), Dot),
+    (Page(1), Dot),
+    (Page[int](1), int),
+    (Forwarded(1), Dot),
+    (Forwarded[int](1), int),
+])
+def test_a_class_is_filled_by_its_own_default(value, filled):
+    generic = Defaulted if isinstance(value, Defaulted) else Page
+    assert type_argument(value, generic) is filled
+
+
+def test_a_component_mounted_bare_returns_its_default_model():
+    route = Route.json("GET", "/d/one", {"id": 1})
+    api   = DefaultedApi(transport=MockTransport([route]))
+    assert api.bare.one() == Dot(1)
+
+
+def test_an_argument_written_out_wins_over_the_default():
+    assert StdlibAdapter().convert({"item": 1}, Page[int]) == Page(1)

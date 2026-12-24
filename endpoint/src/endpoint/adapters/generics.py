@@ -52,7 +52,7 @@ def type_arguments(owner: type, declaring: type) -> dict[Any, Any]:
         If a base names a type that is not importable at runtime.
     """
     if owner is declaring:
-        return {}
+        return with_defaults(declaring, {})
 
     filled: dict[Any, Any] = {}
     for base in owner.__dict__.get("__orig_bases__", owner.__bases__):
@@ -65,15 +65,9 @@ def type_arguments(owner: type, declaring: type) -> dict[Any, Any]:
         if not issubclass(origin, declaring):
             continue
         args  = written_arguments(owner, args)
-        given = bind_arguments(own_parameters(origin), args)
-        for parameter in own_parameters(origin):
-            # A ``*Ts`` default is left open, to take any number of items.
-            if isinstance(parameter, TypeVarTuple) or not has_default(parameter):
-                continue
-            default = parameter.__default__
-            # ``Pair[int]`` writes the default of ``B = list[A]`` as it is.
-            if given.setdefault(parameter, default) == default:
-                given[parameter] = fill_parameters(default, given)
+        given = with_defaults(
+            origin, bind_arguments(own_parameters(origin), args),
+        )
         if origin is not declaring:
             given = {
                 parameter: fill_parameters(argument, given)
@@ -82,6 +76,19 @@ def type_arguments(owner: type, declaring: type) -> dict[Any, Any]:
             }
         filled = {**given, **filled}
     return filled
+
+
+def with_defaults(kind: type, given: dict[Any, Any]) -> dict[Any, Any]:
+    """Add to `given` the default of each parameter of `kind` it leaves."""
+    for parameter in own_parameters(kind):
+        # A ``*Ts`` default is left open, to take any number of items.
+        if isinstance(parameter, TypeVarTuple) or not has_default(parameter):
+            continue
+        default = parameter.__default__
+        # ``Pair[int]`` writes the default of ``B = list[A]`` as it is.
+        if given.setdefault(parameter, default) == default:
+            given[parameter] = fill_parameters(default, given)
+    return given
 
 
 def bind_arguments(
