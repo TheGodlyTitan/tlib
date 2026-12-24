@@ -42,6 +42,12 @@ def test_a_csv_cell_with_no_text_form_is_refused(value):
         CSVCodec().encode([{"a": value}])
 
 
+@pytest.mark.parametrize("body", [{}, "", b"", bytearray(), {"a": 1}, "a\r\n1"])
+def test_a_csv_body_that_is_not_a_list_is_refused(body):
+    with pytest.raises(RequestEncodingError, match="list of mappings"):
+        CSVCodec().encode(body)
+
+
 @pytest.mark.parametrize("codec", [CSVCodec(), FormCodec()])
 def test_text_is_read_in_the_named_charset(codec):
     for charset in ("utf-8", "no-such-charset"):

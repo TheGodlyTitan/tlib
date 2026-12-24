@@ -1,5 +1,6 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
+from collections.abc import Mapping
 import csv
 import io
 
@@ -65,8 +66,14 @@ class CSVCodec:
         Raises
         ------
         `RequestEncodingError`
-            If a row is not a mapping, or a cell has no text form.
+            If `value` is one mapping or one string, a row is not a mapping,
+            or a cell has no text form.
         """
+        if isinstance(value, (Mapping, str, bytes, bytearray)):
+            raise RequestEncodingError(
+                f"a CSV body must be a list of mappings, "
+                f"got {type(value).__name__}",
+            )
         buffer = io.StringIO(newline="")
         try:
             rows = list(value)
