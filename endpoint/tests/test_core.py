@@ -25,6 +25,8 @@ from endpoint import (
     RateLimitError,
     BearerAuth,
     ApiKeyAuth,
+    XMLCodec,
+    CSVCodec,
     BasicAuth,
     QueryStyle,
     Resource,
@@ -454,6 +456,34 @@ def test_a_client_without_a_host_is_rejected():
 
     with pytest.raises(ConfigurationError, match="no host"):
         Hostless(transport=MockTransport())
+
+
+def test_a_codec_key_is_matched_without_its_parameters(mode):
+    codec   = XMLCodec()
+    library = mode.library(mode.mock(), CODECS={"Text/X; charset=utf-8": codec})
+    assert library.runtime.codecs["text/x"] is codec
+
+
+def test_a_bare_codec_key_wins_over_one_with_parameters(mode):
+    bare, long = XMLCodec(), XMLCodec()
+    codecs     = {"text/x": bare, "text/x; version=1": long}
+    library    = mode.library(mode.mock(), CODECS=codecs)
+    assert library.runtime.codecs["text/x"] is bare
+
+
+def test_a_subclass_codec_wins_in_any_case():
+    a, b, c = CSVCodec(), CSVCodec(), CSVCodec()
+
+    class One(Client):
+        HOST, CODECS = "https://a.test", {"text/x": a}
+
+    class Two(One):
+        CODECS = {"Text/X": b}
+
+    class Three(Two):
+        CODECS = {"text/x": c}
+
+    assert Three(transport=MockTransport()).runtime.codecs["text/x"] is c
 
 
 def test_client_options_match_the_constructor():

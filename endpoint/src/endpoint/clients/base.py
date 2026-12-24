@@ -9,6 +9,7 @@ from endpoint.messages import (
     merge_headers,
     fill_address,
     PathTemplate,
+    bare_media,
 )
 from endpoint.adapters import StdlibAdapter
 from endpoint.codecs import DEFAULT_CODECS
@@ -84,7 +85,7 @@ class BaseClient:
         A class in `ERRORS` that already extends it is raised as is.
     CODECS : `ClassVar[Mapping[str, Codec]]`
         Codecs added to the framework's own, keyed by media type in any
-        case.
+        case. Parameters on a key are ignored.
     MAX_REDIRECTS : `ClassVar[int]`
         Redirects to follow. Zero, the default, raises on a 3xx.
         Credentials are dropped at the first hop to another origin.
@@ -160,9 +161,14 @@ class BaseClient:
         for each in inherited_maps(kind, "HEADERS"):
             declared = merge_headers(declared, each)
 
+        # Within one class, a bare key wins over one with parameters.
         codecs = {
-            media.lower(): codec
-            for media, codec in merge_declared(kind, "CODECS").items()
+            bare_media(media): codec
+            for mapping in inherited_maps(kind, "CODECS")
+            for media, codec in sorted(
+                mapping.items(),
+                key=lambda item: item[0] == bare_media(item[0]),
+            )
         }
 
         self.host      = host
