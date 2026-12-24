@@ -254,3 +254,26 @@ def test_a_broken_declaration_is_found_without_a_call(
     with pytest.raises(DefinitionError, match=names):
         check_operations(api)
     assert api.transport.calls == []
+
+
+class Yearly(Resource[dict]):
+    @operation("GET", "/")
+    def list(self) -> dict: ...
+
+
+class Years(Client):
+    HOST = "https://a.test"
+
+    @mount(path="/{year}/members", year=2025)
+    def y2025(self) -> Yearly: ...
+
+    @mount(path="/{year}/members", year=2026)
+    def y2026(self) -> Yearly: ...
+
+
+def test_mounts_differing_in_a_fixed_value_count_apart():
+    api = Years(transport=MockTransport([
+        Route.json("GET", "/2025/members", {}),
+    ]))
+    api.y2025.list()
+    assert [each.name for each in uncalled_operations(api)] == ["y2026.list"]

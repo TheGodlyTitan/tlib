@@ -6,12 +6,12 @@ from endpoint.messages import PathTemplate
 from endpoint.binding import declared_members
 from endpoint.clients import BaseClient
 from endpoint.mounts import Mount
-from endpoint.operations import BaseOperation
+from endpoint.operations import BaseOperation, fixed_key
 
 from .operation_info import OperationInfo
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Iterator, Mapping
     from typing import Any
     from endpoint.components import BaseComponent
 
@@ -76,20 +76,26 @@ def walk_operations(
     prefix:  PathTemplate | None              = None,
     lineage: tuple[type[BaseComponent], ...]  = (),
     name:    str                              = "",
+    fixed:   Mapping[str, object] | None      = None,
 ) -> Iterator[tuple[tuple[object, ...], OperationInfo]]:
-    """Yield each operation beneath one class, with its `call_key`."""
+    """Yield each operation beneath one class, with what counts a call to it.
+
+    That is its `call_key` and the values the mounts above it fix.
+    """
     prefix = prefix or PathTemplate.parse("/")
+    fixed  = fixed or {}
+    values = fixed_key(fixed)
     for attribute, value in declared_members(kind).items():
         if isinstance(value, BaseOperation):
             path = prefix.join(value.declared).template
-            yield value.call_key(prefix, lineage), OperationInfo(
+            yield (value.call_key(prefix, lineage), values), OperationInfo(
                 name   = f"{name}{attribute}",
                 method = value.method,
                 path   = path,
             )
             for form in value.formats:
                 other = value.in_format(form)
-                yield other.call_key(prefix, lineage), OperationInfo(
+                yield (other.call_key(prefix, lineage), values), OperationInfo(
                     name   = f"{name}{attribute}.using({form.accept})",
                     method = value.method,
                     path   = path,
@@ -103,4 +109,5 @@ def walk_operations(
                 prefix.join(value.template()),
                 (*lineage, child),
                 f"{name}{attribute}.",
+                {**fixed, **value.statics},
             )
