@@ -1316,6 +1316,18 @@ def test_only_form_data_is_sent_in_parts():
     assert transport.calls == []
 
 
+@pytest.mark.parametrize("kind", [bytearray, memoryview])
+def test_a_buffer_is_sent_as_bytes_alone_or_in_a_tuple(kind):
+    transport = MockTransport([Route.json("POST", "/x", {})])
+    Client(HOST, transport=transport).request(
+        "POST", "/x", dict,
+        body       = {"a": kind(b"x"), "b": ("n", kind(b"y"), "text/plain")},
+        media_type = "multipart/form-data",
+    )
+    (_, bare), (_, (_, held, _)) = transport.last.files
+    assert type(bare) is bytes and type(held) is bytes
+
+
 # ── Accepted Decisions ───────────────────────────────────────────────────────
 
 @pytest.mark.parametrize("ada, bob", [

@@ -41,8 +41,9 @@ def encode_part(name: str, part: Any) -> list[tuple[str, Any]]:
         return []
     if is_file(part):
         check_file(name, part)
-        plain = isinstance(part, (bytearray, memoryview))
-        return [(name, bytes(part) if plain else part)]
+        if isinstance(part, tuple):
+            part = (part[0], as_bytes(part[1]), *part[2:])
+        return [(name, as_bytes(part))]
     try:
         return [(name, (None, query_scalar(part)))]
     except RequestValidationError as exc:
@@ -50,6 +51,13 @@ def encode_part(name: str, part: Any) -> list[tuple[str, Any]]:
             f"multipart field {name!r} cannot be a {type(part).__name__}; "
             f"pass text, a number, bytes, an open file or a list of these",
         ) from exc
+
+
+def as_bytes(content: Any) -> Any:
+    """Return a buffer as `bytes`, and anything else unchanged."""
+    if isinstance(content, (bytearray, memoryview)):
+        return bytes(content)
+    return content
 
 
 def is_file(part: Any) -> bool:
