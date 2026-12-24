@@ -6,6 +6,7 @@ an awaited client over the same scripted answers.
 """
 from __future__ import annotations
 from typing import Annotated, Any
+from dataclasses import dataclass
 from enum import Enum, auto
 import asyncio
 import io
@@ -16,6 +17,7 @@ import pytest
 from endpoint import (
     DeadlineExceededError,
     RequestValidationError,
+    RequestEncodingError,
     ResponseDecodingError,
     EndpointTimeoutError,
     InternalServerError,
@@ -24,6 +26,7 @@ from endpoint import (
     AsyncResource,
     DefinitionError,
     HTTPXTransport,
+    AsyncHTTPXTransport,
     RateLimitError,
     RequestOptions,
     TransportError,
@@ -48,6 +51,8 @@ from endpoint import (
     Body,
 )
 from endpoint.testing import AsyncMockTransport, MockTransport, Route
+
+from library import BLOCKING
 
 
 HOST = "https://api.test"
@@ -373,6 +378,54 @@ def test_running_out_of_time_raises_the_deadline_error(call):
     assert isinstance(caught.value.__cause__, EndpointTimeoutError)
 
 
+def rejected_stream(mode, clock, error, waited, **settings):
+    """Raise what reading a 500 stream's body raises, `waited` seconds in."""
+    def fail():
+        clock.now += waited
+        raise error("stalled")
+
+    class Body(httpx2.SyncByteStream):
+        def __iter__(self):
+            fail()
+            yield b""
+
+    class AsyncBody(httpx2.AsyncByteStream):
+        async def __aiter__(self):
+            fail()
+            yield b""
+
+    if mode is BLOCKING:
+        session: Any = httpx2.Client(transport=httpx2.MockTransport(
+            lambda request: httpx2.Response(500, stream=Body())))
+        transport: Any = HTTPXTransport(session)
+    else:
+        session   = httpx2.AsyncClient(transport=httpx2.MockTransport(
+            lambda request: httpx2.Response(500, stream=AsyncBody())))
+        transport = AsyncHTTPXTransport(session)
+    library = mode.library(transport, settings)
+    mode.run(lambda: library.request("GET", "/x", mode.stream))
+
+
+@pytest.mark.parametrize("error, waited", [
+    (httpx2.ReadTimeout, 0),    # The deadline cut the attempt short.
+    (httpx2.ReadError,   6),    # The deadline passed while it was read.
+])
+def test_a_deadline_covers_the_body_of_a_rejected_stream(
+    mode, clock, error, waited,
+):
+    with pytest.raises(DeadlineExceededError) as caught:
+        rejected_stream(mode, clock, error, waited, deadline=5)
+    assert isinstance(caught.value.__cause__, TransportError)
+
+
+@pytest.mark.parametrize("settings", [{}, {"timeout": 2, "deadline": 5}])
+def test_a_rejected_streams_own_timeout_is_not_the_deadline(
+    mode, clock, settings,
+):
+    with pytest.raises(EndpointTimeoutError):
+        rejected_stream(mode, clock, httpx2.ReadTimeout, 0, **settings)
+
+
 # ── Redirects ────────────────────────────────────────────────────────────────
 
 def moved(location, status=302, method="GET", path="/items/1"):
@@ -669,6 +722,15 @@ def test_a_caller_revalidating_itself_sees_the_304():
     assert transport.last.headers["if-none-match"] == '"mine"'
 
 
+def test_a_callers_validator_in_capitals_is_never_replaced():
+    transport = MockTransport([FRESH])
+    api       = Api(transport=transport, cache=MemoryCache())
+    options   = RequestOptions(headers={"If-None-Match": '"mine"'})
+    for _ in range(2):
+        api.items.get(1, options=options)
+    assert transport.last.headers["If-None-Match"] == '"mine"'
+
+
 def test_representations_are_stored_apart():
     cache     = MemoryCache()
     transport = MockTransport([FRESH])
@@ -687,6 +749,30 @@ def test_an_unreadable_entry_costs_a_request_not_a_failure():
 
     api = Api(transport=MockTransport([FRESH]), cache=Garbage())
     assert api.items.get(1) == {"id": 1}
+
+
+def test_a_304s_headers_replace_the_stored_ones():
+    first = Route.json(
+        "GET", "/x", {"id": 1}, headers={"ETag": '"v1"', "X-Left": "9"},
+    )
+    transport = MockTransport()
+    transport.script(first, Route("GET", "/x", 304, b"", {"X-Left": "8"}))
+    api = Api(transport=transport, cache=MemoryCache())
+    api.request("GET", "/x", dict)
+    assert api.request("GET", "/x", Response).headers["x-left"] == "8"
+
+
+def test_an_unsigned_call_is_keyed_without_credentials():
+    elsewhere = Route.json("GET", "/y", {}, headers={"ETag": '"v1"'})
+    cache     = MemoryCache()
+    signing   = Api(
+        transport=MockTransport([elsewhere]), cache=cache,
+        auth=BearerAuth("ada"),
+    )
+    signing.follow("https://b.test/y", dict)
+    transport = MockTransport([elsewhere])
+    Api(transport=transport, cache=cache).follow("https://b.test/y", dict)
+    assert transport.last.headers["If-None-Match"] == '"v1"'
 
 
 # ── Streaming ────────────────────────────────────────────────────────────────
@@ -1122,6 +1208,34 @@ def test_a_presigned_url_is_sent_untouched_and_unsigned():
     assert transport.last.url     == signed
     assert transport.last.content == b"data"
     assert transport.last.headers == {"Content-Type": "image/png"}
+
+
+def test_a_text_body_under_json_is_a_json_string():
+    transport = MockTransport([Route.json("POST", "/x", {})])
+    Client(HOST, transport=transport).request("POST", "/x", dict, body="a")
+    assert transport.last.content == b'"a"'
+
+
+def test_a_codec_is_given_plain_values():
+    @dataclass
+    class Item:
+        a: int
+
+    transport = MockTransport([Route.json("POST", "/x", {})])
+    Client(HOST, transport=transport).request(
+        "POST", "/x", dict,
+        body=Item(1), media_type="application/x-www-form-urlencoded",
+    )
+    assert transport.last.content == b"a=1"
+
+
+def test_only_form_data_is_sent_in_parts():
+    transport = MockTransport([Route.json("POST", "/x", {})])
+    with pytest.raises(RequestEncodingError):
+        Client(HOST, transport=transport).request(
+            "POST", "/x", dict, body={"a": "1"}, media_type="multipart/mixed",
+        )
+    assert transport.calls == []
 
 
 # ── Accepted Decisions ───────────────────────────────────────────────────────

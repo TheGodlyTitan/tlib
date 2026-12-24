@@ -12,13 +12,14 @@ from endpoint import (
     RequestValidationError,
     ConfigurationError,
     DefinitionError,
+    ForbiddenError,
     NotFoundError,
     RequestOptions,
     AsyncResource,
     PathTemplate,
     AsyncClient,
-    MemoryCache,
     BearerAuth,
+    MemoryCache,
     RetryPolicy,
     CSVCodec,
     operation,
@@ -854,3 +855,79 @@ def test_an_items_property_that_fails_keeps_its_error():
     with pytest.raises(DefinitionError, match="items are") as caught:
         page_items(Page())
     assert "dta" in str(caught.value.__cause__)
+
+
+class Outermost(NotFoundError): ...
+class Nearest(NotFoundError): ...
+
+
+class Innermost(Resource[dict]):
+    HOST   = "https://inner.test"
+    AUTH   = True
+    ERRORS = {404: Nearest}
+
+    @operation.get("/")
+    def get(self) -> dict: ...
+
+
+class Surrounding(Resource[dict]):
+    HOST   = "https://outer.test"
+    AUTH   = False
+    ERRORS = {404: Outermost}
+
+    @mount(path="/in")
+    def inner(self) -> Innermost: ...
+
+
+def test_the_nearest_host_auth_and_errors_win():
+    api = serve(Surrounding, status=404, auth=BearerAuth("secret"))
+    with pytest.raises(NotFoundError) as caught:
+        api.c.inner.get()
+    assert type(caught.value) is Nearest
+    assert api.transport.last.url == "https://inner.test/in"
+    assert api.transport.last.headers["Authorization"] == "Bearer secret"
+
+
+def test_an_error_map_adds_to_the_one_it_inherits():
+    class Outdated(NotFoundError): ...
+    class Current(NotFoundError): ...
+
+    class Parent(Resource[dict]):
+        ERRORS = {404: Outdated, 403: ForbiddenError}
+
+    class Child(Parent):
+        ERRORS = {404: Current}
+
+    assert Child.error_map() == {404: Current, 403: ForbiddenError}
+
+
+def test_a_components_own_request_sends_what_it_is_given(mode):
+    class Absent(NotFoundError): ...
+
+    class Posted(Resource[dict] if mode is BLOCKING else AsyncResource[dict]):
+        PATH   = "/items"
+        ERRORS = {404: Absent}
+
+    def items(self) -> Posted: ...
+    items.__annotations__ = {"return": Posted}
+
+    transport = mode.mock(routes=[Route.json("POST", "/items/x", {}, 404)])
+    api       = mode.library(
+        transport, IDEMPOTENCY_HEADER="Idempotency-Key", items=mount()(items),
+    )
+    with pytest.raises(Absent):
+        mode.run(lambda: api.items.request(
+            "POST", "/x", dict,
+            params     = {"q": 1},
+            headers    = {"X-Trace": "t"},
+            body       = {"a": 1},
+            media_type = "application/x-www-form-urlencoded",
+            options    = RequestOptions(idempotency_key="k"),
+        ))
+    sent = transport.last
+    assert sent.query == (("q", "1"),)
+    assert sent.headers["X-Trace"] == "t"
+    assert sent.headers["Idempotency-Key"] == "k"
+    assert sent.content == b"a=1"
+
+
