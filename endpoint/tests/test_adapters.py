@@ -483,6 +483,13 @@ def test_a_type_pydantic_cannot_build_is_a_definition_error(target):
         PydanticAdapter().convert({}, target)
 
 
+def test_bad_text_in_a_top_level_json_is_not_a_bad_body():
+    with pytest.raises(ResponseValidationError):
+        PydanticAdapter().decode(b'"{bad"', pydantic.Json)
+    with pytest.raises(ResponseDecodingError):
+        PydanticAdapter().decode(bytearray(b"{bad"), pydantic.Json)
+
+
 # ── Generic Bases, Aliases And Unions ────────────────────────────────────────
 
 @dataclass

@@ -77,8 +77,10 @@ class PydanticAdapter:
             raise unbuildable(target, exc) from exc
         except ValidationError as exc:
             # A located one is a `Json` field: the body itself did parse.
+            # A top-level `Json` is unlocated too, but reads text.
             if any(
                 error["type"] == "json_invalid" and not error["loc"]
+                and not isinstance(error["input"], str)
                 for error in exc.errors()
             ):
                 raise ResponseDecodingError(
