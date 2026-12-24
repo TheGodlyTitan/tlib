@@ -723,6 +723,33 @@ def test_a_read_that_failed_fails_again():
         stream.read()
 
 
+def test_an_awaited_read_that_failed_fails_again():
+    async def lost():
+        yield b"a"
+        raise TransportError("lost")
+
+    async def slow():
+        yield b"a"
+        await asyncio.sleep(10)
+
+    async def closer():
+        pass
+
+    async def go():
+        stream = AsyncStream(Response(200), lost(), closer)
+        for _ in range(2):
+            with pytest.raises(TransportError, match="lost"):
+                await stream.read()
+        stream = AsyncStream(Response(200), slow(), closer)
+        with pytest.raises(TimeoutError):
+            await asyncio.wait_for(stream.read(), 0.01)
+        assert stream.closed
+        with pytest.raises(TransportError, match="interrupted"):
+            await stream.read()
+
+    asyncio.run(go())
+
+
 def test_a_rejected_stream_raises_with_its_body():
     transport = MockTransport([
         Route.json("GET", "/items/raw", {"why": "gone"}, 404),

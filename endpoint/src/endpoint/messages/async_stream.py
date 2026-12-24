@@ -2,6 +2,8 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Self
 from dataclasses import replace
 
+from endpoint.errors import TransportError
+
 from .lines import LineReader
 
 if TYPE_CHECKING:
@@ -52,16 +54,28 @@ class AsyncStream:
         self.closed   = False
         self._chunks  = chunks
         self._closer  = closer
+        self._failure: Exception | None = None
 
     async def __aiter__(self) -> AsyncIterator[bytes]:
         """Yield each chunk, closing the response after the last."""
+        if self._failure is not None:
+            raise self._failure
         try:
             async for chunk in self._chunks:
                 yield chunk
         except GeneratorExit:
             # A break: what is left can still be read.
             raise
+        except Exception as exc:
+            # The source is finished now: without this, the next read is empty.
+            self._failure = exc
+            await self.close()
+            raise
         except BaseException:
+            # Not kept: raised again, it would look like a new cancellation.
+            self._failure = TransportError(
+                "the stream was interrupted before the body ended",
+            )
             await self.close()
             raise
         await self.close()
