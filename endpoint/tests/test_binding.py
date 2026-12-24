@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import replace
 from datetime import date
 from http import HTTPStatus
-from itertools import islice
+from itertools import chain, islice
 from typing import Annotated, Any
 import asyncio
 
@@ -856,19 +856,110 @@ def walk_pages(mode, pages, *args, **kwargs):
     return asyncio.run(walk())
 
 
-def test_every_page_of_a_walk_is_sent_an_iterator_header():
+def header_walk(mode, verb, header, value, changes=dict, options=None):
+    """Return the header each of three pages is sent, given `value` once.
+
+    `changes` gives what `next_page` changes beside the page number.
+    """
+    base = Resource if mode is BLOCKING else AsyncResource
+
+    def listed(self, value, n=1, options=None): ...
+
+    listed.__annotations__ = {
+        "value":   Annotated[Any, Header(header, encoder=",".join)],
+        "n":       int,
+        "options": RequestOptions | None,
+        "return":  dict,
+    }
+
+    def next_page(page, sent):
+        return {"n": sent["n"] + 1, **changes()} if sent["n"] < 3 else None
+
+    items = type("Items", (base,), {
+        "list": getattr(operation, verb)("/", next_page=next_page)(listed),
+    })
+
+    def c(self): ...
+
+    c.__annotations__ = {"return": items}
+
+    transport = mode.mock(*[Route.json(verb.upper(), "/", {})] * 3)
+    api       = mode.library(
+        transport, IDEMPOTENCY_HEADER="Idempotency-Key", c=mount()(c),
+    )
+    walk_pages(mode, api.c.list.pages, value, options=options)
+    return [sent.headers.get(header) for sent in transport.calls]
+
+
+ONE_SHOT = pytest.mark.parametrize("make", [
+    lambda: (each for each in ["a", "b"]),
+    lambda: map(str, ["a", "b"]),
+    lambda: iter(["a", "b"]),
+    lambda: chain("a", "b"),
+], ids=["generator", "map", "list_iterator", "chain"])
+
+
+@ONE_SHOT
+@pytest.mark.parametrize("changes", [
+    dict,
+    lambda: {"options": RequestOptions(timeout=1)},
+], ids=["same", "new_options"])
+def test_every_page_of_a_walk_is_sent_an_iterator_header(mode, make, changes):
+    sent = header_walk(mode, "get", "X-Fields", make(), changes)
+    assert sent == ["a,b"] * 3
+
+
+def test_a_header_in_new_options_replaces_an_iterator_header(mode):
+    options = RequestOptions(headers={"x-fields": "c"})
+    sent    = header_walk(
+        mode, "get", "X-Fields", iter("ab"), lambda: {"options": options},
+    )
+    assert sent == ["a,b", "c", "c"]
+
+
+@ONE_SHOT
+@pytest.mark.parametrize("changes", [
+    dict,
+    lambda: {"options": RequestOptions(timeout=1)},
+], ids=["same", "new_options"])
+def test_an_idempotency_key_from_an_iterator_covers_the_first_page(
+    mode, make, changes,
+):
+    key, *later = header_walk(mode, "post", "Idempotency-Key", make(), changes)
+    assert key == "a,b"
+    assert all(later) and len({key, *later}) == 3
+
+
+def test_a_key_that_the_options_replace_covers_the_first_page(mode):
+    first, *later = header_walk(
+        mode, "post", "Idempotency-Key", iter("ab"),
+        lambda: {"options": RequestOptions()},
+        RequestOptions(headers={"Idempotency-Key": None}),
+    )
+    assert all(later) and len({first, *later}) == 3
+def test_a_header_encoder_is_given_an_iterator_class_of_your_own_as_it_is():
+    class Fields:
+        def __iter__(self):
+            return self
+
+        def __next__(self):
+            raise StopIteration
+
+        def __str__(self):
+            return "a,b"
+
     class Items(Resource[dict]):
         @operation.get(
             "/", next_page=lambda page, sent: {"n": 2} if sent["n"] == 1 else None,
         )
         def list(
             self,
-            fields: Annotated[Any, Header("X-Fields", encoder=",".join)],
+            fields: Annotated[Any, Header("X-Fields", encoder=str)],
             n:      int = 1,
         ) -> dict: ...
 
     api = serve(Items)
-    assert len([*api.c.list.pages(fields=(x for x in ["a", "b"]))]) == 2
+    assert len([*api.c.list.pages(fields=Fields())]) == 2
     assert [sent.headers["X-Fields"] for sent in api.transport.calls] == [
         "a,b", "a,b",
     ]

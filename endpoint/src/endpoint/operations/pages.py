@@ -1,5 +1,6 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING, Any
+from collections.abc import Iterator
 from dataclasses import replace
 from inspect import getgeneratorstate, GEN_CLOSED
 from types import GeneratorType
@@ -8,6 +9,7 @@ from uuid import uuid4
 
 from endpoint.errors import DefinitionError
 from endpoint.messages import (
+    RequestOptions,
     same_origin,
     Headers,
     OpMethod,
@@ -31,6 +33,7 @@ __all__ = (
     "renew_key",
     "url_call",
     "NextPage",
+    "tracked",
 )
 
 
@@ -132,6 +135,18 @@ def page_items(page: Any) -> Iterable[Any]:
     return found or ()
 
 
+def tracked(value: object) -> object:
+    """Return an iterator of the standard library as a generator.
+
+    A generator tells whether it has ended. Any other value is returned as
+    it is, since an encoder may call its methods.
+    """
+    if (isinstance(value, Iterator) and not isinstance(value, GeneratorType)
+            and type(value).__module__ in ("builtins", "itertools")):
+        return (item for item in value)
+    return value
+
+
 def open_generators(
     specs: Iterable[ArgumentSpec],
     sent:  Mapping[str, object],
@@ -164,16 +179,23 @@ def used_headers(
 
 
 def restore_headers(
-    call: Call,
-    used: Sequence[tuple[str, object, str, str]],
-    sent: Mapping[str, object],
+    call:    Call,
+    used:    Sequence[tuple[str, object, str, str]],
+    sent:    Mapping[str, object],
+    options: Sequence[object],
 ) -> Call:
     """Return a later page's call with the first page's `used` headers.
 
-    One whose argument `next_page` has since replaced is left as built.
+    One whose argument `next_page` has since replaced is left as built, and
+    so is one that the `RequestOptions` among `options` name.
     """
-    kept = {
-        wire: text for name, value, wire, text in used if sent[name] is value
+    named = {
+        name.lower() for each in options if isinstance(each, RequestOptions)
+        for name in each.headers
+    }
+    kept  = {
+        wire: text for name, value, wire, text in used
+        if sent[name] is value and wire.lower() not in named
     }
     return replace(call, request=call.request.with_headers(kept))
 
