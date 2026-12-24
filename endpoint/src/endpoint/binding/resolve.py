@@ -163,6 +163,10 @@ def resolve_marker(
     """
     try:
         explicit = annotated_marker(annotation)
+    except DefinitionError as exc:
+        raise DefinitionError(
+            f"{qualname!r} annotates {name!r}: {exc}",
+        ) from exc
     except UNRESOLVED as exc:
         raise DefinitionError(
             f"{qualname!r} annotates {name!r} with a type alias that cannot "

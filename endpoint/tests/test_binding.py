@@ -137,7 +137,9 @@ def test_a_union_of_two_markers_is_refused():
             size: Annotated[int, Query("a")] | Annotated[str, Query("b")],
         ) -> dict: ...
 
-    with pytest.raises(DefinitionError, match="two parameter markers"):
+    with pytest.raises(
+        DefinitionError, match="list' annotates 'size'.*two parameter markers",
+    ):
         serve(Items).c.list(1)
 
 
