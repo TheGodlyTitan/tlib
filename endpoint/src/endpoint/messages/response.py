@@ -112,7 +112,7 @@ class Response:
         header = self.headers.get("content-type")
         if header is None:
             return None
-        return bare_media(header)
+        return bare_media(header) or None
 
     @property
     def charset(self) -> str | None:

@@ -210,3 +210,8 @@ def test_a_date_too_large_reads_as_absent(value):
     assert Response(429, {"retry-after": value}).retry_after is None
     dated = {"retry-after": "Mon, 01 Jan 2024 00:00:00 GMT", "date": value}
     assert Response(429, dated).retry_after == 0.0
+
+
+@pytest.mark.parametrize("header", ["", "  ", "; charset=utf-8"])
+def test_an_empty_content_type_is_unlabelled(header):
+    assert Response(200, {"content-type": header}).media_type is None
