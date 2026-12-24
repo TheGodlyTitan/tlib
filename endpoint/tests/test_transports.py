@@ -436,6 +436,14 @@ def test_each_transport_adds_the_log_filter(kind):
         asyncio.run(closed)
 
 
+def test_many_transports_add_one_log_filter():
+    logger = logging.getLogger("httpx2")
+    HTTPXTransport().close()
+    before = len(logger.filters)
+    HTTPXTransport().close()
+    assert len(logger.filters) == before
+
+
 def test_a_requests_own_timeout_replaces_the_clients():
     seen    = []
     session = httpx2.Client(
