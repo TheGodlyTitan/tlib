@@ -60,7 +60,7 @@ from endpoint.messages import (
 )
 from endpoint.binding import plan_binding
 from endpoint.operations import OperationOptions
-from endpoint.testing import AsyncMockTransport, MockTransport
+from endpoint.testing import AsyncMockTransport, MockTransport, Route
 
 
 # ── Path Templates ───────────────────────────────────────────────────────────
@@ -599,6 +599,21 @@ def test_origin_comparison(first, second, expected):
 
 
 # ── Request And Response ─────────────────────────────────────────────────────
+
+def test_a_client_default_is_written_like_any_query_value(mode):
+    params    = {"on": True, "off": None, "id": [1, 2], "raw": b"x"}
+    transport = mode.mock(Route.json("GET", "/x", {}))
+    library   = mode.library(transport, {"params": params})
+    mode.run(lambda: library.request("GET", "/x", dict))
+    assert transport.last.query == (
+        ("on", "true"), ("id", "1"), ("id", "2"), ("raw", b"x"),
+    )
+
+
+def test_a_client_default_with_no_text_form_is_refused():
+    with pytest.raises(ConfigurationError, match="'a' cannot be sent"):
+        Client("https://x.test", params={"a": object()})
+
 
 def test_with_params_appends_rather_than_replacing():
     request = Request(method="GET", url="https://x.test/", params=(("a", "1"),))
