@@ -35,9 +35,11 @@ from endpoint import (
     XMLCodec,
     Request,
     CSVCodec,
+    Client,
 )
 from endpoint.messages import hide_credentials, merge_headers, same_origin
 from endpoint.messages.query import encode_query
+from endpoint.testing import MockTransport
 from endpoint.transports.httpx_messages import complete_url
 
 
@@ -320,3 +322,9 @@ def test_a_number_too_long_to_write_is_refused(number):
         FormCodec().encode({"a": number})
     with pytest.raises(RequestValidationError, match="no text form"):
         PathTemplate.parse("/{a}").render({"a": number})
+    client = Client(HOST, transport=MockTransport())
+    with pytest.raises(RequestEncodingError, match="'a'.*4300 digits"):
+        client.request(
+            "POST", "/x", None, body={"a": number},
+            media_type="multipart/form-data",
+        )
