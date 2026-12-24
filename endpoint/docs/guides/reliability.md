@@ -96,7 +96,9 @@ raises is logged and treated as empty, so it cannot lose a response.
 
 Entries are kept apart by every header and parameter sent, credentials
 included, so clients for different users may share a store. A header that
-changes on each call, such as a trace ID, prevents any reuse.
+changes on each call, such as a trace ID, prevents any reuse. So does a
+signature that covers `If-None-Match`: each 304 is then followed by a second,
+plain request.
 
 An `httpx2` client you pass in may add what Endpoint did not choose. So may
 options given to `HTTPXTransport(...)` or `AsyncHTTPXTransport(...)`:
