@@ -266,6 +266,23 @@ def test_a_cached_body_is_revalidated(send, server):
 ONE = httpx2.Limits(max_connections=1)
 
 
+def test_the_head_of_a_stream_has_the_headers_that_came(mode, server):
+    request = Request("GET", f"{server.url}/get")
+
+    async def awaited() -> str:
+        async with AsyncHTTPXTransport() as transport:
+            async with await transport.stream(request) as stream:
+                return stream.response.headers["content-type"]
+
+    if mode is AWAITED:
+        found = asyncio.run(awaited())
+    else:
+        with HTTPXTransport() as transport:
+            with transport.stream(request) as stream:
+                found = stream.response.headers["content-type"]
+    assert found.startswith("application/json")
+
+
 def test_a_stream_left_early_releases_its_connection(server):
     transport = HTTPXTransport(limits=ONE, timeout=2.0)
     with BLOCKING.client(host=server.url, transport=transport) as api:
