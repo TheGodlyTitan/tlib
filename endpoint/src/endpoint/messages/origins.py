@@ -33,7 +33,7 @@ with it. `same_origin` decides when that applies.
 USER_INFORMATION = re.compile(
     # A password with an unencoded "/", "?" or "#", after a scheme or "//":
     # the text after "user:" is not a port, and a host follows the "@".
-    r"^(?:([^/?#@:]*:/+|[^/?#]*//)"
+    r"^(?:([^/?#@:]*:/+|[^/?#@]*//)"
     r"[^/?#@\[]*:(?!\d*(?:[/?#]|$))[^@]*@(?=[^/?#&=]*(?:[/?#]|$))"
     r"(?:[^/?#]*@)?"
     r"|([^/?#@:]*:/+|[^/?#]*//)?[^/?#]*@)",
@@ -48,6 +48,11 @@ def hide_credentials(url: str) -> str:
     credential in its query. The text need not be a valid URL, since the
     error reporting a bad one shows it too.
     """
+    found = USER_INFORMATION.match(url)
+    if found and ("?" in found[0] or "#" in found[0]):
+        # A password holding "?" or "#", or a query or fragment holding "@"
+        # after a bad port. Which cannot be told, so only the scheme shows.
+        return found[1] or found[2] or ""
     shown = USER_INFORMATION.sub(r"\1\2", url)
     return shown.partition("?")[0].partition("#")[0]
 

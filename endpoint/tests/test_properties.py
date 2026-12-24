@@ -1,7 +1,9 @@
 """Covers rules that hold for every input, over generated ones."""
 from __future__ import annotations
 from string import ascii_letters
+from random import Random
 from urllib.parse import parse_qsl, unquote
+import re
 
 import httpx2
 from hypothesis import example, given, strategies as st
@@ -130,6 +132,23 @@ def test_a_password_is_never_shown(scheme, user, password, rest):
     shown  = hide_credentials(f"{scheme}{user}:{marked}@library.test{rest}")
     assert "SECRET" not in shown
     assert "library.test" in shown
+
+
+PIECES = (
+    "https://", "http:/", "//", "/", ":", "@", "?", "#", "&", "=", " ", "\n",
+    "a", ".test", "443",
+)
+
+
+def test_hiding_credentials_never_shows_more_than_the_plain_rule():
+    """The floor: cut at ``?``, then drop what ends in ``@``."""
+    seeded = Random(1)
+    for _ in range(100_000):
+        parts = seeded.choices(PIECES, k=seeded.randint(1, 9))
+        parts.insert(seeded.randrange(len(parts) + 1), "SECRET")
+        url   = seeded.choice(["", "https://"]) + "".join(parts)
+        plain = re.sub(r"^([^/?#]*//)?[^/?#]*@", r"\1", url.partition("?")[0])
+        assert "SECRET" in plain or "SECRET" not in hide_credentials(url), url
 
 
 # ── Headers, Links And Waits ─────────────────────────────────────────────────
