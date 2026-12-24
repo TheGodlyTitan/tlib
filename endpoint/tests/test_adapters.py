@@ -201,9 +201,16 @@ def test_a_text_body_is_sent_as_a_json_string():
     assert StdlibAdapter().encode("a") == b'"a"'
 
 
-def test_a_validation_error_names_the_target_and_keeps_its_cause():
+@pytest.mark.parametrize("kind, method, value", [
+    (StdlibAdapter,   "convert", "x"),
+    (PydanticAdapter, "convert", "x"),
+    (PydanticAdapter, "decode",  b'"x"'),
+])
+def test_a_validation_error_names_the_target_and_keeps_its_cause(
+    kind, method, value,
+):
     with pytest.raises(ResponseValidationError, match=r"list\[int\]") as caught:
-        StdlibAdapter().convert("x", list[int])
+        getattr(kind(), method)(value, list[int])
     assert caught.value.__cause__ is not None
 
 
@@ -649,6 +656,11 @@ def test_bad_text_in_a_top_level_json_is_not_a_bad_body():
         PydanticAdapter().decode(b'"{bad"', pydantic.Json)
     with pytest.raises(ResponseDecodingError):
         PydanticAdapter().decode(bytearray(b"{bad"), pydantic.Json)
+
+
+def test_pydantic_builds_one_validator_per_type():
+    adapter = PydanticAdapter()
+    assert adapter.adapter_for(list[int]) is adapter.adapter_for(list[int])
 
 
 def test_pydantic_reads_past_a_byte_order_mark():
