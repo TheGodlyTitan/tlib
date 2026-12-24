@@ -51,6 +51,7 @@ __all__ = (
     "build_items",
     "build_union",
     "build_value",
+    "REFUSALS",
     "PARSED",
 )
 
@@ -62,7 +63,7 @@ PARSED = (Decimal, UUID)
 """Types constructed from their text."""
 
 REFUSALS = (ValueError, TypeError, ArithmeticError, AttributeError, LookupError)
-"""What a model raises when it cannot take the values it is given."""
+"""What a model, enum or collection raises when it cannot take a value."""
 
 
 def build_value(value: Any, target: Any, at: str = "$") -> Any:
@@ -328,7 +329,7 @@ def build_items(
         return built
     try:
         return kind(built)
-    except (TypeError, ValueError) as exc:
+    except REFUSALS as exc:
         raise Mismatch(f"{at}: {exc}") from exc
 
 
@@ -372,7 +373,8 @@ def build_scalar(value: Any, kind: type, at: str) -> Any:
     Raises
     ------
     `DefinitionError`
-        If `kind` is a model only another adapter can build.
+        If `kind` is a model only another adapter can build, or a protocol
+        without ``@runtime_checkable``.
     `Mismatch`
         If the value is not one `kind` accepts.
     """
@@ -383,11 +385,16 @@ def build_scalar(value: Any, kind: type, at: str) -> Any:
             return kind(value)
         if kind in PARSED:
             return kind(str(value))
-    except (ValueError, ArithmeticError) as exc:
+    except REFUSALS as exc:
         raise Mismatch(f"{at}: {exc}") from exc
 
-    if isinstance(value, kind):
-        return value
+    try:
+        if isinstance(value, kind):
+            return value
+    except TypeError as exc:
+        raise DefinitionError(
+            f"StdlibAdapter cannot tell what satisfies {kind.__name__}: {exc}",
+        ) from exc
     advice = adapter_advice(kind)
     if advice is not None:
         raise DefinitionError(f"StdlibAdapter cannot build {advice}")

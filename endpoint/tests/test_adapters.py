@@ -23,6 +23,7 @@ from typing import (
     Unpack,
     runtime_checkable,
 )
+import json
 import sys
 import re
 
@@ -239,6 +240,23 @@ def test_a_registry_needs_neither_library_until_a_model_does(monkeypatch, librar
 
 class Size(Enum):
     SMALL = "s"
+
+
+class AnyCase(Enum):
+    RED = "red"
+
+    @classmethod
+    def _missing_(cls, value):
+        text = value.lower()
+        return next((member for member in cls if member.value == text), None)
+
+
+class Renamed(Enum):
+    RED = "red"
+
+    @classmethod
+    def _missing_(cls, value):
+        return {"crimson": cls.RED}[value]
 
 
 @dataclass
@@ -547,7 +565,12 @@ class Broken(msgspec.Struct):
     size: "Missing"  # noqa: F821 -- the missing name is the test
 
 
-@pytest.mark.parametrize("target", [Coin | Deleted, Broken])
+@dataclass
+class Mistyped:
+    title: "str["  # noqa: F722 -- the bad text is the test
+
+
+@pytest.mark.parametrize("target", [Coin | Deleted, Broken, Mistyped])
 def test_a_type_msgspec_cannot_build_is_a_definition_error(target):
     with pytest.raises(DefinitionError, match="cannot build"):
         MsgspecAdapter().decode(b"{}", target)
@@ -567,6 +590,51 @@ def test_a_value_nested_too_deeply_to_convert_is_a_validation_error():
         MsgspecAdapter().convert(deep, Link)
 
 
+def look_up_amount(model):
+    {"1": 1}[str(Decimal(model.amount.strip()))]
+
+
+class PricedStruct(msgspec.Struct):
+    amount: str | None
+
+    __post_init__ = look_up_amount
+
+
+@dataclass
+class PricedData:
+    amount: str | None
+
+    __post_init__ = look_up_amount
+
+
+@pytest.mark.parametrize("target", [PricedStruct, PricedData])
+@pytest.mark.parametrize("body, error", [
+    (b'{"amount": "n/a"}', ArithmeticError),
+    (b'{"amount": null}', AttributeError),
+    (b'{"amount": "7"}', KeyError),
+])
+def test_an_ordinary_error_from_a_msgspec_models_code_is_a_validation_error(
+    target, body, error,
+):
+    adapter = MsgspecAdapter()
+    with pytest.raises(ResponseValidationError) as told:
+        adapter.decode(body, target)
+    assert isinstance(told.value.__cause__, error)
+    with pytest.raises(ResponseValidationError) as told:
+        adapter.convert(json.loads(body), target)
+    assert isinstance(told.value.__cause__, error)
+
+
+@pytest.mark.parametrize("value, target", [
+    (10 ** 400, float),
+    ([10 ** 400], list[float]),
+    ({"a": 10 ** 400}, dict[str, float]),
+], ids=["alone", "in a list", "in a dict"])
+def test_a_whole_number_past_every_float_is_a_validation_error(value, target):
+    with pytest.raises(ResponseValidationError):
+        MsgspecAdapter().convert(value, target)
+
+
 class Reading(msgspec.Struct):
     value: float
     note: str | None = None
@@ -580,6 +648,18 @@ class Reading(msgspec.Struct):
 def test_a_float_json_cannot_hold_is_not_sent_as_null(value):
     with pytest.raises(RequestEncodingError, match="Out of range float"):
         MsgspecAdapter().encode(value)
+
+
+class Rate(Enum):
+    HALF = 0.5
+
+
+def test_an_enum_msgspec_may_not_write_is_sent_or_an_encoding_error():
+    try:
+        sent = MsgspecAdapter().encode({"rate": Rate.HALF})
+    except RequestEncodingError:
+        return                  # msgspec 0.18.4 writes no enum of floats.
+    assert sent == b'{"rate":0.5}'
 
 
 def test_a_null_beside_finite_floats_is_still_sent():
@@ -667,6 +747,46 @@ def test_a_type_pydantic_cannot_build_is_a_definition_error(target):
         PydanticAdapter().decode(b"{}", target)
     with pytest.raises(DefinitionError):
         PydanticAdapter().convert({}, target)
+
+
+class Trimmed(pydantic.BaseModel):
+    name: str
+
+    @pydantic.field_validator("name", mode="before")
+    @classmethod
+    def trim(cls, value):
+        return value.strip()
+
+
+class Tinted(pydantic.BaseModel):
+    tint: AnyCase
+
+
+@dataclass
+class Costed:
+    amount: str
+
+    def __post_init__(self):
+        Decimal(self.amount)
+
+
+@pytest.mark.parametrize("body, target, error", [
+    (b'{"name": null}', Trimmed, AttributeError),
+    (b'{"tint": null}', Tinted, AttributeError),
+    (b'{"tint": 3}', dict[str, Renamed], KeyError),
+    (b'{"tint": []}', dict[str, Renamed], TypeError),
+    (b'{"amount": "n/a"}', Costed, ArithmeticError),
+])
+def test_an_ordinary_error_from_a_pydantic_models_code_is_a_validation_error(
+    body, target, error,
+):
+    adapter = PydanticAdapter()
+    with pytest.raises(ResponseValidationError) as told:
+        adapter.decode(body, target)
+    assert isinstance(told.value.__cause__, error)
+    with pytest.raises(ResponseValidationError) as told:
+        adapter.convert(json.loads(body), target)
+    assert isinstance(told.value.__cause__, error)
 
 
 def test_bad_text_in_a_top_level_json_is_not_a_bad_body():
@@ -1030,6 +1150,31 @@ def test_any_ordinary_error_from_post_init_is_a_validation_error(sent, error):
     }
 
 
+class Ranked(list[str]):
+    def __init__(self, items: Iterable[str] = ()) -> None:
+        super().__init__(items)
+        self.ranks = [{"gold": 1}[item] for item in self]
+
+
+@pytest.mark.parametrize("value, target, error", [
+    (None, AnyCase, AttributeError),
+    ("tin", Renamed, KeyError),
+    ({"tin": 1}, dict[Renamed, int], KeyError),
+    (["tin"], Ranked, KeyError),
+])
+def test_an_ordinary_error_from_an_enum_or_a_collection_is_a_validation_error(
+    value, target, error,
+):
+    with pytest.raises(ResponseValidationError) as told:
+        StdlibAdapter().convert(value, target)
+    assert isinstance(told.value.__cause__.__cause__, error)
+
+
+@pytest.mark.parametrize("target", [AnyCase, Renamed])
+def test_a_union_goes_on_past_an_enum_whose_code_raises(target):
+    assert StdlibAdapter().convert({"id": 1}, target | Dot) == Dot(1)
+
+
 @pytest.mark.parametrize("codec, content", [
     (XMLCodec(), b"<row><size>3</size></row>"),
     (CSVCodec(), b"size\n3\n"),
@@ -1309,6 +1454,21 @@ class Named:
 def test_a_protocol_with_a_data_member_takes_what_satisfies_it(target):
     value = Named()
     assert StdlibAdapter().convert(value, target) is value
+
+
+class Unchecked(Protocol):
+    name: str
+
+
+@pytest.mark.parametrize("value, target", [
+    ({"id": 1}, Unchecked),
+    ({"id": 1}, Unchecked | None),
+    ({"id": 1}, Unchecked | Dot),
+    ([{"id": 1}], list[Unchecked]),
+])
+def test_a_protocol_python_cannot_check_is_a_definition_error(value, target):
+    with pytest.raises(DefinitionError, match="what satisfies Unchecked"):
+        StdlibAdapter().convert(value, target)
 
 
 class Positive(list[int]):
