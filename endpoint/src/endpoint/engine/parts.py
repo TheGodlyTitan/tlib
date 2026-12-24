@@ -1,5 +1,6 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
+from inspect import iscoroutinefunction
 from io import TextIOBase
 
 from endpoint.errors import (
@@ -28,7 +29,8 @@ def encode_part(name: str, part: Any) -> list[tuple[str, Any]]:
     Raises
     ------
     `RequestEncodingError`
-        If the value is none of these, or a file is open for text.
+        If the value is none of these, a file is open for text, or its
+        `read` must be awaited.
     """
     if is_collection(part) and not is_file(part):
         items = list(part)
@@ -72,6 +74,11 @@ def check_file(name: str, part: Any) -> None:
     content = part
     if isinstance(part, tuple):
         content = part[1] if 2 <= len(part) <= 4 else None
+    if iscoroutinefunction(getattr(content, "read", None)):
+        raise RequestEncodingError(
+            f"multipart file {name!r} is read with `await`, which an upload "
+            f"cannot do; read it first and pass its bytes",
+        )
     if isinstance(content, TextIOBase) or not (
         isinstance(content, (str, bytes, bytearray, memoryview))
         or hasattr(content, "read")

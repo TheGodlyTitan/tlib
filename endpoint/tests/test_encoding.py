@@ -205,6 +205,19 @@ def test_a_multipart_value_that_cannot_be_sent_is_refused(part):
         send({"part": part}, "multipart/form-data")
 
 
+class Awaited:
+    async def read(self, size: int = -1) -> bytes:
+        return b"x"
+
+
+@pytest.mark.parametrize("part", [
+    Awaited(), ("a.bin", Awaited()), [Awaited()],
+])
+def test_a_file_that_must_be_awaited_is_refused_before_sending(part):
+    with pytest.raises(RequestEncodingError, match="'part'.*`await`"):
+        send({"part": part}, "multipart/form-data")
+
+
 # ── Responses ────────────────────────────────────────────────────────────────
 
 class Files(Resource[dict]):
