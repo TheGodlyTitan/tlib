@@ -85,8 +85,17 @@ def build_call(
     options = options or RequestOptions()
 
     content, files = encode_body(runtime, body, media)
-    typed  = {} if content is None else {"Content-Type": media}
-    merged = merge_headers(typed, runtime.headers)
+    typed: dict[str, str | None] = {}
+    if files is not None:
+        # The transport writes it, with the boundary the body needs.
+        typed = {"Content-Type": None}
+    elif content is not None:
+        typed = {"Content-Type": media}
+    if media == JSON_MEDIA:
+        # A client may name its own kind of JSON.
+        merged = merge_headers(typed, runtime.headers)
+    else:
+        merged = merge_headers(runtime.headers, typed)
     merged = merge_headers(merged, headers)
     merged = merge_headers(merged, options.headers)
 

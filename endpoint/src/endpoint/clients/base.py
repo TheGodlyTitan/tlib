@@ -1,5 +1,6 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING, ClassVar
+from inspect import iscoroutinefunction
 import asyncio
 
 from endpoint.errors import ConfigurationError
@@ -20,6 +21,7 @@ from endpoint.engine import (
 from endpoint.binding import declared_params
 
 from .checks import (
+    check_observer,
     check_adapter,
     check_seconds,
     check_errors,
@@ -96,8 +98,10 @@ class BaseClient:
     `ConfigurationError`
         If a setting could never work: no host or one that is not a URL,
         `ERRORS` keyed by anything but integers, credentials or an adapter
-        of the wrong kind, a time limit that is not positive, or a name in
-        `bound` that no path beneath the client declares.
+        of the wrong kind, a time limit that is not positive, a name in
+        `bound` that no path beneath the client declares, an observer or
+        `apply` that would need awaiting, or an async `refresh` on a
+        blocking client.
     """
 
     HOST:         ClassVar[str | None]                    = None
@@ -141,6 +145,8 @@ class BaseClient:
         check_errors(errors)
         check_auth(auth)
         check_adapter(adapter)
+        check_observer("on_request", on_request)
+        check_observer("on_response", on_response)
         check_seconds("timeout", timeout)
         check_seconds("deadline", deadline)
         check_bound(type(self), bound or {})
@@ -165,6 +171,11 @@ class BaseClient:
         self.bound: dict[str, object] = dict(bound or {})
 
         lock = asyncio.Lock() if sends_coroutine(self.transport) else None
+        if lock is None and iscoroutinefunction(getattr(auth, "refresh", None)):
+            raise ConfigurationError(
+                f"{type(auth).__name__}.refresh() is a coroutine function, "
+                f"which a blocking client cannot await",
+            )
 
         self.runtime = Runtime(
             transport          = self.transport,

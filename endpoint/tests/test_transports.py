@@ -7,6 +7,7 @@ from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
 import asyncio
 import logging
+import json
 
 import httpx2
 import pytest
@@ -71,6 +72,42 @@ def test_a_query_joins_one_already_in_the_url(send, server):
     url  = f"{server.url}/get?a=1#part"
     echo = send("GET", url, params={"b": "2"})
     assert echo["args"] == {"a": "1", "b": "2"}
+
+
+@pytest.mark.parametrize("lent", [True, False])
+def test_a_client_with_params_keeps_the_query(mode, server, lent):
+    options = {"params": {"a": "lost", "v": "2"}, "base_url": server.url}
+    calls   = [
+        Request("GET", url, params=(("b", "3"),))
+        for url in (f"{server.url}/get?a=1", "/get?a=1")
+    ]
+
+    def blocking():
+        with httpx2.Client(**options) as session:
+            wire = HTTPXTransport(session) if lent else HTTPXTransport(**options)
+            for request in calls:
+                yield wire.send(request)
+                yield wire.stream(request).read()
+            wire.close()
+
+    async def awaited():
+        async with httpx2.AsyncClient(**options) as session:
+            wire = (
+                AsyncHTTPXTransport(session) if lent
+                else AsyncHTTPXTransport(**options)
+            )
+            found = []
+            for request in calls:
+                found.append(await wire.send(request))
+                found.append(await (await wire.stream(request)).read())
+            await wire.close()
+            return found
+
+    found = list(blocking()) if mode is BLOCKING else asyncio.run(awaited())
+    for response in found:
+        assert json.loads(response.content)["args"] == {
+            "a": "1", "b": "3", "v": "2",
+        }
 
 
 @pytest.mark.parametrize("body, media, field, expected", [

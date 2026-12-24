@@ -8,9 +8,11 @@ from endpoint.errors import (
     DefinitionError,
     PaginationError,
     EndpointError,
+    RequestValidationError,
 )
 from endpoint.messages import (
     PathTemplate,
+    encode_segment,
     merge_headers,
     AsyncStream,
     Stream,
@@ -57,6 +59,7 @@ if TYPE_CHECKING:
 
 __all__ = (
     "BaseOperation",
+    "fixed_key",
 )
 
 
@@ -302,7 +305,11 @@ class BaseOperation[OwnerT: BaseComponent, **P, T](Declaration):
         call    = plan_call(
             plan, runtime, component.bound, component.fixed, args, kwargs,
         )
-        runtime.called.add(self.call_key(component.prefix, component.lineage))
+        fixed = {name: component.bound[name] for name in component.fixed}
+        runtime.called.add((
+            self.call_key(component.prefix, component.lineage),
+            fixed_key(fixed),
+        ))
         return plan, runtime, call
 
     def page_calls(
@@ -419,3 +426,20 @@ def on_client(owner: type[Any], name: str) -> DefinitionError:
         f"{owner.__name__}.{name} is an operation on a client; declare it on "
         f"a Resource or AsyncResource and mount that with @mount",
     )
+
+
+def fixed_key(fixed: Mapping[str, object]) -> frozenset[tuple[str, str]]:
+    """Return what tells apart mounts that fix different values.
+
+    Each as a path writes it, so binding one again in another form, as
+    `bind` allows, changes nothing.
+    """
+    return frozenset((name, written(value)) for name, value in fixed.items())
+
+
+def written(value: object) -> str:
+    """Return a value as a path segment, or its `repr` if it cannot be one."""
+    try:
+        return encode_segment(value)
+    except RequestValidationError:
+        return repr(value)

@@ -2,6 +2,7 @@
 from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
+from functools import partial
 import asyncio
 
 import pytest
@@ -181,11 +182,48 @@ def test_a_renewal_refused_through_the_same_client_does_not_hang(mode):
 
 
 def test_a_blocking_client_refuses_an_awaited_renewal():
+    class Returning(AsyncToken):
+        def refresh(self, response):
+            return super().refresh(response)
+
     library = BLOCKING.library(
-        BLOCKING.mock(routes=[REFUSED]), {"auth": AsyncToken()},
+        BLOCKING.mock(routes=[REFUSED]), {"auth": Returning()},
     )
     with pytest.raises(ConfigurationError, match="cannot await"):
         library.books.get(1)
+
+
+def test_an_awaited_refresh_is_refused_when_a_blocking_client_is_made():
+    with pytest.raises(ConfigurationError, match="cannot await"):
+        BLOCKING.library(BLOCKING.mock(), {"auth": AsyncToken()})
+    AWAITED.library(AWAITED.mock(), {"auth": AsyncToken()})
+
+
+async def later(*args):
+    pass
+
+
+class Later:
+    async def __call__(self, *args):
+        pass
+
+
+class AsyncApply:
+    async def apply(self, request):
+        return request
+
+
+@pytest.mark.parametrize("options", [
+    {"auth": AsyncApply()},
+    {"on_request": later},
+    {"on_request": partial(later)},
+    {"on_response": later},
+    {"on_response": Later()},
+    {"on_response": 1},
+])
+def test_a_function_that_is_never_awaited_is_refused(mode, options):
+    with pytest.raises(ConfigurationError, match="def"):
+        mode.library(mode.mock(), options)
 
 
 # ── Several Calls At Once ────────────────────────────────────────────────────

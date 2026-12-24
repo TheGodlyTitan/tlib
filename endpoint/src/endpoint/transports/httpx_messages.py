@@ -27,6 +27,7 @@ __all__ = (
     "complete_url",
     "read_elapsed",
     "send_kwargs",
+    "build_call",
     "build_head",
     "check_open",
 )
@@ -165,3 +166,26 @@ def send_kwargs(request: Request) -> dict[str, Any]:
         kwargs["timeout"] = None if isinf(request.timeout) else request.timeout
 
     return kwargs
+
+
+def build_call(
+    client:  httpx2.Client | httpx2.AsyncClient,
+    request: Request,
+) -> httpx2.Request:
+    """Return the HTTPX request for `request`, the client's params added.
+
+    HTTPX replaces a URL's own query where the client has params, and the
+    call's parameters are in the URL. A client parameter the call also
+    names gives way to it.
+    """
+    import httpx2
+
+    built = client.build_request(**send_kwargs(request))
+    if client.params:
+        named = httpx2.URL(complete_url(request)).params
+        extra = [
+            pair for pair in client.params.multi_items() if pair[0] not in named
+        ]
+        whole     = httpx2.URL(complete_url(request.with_params(extra)))
+        built.url = built.url.copy_with(query=whole.query)
+    return built

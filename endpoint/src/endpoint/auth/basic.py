@@ -42,4 +42,5 @@ class BasicAuth:
         return request.with_headers({"Authorization": f"Basic {encoded}"})
 
     def __repr__(self) -> str:
-        return f"BasicAuth(username={self.username!r}, password='***')"
+        # The username too: many APIs take their key as it.
+        return "BasicAuth(username='***', password='***')"

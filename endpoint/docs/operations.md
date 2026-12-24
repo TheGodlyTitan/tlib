@@ -123,6 +123,9 @@ In a multipart body, `bytes`, files open in binary mode and
 out, and a list repeats its name. A body no codec writes must be passed as
 `bytes`.
 
+A model in a multipart body is read as its adapter writes it to JSON, so its
+`bytes` fields are not files. Pass a mapping to upload one.
+
 ### Per-call options
 
 An operation that declares `options: RequestOptions | None = None` lets a

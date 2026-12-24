@@ -48,6 +48,7 @@ The first one that applies wins:
 | Setting | Order |
 |---|---|
 | Header | `RequestOptions`, argument, operation `headers=`, operation `media_type=`, client `headers=`, client `HEADERS` |
+| `Content-Type` of a JSON body | `RequestOptions`, argument, operation `headers=`, client `headers=`, client `HEADERS`, `media_type=` |
 | Query parameter | argument, client `params=`, client `QUERY_PARAMS` |
 | Timeout, deadline | `RequestOptions`, client |
 | Credentials on or off | operation `auth=`, nearest component `AUTH`, on |

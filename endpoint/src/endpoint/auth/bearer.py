@@ -22,6 +22,11 @@ class BearerAuth:
     scheme : `str`
         The scheme word before the token, for an API that spells it
         something other than ``Bearer``.
+
+    Raises
+    ------
+    `ConfigurationError`
+        If the token is empty.
     """
 
     token:  str

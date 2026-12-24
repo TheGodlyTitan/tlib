@@ -1,5 +1,6 @@
 """Covers listing a client's operations, and the ones nothing called."""
 from __future__ import annotations
+from enum import Enum, StrEnum
 import asyncio
 
 import pytest
@@ -254,3 +255,75 @@ def test_a_broken_declaration_is_found_without_a_call(
     with pytest.raises(DefinitionError, match=names):
         check_operations(api)
     assert api.transport.calls == []
+
+
+class Yearly(Resource[dict]):
+    @operation("GET", "/")
+    def list(self) -> dict: ...
+
+
+class Years(Client):
+    HOST = "https://a.test"
+
+    @mount(path="/{year}/members", year=2025)
+    def y2025(self) -> Yearly: ...
+
+    @mount(path="/{year}/members", year=2026)
+    def y2026(self) -> Yearly: ...
+
+
+def test_mounts_differing_in_a_fixed_value_count_apart():
+    api = Years(transport=MockTransport([
+        Route.json("GET", "/2025/members", {}),
+    ]))
+    api.y2025.list()
+    assert [each.name for each in uncalled_operations(api)] == ["y2026.list"]
+
+
+class Year(Enum):
+    LAST = 2025
+
+
+class YearText(StrEnum):
+    LAST = "2025"
+
+
+class Parent(Resource[dict]):
+    @mount(path="/members")
+    def members(self) -> Yearly: ...
+
+
+class AsyncYearly(AsyncResource[dict]):
+    @operation("GET", "/")
+    async def list(self) -> dict: ...
+
+
+class AsyncParent(AsyncResource[dict]):
+    @mount(path="/members")
+    def members(self) -> AsyncYearly: ...
+
+
+class Rebound(Client):
+    HOST = "https://a.test"
+
+    @mount(path="/{year}", year=2025)
+    def past(self) -> Parent: ...
+
+
+class AsyncRebound(AsyncClient):
+    HOST = "https://a.test"
+
+    @mount(path="/{year}", year=2025)
+    def past(self) -> AsyncParent: ...
+
+
+@pytest.mark.parametrize("year", ["2025", Year.LAST, YearText.LAST])
+def test_binding_a_fixed_value_again_counts_the_same_mount(year):
+    routes = [Route.json("GET", "/2025/members", {})]
+    api    = Rebound(transport=MockTransport(routes))
+    api.past.bind(year=year).members.list()
+    assert uncalled_operations(api) == []
+
+    awaited = AsyncRebound(transport=AsyncMockTransport(routes))
+    asyncio.run(awaited.past.bind(year=year).members.list())
+    assert uncalled_operations(awaited) == []
