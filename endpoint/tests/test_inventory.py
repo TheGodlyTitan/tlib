@@ -327,3 +327,9 @@ def test_binding_a_fixed_value_again_counts_the_same_mount(year):
     awaited = AsyncRebound(transport=AsyncMockTransport(routes))
     asyncio.run(awaited.past.bind(year=year).members.list())
     assert uncalled_operations(awaited) == []
+
+
+def test_a_listing_names_each_method_and_goes_in_a_set():
+    assert {each.method for each in set(list_operations(AsyncApi))} == {
+        "GET", "DELETE",
+    }
