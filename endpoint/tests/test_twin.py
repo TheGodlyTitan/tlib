@@ -8,7 +8,7 @@ import pytest
 from endpoint.twin import main, write_twin
 
 
-AWAITED = '''"""Holds `AsyncThing`."""
+AWAITED = '''"""Holds `AsyncThing`, the async way of MyAsyncThing and Asynchronous é."""
 from endpoint import AsyncClient, AsyncStream, paginate_async
 
 
@@ -17,11 +17,11 @@ class AsyncThing(AsyncClient):
         async with self.lock:
             async for page in paginate_async(first, token, fetch):
                 await page.read()
-        return asynchronous
+        return asynchronous  # xawait y
 '''
 
 BLOCKING = '''# Generated from aio.py by endpoint.twin. Edit that file instead.
-"""Holds `Thing`."""
+"""Holds `Thing`, the async way of MyAsyncThing and Asynchronous é."""
 from endpoint import Client, Stream, paginate
 
 
@@ -30,7 +30,7 @@ class Thing(Client):
         with self.lock:
             for page in paginate(first, token, fetch):
                 page.read()
-        return asynchronous
+        return asynchronous  # xawait y
 '''
 
 
@@ -78,6 +78,7 @@ def test_the_module_runs_from_a_command_line(files, monkeypatch):
     ("await(f())", "async or await"),
     ("x: Awaitable[a[b[c[d]]]]", "Awaitable"),
     ("x = (", "not valid Python"),
+    ("async  def g(): pass", "async or await"),
     ("import asyncio as aio", "asyncio"),
     ("from contextlib import aclosing", "aclosing"),
     ("with contextlib.aclosing(x): pass", "aclosing"),
@@ -177,8 +178,9 @@ def test_a_source_with_a_byte_order_mark_is_read(files):
     assert target.read_bytes() == BLOCKING.encode()
 
 
-def test_a_source_is_not_written_over(files):
+def test_a_source_is_not_written_over(files, monkeypatch):
     source, _ = files
+    monkeypatch.chdir(source.parent)
     with pytest.raises(SystemExit):
-        main([str(source), str(source.parent / "." / source.name)])
+        main([str(source), source.name])
     assert source.read_text(encoding="utf-8") == AWAITED
