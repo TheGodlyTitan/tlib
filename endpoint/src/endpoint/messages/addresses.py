@@ -56,7 +56,7 @@ def fill_address(
         names    = PARAM_PATTERN.findall(address)
         template = PathTemplate(address, frozenset(names))
     else:
-        check_query(path)
+        check_query(path)  # `parse` is given only the address
         template = prefix.join(PathTemplate.parse(address))
 
     unknown = sorted(values.keys() - template.params)

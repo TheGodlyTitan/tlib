@@ -108,6 +108,13 @@ def test_a_relative_path_takes_no_placeholder_in_its_query(path):
         fill_address(PathTemplate.parse("/items"), path, {}, {"q": "a&b=1"})
 
 
+@pytest.mark.parametrize("path", ["/a?type={kind}", "/a#{kind}"])
+def test_a_declared_path_takes_no_placeholder_in_its_query(path):
+    with pytest.raises(DefinitionError, match="query or fragment"):
+        PathTemplate.parse(path)
+    assert PathTemplate.parse("/a?type=x").template == "/a?type=x"
+
+
 # ── Origins ──────────────────────────────────────────────────────────────────
 
 @pytest.mark.parametrize("url, origin", [

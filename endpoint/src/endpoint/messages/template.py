@@ -77,8 +77,9 @@ class PathTemplate:
         Raises
         ------
         `DefinitionError`
-            If a brace is not part of a valid ``{identifier}``, or if the
-            same placeholder appears more than once.
+            If a brace is not part of a valid ``{identifier}``, if a
+            placeholder is in the query or fragment, or if the same one
+            appears more than once.
         """
         normalised = cls._normalise(template)
 
@@ -88,6 +89,8 @@ class PathTemplate:
                 f"path {template!r} contains a malformed placeholder; each "
                 f"brace must belong to one {{identifier}}",
             )
+
+        check_query(template)
 
         duplicates = {name for name in names if names.count(name) > 1}
         if duplicates:
