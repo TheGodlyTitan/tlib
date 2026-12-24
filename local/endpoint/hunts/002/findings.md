@@ -6,7 +6,7 @@
 - Approved: 2026-12-24
 - Focus: problems left over from the fixes of hunt 001
 - Combined run: in groups only, on both Pythons: each area's fixes together, then most of the later source fixes together. All pass but one test case, which messages.origins-02 changes on purpose. All findings at once was not run
-- Count: 96 findings: 28 fixed, 3 unverified, 64 open, 1 declined
+- Count: 96 findings: 36 fixed, 3 unverified, 56 open, 1 declined
 
 ## Baseline
 
@@ -124,15 +124,15 @@ evidence and the fix.
 | [messages.response-01](modules/messages.response.md) | If the protection against a hostile `Link` header is lost, the tests still pass, only a minute slower | low | fixed | none | none | 56c7778 | none |
 | [messages.response-02](modules/messages.response.md) | A pause on a busy machine makes the generated-input tests fail at random | low | fixed | none | none | 8e9ff3d | none |
 | [mounts.declared-01](modules/mounts.declared.md) | A mount that fixes a value to `None` over one already set raises the wrong kind of error | low | open | none | none | none | none |
-| [operations.arguments-01](modules/operations.arguments.md) | Spreading very long or deeply nested bytes raises a raw Python error | low | open | none | none | none | none |
-| [operations.blocking-01](modules/operations.blocking.md) | Asking Python for the parameters of `.pages` or `.items` shows only `*args, **kwargs` | low | open | none | none | none | Legitimate: the reported signature is wrong and reading the hints raises. The report's fix gives the wrong return type. Instead use a small callable class in described.py whose __signature__ and __annotations__ are properties that read call when asked and wrap the return in Iterator or AsyncIterator. Tried in both modes on 3.12 and 3.14 |
-| [operations.pages-03](modules/operations.pages.md) | Nothing tests that a later page's own header wins over the first page's | low | open | none | none | none | none |
-| [pagination.walk-01](modules/pagination.walk.md) | The `paginate` docstring promises a stop that does not always come | low | open | none | none | none | none |
-| [params.base-01](modules/params.base.md) | A custom `Param` for the query passes `check_operations`, then every call raises an empty `AssertionError` | low | open | none | none | none | none |
-| [params.query-01](modules/params.query.md) | No test checks `send_none` on an ordinary parameter name | low | open | none | none | none | none |
+| [operations.arguments-01](modules/operations.arguments.md) | Spreading very long or deeply nested bytes raises a raw Python error | low | fixed | none | none | 7f8da02 | none |
+| [operations.blocking-01](modules/operations.blocking.md) | Asking Python for the parameters of `.pages` or `.items` shows only `*args, **kwargs` | low | fixed | none | none | c1eb44f 32be95a | Legitimate: the reported signature is wrong and reading the hints raises. The report's fix gives the wrong return type. Instead use a small callable class in described.py whose __signature__ and __annotations__ are properties that read call when asked and wrap the return in Iterator or AsyncIterator. Tried in both modes on 3.12 and 3.14 |
+| [operations.pages-03](modules/operations.pages.md) | Nothing tests that a later page's own header wins over the first page's | low | fixed | none | none | 17eb2a0 | none |
+| [pagination.walk-01](modules/pagination.walk.md) | The `paginate` docstring promises a stop that does not always come | low | fixed | none | none | e1d360c | none |
+| [params.base-01](modules/params.base.md) | A custom `Param` for the query passes `check_operations`, then every call raises an empty `AssertionError` | low | fixed | none | none | d9cbf28 | none |
+| [params.query-01](modules/params.query.md) | No test checks `send_none` on an ordinary parameter name | low | fixed | none | none | 10c0594 | none |
 | [retry.policy-01](modules/retry.policy.md) | The reliability guide does not say a "no" can be overridden for rate limits | low | open | none | none | none | none |
-| [retry.policy-02](modules/retry.policy.md) | A retry setting with an enormous number fails with a raw Python error | low | open | none | none | none | none |
-| [retry.policy-03](modules/retry.policy.md) | A `Decimal` retry delay is accepted, then the first retry fails with a raw `TypeError` | low | open | none | retry.policy-02 | none | none |
+| [retry.policy-02](modules/retry.policy.md) | A retry setting with an enormous number fails with a raw Python error | low | fixed | none | none | 6bcf514 | none |
+| [retry.policy-03](modules/retry.policy.md) | A `Decimal` retry delay is accepted, then the first retry fails with a raw `TypeError` | low | fixed | none | retry.policy-02 | 10be19a | none |
 | [testing.manifest-01](modules/testing.manifest.md) | A manifest with a blank content type serves the response with that blank type | low | fixed | none | none | 0593a50 | none |
 | [testing.sendable-01](modules/testing.sendable.md) | The mock accepts a wrong `Content-Length` on a file upload, which the real transport refuses | low | open | none | none | none | none |
 | [testing.sendable-02](modules/testing.sendable.md) | The mock accepts a header named twice in different case that the real transport refuses | low | open | none | none | none | none |
