@@ -1,6 +1,7 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
 from dataclasses import dataclass
+from math import isfinite
 from time import time
 
 from endpoint.messages import read_http_date
@@ -41,12 +42,18 @@ class RateLimitReset:
 
     def __call__(self, response: Response) -> float | None:
         """Return the seconds to wait, or `None` if nothing says to."""
-        left  = integer_header(response, self.remaining)
-        reset = integer_header(response, self.reset)
-        if left is None or left > 0 or reset is None:
+        left = integer_header(response, self.remaining)
+        if left is None or left > 0:
+            return None
+        # Not `integer_header`: a cut fraction would end the wait early.
+        try:
+            reset = float(response.headers.get(self.reset, ""))
+        except ValueError:
+            return None
+        if not isfinite(reset):
             return None
         if self.in_seconds:
-            return max(0.0, float(reset))
+            return max(0.0, reset)
         sent = read_http_date(response.headers.get("date", ""))
         now  = time() if sent is None else sent.timestamp()
         return max(0.0, reset - now)

@@ -173,6 +173,14 @@ def test_a_spent_allowance_waits_for_its_reset():
     assert RESET.next_delay(3, spent(moment(30)))  is None
 
 
+@pytest.mark.parametrize("in_seconds, reset, wait", [
+    (True, "0.9", 0.9), (False, "1000000030.5", 30.5),
+])
+def test_a_fraction_of_a_second_is_waited_out(in_seconds, reset, wait):
+    reply = spent(reset, date=formatdate(1_000_000_000, usegmt=True))
+    assert RateLimitReset(in_seconds=in_seconds)(reply) == wait
+
+
 def test_a_wrong_local_clock_does_not_matter():
     sent  = 1_000_000_000
     reply = spent(str(sent + 20), date=formatdate(sent, usegmt=True))
