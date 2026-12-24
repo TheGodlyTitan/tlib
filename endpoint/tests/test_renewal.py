@@ -98,6 +98,15 @@ def test_each_expiry_renews_again(mode):
     ]
 
 
+def test_on_request_sees_the_resend_after_a_renewal(mode):
+    seen    = []
+    library = mode.library(
+        mode.mock(REFUSED, OK), {"auth": Token(), "on_request": seen.append},
+    )
+    mode.run(lambda: library.books.get(1))
+    assert len(seen) == 2
+
+
 def test_a_mutation_refused_is_sent_again(mode):
     transport = mode.mock(
         Route("POST", "/books", 401), Route.json("POST", "/books", {"id": 1}),
