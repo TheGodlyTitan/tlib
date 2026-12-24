@@ -24,6 +24,7 @@ from endpoint import (
     CSVCodec,
     operation,
     Resource,
+    Response,
     Client,
     Header,
     Param,
@@ -784,6 +785,42 @@ def test_an_operation_may_send_no_credentials():
     assert "Authorization" not in api.transport.last.headers
     api.c.private()
     assert api.transport.last.headers["Authorization"] == "Bearer secret"
+
+
+class PlanMissing(NotFoundError): ...
+
+
+class PlanItems(Resource[dict]):
+    PATH = "/i"
+
+    @operation.get("/")
+    def shared(self) -> dict: ...
+
+
+class StrictPlanItems(PlanItems):
+    ERRORS = {404: PlanMissing}
+
+
+class PlanApi(Client):
+    HOST = HOST
+
+    @mount()
+    def items(self) -> PlanItems: ...
+
+    @mount(path="/i")
+    def strict(self) -> StrictPlanItems: ...
+
+
+def test_one_path_under_two_components_keeps_two_plans():
+    api = PlanApi(transport=MockTransport(
+        fallback=lambda request: Response(404, {}, b"", request),
+    ))
+    with pytest.raises(NotFoundError) as first:
+        api.items.shared()
+    with pytest.raises(PlanMissing):
+        api.strict.shared()
+    assert first.type is NotFoundError
+    assert [sent.url for sent in api.transport.calls] == [f"{HOST}/i"] * 2
 
 
 def test_every_page_of_a_walk_is_sent_an_iterator_header():
