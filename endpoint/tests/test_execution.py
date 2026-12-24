@@ -972,6 +972,13 @@ def test_a_closer_that_fails_is_not_run_again(mode):
     assert calls == [1]
 
 
+def test_a_routes_own_content_type_wins():
+    route = Route.json(
+        "GET", "/x", {}, headers={"content-type": "application/problem+json"},
+    )
+    assert route.headers["content-type"] == "application/problem+json"
+
+
 def test_a_closed_mock_stream_cannot_be_read():
     transport = MockTransport([BLOB, Route("GET", "/items/none", content=b"")])
     for path, chunks in [("raw", 0), ("raw", 1), ("none", 0)]:
