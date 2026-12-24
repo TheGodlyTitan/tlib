@@ -55,6 +55,18 @@ def test_a_tracker_keeps_the_last_known_reading(mode):
     assert str(tracker) == "2 response(s), 9/60 requests remaining"
 
 
+def test_a_reading_with_no_limit_names_none():
+    assert str(RateLimit(remaining=9)) == "9 requests remaining"
+    assert str(RateLimit(limit=0, remaining=0)) == "0/0 requests remaining"
+
+
+def test_a_later_reading_replaces_an_earlier_one():
+    tracker = RateLimitTracker()
+    for left in ("9", "8"):
+        tracker(reply(left))
+    assert tracker.current.remaining == 8
+
+
 def test_an_api_may_name_its_own_headers():
     names    = {"limit": "RateLimit-Limit", "remaining": "RateLimit-Remaining",
                 "reset": "RateLimit-Reset"}

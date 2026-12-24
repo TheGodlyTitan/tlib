@@ -40,6 +40,10 @@ class RetryPolicy:
     max_delay : `float`
         Longest wait in seconds. A ``Retry-After`` beyond it ends the
         call instead of being shortened.
+    statuses : `frozenset[int]`
+        Statuses `should_retry` repeats, `RETRY_STATUSES` by default.
+        Leaving out 429 also stops the repeats made only because
+        ``ERRORS`` reads a status as a `RateLimitError`.
     budget : `RetryBudget` | `None`
         Shared limit on retries. `None` limits each call alone.
     reset_after : `Callable[[Response], float | None]` | `None`
@@ -77,7 +81,9 @@ class RetryPolicy:
         """Return whether this response is worth another attempt.
 
         Override to read an API's own signal, such as a header saying
-        whether to retry.
+        whether to retry. While `statuses` holds 429, `False` does not
+        stop a `RateLimitError` read from another status; override
+        `should_retry_error` too.
         """
         return response.status_code in self.statuses
 

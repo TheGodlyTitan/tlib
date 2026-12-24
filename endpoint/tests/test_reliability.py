@@ -3,7 +3,10 @@
 `clock` replaces time, so the waits are asserted and never made.
 """
 from __future__ import annotations
+from fractions import Fraction
 from typing import Annotated
+from decimal import Decimal
+from threading import Event, Lock, Thread
 
 import pytest
 
@@ -197,6 +200,81 @@ def test_a_budget_is_spent_whole_and_earned_in_parts():
     assert budget.tokens == 2
     default = RetryBudget()
     assert (default.capacity, default.tokens, default.refill) == (10, 10, 0.1)
+
+
+def test_ten_successes_earn_one_whole_retry():
+    budget = RetryBudget()
+    while budget.spend():
+        pass
+    for _ in range(10):
+        budget.earn()
+    assert budget.spend()
+    assert not budget.spend()
+    assert budget.tokens >= 0
+
+
+@pytest.mark.parametrize("number, parts", [(float, 10), (Decimal, 3), (Fraction, 3)])
+def test_a_retry_earned_through_rounding_keeps_the_number_type(number, parts):
+    budget = RetryBudget(number(2), number(1) / number(parts))
+    while budget.spend():
+        pass
+    for _ in range(parts):
+        budget.earn()
+    assert budget.spend()
+    assert (type(budget.tokens), budget.tokens) == (number, 0)
+    budget.earn()
+    assert type(budget.tokens) is number
+
+
+def test_a_budget_may_be_empty_or_earn_nothing():
+    assert not RetryBudget(capacity=0).spend()
+    assert RetryBudget(refill=0).refill == 0
+
+
+def test_a_budget_shared_by_threads_gives_each_token_once(monkeypatch):
+    moved = Event()  # The second thread is at the lock, or past it.
+
+    class Watched:
+        def __init__(self):
+            self.lock = Lock()
+
+        def __enter__(self):
+            if not self.lock.acquire(blocking=False):
+                moved.set()
+                self.lock.acquire()
+
+        def __exit__(self, *error):
+            self.lock.release()
+
+    class Raced(RetryBudget):
+        """Lets a second thread spend while the first is reading."""
+
+        rival: Thread | None = None
+
+        @property
+        def tokens(self):
+            held = self.held
+            if self.rival is None:
+                self.rival = Thread(target=second)
+                self.rival.start()
+                assert moved.wait(5)
+            return held
+
+        @tokens.setter
+        def tokens(self, value):
+            self.held = value
+
+    def second():
+        given.append(budget.spend())
+        moved.set()
+
+    monkeypatch.setattr("endpoint.retry.budget.Lock", Watched)
+    given: list[bool] = []
+    budget = Raced(capacity=1)
+    given.append(budget.spend())
+    assert budget.rival is not None
+    budget.rival.join()
+    assert sorted(given) == [False, True]
 
 
 def test_a_success_earns_and_a_failure_does_not(mode, clock):
