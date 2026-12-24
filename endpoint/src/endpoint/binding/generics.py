@@ -77,15 +77,8 @@ def type_argument(value: object, generic: type) -> Any:
     [parameter]  = own_parameters(generic)
     origin, args = named_arguments(value, generic)
 
-    # A msgspec struct or a slots dataclass has nowhere to keep ``[int]``, so
-    # with none recorded the default may not be what it was made with.
-    kept     = bool(args) or hasattr(value, "__dict__")
-    defaults = type_arguments(origin, origin) if kept else {}
-    # What was written wins over the default.
-    given = {**defaults, **bind_arguments(own_parameters(origin), args)}
-    found = parameter
-    if origin is not generic:
-        found = type_arguments(origin, generic).get(parameter, parameter)
+    given = bind_arguments(own_parameters(origin), args)
+    found = type_arguments(origin, generic).get(parameter, parameter)
     found = fill_parameters(found, given)
     if isinstance(parameter, TypeVarTuple):
         if found is parameter:

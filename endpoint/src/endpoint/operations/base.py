@@ -177,8 +177,6 @@ class BaseOperation[OwnerT: BaseComponent, **P, T](Declaration):
         if self.owner is None:
             return model
         model = fill_parameters(model, type_arguments(component, self.owner))
-        # What that leaves may be the component's own, with a default.
-        model = fill_parameters(model, type_arguments(component, component))
         names = open_parameters(model, own_parameters(self.owner))
         if names:
             listed = ", ".join(dict.fromkeys(names))

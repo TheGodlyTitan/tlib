@@ -96,10 +96,7 @@ def declared_types(kind: type) -> Mapping[str, Any]:
         declaring = next(
             klass for klass in kind.__mro__ if name in get_annotations(klass)
         )
-        # A class's own parameters are its caller's to fill, default or not.
-        if declaring is not kind:
-            filled      = type_arguments(kind, declaring)
-            hints[name] = fill_parameters(hint, filled)
+        hints[name] = fill_parameters(hint, type_arguments(kind, declaring))
     return hints
 
 
