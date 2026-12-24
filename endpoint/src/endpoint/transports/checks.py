@@ -1,11 +1,6 @@
 """Refuses a transport of the wrong execution mode."""
 from __future__ import annotations
-from inspect import (
-    iscoroutinefunction,
-    getattr_static,
-    isfunction,
-    signature,
-)
+from inspect import iscoroutinefunction, signature
 
 from endpoint.errors import ConfigurationError
 
@@ -48,11 +43,8 @@ def refuse_bare_class(transport: object) -> None:
     # With no `send`, it is left to the checks after.
     if not isinstance(transport, type) or not callable(send):
         return
-    # A decorator's `*args` hides `self`. Followed for a plain method only: a
-    # static one may be given an argument by its decorator.
-    is_plain = isfunction(getattr_static(transport, "send", None))
     try:
-        shape = signature(send, follow_wrapped=is_plain)
+        shape = signature(send, follow_wrapped=False)
     except (TypeError, ValueError):
         # One that does not say what it takes is not refused.
         return

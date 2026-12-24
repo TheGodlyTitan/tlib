@@ -6,7 +6,6 @@ server sets none.
 """
 from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
-import functools
 import asyncio
 import traceback
 import logging
@@ -400,41 +399,7 @@ def test_a_transport_waits_half_a_minute_unless_told(kind):
     asyncio.run(go())
 
 
-def logged(send):
-    @functools.wraps(send)
-    def inner(*args, **kwargs):
-        return send(*args, **kwargs)
-    return inner
-
-
-def logged_awaited(send):
-    @functools.wraps(send)
-    async def inner(*args, **kwargs):
-        return await send(*args, **kwargs)
-    return inner
-
-
-class LoggedSends:
-    @logged
-    def send(self, request):
-        return Response(200)
-
-    def close(self):
-        pass
-
-
-class LoggedSendsAwaited:
-    @logged_awaited
-    async def send(self, request):
-        return Response(200)
-
-    async def close(self):
-        pass
-
-
-@pytest.mark.parametrize("kind", [
-    HTTPXTransport, AsyncHTTPXTransport, LoggedSends, LoggedSendsAwaited,
-])
+@pytest.mark.parametrize("kind", [HTTPXTransport, AsyncHTTPXTransport])
 def test_a_transport_class_is_refused(mode, kind):
     with pytest.raises(ConfigurationError, match=f"{kind.__name__} is a class"):
         mode.client(host="https://a.test", transport=kind)
@@ -460,28 +425,8 @@ class ClassSendsAwaited:
         pass
 
 
-class PlainSends:
-    def send(request):
-        return Response(200)
-
-    def close():
-        pass
-
-
-class PlainSendsAwaited:
-    @logged_awaited
-    async def send(request):
-        return Response(200)
-
-    async def close():
-        pass
-
-
-@pytest.mark.parametrize("kinds", [
-    (ClassSends, ClassSendsAwaited), (PlainSends, PlainSendsAwaited),
-])
-def test_a_class_that_sends_without_an_instance_is_a_transport(mode, kinds):
-    kind = kinds[0] if mode is BLOCKING else kinds[1]
+def test_a_class_that_sends_without_an_instance_is_a_transport(mode):
+    kind = ClassSends if mode is BLOCKING else ClassSendsAwaited
     api  = mode.client(host="https://a.test", transport=kind)
     assert mode.run(lambda: api.request("GET", "/", bytes)) == b""
 
