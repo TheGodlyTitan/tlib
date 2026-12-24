@@ -61,9 +61,9 @@ def exchange(
     credentials it is not, and a 304 then has the request made again
     without the validator.
 
-    A response that is not `cacheable` depends on a cookie the key leaves
-    out. It is never stored, and a 304 like that may mean another user's
-    body, so the request is made again without the validator.
+    A response that is not `cacheable` depends on a credential the key
+    leaves out. It is never stored, and a 304 like that may mean another
+    user's body, so the request is made again without the validator.
     """
     request = call.request
     cache   = runtime.cache

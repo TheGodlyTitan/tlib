@@ -318,6 +318,81 @@ def test_asking_again_stays_within_the_deadline(mode, wire, site, session, clock
         mode.run(lambda: library(2.0).request("GET", "/me", dict))
 
 
+def numbered(sent):
+    """Return the ``MockTransport`` of an API whose every page is ``"1"``.
+
+    A page names the credential it was asked with. Each request is added to
+    `sent`.
+    """
+    def answer(request):
+        sent.append(request)
+        if "if-none-match" in request.headers:
+            return httpx2.Response(304)
+        shown = request.headers.get("authorization")
+        name  = shown or request.headers.get("x-api-key", "nobody")
+        return httpx2.Response(200, json={"name": name}, headers={"ETag": '"1"'})
+
+    return httpx2.MockTransport(answer)
+
+
+@pytest.fixture(params=["lent", "made"])
+def carrying(request, mode, wire):
+    """Return a maker of transports whose HTTPX client has given options."""
+    kind = httpx2.Client if mode is BLOCKING else httpx2.AsyncClient
+
+    def build(answers, **options):
+        if request.param == "made":
+            return wire(transport=answers, **options)
+        return wire(kind(transport=answers, **options))
+
+    return build
+
+
+@pytest.mark.parametrize("options", [
+    lambda user: {"headers": {"Authorization": user}},
+    lambda user: {"headers": {"X-Api-Key": user}},
+    lambda user: {"auth": (user, "")},
+])
+def test_two_credentials_of_httpx_clients_never_share_a_stored_body(
+    mode, carrying, name, options,
+):
+    cache = MemoryCache()
+    seen  = []
+    for user in ("ada", "bob"):
+        transport = carrying(numbered([]), **options(user))
+        library   = mode.library(transport, {"cache": cache})
+        seen += [name(library), name(library)]
+    assert seen[0] == seen[1] != seen[2] == seen[3]
+    assert len(cache) == 0
+
+
+@pytest.mark.parametrize("host, options, reused", [
+    (HOST,                          {},                         True),
+    (HOST,                          {"headers": {"X-App": "a"}}, True),
+    ("https://ada:p%40s@api.test",  {},                         True),
+    ("https://ada@api.test",        {},                         True),
+    ("https://ada:p%40s@api.test",  {"auth": ("bob", "")},      False),
+])
+def test_only_a_credential_httpx_added_keeps_a_page_out_of_the_store(
+    mode, carrying, name, host, options, reused,
+):
+    """HTTPX signs with a login in the URL, which the key already holds."""
+    sent    = []
+    library = mode.library(
+        carrying(numbered(sent), **options),
+        {"cache": MemoryCache(), "host": host},
+    )
+    assert name(library) == name(library)
+    assert ["if-none-match" in one.headers for one in sent] == [False, reused]
+
+
+def test_a_credential_the_request_names_twice_is_its_own():
+    """HTTPX joins two spellings of one name, and the key holds both."""
+    own = {"X-Api-Key": "a", "x-api-key": "b"}
+    raw = httpx2.Response(200, request=httpx2.Request("GET", HOST, headers=own))
+    assert build_response(raw, Request("GET", HOST, headers=own)).cacheable
+
+
 def test_a_response_says_whether_a_cookie_of_the_clients_own_was_sent():
     def answered(own, sent):
         raw = httpx2.Response(200, request=httpx2.Request("GET", HOST, headers=sent))

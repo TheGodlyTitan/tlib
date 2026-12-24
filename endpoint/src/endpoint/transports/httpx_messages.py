@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from urllib.parse import urlencode, quote
 from contextlib import contextmanager
+from base64 import b64encode
 from math import isinf
 
 from endpoint.errors import (
@@ -11,7 +12,7 @@ from endpoint.errors import (
     EndpointTimeoutError,
     TransportError,
 )
-from endpoint.messages import Headers, Response
+from endpoint.messages import CREDENTIAL_HEADERS, Headers, Response
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -23,7 +24,7 @@ if TYPE_CHECKING:
 __all__ = (
     "translate_errors",
     "build_response",
-    "adds_cookie",
+    "adds_credential",
     "complete_url",
     "read_elapsed",
     "send_kwargs",
@@ -54,18 +55,34 @@ def build_response(raw: httpx2.Response, request: Request) -> Response:
         request     = request,
         raw         = raw,
         elapsed     = read_elapsed(raw),
-        cacheable   = not adds_cookie(raw, request),
+        cacheable   = not adds_credential(raw, request),
     )
 
 
-def adds_cookie(raw: httpx2.Response, request: Request) -> bool:
-    """Return whether HTTPX sent a cookie `request` does not name.
+def adds_credential(raw: httpx2.Response, request: Request) -> bool:
+    """Return whether HTTPX sent a credential `request` does not name.
 
-    Read from what was sent, so it covers a cookie the client kept, one set
-    on it as a header, and one an event hook added.
+    Only `CREDENTIAL_HEADERS` count. Read from what was sent, so it covers a
+    cookie the client kept, its ``auth``, a header set on it, and one an
+    event hook added.
     """
-    own = Headers(request.headers).get("cookie")
-    return raw.request.headers.get("cookie", own) != own
+    import httpx2
+
+    # HTTPX joins two spellings of one name, so both sides are read alike.
+    own  = httpx2.Headers(dict(request.headers))
+    sent = raw.request.headers
+    added = {
+        name for name in CREDENTIAL_HEADERS
+        if name in sent and sent[name] != own.get(name)
+    }
+    url = raw.request.url
+    if "authorization" in added and url.userinfo:
+        # HTTPX signs with a login in the URL, which `request` names.
+        pair  = f"{url.username}:{url.password}".encode()
+        login = b64encode(pair).decode("ascii")
+        if sent["authorization"] == f"Basic {login}":
+            added.remove("authorization")
+    return bool(added)
 
 
 def read_elapsed(raw: httpx2.Response) -> float | None:
