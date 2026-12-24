@@ -158,6 +158,10 @@ def test_a_credential_object_does_not_show_its_secret(auth):
     assert SECRET not in f"{auth!r} {auth}"
 
 
+def test_a_key_used_as_a_username_is_not_shown():
+    assert SECRET not in repr(BasicAuth(SECRET, ""))
+
+
 @pytest.mark.parametrize("shared, name", [
     (BearerAuth(SECRET), "token"),
     (BasicAuth("me", SECRET), "password"),
