@@ -138,6 +138,9 @@ class AsyncBooks(AsyncResource[Book]):
     @operation.get("/{book_id}/text")
     def text(self, book_id: int) -> AsyncStream: ...
 
+    @operation.get("/{book_id}/title")
+    async def title(self, book_id: int) -> str: ...
+
     @mount()
     def notes(self) -> AsyncNotes: ...
 
@@ -198,6 +201,7 @@ def blocking(library: Library) -> None:
 async def awaited(library: AsyncLibrary) -> None:
     assert_type(library.books, AsyncBooks)
     assert_type(await library.books.get(1), Book)
+    assert_type(await library.books.title(1), str)
     assert_type(await library.books.notes.get(1, 2), str)
     assert_type(await library.books.text(1), AsyncStream)
     assert_type(library.books.list.pages(), AsyncIterator[Shelf])
