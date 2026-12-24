@@ -83,6 +83,9 @@ class Notes(Resource[Book]):
 
 
 class Books(Resource[Book]):
+    @operation.get("/loose", next_page=lambda page, sent: None)
+    def loose(self) -> list[Book]: ...
+
     @operation.get("/", next_page=lambda page, sent: None)
     def list(self, limit: Annotated[int, Query()] = 20) -> Shelf: ...
 
@@ -135,6 +138,9 @@ class AsyncNotes(AsyncResource[Book]):
 
 
 class AsyncBooks(AsyncResource[Book]):
+    @operation.get("/loose", next_page=lambda page, sent: None)
+    def loose(self) -> list[Book]: ...
+
     @operation.get("/", next_page=lambda page, sent: None)
     def list(self, limit: int = 20) -> Shelf: ...
 
@@ -194,6 +200,7 @@ def blocking(library: Library) -> None:
     assert_type(library.books.notes.get(1, 2), str)
     assert_type(library.books.list.pages(limit=5), Iterator[Shelf])
     assert_type(library.books.list.items(limit=5), Iterator[Book])
+    assert_type(library.books.loose.items(), Iterator[Book])
     assert_type(library.books.boxed.items(), Iterator[Book])
     assert_type(library.books.maybe.items(), Iterator[Book])
     assert_type(library.books.sparse.items(), Iterator[Book])
@@ -219,6 +226,7 @@ async def awaited(library: AsyncLibrary) -> None:
     assert_type(await library.books.text(1), AsyncStream)
     assert_type(library.books.list.pages(), AsyncIterator[Shelf])
     assert_type(library.books.list.items(), AsyncIterator[Book])
+    assert_type(library.books.loose.items(), AsyncIterator[Book])
     assert_type(library.books.boxed.items(), AsyncIterator[Book])
     assert_type(library.books.maybe.items(), AsyncIterator[Book])
     assert_type(await library.request("GET", "/", Book), Book)
