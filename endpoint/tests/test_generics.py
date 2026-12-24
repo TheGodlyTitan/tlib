@@ -25,6 +25,7 @@ from endpoint import (
     DefinitionError,
     MsgspecAdapter,
     Resource,
+    ResponseValidationError,
     mount,
     operation,
     PydanticAdapter,
@@ -412,6 +413,9 @@ class Choosing[KindT](Resource[KindT]):
     @operation("GET", "/records/1")
     def pick(self) -> Annotated[KindT | Literal["none"], "a note"]: ...
 
+    @operation("GET", "/records")
+    def capped(self) -> Annotated[list[KindT], msgspec.Meta(max_length=0)]: ...
+
 
 class Chosen(Choosing[Plain]):
     pass
@@ -427,6 +431,12 @@ class Choices(Client):
 def test_a_parameter_beside_a_literal_is_filled():
     api = Choices(transport=MockTransport(ROUTES))
     assert type(api.chosen.pick()) is Plain
+
+
+def test_a_filled_annotation_keeps_its_constraints():
+    api = Choices(transport=MockTransport(ROUTES), adapter=MsgspecAdapter())
+    with pytest.raises(ResponseValidationError):
+        api.chosen.capped()
 
 
 @pytest.mark.skipif(
