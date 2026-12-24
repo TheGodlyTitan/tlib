@@ -6,7 +6,7 @@
 - Approved: 2026-12-24
 - Focus: problems left over from the fixes of hunt 001
 - Combined run: in groups only, on both Pythons: each area's fixes together, then most of the later source fixes together. All pass but one test case, which messages.origins-02 changes on purpose. All findings at once was not run
-- Count: 96 findings: 72 open, 3 unverified, 20 fixed, 1 declined
+- Count: 96 findings: 28 fixed, 3 unverified, 64 open, 1 declined
 
 ## Baseline
 
@@ -56,18 +56,18 @@ evidence and the fix.
 
 | ID | Finding | Severity | Status | Depends | After | Commit | Note |
 |---|---|---|---|---|---|---|---|
-| [engine.exchange-01](modules/engine.exchange.md) | Two users whose credentials are set on the HTTPX client can be given each other's cached pages | serious | open | none | none | none | The change is in `transports.httpx_messages`; the documented limit is in `engine.exchange` |
-| [engine.exchange-02](modules/engine.exchange.md) | With an auth that picks between several keys, one user's page can be cached as another's | serious | open | none | none | none | Answer (a) goes against learning l-048d512e, which kept this branch to save a request; replace the learning with the fix |
-| [messages.origins-01](modules/messages.origins.md) | A host whose password has an unencoded slash is accepted, and the password is printed | serious | open | none | none | none | messages.origins-02 changes one case of test_an_at_sign_after_the_host_hides_no_more, which this report says to keep. Follow the answer to -02 |
-| [messages.origins-02](modules/messages.origins.md) | A password with an unencoded `/`, in a complete address given to a call, is printed in errors and logs | serious | open | none | messages.origins-01 | none | none |
-| [messages.segments-01](modules/messages.segments.md) | A path value that a server reads as `..` can reach another resource | serious | open | none | none | none | none |
-| [transports.httpx-01](modules/transports.httpx.md) | Credentials set on Endpoint's own HTTPX transport are sent to other hosts | serious | open | none | none | none | The change is in `transports.httpx_messages`, called from both transports |
-| [transports.httpx_messages-01](modules/transports.httpx_messages.md) | A cookie or token in a malformed response is shown in the error | serious | open | none | none | none | none |
+| [engine.exchange-01](modules/engine.exchange.md) | Two users whose credentials are set on the HTTPX client can be given each other's cached pages | serious | fixed | none | none | ae2f844 0b56149 | The change is in `transports.httpx_messages`; the documented limit is in `engine.exchange` |
+| [engine.exchange-02](modules/engine.exchange.md) | With an auth that picks between several keys, one user's page can be cached as another's | serious | fixed | none | none | b9fc1f0 0b56149 | Answer (a) goes against learning l-048d512e, which kept this branch to save a request; replace the learning with the fix |
+| [messages.origins-01](modules/messages.origins.md) | A host whose password has an unencoded slash is accepted, and the password is printed | serious | fixed | none | none | 6e587cf | messages.origins-02 changes one case of test_an_at_sign_after_the_host_hides_no_more, which this report says to keep. Follow the answer to -02 |
+| [messages.origins-02](modules/messages.origins.md) | A password with an unencoded `/`, in a complete address given to a call, is printed in errors and logs | serious | fixed | none | messages.origins-01 | 13a7287 501f08d | none |
+| [messages.segments-01](modules/messages.segments.md) | A path value that a server reads as `..` can reach another resource | serious | fixed | none | none | f2ac869 | none |
+| [transports.httpx-01](modules/transports.httpx.md) | Credentials set on Endpoint's own HTTPX transport are sent to other hosts | serious | fixed | none | none | 82a92c1 | The change is in `transports.httpx_messages`, called from both transports |
+| [transports.httpx_messages-01](modules/transports.httpx_messages.md) | A cookie or token in a malformed response is shown in the error | serious | fixed | none | none | 7df74f0 | none |
 | [transports.log_filter-01](modules/transports.log_filter.md) | HTTPX's request log shows a URL's fragment, and a token or password in it | serious | unverified | none | messages.origins-02 | none | none |
 | [adapters.pydantic-01](modules/adapters.pydantic.md) | With `PydanticAdapter`, a null or odd value in an enum, validator or dataclass can let a raw Python error out | medium | open | adapters.structure-01 | none | none | none |
 | [adapters.structure-01](modules/adapters.structure.md) | An enum or list class that refuses a value lets a raw error out, and can break a valid response | medium | open | none | none | none | none |
 | [engine.exchange-03](modules/engine.exchange.md) | With a cache, answers of "not modified" never refill the retry budget, so after an outage retries can stay switched off | medium | fixed | none | none | 56ad28f | none |
-| [engine.requests-01](modules/engine.requests.md) | Setting `Content-Type` on an upload makes the API receive no files | medium | open | none | none | none | none |
+| [engine.requests-01](modules/engine.requests.md) | Setting `Content-Type` on an upload makes the API receive no files | medium | fixed | none | none | e400edb | none |
 | [messages.options-01](modules/messages.options.md) | An empty idempotency key makes a payment repeat with no protection | medium | open | operations.pages-01 | none | none | none |
 | [messages.origins-03](modules/messages.origins.md) | A long hostile link or redirect takes seconds to be refused | medium | open | none | messages.origins-02 | none | Keep the lookahead's end, `[^/?#&=]*(?:[/?#]\|$)`, the same as the one after `[^@]*@`; if they differ, the text shown changes or the slowness returns. |
 | [messages.text-01](modules/messages.text.md) | A 230-byte answer from a server can freeze the whole program for seconds or hours | medium | fixed | none | none | 5bcd2c7 0cc86b1 | none |
