@@ -898,6 +898,41 @@ def test_a_header_encoder_taking_part_of_a_generator_a_page_does_not_start_over(
     ]
 
 
+def other_options(page, sent):
+    """Return the second page's arguments, with a header in the options."""
+    if sent["n"] == 1:
+        return {"n": 2, "options": RequestOptions(headers={"X-Fields": "new"})}
+    return None
+
+
+def other_fields(page, sent):
+    """Return the second page's arguments, with another header argument."""
+    return {"n": 2, "fields": ["z"]} if sent["n"] == 1 else None
+
+
+@pytest.mark.parametrize("following, second", [
+    (other_options, "new"),
+    (other_fields, "z"),
+])
+def test_a_header_next_page_chose_is_not_replaced_by_the_first_page_s(
+    following, second,
+):
+    class Items(Resource[dict]):
+        @operation.get("/", next_page=following)
+        def list(
+            self,
+            fields:  Annotated[Any, Header("X-Fields", encoder=",".join)],
+            n:       int     = 1,
+            options: Options = None,
+        ) -> dict: ...
+
+    api = serve(Items)
+    assert len([*api.c.list.pages(fields=(x for x in "ab"))]) == 2
+    assert [sent.headers["X-Fields"] for sent in api.transport.calls] == [
+        "a,b", second,
+    ]
+
+
 def test_a_relative_next_link_is_resolved_against_the_page_that_gave_it(mode):
     base = Resource if mode is BLOCKING else AsyncResource
 
