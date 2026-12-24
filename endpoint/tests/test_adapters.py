@@ -294,6 +294,26 @@ def test_a_value_nested_too_deeply_to_convert_is_a_validation_error():
         MsgspecAdapter().convert(deep, Link)
 
 
+class Reading(msgspec.Struct):
+    value: float
+    note: str | None = None
+
+
+@pytest.mark.parametrize("value", [
+    {"x": float("nan")},
+    [None, {"x": float("-inf")}],
+    Reading(float("inf")),
+])
+def test_a_float_json_cannot_hold_is_not_sent_as_null(value):
+    with pytest.raises(RequestEncodingError, match="Out of range float"):
+        MsgspecAdapter().encode(value)
+
+
+def test_a_null_beside_finite_floats_is_still_sent():
+    sent = MsgspecAdapter().encode([Reading(1.5), msgspec.Raw(b"null")])
+    assert sent == b'[{"value":1.5,"note":null},null]'
+
+
 # ── Generic Bases, Aliases And Unions ────────────────────────────────────────
 
 @dataclass

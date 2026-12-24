@@ -1,5 +1,6 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
+import json
 
 from endpoint.errors import (
     ResponseValidationError,
@@ -79,7 +80,14 @@ class MsgspecAdapter:
         import msgspec
 
         try:
-            return bytes(msgspec.json.encode(value))
+            content = bytes(msgspec.json.encode(value))
+            if b"null" in content:
+                # msgspec writes a NaN or infinite float as null.
+                plain = msgspec.to_builtins(
+                    value, builtin_types=(msgspec.Raw,), str_keys=True,
+                )
+                json.dumps(plain, allow_nan=False, default=str)
+            return content
         except (TypeError, ValueError, RecursionError) as exc:
             raise RequestEncodingError(
                 f"cannot serialise {type(value).__name__} as JSON: {exc}",
