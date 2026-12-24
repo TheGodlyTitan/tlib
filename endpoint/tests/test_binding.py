@@ -116,6 +116,19 @@ def test_a_default_for_options_that_says_nothing_is_accepted(default):
     assert api.transport.last.timeout == 3
 
 
+def test_a_second_request_options_parameter_is_refused():
+    class Items(Resource[dict]):
+        @operation.get("/")
+        def list(
+            self,
+            first:  RequestOptions | None = None,
+            second: Options               = None,
+        ) -> dict: ...
+
+    with pytest.raises(DefinitionError, match="twice.*'first' and 'second'"):
+        serve(Items).c.list()
+
+
 def test_a_union_of_two_markers_is_refused():
     class Items(Resource[dict]):
         @operation.get("/")

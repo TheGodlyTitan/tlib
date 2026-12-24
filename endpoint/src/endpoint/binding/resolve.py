@@ -64,9 +64,10 @@ def plan_binding(
     ------
     `DefinitionError`
         If the signature declares ``*args`` or ``**kwargs``, if two
-        parameters claim the body or one wire name, if a parameter is
-        marked `Path` but matches no placeholder in `path`, or if an
-        annotation cannot be resolved.
+        parameters claim the body, one wire name or the request options,
+        if the options have a default that would be dropped, if a
+        parameter is marked `Path` but matches no placeholder in `path`,
+        or if an annotation cannot be resolved.
     """
     parameters = declared_arguments(fn)
     hints      = type_hints(fn, owner)
@@ -97,6 +98,11 @@ def plan_binding(
                     f"operation {fn.__qualname__!r} gives {name!r} a default "
                     f"that is never applied; request options must default "
                     f"to None",
+                )
+            if options is not None:
+                raise DefinitionError(
+                    f"operation {fn.__qualname__!r} declares request options "
+                    f"twice, as {options!r} and {name!r}",
                 )
             options = name
             continue
