@@ -45,9 +45,10 @@ class RetryBudget:
     def spend(self) -> bool:
         """Take one token, returning whether one was available."""
         with self._lock:
-            if self.tokens < 1:
+            # Earned fractions can add up to just under 1.
+            if self.tokens < 1 - 1e-9:
                 return False
-            self.tokens -= 1
+            self.tokens = max(self.tokens - 1, 0.0)
             return True
 
     def earn(self) -> None:

@@ -199,6 +199,17 @@ def test_a_budget_is_spent_whole_and_earned_in_parts():
     assert (default.capacity, default.tokens, default.refill) == (10, 10, 0.1)
 
 
+def test_ten_successes_earn_one_whole_retry():
+    budget = RetryBudget()
+    while budget.spend():
+        pass
+    for _ in range(10):
+        budget.earn()
+    assert budget.spend()
+    assert not budget.spend()
+    assert budget.tokens >= 0
+
+
 def test_a_success_earns_and_a_failure_does_not(mode, clock):
     budget    = RetryBudget(capacity=2, refill=0.5)
     policy    = RetryPolicy(max_attempts=2, base_delay=0.0, budget=budget)
