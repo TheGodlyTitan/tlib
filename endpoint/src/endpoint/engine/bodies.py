@@ -71,7 +71,7 @@ def encode_body(
             f"no codec writes {media}; pass the body as bytes, or add one "
             f"to CODECS",
         )
-    except UnicodeEncodeError as exc:
+    except (UnicodeEncodeError, UnicodeDecodeError) as exc:
         raise RequestEncodingError(
             f"the body cannot be written as {exc.encoding}: {exc.reason}",
         ) from exc

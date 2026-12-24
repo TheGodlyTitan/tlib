@@ -125,6 +125,23 @@ def test_text_a_charset_cannot_write_is_refused(charset):
         send("\u00e9", f"text/plain; charset={charset}")
 
 
+class Latin:
+    def encode(self, value):
+        return "caf\u00e9".encode("latin-1")
+
+    def decode(self, content, charset=None):
+        return content
+
+
+class Latinate(Client):
+    CODECS = {"text/x": Latin()}
+
+
+def test_a_text_codec_that_does_not_write_utf_8_is_refused():
+    with pytest.raises(RequestEncodingError, match="utf-8"):
+        send({"a": 1}, "text/x; charset=utf-8", base=Latinate)
+
+
 def test_a_table_and_a_form_are_checked_like_text():
     rows = [{"a": "\u00e9"}]
     sent = send(rows, "text/csv; charset=latin-1", base=Tabled)
