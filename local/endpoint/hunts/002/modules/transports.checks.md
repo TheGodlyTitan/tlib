@@ -1,6 +1,6 @@
 # Module: transports.checks
 
-- Stage: verified
+- Stage: hunted
 - File: endpoint/src/endpoint/transports/checks.py
 
 ## transports.checks-01: A transport class with a decorated `send` is accepted, and the first call fails with a raw `TypeError`
@@ -114,6 +114,66 @@ In `endpoint/tests/test_transports.py`, beside `test_a_transport_class_is_refuse
 - Ran the script on 3.12, 3.14 and httpx2 2.0.0: the output is as shown.
 - **Replaced the fix.** The first one refused every class with a plain `send`, and so `def send(request)` without `self`, which works today. The new one is one changed argument and keeps it.
 - Ran eleven kinds of class before and after: only the decorated method changes.
+
+## transports.checks-02: On Python 3.14, a transport class is met with a raw `NameError` when `send` has an annotation imported for type checking only
+
+- Severity: low
+- Type: bug
+- Where: `endpoint/src/endpoint/transports/checks.py`, `refuse_bare_class`
+- Files: `endpoint/src/endpoint/transports/checks.py`, `endpoint/tests/test_transports.py`
+- Depends: none
+- After: transports.checks-01
+- Question: none
+- Note: none
+- Verdict: none
+
+### Problem
+
+A module without `from __future__ import annotations` names a type in `send` that it imports only under `TYPE_CHECKING`, which Python 3.14 allows. The class is then given as the transport.
+
+- **Actual:** `NameError` when the client is made. A class with a static `send`, which works as a transport, cannot be used; a class passed by mistake does not get "is a class".
+- **Expected:** the static one is accepted and the plain one refused with `ConfigurationError`.
+- **Who meets it:** only a class passed as the transport, on 3.14. Instances are not affected. It fails visibly.
+
+### Evidence
+
+```python
+from endpoint import Client, Response
+
+class Static:
+    @staticmethod
+    def send(request: Later): return Response(200)
+    @staticmethod
+    def close(): pass
+
+Client("https://a.test", transport=Static).request("GET", "/", bytes)
+```
+
+Python 3.14: `NameError: name 'Later' is not defined`, on dd0235d and on f790ab6.
+
+### Cause
+
+`inspect.signature` evaluates annotations on 3.14, and only `TypeError` and `ValueError` are caught.
+
+### Context
+
+- **Callers:** `require_sync` and `require_async`
+- **Same fault elsewhere:** none found: `binding/hints.py:147` (`signature_of`) already asks without evaluating
+
+### Fix
+
+Pass `annotation_format=Format.STRING` on 3.14 to both `signature` calls, as `signature_of` does.
+
+- **Tried:** yes: the static class works, the plain one is refused, and `tests/` passes on 3.14 (2913 passed)
+- **Behavior changes:** none else
+- **Trade-offs:** none
+- **Rejected:** none
+
+### Test
+
+In `endpoint/tests/test_transports.py`, on 3.14: a transport class with a static `send` whose annotation does not resolve.
+
+### Verified
 
 ## Checked
 
