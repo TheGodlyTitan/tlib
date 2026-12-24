@@ -823,6 +823,14 @@ def test_one_path_under_two_components_keeps_two_plans():
     assert [sent.url for sent in api.transport.calls] == [f"{HOST}/i"] * 2
 
 
+def test_an_empty_body_needs_no_media_type():
+    class Items(Resource[dict]):
+        @operation.get("/x", media_type="application/json")
+        def empty(self) -> dict: ...
+
+    assert serve(Items, body=b"", kind="text/html").c.empty() is None
+
+
 def test_every_page_of_a_walk_is_sent_an_iterator_header():
     class Items(Resource[dict]):
         @operation.get(
