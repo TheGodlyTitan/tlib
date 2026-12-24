@@ -86,8 +86,8 @@ class PathTemplate:
         names = PARAM_PATTERN.findall(normalised)
         if re.search("[{}]", PARAM_PATTERN.sub("", normalised)):
             raise DefinitionError(
-                f"path {template!r} contains a malformed placeholder; each "
-                f"brace must belong to one {{identifier}}",
+                f"path {hide_credentials(template)!r} contains a malformed "
+                f"placeholder; each brace must belong to one {{identifier}}",
             )
 
         check_query(template)
@@ -96,8 +96,8 @@ class PathTemplate:
         if duplicates:
             listed = ", ".join(sorted(duplicates))
             raise DefinitionError(
-                f"path {template!r} repeats the placeholder(s) {listed}; "
-                f"each may appear once",
+                f"path {hide_credentials(template)!r} repeats the "
+                f"placeholder(s) {listed}; each may appear once",
             )
 
         return cls(template=normalised, params=frozenset(names))
@@ -161,7 +161,8 @@ class PathTemplate:
         if missing:
             listed = ", ".join(missing)
             raise RequestValidationError(
-                f"path {self.template!r} is missing a value for {listed}",
+                f"path {hide_credentials(self.template)!r} is missing a "
+                f"value for {listed}",
             )
 
         def substitute(match: re.Match[str]) -> str:

@@ -139,6 +139,17 @@ def test_a_placeholder_shared_with_the_prefix_is_a_definition_error():
         fill_address(PathTemplate.parse("/x/{a}"), "/{a}", {}, {})
 
 
+def test_path_errors_hide_the_password():
+    url = "https://me:hunter2@a.test/{id}"
+    with pytest.raises(RequestValidationError) as missing:
+        PathTemplate(url, frozenset({"id"})).render({})
+    assert "hunter2" not in str(missing.value)
+    for broken in (url + "{", url + "/{id}"):
+        with pytest.raises(DefinitionError) as malformed:
+            PathTemplate.parse(broken)
+        assert "hunter2" not in str(malformed.value)
+
+
 # ── Origins ──────────────────────────────────────────────────────────────────
 
 @pytest.mark.parametrize("url, origin", [
