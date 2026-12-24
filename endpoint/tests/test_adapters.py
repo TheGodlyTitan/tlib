@@ -700,3 +700,24 @@ class NamesDot(Pointer["Dot"]): ...
 ])
 def test_a_parameter_passes_through_a_generic_pydantic_subclass(value, filled):
     assert type_argument(value, Pointer) == filled
+
+
+# The same reason: Python 3.12 cannot write ``[B = list[A]]``.
+First = typing_extensions.TypeVar("First")  # typing: ignore[module-typevar]
+Rest  = typing_extensions.TypeVar(  # typing: ignore[module-typevar]
+    "Rest", default=list[First],
+)
+
+
+@dataclass
+class Holds(Generic[First, Rest]):  # noqa: UP046
+    items: Rest
+
+
+@dataclass
+class HoldsDots(Holds[Dot]): ...
+
+
+def test_a_default_naming_an_earlier_parameter_is_filled():
+    built = StdlibAdapter().convert({"items": [{"id": 1}]}, HoldsDots)
+    assert built.items == [Dot(1)]

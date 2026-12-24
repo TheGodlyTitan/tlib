@@ -64,8 +64,12 @@ def type_arguments(owner: type, declaring: type) -> dict[Any, Any]:
         args  = written_arguments(owner, args)
         given = dict(zip(own_parameters(origin), args))
         for parameter in own_parameters(origin):
-            if parameter not in given and has_default(parameter):
-                given[parameter] = parameter.__default__
+            if not has_default(parameter):
+                continue
+            default = parameter.__default__
+            # ``Pair[int]`` writes the default of ``B = list[A]`` as it is.
+            if given.setdefault(parameter, default) == default:
+                given[parameter] = fill_parameters(default, given)
         if origin is not declaring:
             given = {
                 parameter: fill_parameters(argument, given)
