@@ -207,6 +207,22 @@ def test_a_followed_link_to_another_origin_is_unsigned(mode):
     assert transport.last.headers == {"X-Kept": "1"}
 
 
+class Unfiled(NotFoundError):
+    """Raised by one client's `ERRORS` alone."""
+
+
+@pytest.mark.parametrize("call", [
+    lambda library: library.request("GET", "/x", dict),
+    lambda library: library.follow(f"{HOST}/x", dict),
+])
+def test_an_undeclared_call_reads_the_clients_error_map(mode, call):
+    library = mode.library(
+        mode.mock(Route("GET", "/x", 404)), ERRORS={404: Unfiled},
+    )
+    with pytest.raises(Unfiled):
+        mode.run(lambda: call(library))
+
+
 def test_a_followed_link_that_fails_raises_its_status(mode):
     library = mode.library(mode.mock(Route("GET", "/books/1", 404, b'{"a": 1}')))
     with pytest.raises(NotFoundError) as caught:
