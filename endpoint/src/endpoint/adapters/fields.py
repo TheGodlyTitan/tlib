@@ -19,6 +19,7 @@ from endpoint.errors import DefinitionError
 from .generics import (
     written_arguments,
     fill_parameters,
+    bind_arguments,
     type_arguments,
     has_default,
     UNRESOLVED,
@@ -162,22 +163,6 @@ def argument_for(parameter: Any, filled: Mapping[Any, Any]) -> Any:
     if has_default(parameter):
         return fill_type(parameter.__default__, filled)
     return Any
-
-
-def bind_arguments(
-    parameters: tuple[Any, ...],
-    args:       tuple[Any, ...],
-) -> dict[Any, Any]:
-    """Pair type parameters with arguments, a ``*Ts`` taking several."""
-    for at, parameter in enumerate(parameters):
-        if isinstance(parameter, TypeVarTuple) and args:
-            stop = len(args) - (len(parameters) - at - 1)
-            return {
-                **dict(zip(parameters[:at], args)),
-                parameter: args[at:stop],
-                **dict(zip(parameters[at + 1:], args[stop:])),
-            }
-    return dict(zip(parameters, args))
 
 
 def wire_name(spec: Field[Any]) -> str:

@@ -721,3 +721,37 @@ class HoldsDots(Holds[Dot]): ...
 def test_a_default_naming_an_earlier_parameter_is_filled():
     built = StdlibAdapter().convert({"items": [{"id": 1}]}, HoldsDots)
     assert built.items == [Dot(1)]
+
+
+@dataclass
+class Trailed[*Ts, T]:
+    cells: tuple[*Ts]
+    last:  T
+
+
+@dataclass
+class Trailing(Trailed[int, str, Dot]): ...
+
+
+@dataclass
+class PassedOn[*Us](Trailed[*Us, Dot]): ...
+
+
+@dataclass
+class PassedDown(PassedOn[int, str]): ...
+
+
+@pytest.mark.parametrize("kind", [Trailing, PassedDown])
+def test_a_variadic_base_does_not_shift_the_parameters_after_it(kind):
+    body  = {"cells": [1, "a"], "last": {"id": 1}}
+    built = StdlibAdapter().convert(body, kind)
+    assert built == kind((1, "a"), Dot(1))
+
+
+@dataclass
+class TwoCells(Row[int, Dot]): ...
+
+
+def test_a_variadic_base_takes_all_its_arguments():
+    built = StdlibAdapter().convert({"cells": [1, {"id": 1}]}, TwoCells)
+    assert built.cells == (1, Dot(1))

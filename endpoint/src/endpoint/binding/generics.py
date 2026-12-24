@@ -9,6 +9,7 @@ from typing import (
     TYPE_CHECKING,
     get_type_hints,
     get_origin,
+    TypeVarTuple,
     ForwardRef,
     Annotated,
     get_args,
@@ -78,6 +79,9 @@ def type_argument(value: object, generic: type) -> Any:
     given = dict(zip(own_parameters(origin), args))
     found = type_arguments(origin, generic).get(parameter, parameter)
     found = fill_parameters(found, given)
+    # A ``*Ts`` given one type is that type here.
+    if isinstance(parameter, TypeVarTuple) and isinstance(found, tuple):
+        found = found[0] if len(found) == 1 else found
     # Pydantic keeps ``Page["Card"]`` as the text itself.
     if isinstance(found, ForwardRef | str):
         scope = vars(sys.modules[kind.__module__])
