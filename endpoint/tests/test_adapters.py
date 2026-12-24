@@ -180,6 +180,39 @@ def test_an_annotation_that_names_nothing_is_a_definition_error():
         StdlibAdapter().decode(b'{"other": 1}', Unresolvable)
 
 
+type Lazy  = list[Missing]  # noqa: F821 -- the missing name is the test
+type Wrong = date.Missing
+
+
+@dataclass
+class Aliased:
+    other: Lazy
+
+
+@dataclass
+class Dotted:
+    other: date.Missing
+
+
+@dataclass
+class Unparsed:
+    other: "list[int"  # noqa: F722 -- the bad text is the test
+
+
+@pytest.mark.parametrize("value, target", [
+    ([1], Lazy),
+    (1, Wrong),
+    ({"other": [1]}, Aliased),
+    ({"other": 1}, Dotted),
+    ({"other": 1}, Unparsed),
+])
+def test_any_annotation_that_cannot_be_resolved_is_a_definition_error(
+    value, target,
+):
+    with pytest.raises(DefinitionError, match="cannot be resolved"):
+        StdlibAdapter().convert(value, target)
+
+
 @dataclass
 class Nested:
     inside: Nested | None = None

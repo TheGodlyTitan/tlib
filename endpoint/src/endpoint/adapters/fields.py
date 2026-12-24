@@ -30,6 +30,10 @@ __all__ = (
 )
 
 
+UNRESOLVED = (NameError, TypeError, AttributeError, SyntaxError)
+"""What evaluating an annotation raises where it cannot be resolved."""
+
+
 def member_types(target: Any, kind: type) -> dict[str, Any]:
     """Return a class's field types, its own type parameters filled in.
 
@@ -62,7 +66,7 @@ def declared_types(kind: type) -> Mapping[str, Any]:
         # A TypedDict's MRO leaves out its bases, whose parameters it names.
         known = inherited_parameters(kind) if is_typeddict(kind) else None
         hints = get_type_hints(kind, localns=known)
-    except NameError as exc:
+    except UNRESOLVED as exc:
         raise DefinitionError(
             f"{kind.__qualname__} has a field whose type cannot be resolved "
             f"at runtime: {exc}",
@@ -90,19 +94,37 @@ def open_alias(target: Any) -> Any:
 
     A generic alias has its arguments filled in, and an alias of an alias
     is opened too. Anything else is returned unchanged.
+
+    Raises
+    ------
+    `DefinitionError`
+        If an alias names something not importable at runtime.
     """
     while True:
         if isinstance(target, NewType):
             target = target.__supertype__
             continue
         origin = get_origin(target)
-        if hasattr(origin, "__value__"):
-            filled = dict(zip(origin.__type_params__, get_args(target)))
-            target = fill_type(origin.__value__, filled)
-        elif hasattr(target, "__value__"):
-            target = target.__value__
-        else:
+        alias: Any = origin if is_alias(origin) else target
+        if not is_alias(alias):
             return target
+        try:
+            value = alias.__value__
+        except UNRESOLVED as exc:
+            raise DefinitionError(
+                f"type alias {alias.__name__} cannot be resolved at "
+                f"runtime: {exc}",
+            ) from exc
+        if alias is origin:
+            filled = dict(zip(origin.__type_params__, get_args(target)))
+            value  = fill_type(value, filled)
+        target = value
+
+
+def is_alias(target: Any) -> bool:
+    """Return whether this is a ``type`` alias, without reading it."""
+    # By name, since `typing_extensions` has a class of its own.
+    return type(target).__name__ == "TypeAliasType"
 
 
 def fill_type(hint: Any, filled: Mapping[Any, Any]) -> Any:
