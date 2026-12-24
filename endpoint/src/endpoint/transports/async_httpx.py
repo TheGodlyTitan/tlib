@@ -96,7 +96,7 @@ class AsyncHTTPXTransport:
     async def send(self, request: Request) -> Response:
         """Return the response to `request`."""
         check_open(self.client)
-        with translate_errors(request), hide_queries():
+        with translate_errors(request), hide_queries(request):
             raw = await self.client.send(
                 build_call(self.client, request, self.owns_client),
                 auth             = choose_auth(request, self.owns_client),
@@ -107,7 +107,7 @@ class AsyncHTTPXTransport:
     async def stream(self, request: Request) -> AsyncStream:
         """Return the response to `request` with its body unread."""
         check_open(self.client)
-        with translate_errors(request), hide_queries():
+        with translate_errors(request), hide_queries(request):
             built = build_call(self.client, request, self.owns_client)
             raw   = await self.client.send(
                 built,

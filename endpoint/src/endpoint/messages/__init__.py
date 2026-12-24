@@ -41,6 +41,7 @@ from .origins import (
     CREDENTIAL_HEADERS,
     check_late_password,
     hide_credentials,
+    LATE_PASSWORD,
     same_origin,
 )
 from .headers import (
@@ -80,6 +81,7 @@ __all__ = (
     "same_segment",
     "AsyncStream",
     "check_fixed",
+    "LATE_PASSWORD",
     "decode_text",
     "is_complete",
     "name_text",

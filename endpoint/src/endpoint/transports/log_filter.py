@@ -5,41 +5,61 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 import logging
 
+from endpoint.messages import LATE_PASSWORD
+
 if TYPE_CHECKING:
     from collections.abc import Iterator
+    import httpx2
+    from endpoint.messages import Request
 
 
 __all__ = (
     "hide_queries",
     "URLFilter",
+    "shown_url",
     "watch_log",
     "SENDING",
     "FILTER",
 )
 
 
-SENDING: ContextVar[bool] = ContextVar("endpoint_sending", default=False)
-"""Whether the current thread or task is sending for a transport."""
+SENDING: ContextVar[str | None] = ContextVar("endpoint_sending", default=None)
+"""The URL the current thread or task is sending to for a transport."""
 
 
 class URLFilter(logging.Filter):
     """Removes the query and user information from each URL logged.
 
-    Only records made inside `hide_queries` change, so an application's
-    own use of HTTPX logs as it did.
+    Only the scheme is left of one whose path may hold a password. Only
+    records made inside `hide_queries` change, so an application's own use
+    of HTTPX logs as it did.
     """
 
     def filter(self, record: logging.LogRecord) -> bool:
         """Return True, having rewritten the URLs among the arguments."""
-        if SENDING.get() and isinstance(record.args, tuple):
+        asked = SENDING.get()
+        if asked is not None and isinstance(record.args, tuple):
             import httpx2
 
             record.args = tuple(
-                arg.copy_with(query=None, userinfo=b"")
-                if isinstance(arg, httpx2.URL) else arg
+                shown_url(arg, asked) if isinstance(arg, httpx2.URL) else arg
                 for arg in record.args
             )
         return True
+
+
+def shown_url(url: httpx2.URL, asked: str) -> httpx2.URL | str:
+    """Return a URL as HTTPX's log may show it.
+
+    Parameters
+    ----------
+    asked
+        The URL as the request gave it. HTTPX drops an empty or default port,
+        without which a password after it reads as an ordinary path.
+    """
+    if LATE_PASSWORD.match(asked) or LATE_PASSWORD.match(str(url)):
+        return f"{url.scheme}://..."
+    return url.copy_with(query=None, userinfo=b"")
 
 
 FILTER = URLFilter()
@@ -52,9 +72,9 @@ def watch_log() -> None:
 
 
 @contextmanager
-def hide_queries() -> Iterator[None]:
-    """Hide the query of every URL HTTPX logs inside the block."""
-    token = SENDING.set(True)
+def hide_queries(request: Request) -> Iterator[None]:
+    """Hide the query and password of every URL HTTPX logs inside the block."""
+    token = SENDING.set(request.url)
     try:
         yield
     finally:

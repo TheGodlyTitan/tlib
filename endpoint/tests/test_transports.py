@@ -300,6 +300,48 @@ def test_no_log_shows_a_query_or_a_password(send, server, caplog, path):
     assert "s3cr3t" not in caplog.text
 
 
+@pytest.mark.parametrize("url, shown", [
+    # HTTPX drops an empty or default port, so its own URL tells less.
+    ("http://user:/SECRET@h.test/x",         "http://..."),
+    ("http://user:80/SECRET@h.test/x",       "http://..."),
+    ("https://user:443/SECRET@h.test/x",     "https://..."),
+    ("http://user:12/SECRET@h.test/x",       "http://..."),
+    ("http://u:p@ss/SECRET@h.test/x",        "http://..."),
+    ("http://user:SECRET@h.test/x",          "http://h.test/x"),
+    ("http://a.test:80/x?e=SECRET@b",        "http://a.test/x"),
+    ("https://a.test:8080/pkg?key=SECRET", "https://a.test:8080/pkg"),
+    ("https://a.test/pkg@1.2",               "https://a.test/pkg@1.2"),
+])
+@pytest.mark.parametrize("streamed", [False, True], ids=["whole", "stream"])
+def test_httpxs_log_hides_what_an_error_hides(mode, caplog, url, shown, streamed):
+    kind      = HTTPXTransport if mode is BLOCKING else AsyncHTTPXTransport
+    transport = kind(transport=httpx2.MockTransport(
+        lambda request: httpx2.Response(502),
+    ))
+    send = transport.stream if streamed else transport.send
+    with caplog.at_level(logging.INFO, logger="httpx2"):
+        mode.run(lambda: send(Request("GET", url)))
+    [line] = caplog.messages
+    assert line == f'HTTP Request: GET {shown} "HTTP/1.1 502 Bad Gateway"'
+
+
+def test_httpxs_log_hides_the_url_of_a_request_an_auth_makes(mode, caplog):
+    """An auth may send one of its own first, such as for a token."""
+    class Login(httpx2.Auth):
+        def auth_flow(self, request):
+            yield httpx2.Request("POST", "http://user:12/SECRET@h.test/x")
+            yield request
+
+    kind      = HTTPXTransport if mode is BLOCKING else AsyncHTTPXTransport
+    transport = kind(auth=Login(), transport=httpx2.MockTransport(
+        lambda request: httpx2.Response(200),
+    ))
+    with caplog.at_level(logging.INFO, logger="httpx2"):
+        mode.run(lambda: transport.send(Request("GET", "https://a.test/x")))
+    assert "SECRET" not in caplog.text
+    assert "https://a.test/x" in caplog.text
+
+
 def test_an_applications_own_use_of_httpx_is_logged_as_before(send, server, caplog):
     with caplog.at_level(logging.INFO, logger="httpx2"):
         send("GET", "/get", params={"text": "hidden"})
