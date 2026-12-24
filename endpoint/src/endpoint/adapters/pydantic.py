@@ -7,6 +7,7 @@ from endpoint.errors import (
     ResponseValidationError,
     ResponseDecodingError,
     RequestEncodingError,
+    DefinitionError,
 )
 
 from .libraries import require_library
@@ -64,10 +65,16 @@ class PydanticAdapter:
         if target is None:
             return parse_json(content)
 
-        from pydantic import ValidationError
+        from pydantic import (
+            PydanticUndefinedAnnotation,
+            PydanticUserError,
+            ValidationError,
+        )
 
         try:
             return self.adapter_for(target).validate_json(content)
+        except (PydanticUserError, PydanticUndefinedAnnotation) as exc:
+            raise unbuildable(target, exc) from exc
         except ValidationError as exc:
             # A located one is a `Json` field: the body itself did parse.
             if any(
@@ -83,10 +90,16 @@ class PydanticAdapter:
 
     def convert(self, value: Any, target: Any) -> Any:
         """Return plain values validated against `target`."""
-        from pydantic import ValidationError
+        from pydantic import (
+            PydanticUndefinedAnnotation,
+            PydanticUserError,
+            ValidationError,
+        )
 
         try:
             return self.adapter_for(target).validate_python(value)
+        except (PydanticUserError, PydanticUndefinedAnnotation) as exc:
+            raise unbuildable(target, exc) from exc
         except ValidationError as exc:
             raise ResponseValidationError(
                 f"response does not satisfy {target!r}: {exc}",
@@ -118,6 +131,11 @@ class PydanticAdapter:
                 return plain_value(value)
             dump = partial(serializer.to_python, value)
         return dump(mode="json", by_alias=True, exclude_none=True)
+
+
+def unbuildable(target: Any, exc: Exception) -> DefinitionError:
+    """Return the error for a type Pydantic cannot build."""
+    return DefinitionError(f"PydanticAdapter cannot build {target!r}: {exc}")
 
 
 def member_order(target: Any) -> Any:

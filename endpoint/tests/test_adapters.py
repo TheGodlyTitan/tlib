@@ -472,6 +472,17 @@ def test_a_registry_leaves_a_stdlib_subclass_of_a_pydantic_dataclass():
     assert adapter.encode(built) == b'{"card_name": "x", "extra": 2}'
 
 
+class Plain: ...
+
+
+@pytest.mark.parametrize("target", [Plain, Coin, list["Nope"]])  # noqa: F821
+def test_a_type_pydantic_cannot_build_is_a_definition_error(target):
+    with pytest.raises(DefinitionError):
+        PydanticAdapter().decode(b"{}", target)
+    with pytest.raises(DefinitionError):
+        PydanticAdapter().convert({}, target)
+
+
 # ── Generic Bases, Aliases And Unions ────────────────────────────────────────
 
 @dataclass
