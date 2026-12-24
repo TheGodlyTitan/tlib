@@ -1,7 +1,11 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
 
-from endpoint.errors import DefinitionError
+from endpoint.errors import (
+    RequestEncodingError,
+    ConfigurationError,
+    DefinitionError,
+)
 
 from .converter import ModelConverter
 from .libraries import (
@@ -94,19 +98,43 @@ class AdapterRegistry:
         return self.adapter_for(target).decode(content, target)
 
     def convert(self, value: Any, target: Any) -> Any:
-        """Return plain values built by the adapter `target` belongs to."""
+        """Return plain values built by the adapter `target` belongs to.
+
+        Raises
+        ------
+        `ConfigurationError`
+            If that adapter has no ``convert()``.
+        """
         adapter = self.adapter_for(target)
         if not isinstance(adapter, ModelConverter):
-            raise DefinitionError(
+            raise ConfigurationError(
                 f"{type(adapter).__name__} has no convert(), so it cannot "
                 f"build {target!r} from a body that is not JSON",
             )
         return adapter.convert(value, target)
 
     def encode(self, value: Any) -> bytes:
-        """Return `value` serialised by the adapter its models belong to."""
+        """Return `value` serialised by the adapter its models belong to.
+
+        Raises
+        ------
+        `RequestEncodingError`
+            If `value` holds both Pydantic and msgspec models and no
+            registered adapter takes its class.
+        """
         kind = type(value)
         for matches, adapter in self.rules:
             if matches(kind):
                 return adapter.encode(value)
-        return self.pick_adapter(value_libraries(value), kind).encode(value)
+        found = value_libraries(value)
+        try:
+            adapter = self.pick_adapter(found, kind)
+        except DefinitionError as exc:
+            if len(found) < 2:
+                raise
+            listed = " and ".join(sorted(found))
+            raise RequestEncodingError(
+                f"cannot serialise {kind.__name__} as JSON: it mixes {listed} "
+                f"models, and one body is written by one library",
+            ) from exc
+        return adapter.encode(value)

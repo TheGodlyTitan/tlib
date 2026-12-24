@@ -10,6 +10,22 @@ from endpoint import (
     CSVCodec,
     XMLCodec,
 )
+from endpoint.codecs import (
+    DEFAULT_CODECS,
+    find_codec,
+)
+
+
+def test_a_media_type_is_looked_up_exactly_then_by_its_last_suffix():
+    own, family = XMLCodec(lists=("entry",)), XMLCodec()
+    codecs      = {"application/atom+xml": own, "+xml": family}
+    assert find_codec(codecs, "application/atom+xml") is own
+    assert find_codec(codecs, "application/a+b+xml")  is family
+
+
+@pytest.mark.parametrize("media", ["text/csv", "application/csv"])
+def test_both_csv_types_have_a_codec(media):
+    assert isinstance(find_codec(DEFAULT_CODECS, media), CSVCodec)
 
 
 def test_a_form_is_read_back_as_text():
@@ -106,6 +122,11 @@ def test_text_is_read_in_the_named_charset(codec):
 def test_a_csv_row_shorter_than_its_header_is_refused(content):
     with pytest.raises(ResponseDecodingError, match="fewer cells"):
         CSVCodec().decode(content)
+
+
+def test_a_long_csv_row_is_refused_wherever_it_is():
+    with pytest.raises(ResponseDecodingError, match="row 2 has more cells"):
+        CSVCodec().decode(b"a\n1\n1,2\n")
 
 
 def test_a_blank_csv_line_and_an_empty_cell_are_not_a_short_row():

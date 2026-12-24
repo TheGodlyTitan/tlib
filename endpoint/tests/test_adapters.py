@@ -201,9 +201,16 @@ def test_a_text_body_is_sent_as_a_json_string():
     assert StdlibAdapter().encode("a") == b'"a"'
 
 
-def test_a_validation_error_names_the_target_and_keeps_its_cause():
+@pytest.mark.parametrize("kind, method, value", [
+    (StdlibAdapter,   "convert", "x"),
+    (PydanticAdapter, "convert", "x"),
+    (PydanticAdapter, "decode",  b'"x"'),
+])
+def test_a_validation_error_names_the_target_and_keeps_its_cause(
+    kind, method, value,
+):
     with pytest.raises(ResponseValidationError, match=r"list\[int\]") as caught:
-        StdlibAdapter().convert("x", list[int])
+        getattr(kind(), method)(value, list[int])
     assert caught.value.__cause__ is not None
 
 
@@ -414,6 +421,15 @@ def test_one_registry_builds_and_writes_each_librarys_models():
         assert DictAdapter().decode(adapter.encode(built), None) == {"id": 1}
 
 
+@pytest.mark.parametrize("body", [
+    [Card(id=1), Coin(id=2)],
+    {"a": Card(id=1), "b": Coin(id=2)},
+])
+def test_a_body_mixing_libraries_is_an_encoding_error(body):
+    with pytest.raises(RequestEncodingError, match="msgspec and pydantic"):
+        AdapterRegistry().encode(body)
+
+
 @pytest.mark.parametrize("model", [Card, Coin])
 def test_a_registry_finds_the_model_behind_a_new_type(model):
     named = NewType("Named", model)
@@ -461,8 +477,36 @@ def test_a_registered_adapter_serves_only_the_types_it_matches():
     assert adapter.encode(1j) == b"encoded"
     assert adapter.decode(b"1", int) == 1
     assert adapter.encode(1) == b"1"
-    with pytest.raises(DefinitionError, match="Fixed has no convert"):
+    with pytest.raises(ConfigurationError, match="Fixed has no convert"):
         adapter.convert("1", complex)
+
+
+class Answering:
+    """An adapter that answers with its own name."""
+
+    def __init__(self, name):
+        self.name = name
+
+    def decode(self, content, target):
+        return self.name
+
+    def encode(self, value):
+        return self.name.encode()
+
+
+def test_the_latest_registration_wins_and_older_ones_still_apply():
+    registry = AdapterRegistry()
+    registry.register(lambda kind: kind in (complex, range), Answering("old"))
+    registry.register(lambda kind: kind is complex, Answering("new"))
+    assert registry.decode(b"1", complex) == "new"
+    assert registry.encode(1j)            == b"new"
+    assert registry.decode(b"1", range)   == "old"
+    assert registry.encode(range(1))      == b"old"
+
+
+def test_a_registry_keeps_one_adapter_per_library():
+    registry = AdapterRegistry()
+    assert registry.adapter_for(int) is registry.adapter_for(str)
 
 
 # ── msgspec ──────────────────────────────────────────────────────────────────
@@ -612,6 +656,11 @@ def test_bad_text_in_a_top_level_json_is_not_a_bad_body():
         PydanticAdapter().decode(b'"{bad"', pydantic.Json)
     with pytest.raises(ResponseDecodingError):
         PydanticAdapter().decode(bytearray(b"{bad"), pydantic.Json)
+
+
+def test_pydantic_builds_one_validator_per_type():
+    adapter = PydanticAdapter()
+    assert adapter.adapter_for(list[int]) is adapter.adapter_for(list[int])
 
 
 def test_pydantic_reads_past_a_byte_order_mark():
