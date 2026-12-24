@@ -565,7 +565,12 @@ class Broken(msgspec.Struct):
     size: "Missing"  # noqa: F821 -- the missing name is the test
 
 
-@pytest.mark.parametrize("target", [Coin | Deleted, Broken])
+@dataclass
+class Mistyped:
+    title: "str["  # noqa: F722 -- the bad text is the test
+
+
+@pytest.mark.parametrize("target", [Coin | Deleted, Broken, Mistyped])
 def test_a_type_msgspec_cannot_build_is_a_definition_error(target):
     with pytest.raises(DefinitionError, match="cannot build"):
         MsgspecAdapter().decode(b"{}", target)
