@@ -17,9 +17,8 @@ from endpoint import (
     RetryBudget,
     BearerAuth,
     Resource,
-    Namespace,
     operation,
-    resource,
+    mount,
     Request,
     Client,
 )
@@ -29,7 +28,7 @@ from endpoint.transports.httpx_messages import send_kwargs
 from library import AWAITED, BLOCKING, HOST, serve
 
 
-class Items(Namespace[dict]):
+class Items(Resource[dict]):
     PATH = "/items"
 
     @operation.get("/{id}")
@@ -208,7 +207,7 @@ class Notes(Resource[dict]):
     def get(self, note: int) -> dict: ...
 
 
-class Users(Namespace[dict]):
+class Users(Resource[dict]):
     PATH = "/users/"
 
     @operation.get("/")
@@ -220,7 +219,7 @@ class Users(Namespace[dict]):
     @operation.get("/{id}/")
     def get(self, id: int) -> dict: ...
 
-    @resource()
+    @mount()
     def notes(self) -> Notes: ...
 
 

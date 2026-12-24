@@ -46,7 +46,7 @@ async with ScrydexGame(key, team_id, game="lorcana") as lorcana:
 
 ## Operations
 
-| Namespace | Calls |
+| Resource | Calls |
 |---|---|
 | `pokemon_cards` | `search`, `retrieve`, `price_history.list`, `listings.list` |
 | `lorcana_cards`, `mtg_cards`, `one_piece_cards` | `search`, `retrieve`, `price_history.list` |

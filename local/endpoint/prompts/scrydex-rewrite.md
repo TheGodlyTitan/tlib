@@ -19,7 +19,7 @@ Quietly coding around Endpoint fails the second goal, even if the code works.
 ## What belongs where
 - **Endpoint:** building and sending requests, authentication, retries,
   timeouts, rate limits, pagination, decoding, error mapping, connections
-- **Scrydex:** clients, namespaces and resources, models, enums, the query
+- **Scrydex:** clients and resources, models, enums, the query
   layer, plan and credit rules, local storage, sync and coverage, webhooks,
   images, configuration
 

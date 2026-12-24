@@ -5,7 +5,7 @@ The decorated function's body never runs: its signature says what a
 caller passes, its return annotation says what comes back.
 
 ```python
-class Servers(Namespace[Server]):
+class Servers(Resource[Server]):
     PATH = "/servers"
 
     @operation.get("/{server_id}")
@@ -46,8 +46,8 @@ key: `POST` and `PATCH` may not. Nothing else is assumed from it, so a
 `GET` may carry a body.
 
 The component decides whether a call blocks or is awaited. On an
-`AsyncNamespace` or `AsyncResource` a declaration may be written `def` or
-`async def`; on a blocking component it is always `def`.
+`AsyncResource` a declaration may be written `def` or `async def`; on a
+blocking component it is always `def`.
 
 ## Where each argument goes
 
@@ -213,7 +213,7 @@ nearest component's `ERRORS`, its parents', the client's, then the
 framework defaults.
 
 ```python
-class Servers(Namespace[Server]):
+class Servers(Resource[Server]):
     ERRORS = {404: ServerNotFoundError}          # this and everything below
 
     @operation.post(
@@ -267,7 +267,7 @@ logic -- reading one resource to decide whether to act on another -- write
 an ordinary method and call the declared operations from it:
 
 ```python
-class Servers(AsyncNamespace[Server]):
+class Servers(AsyncResource[Server]):
     @operation.get("/{server_id}")
     def retrieve(self, server_id: str) -> Server: ...
 

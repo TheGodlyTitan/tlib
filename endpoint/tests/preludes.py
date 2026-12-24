@@ -69,27 +69,27 @@ class WorldsShown(Resource[World]):
     @operation.get("/{world_id}/export")
     def export(self, server_id: str, world_id: str) -> Stream: ...
 
-class AsyncServersShown(AsyncNamespace[Server]):
+class AsyncServersShown(AsyncResource[Server]):
     PATH = "/servers"
 
-    @resource()
+    @mount()
     def worlds(self) -> AsyncWorldsShown: ...
 
-class ServersShown(Namespace[Server]):
+class ServersShown(Resource[Server]):
     PATH = "/servers"
 
-    @resource()
+    @mount()
     def worlds(self) -> WorldsShown: ...
 
 class Minecraft(Client):
-    @namespace()
+    @mount()
     def servers(self) -> ServersShown: ...
 
-    @namespace()
+    @mount()
     def worlds(self) -> Records[World]: ...
 
 class AsyncMinecraft(AsyncClient):
-    @namespace()
+    @mount()
     def servers(self) -> AsyncServersShown: ...
 
 def build_transport(is_async):
@@ -103,7 +103,7 @@ class Page[T](Model): ...
 class PydanticAdapter(StdlibAdapter): ...
 """,
     "docs/execution.md": SERVERS + """
-class AsyncOrders(AsyncNamespace[Model]):
+class AsyncOrders(AsyncResource[Model]):
     @operation.get("/")
     def list(self) -> Model: ...
 """,
@@ -154,7 +154,7 @@ class Item(Model): ...
 class Page:
     next_url: str = "https://api.test/items?page=2"
 
-class Bills(AsyncNamespace[Model]):
+class Bills(AsyncResource[Model]):
     @operation.get("/")
     def list(self) -> Model: ...
 
@@ -171,15 +171,15 @@ class Listing[T](Resource[T]):
     @operation.get("/")
     def list(self) -> T: ...
 
-class HouseBills(Namespace[Bill]):
+class HouseBills(Resource[Bill]):
     @operation.get("/{number}")
     def retrieve(self, number: int) -> Bill: ...
 
 class Shown(Minecraft):
-    @namespace(path="/bill/{congress}/{bill_type}", congress=119, bill_type="hr")
+    @mount(path="/bill/{congress}/{bill_type}", congress=119, bill_type="hr")
     def house_bills(self) -> HouseBills: ...
 
-    @namespace()
+    @mount()
     def worlds(self) -> Worlds: ...
 
 api = Shown()
@@ -188,14 +188,14 @@ api = Shown()
 class Post(Model): ...
 class Server(Model): ...
 
-class Posts(Namespace[Post]):
+class Posts(Resource[Post]):
     PATH = "/posts"
 
     @operation.get("/{number}")
     def retrieve(self, number: int) -> Post: ...
 
 class Mounted(Client):
-    @namespace()
+    @mount()
     def posts(self) -> Posts: ...
 
 blog = Mounted(transport=MockTransport([Route("GET", "/posts/9", 404)]))
@@ -216,18 +216,18 @@ class Linked:
 class pikachu:
     species = Linked()
 
-class Alerts(Namespace[AlertCollection]):
+class Alerts(Resource[AlertCollection]):
     @operation.get("/", formats=(Format("application/atom+xml", AlertFeed),))
     def active(self, area: str) -> AlertCollection: ...
 
 class Shown(Client):
-    @namespace()
+    @mount()
     def alerts(self) -> Alerts: ...
 
-    @namespace(path="/servers")
+    @mount(path="/servers")
     def worlds(self) -> ExportedWorlds: ...
 
-class ExportedWorlds(Namespace[World]):
+class ExportedWorlds(Resource[World]):
     @operation.get("/{server_id}/{world_id}")
     def export(self, server_id: str, world_id: str) -> Stream: ...
 
@@ -255,7 +255,7 @@ class Observations:
     limit:  int
     count:  int
 
-class Posts(Namespace[Post]):
+class Posts(Resource[Post]):
     @operation.get("/", next_page=lambda page, sent: None)
     def list(self, limit: int = 20) -> PostPage: ...
 
@@ -263,7 +263,7 @@ class Posts(Namespace[Post]):
 class Found:
     next_token: str | None = None
 
-class Search(Namespace[Found]):
+class Search(Resource[Found]):
     @operation.get("/search")
     def start(self, query: str) -> Found: ...
 
@@ -271,10 +271,10 @@ class Search(Namespace[Found]):
     def resume(self, token: str) -> Found: ...
 
 class Shown(Client):
-    @namespace()
+    @mount()
     def posts(self) -> Posts: ...
 
-    @namespace()
+    @mount()
     def search(self) -> Search: ...
 
 api   = Shown()
@@ -285,7 +285,7 @@ query = "made-up"
 class CreateCustomer:
     email: str
 
-class Customers(Namespace[Model]):
+class Customers(Resource[Model]):
     @operation.post("/customers")
     def create(
         self, body: CreateCustomer, options: RequestOptions | None = None,
@@ -294,7 +294,7 @@ class Customers(Namespace[Model]):
 class Shown(Client):
     IDEMPOTENCY_HEADER = "Idempotency-Key"
 
-    @namespace()
+    @mount()
     def customers(self) -> Customers: ...
 
 api = Shown()
@@ -302,14 +302,14 @@ api = Shown()
     "docs/guides/testing.md": """
 class Item(Model): ...
 
-class Items(Namespace[Item]):
+class Items(Resource[Item]):
     PATH = "/items"
 
     @operation.get("/{number}")
     def retrieve(self, number: int) -> Item: ...
 
 class MyClient(Client):
-    @namespace()
+    @mount()
     def items(self) -> Items: ...
 
 ROUTES = [Route.json("GET", "/items/1", {"id": "1"})]

@@ -13,6 +13,7 @@ from endpoint.messages import (
     PathTemplate,
     check_fixed,
     is_complete,
+    ROOT_PATH,
 )
 from endpoint.binding import declared_params
 from endpoint.engine import direct_call
@@ -35,7 +36,7 @@ __all__ = (
 
 
 class BaseComponent:
-    """Shared declaration state for a namespace or a resource.
+    """Shared declaration state for a component.
 
     A subclass declares its path, its default model, its error map and
     whether its operations need credentials. Instances of it are created
@@ -76,7 +77,7 @@ class BaseComponent:
         lineage: tuple[type[BaseComponent], ...]         = (),
     ) -> None:
         self.runtime = runtime
-        self.prefix  = prefix if prefix is not None else PathTemplate.parse("/")
+        self.prefix  = prefix if prefix is not None else ROOT_PATH
         self.bound: dict[str, object] = dict(bound or {})
         self.fixed   = fixed
         self.lineage = (*lineage, type(self))
@@ -187,8 +188,7 @@ class BaseComponent:
         if self.runtime is None:
             raise ConfigurationError(
                 f"{type(self).__name__} is not mounted on a client; declare "
-                f"it with @namespace or @resource rather than constructing "
-                f"it directly",
+                f"it with @mount rather than constructing it directly",
             )
         return self.runtime
 
@@ -278,7 +278,7 @@ class BaseComponent:
 
 
 COMPONENT_NAMES: frozenset[str] = frozenset(
-    name for name in (*dir(BaseComponent), *vars(BaseComponent()))
+    name for name in (*dir(BaseComponent), *vars(BaseComponent()), "request")
     if not name.startswith("__")
 )
-"""Names no operation or resource may take, since Endpoint uses each."""
+"""Names no operation or mount may take, since Endpoint uses each."""

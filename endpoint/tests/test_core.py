@@ -14,7 +14,6 @@ import pytest
 
 from endpoint import (
     RequestValidationError,
-    AsyncNamespace,
     AsyncResource,
     AsyncClient,
     ClientOptions,
@@ -28,13 +27,11 @@ from endpoint import (
     ApiKeyAuth,
     BasicAuth,
     QueryStyle,
-    Namespace,
+    Resource,
     Header,
     OpMethod,
-    Resource,
     operation,
-    namespace,
-    resource,
+    mount,
     Response,
     Request,
     Client,
@@ -328,33 +325,13 @@ def test_retry_after_reads_a_date_against_the_clock_without_one():
     assert 55 < delay <= 60
 
 
-# ── The Mount Rule ───────────────────────────────────────────────────────────
-
-def test_a_resource_cannot_mount_on_a_client():
-    class Thing(Resource[dict]): ...
-
-    with pytest.raises(DefinitionError, match="use @namespace"):
-        class Bad(Client):
-            HOST = "https://x.test"
-
-            @resource()
-            def thing(self) -> Thing: ...
-
-
-def test_a_namespace_cannot_mount_on_a_component():
-    class Child(Namespace[dict]): ...
-
-    with pytest.raises(DefinitionError, match="is not a Client"):
-        class Bad(Namespace[dict]):
-            @namespace()
-            def child(self) -> Child: ...
-
+# ── Refused Mounts ───────────────────────────────────────────────────────────
 
 def test_a_mount_without_a_return_annotation_is_rejected():
     class Parent(Client):
         HOST = "https://x.test"
 
-        @namespace()
+        @mount()
         def thing(self): ...
 
     with pytest.raises(DefinitionError, match="no return annotation"):
@@ -365,10 +342,10 @@ def test_a_mount_returning_a_non_component_is_rejected():
     class Parent(Client):
         HOST = "https://x.test"
 
-        @namespace()
+        @mount()
         def thing(self) -> dict: ...
 
-    with pytest.raises(DefinitionError, match="not a Namespace or Resource"):
+    with pytest.raises(DefinitionError, match="not a Resource or AsyncResource"):
         Parent(transport=MockTransport()).thing
 
 
@@ -376,17 +353,17 @@ def test_a_mount_returning_a_non_component_is_rejected():
 
 def test_an_async_def_on_a_blocking_component_is_rejected():
     with pytest.raises(DefinitionError, match="Bad.go is declared `async def`"):
-        class Bad(Namespace[dict]):
+        class Bad(Resource[dict]):
             @operation.get("/")
             async def go(self) -> dict: ...
 
 
-class BlockingOrders(Namespace[dict]):
-    @resource()
+class BlockingOrders(Resource[dict]):
+    @mount()
     def lines(self) -> AwaitedLines: ...
 
 
-class AwaitedOrders(AsyncNamespace[dict]): ...
+class AwaitedOrders(AsyncResource[dict]): ...
 
 
 class AwaitedLines(AsyncResource[dict]): ...
@@ -395,17 +372,17 @@ class AwaitedLines(AsyncResource[dict]): ...
 class BlockingShop(Client):
     HOST = "https://x.test"
 
-    @namespace()
+    @mount()
     def mixed(self) -> AwaitedOrders: ...
 
-    @namespace()
+    @mount()
     def orders(self) -> BlockingOrders: ...
 
 
 class AwaitedShop(AsyncClient):
     HOST = "https://x.test"
 
-    @namespace()
+    @mount()
     def mixed(self) -> BlockingOrders: ...
 
 
@@ -438,7 +415,7 @@ def test_a_named_method_declares_what_the_general_form_does(method):
 
 
 def test_a_named_method_works_below_an_operation_of_that_name():
-    class Things(Namespace[dict]):
+    class Things(Resource[dict]):
         @operation.delete("/{item}")
         def delete(self, item: int) -> None: ...
 
@@ -464,7 +441,7 @@ def test_operation_options_match_the_general_form():
 # ── Components Outside A Client ──────────────────────────────────────────────
 
 def test_an_unmounted_component_refuses_to_send():
-    class Thing(Namespace[dict]):
+    class Thing(Resource[dict]):
         @operation(OpMethod.GET, "/")
         def go(self) -> dict: ...
 

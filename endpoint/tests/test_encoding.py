@@ -14,7 +14,7 @@ from endpoint import (
     ResponseDecodingError,
     RequestEncodingError,
     DefinitionError,
-    Namespace,
+    Resource,
     operation,
     FormCodec,
     CSVCodec,
@@ -36,7 +36,7 @@ class Own:
 class Bare: ...
 
 
-class Items(Namespace[dict]):
+class Items(Resource[dict]):
     @operation.get("/{id}")
     def get(
         self,
@@ -160,7 +160,7 @@ def test_a_multipart_value_that_cannot_be_sent_is_refused(part):
 
 # ── Responses ────────────────────────────────────────────────────────────────
 
-class Files(Namespace[dict]):
+class Files(Resource[dict]):
     @operation.get("/")
     def data(self) -> bytes | None: ...
 

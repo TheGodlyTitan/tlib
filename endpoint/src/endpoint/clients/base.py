@@ -75,7 +75,7 @@ class BaseClient:
         Status-to-exception overrides for every operation under this
         client. An API answering an authentication failure with 403
         rather than 401 is corrected once here, instead of on every
-        namespace.
+        component.
     ERROR_BASE : `ClassVar[type[HTTPStatusError] | None]`
         The API's own error. Every status failure is an instance of it
         and of the class its status has, so a caller may catch either.
@@ -310,11 +310,12 @@ class BaseClient:
 CLIENT_NAMES: frozenset[str] = frozenset({
     *(name for name in dir(BaseClient) if not name.startswith("__")),
     "transport", "runtime", "closed", "bound", "close", "host",
+    "request", "follow",
 })
-"""Names no namespace may take: what a client holds, and what closes it."""
+"""Names no mount may take: what a client holds, and what closes it."""
 
 
-# Functions rather than methods, whose names a client's namespaces would lose.
+# Functions rather than methods, whose names a client's mounts would lose.
 
 def check_bound(kind: type[BaseClient], bound: Mapping[str, object]) -> None:
     """Raise if a bound value fills no path beneath a client.

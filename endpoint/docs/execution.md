@@ -109,7 +109,7 @@ An `async def` on a blocking component raises `DefinitionError` while the
 class is being defined:
 
 ```python
-class Bad(Namespace[dict]):
+class Bad(Resource[dict]):
     @operation.get("/")
     async def go(self) -> dict: ...      # DefinitionError
 ```
@@ -119,7 +119,7 @@ A component mounted where calls run in the other mode raises
 
 ```python
 class Shop(Client):
-    @namespace()
+    @mount()
     def orders(self) -> AsyncOrders: ...
 
 Shop().orders                            # DefinitionError

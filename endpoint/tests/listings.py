@@ -8,15 +8,13 @@ from typing import Annotated, Any
 
 from endpoint import (
     operation,
-    AsyncNamespace,
-    RequestOptions,
     AsyncResource,
+    RequestOptions,
     NotFoundError,
     AsyncClient,
     Response,
-    namespace,
+    mount,
     OpMethod,
-    resource,
     Header,
 )
 
@@ -47,7 +45,7 @@ class AsyncParts(AsyncResource[dict]):
     ) -> dict[str, Any]: ...
 
 
-class AsyncItems(AsyncNamespace[dict]):
+class AsyncItems(AsyncResource[dict]):
     """One listing per paging scheme."""
 
     PATH   = "/items"
@@ -102,7 +100,7 @@ class AsyncItems(AsyncNamespace[dict]):
     @operation(OpMethod.GET, "/{item_id}")
     async def get(self, item_id: int) -> dict[str, Any]: ...
 
-    @resource(path="/{item_id}/parts")
+    @mount(path="/{item_id}/parts")
     def parts(self) -> AsyncParts: ...
 
 
@@ -112,7 +110,7 @@ class AsyncApi(AsyncClient):
     HOST               = "https://api.test"
     IDEMPOTENCY_HEADER = "Idempotency-Key"
 
-    @namespace()
+    @mount()
     def items(self) -> AsyncItems: ...
 
 

@@ -44,7 +44,7 @@ class OperationDecorator:
         page_limit: int                                     = PAGE_CEILING,
         formats:    tuple[Format[Any], ...]                 = (),
     ) -> Declarator:
-        """Declare one API call on a namespace or resource.
+        """Declare one API call on a component.
 
         The decorated function's body is never executed. Its signature says
         what the caller passes, its return annotation says what comes back,
@@ -107,7 +107,7 @@ class OperationDecorator:
         --------
         .. code-block:: python
 
-            class Servers(Namespace[Server]):
+            class Servers(Resource[Server]):
                 PATH = "/servers"
 
                 @operation.get("/{server_id}")
@@ -164,4 +164,4 @@ class OperationDecorator:
 
 
 operation = OperationDecorator()
-"""The decorator that declares one API call on a namespace or resource."""
+"""The decorator that declares one API call on a component."""

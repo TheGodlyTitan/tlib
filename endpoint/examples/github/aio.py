@@ -4,16 +4,14 @@ from collections.abc import Sequence
 from typing import TYPE_CHECKING, Annotated, Any
 
 from endpoint import (
-    AsyncNamespace,
-    PydanticAdapter,
     AsyncResource,
+    PydanticAdapter,
     QueryStyle,
     AsyncClient,
     AsyncStream,
     BearerAuth,
-    namespace,
+    mount,
     operation,
-    resource,
     Header,
     Result,
     Query,
@@ -127,11 +125,11 @@ class AsyncReleases(AsyncResource[Release]):
         """Return one file unread, redirected to where it is stored."""
         ...
 
-    @resource(path="/{release_id}/assets")
+    @mount(path="/{release_id}/assets")
     def uploads(self) -> AsyncUploads: ...
 
 
-class AsyncRepositories(AsyncNamespace[Repository]):
+class AsyncRepositories(AsyncResource[Repository]):
     """Repositories. Bind an owner and a name to reach what is in one."""
 
     PATH = "/repos/{owner}/{repo}"
@@ -139,13 +137,13 @@ class AsyncRepositories(AsyncNamespace[Repository]):
     @operation.get("/")
     async def retrieve(self) -> Repository: ...
 
-    @resource(path="/issues")
+    @mount(path="/issues")
     def issues(self) -> AsyncIssues: ...
 
-    @resource(path="/pulls")
+    @mount(path="/pulls")
     def pulls(self) -> AsyncPulls: ...
 
-    @resource(path="/releases")
+    @mount(path="/releases")
     def releases(self) -> AsyncReleases: ...
 
 
@@ -190,5 +188,5 @@ class AsyncGitHub(AsyncClient):
         message: str = body["message"]
         return message
 
-    @namespace()
+    @mount()
     def repositories(self) -> AsyncRepositories: ...

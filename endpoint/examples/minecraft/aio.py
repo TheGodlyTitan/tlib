@@ -20,15 +20,13 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Annotated, Any
 
 from endpoint import (
-    AsyncNamespace,
-    AsyncStream,
     AsyncResource,
+    AsyncStream,
     AsyncClient,
-    namespace,
+    mount,
     operation,
     PydanticAdapter,
     Response,
-    resource,
     Query,
     Body,
     Path,
@@ -88,7 +86,7 @@ def next_cursor(
 class AsyncWorlds(AsyncResource[World]):
     """The worlds belonging to one server.
 
-    `PATH` carries ``{server_id}``, which the parent namespace supplies
+    `PATH` carries ``{server_id}``, which the parent resource supplies
     either from a call argument or from `bind`.
     """
 
@@ -194,7 +192,7 @@ class AsyncServerStatisticsResource(AsyncResource[ServerStatistics]):
     def retrieve(self, server_id: str) -> ServerStatistics: ...
 
 
-class AsyncServers(AsyncNamespace[Server]):
+class AsyncServers(AsyncResource[Server]):
     """Every server, and the resources hanging beneath one.
 
     `ERRORS` applies to this component and everything mounted under it,
@@ -205,16 +203,16 @@ class AsyncServers(AsyncNamespace[Server]):
     PATH   = "/servers"
     ERRORS = {404: ServerNotFoundError}
 
-    @resource()
+    @mount()
     def worlds(self) -> AsyncWorlds: ...
 
-    @resource()
+    @mount()
     def players(self) -> AsyncServerPlayers: ...
 
-    @resource()
+    @mount()
     def settings(self) -> AsyncServerSettingsResource: ...
 
-    @resource()
+    @mount()
     def statistics(self) -> AsyncServerStatisticsResource: ...
 
     @operation.get("/", auth=False, next_page=next_cursor)
@@ -321,12 +319,12 @@ class AsyncInventory(AsyncResource[InventorySlot]):
     ) -> InventorySlot: ...
 
 
-class AsyncPlayers(AsyncNamespace[Player]):
+class AsyncPlayers(AsyncResource[Player]):
     """Every player, independent of which server they are on."""
 
     PATH = "/players"
 
-    @resource()
+    @mount()
     def inventory(self) -> AsyncInventory: ...
 
     @operation.get("/", next_page=next_cursor)
@@ -342,7 +340,7 @@ class AsyncPlayers(AsyncNamespace[Player]):
     def retrieve(self, player_id: str) -> Player: ...
 
 
-class AsyncAccounts(AsyncNamespace[Account]):
+class AsyncAccounts(AsyncResource[Account]):
     """Every user account."""
 
     PATH = "/accounts"
@@ -362,7 +360,7 @@ class AsyncAccounts(AsyncNamespace[Account]):
     def retrieve(self, account_id: str) -> Account: ...
 
 
-class AsyncCatalog(AsyncNamespace[CatalogItem]):
+class AsyncCatalog(AsyncResource[CatalogItem]):
     """Item, block and entity definitions.
 
     `AUTH` is false for the whole component, so none of its operations
@@ -410,14 +408,14 @@ class AsyncMinecraft(AsyncClient):
 
     error_message = staticmethod(read_message)
 
-    @namespace()
+    @mount()
     def servers(self) -> AsyncServers: ...
 
-    @namespace()
+    @mount()
     def players(self) -> AsyncPlayers: ...
 
-    @namespace()
+    @mount()
     def accounts(self) -> AsyncAccounts: ...
 
-    @namespace()
+    @mount()
     def catalog(self) -> AsyncCatalog: ...

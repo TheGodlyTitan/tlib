@@ -12,10 +12,9 @@ __all__ = (
 class DefinitionError(EndpointError):
     """An API declaration is malformed.
 
-    Raised while a `Client`, `Namespace` or `Resource` subclass is being
-    defined, or on the first call that reaches a broken declaration. A
-    malformed path template, a `@resource` mounted on a `Client`, or an
-    annotation that cannot be resolved all land here.
+    Raised while a client or component subclass is being defined, or on
+    the first call that reaches a broken declaration. A malformed path
+    template or an annotation that cannot be resolved lands here.
     """
 
 

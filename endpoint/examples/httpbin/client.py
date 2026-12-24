@@ -15,8 +15,8 @@ from endpoint import (
     Result,
     Query,
     Body,
-    Namespace,
-    namespace,
+    Resource,
+    mount,
     operation,
 )
 
@@ -31,7 +31,7 @@ __all__ = (
 )
 
 
-class Inspection(Namespace[Echo]):
+class Inspection(Resource[Echo]):
     """Requests echoed back."""
 
     @operation.get("/get")
@@ -70,7 +70,7 @@ class Inspection(Namespace[Echo]):
     ) -> Echo: ...
 
 
-class Bodies(Namespace[Any]):
+class Bodies(Resource[Any]):
     """Responses in every shape a body takes."""
 
     @operation.get("/bytes/{size}")
@@ -89,7 +89,7 @@ class Bodies(Namespace[Any]):
     def text(self) -> str: ...
 
 
-class Behaviour(Namespace[Any]):
+class Behaviour(Resource[Any]):
     """Statuses, redirects, delays and challenges."""
 
     @operation.get("/status/{code}")
@@ -119,11 +119,11 @@ class HTTPBin(Client):
     ADAPTER       = StdlibAdapter
     MAX_REDIRECTS = 5
 
-    @namespace()
+    @mount()
     def inspect(self) -> Inspection: ...
 
-    @namespace()
+    @mount()
     def bodies(self) -> Bodies: ...
 
-    @namespace()
+    @mount()
     def behaviour(self) -> Behaviour: ...

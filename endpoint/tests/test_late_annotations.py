@@ -7,7 +7,7 @@ import sys
 
 import pytest
 
-from endpoint import DefinitionError, Namespace, operation
+from endpoint import DefinitionError, operation, Resource
 
 from library import Book, serve
 
@@ -24,7 +24,7 @@ def test_an_operation_named_after_a_type_does_not_hide_it():
 
 
 def declare():
-    class Books(Namespace[Book]):
+    class Books(Resource[Book]):
         @operation.get("/")
         def list(self) -> list[Book]: ...
 
@@ -35,7 +35,7 @@ def declare():
 
 @pytest.mark.skipif(sys.version_info < (3, 14), reason="evaluated at once")
 def test_a_name_that_is_not_there_is_still_refused():
-    class Books(Namespace[Book]):
+    class Books(Resource[Book]):
         @operation.get("/")
         def find(self, ids: Missing) -> Book: ...  # noqa: F821
 

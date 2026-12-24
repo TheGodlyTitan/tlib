@@ -21,14 +21,12 @@ from endpoint import (
     NotFoundError,
     BearerAuth,
     QueryStyle,
-    Namespace,
-    namespace,
+    Resource,
+    mount,
     operation,
     RateLimit,
     OpMethod,
-    Resource,
     paginate,
-    resource,
     Response,
     Client,
     Header,
@@ -58,20 +56,20 @@ class Leaf(Resource[dict]):
 class Item(Resource[dict]):
     PATH = "/{group}/{kind}/{number}"
 
-    @resource()
+    @mount()
     def leaf(self) -> Leaf: ...
 
     @operation(OpMethod.GET, "/")
     def get(self, group: int, kind: str, number: int) -> dict[str, Any]: ...
 
 
-class Items(Namespace[dict]):
+class Items(Resource[dict]):
     PATH = "/items"
 
-    @resource()
+    @mount()
     def item(self) -> Item: ...
 
-    @resource(path="/{group}/{kind}/{number}/leaf")
+    @mount(path="/{group}/{kind}/{number}/leaf")
     def leaf(self) -> Leaf: ...
 
     @operation(OpMethod.GET, "/")
@@ -91,7 +89,7 @@ class Items(Namespace[dict]):
     ) -> dict[str, Any]: ...
 
 
-class FixedItems(Namespace[dict]):
+class FixedItems(Resource[dict]):
     @operation(OpMethod.GET, "/{number}")
     def get(self, number: int) -> dict[str, Any]: ...
 
@@ -104,13 +102,13 @@ class Api(Client):
     ADAPTER      = StdlibAdapter
     QUERY_PARAMS = {"format": "json"}
 
-    @namespace()
+    @mount()
     def items(self) -> Items: ...
 
-    @namespace(path="/items/{group}/{kind}", group=1, kind="x")
+    @mount(path="/items/{group}/{kind}", group=1, kind="x")
     def ones(self) -> FixedItems: ...
 
-    @namespace(path="/items/{group}/{kind}", group=2, kind="y")
+    @mount(path="/items/{group}/{kind}", group=2, kind="y")
     def twos(self) -> FixedItems: ...
 
 
@@ -183,7 +181,7 @@ def test_a_static_naming_nothing_is_rejected():
     class Typo(Client):
         HOST = "https://api.test"
 
-        @namespace(path="/{group}", gruop=1)
+        @mount(path="/{group}", gruop=1)
         def items(self) -> FixedItems: ...
 
     with pytest.raises(DefinitionError, match="gruop"):
@@ -193,19 +191,19 @@ def test_a_static_naming_nothing_is_rejected():
 class Tree(Resource[dict]):
     PATH = "/{node}"
 
-    @resource(path="/sub")
+    @mount(path="/sub")
     def again(self) -> Tree: ...
 
 
-class Root(Namespace[dict]):
-    @resource()
+class Root(Resource[dict]):
+    @mount()
     def tree(self) -> Tree: ...
 
 
 class Forest(Client):
     HOST = "https://api.test"
 
-    @namespace(path="/trees")
+    @mount(path="/trees")
     def trees(self) -> Root: ...
 
 
@@ -311,20 +309,20 @@ class Child(Resource[dict]):
     def get(self) -> dict[str, Any]: ...
 
 
-class Parent(Namespace[dict]):
+class Parent(Resource[dict]):
     PATH   = "/parent"
     AUTH   = False
     HOST   = "https://files.test/"
     ERRORS = {404: ParentMissing}
 
-    @resource()
+    @mount()
     def child(self) -> Child: ...
 
 
 class Scoped(Client):
     HOST = "https://api.test"
 
-    @namespace()
+    @mount()
     def parent(self) -> Parent: ...
 
 
@@ -351,7 +349,7 @@ def test_two_clients_do_not_share_an_error_map():
     class First(Client):
         HOST = "https://a.test"
 
-        @namespace()
+        @mount()
         def items(self) -> Items: ...
 
     class Second(First):
@@ -391,7 +389,7 @@ def test_an_error_rule_can_read_the_response():
             Ruled(transport=MockTransport([route])).request("GET", "/x", dict)
 
 
-class Unresolved(Namespace[dict]):
+class Unresolved(Resource[dict]):
     @operation(OpMethod.GET, "/")
     def go(self) -> NeverImported: ...  # noqa: F821
 
@@ -399,10 +397,10 @@ class Unresolved(Namespace[dict]):
 class Broken(Client):
     HOST = "https://api.test"
 
-    @namespace()
+    @mount()
     def bad(self) -> Unresolved: ...
 
-    @namespace()
+    @mount()
     def worse(self) -> NeverImported: ...  # noqa: F821
 
 
@@ -414,7 +412,7 @@ def test_an_unresolvable_return_type_is_rejected(transport):
         Broken(transport=transport).bad.go()
 
 
-class Undeclared(Namespace[dict]):
+class Undeclared(Resource[dict]):
     @operation(OpMethod.GET, "/")
     def go(self): ...
 
@@ -429,10 +427,10 @@ class Defaulted(Undeclared):
 class Modelled(Client):
     HOST = "https://api.test"
 
-    @namespace()
+    @mount()
     def bare(self) -> Undeclared: ...
 
-    @namespace()
+    @mount()
     def defaulted(self) -> Defaulted: ...
 
 

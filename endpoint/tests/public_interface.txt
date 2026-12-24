@@ -40,25 +40,6 @@ class endpoint.AsyncHTTPXTransport(object)(client: httpx2.AsyncClient | None = N
     endpoint.AsyncHTTPXTransport.close(self) -> None
     endpoint.AsyncHTTPXTransport.send(self, request: Request) -> Response
     endpoint.AsyncHTTPXTransport.stream(self, request: Request) -> AsyncStream
-class endpoint.AsyncNamespace(AsyncComponent, Generic)(runtime: Runtime | None = None, prefix: PathTemplate | None = None, bound: Mapping[str, object] | None = None, fixed: frozenset[str] = frozenset(), lineage: tuple[type[BaseComponent], ...] = ()) -> None
-    endpoint.AsyncNamespace.AUTH
-    endpoint.AsyncNamespace.ERRORS
-    endpoint.AsyncNamespace.HOST
-    endpoint.AsyncNamespace.MODEL
-    endpoint.AsyncNamespace.PATH
-    endpoint.AsyncNamespace.attach(self, runtime: Runtime, prefix: PathTemplate, bound: Mapping[str, object], fixed: frozenset[str] = frozenset(), lineage: tuple[type[BaseComponent], ...] = ()) -> None
-    endpoint.AsyncNamespace.bind(self: SelfT, **params: object) -> SelfT
-    endpoint.AsyncNamespace.declared_host(self) -> str | None
-    endpoint.AsyncNamespace.declared_params(cls, seen: frozenset[type] = frozenset()) -> frozenset[str]
-    endpoint.AsyncNamespace.error_map(cls) -> dict[int, ErrorRule]
-    endpoint.AsyncNamespace.is_ready
-    endpoint.AsyncNamespace.merged_errors(self) -> dict[int, ErrorRule]
-    endpoint.AsyncNamespace.path_template(cls) -> PathTemplate
-    endpoint.AsyncNamespace.request(self, method: str, path: str, response: Any, path_params: Mapping[str, object] | None = None, params: Mapping[str, object] | None = None, headers: Mapping[str, str | None] | None = None, body: object = None, media_type: str = application/json, options: RequestOptions | None = None) -> Any
-    endpoint.AsyncNamespace.require_runtime(self) -> Runtime
-    endpoint.AsyncNamespace.sends_auth(self) -> bool
-    endpoint.AsyncNamespace.unbound
-    endpoint.AsyncNamespace.url_for(self, path: str, values: Mapping[str, object]) -> str
 class endpoint.AsyncPagedCall(Protocol)(*args, **kwargs)
     endpoint.AsyncPagedCall.items(self, *args: Any, **kwargs: Any) -> AsyncIterator[Any]
     endpoint.AsyncPagedCall.pages(self, *args: P.args, **kwargs: P.kwargs) -> AsyncIterator[T]
@@ -204,7 +185,7 @@ class endpoint.MemoryCache(object)(default_ttl: int = 300) -> None
     endpoint.MemoryCache.set(self, key: str, value: bytes, ttl: int | None = None) -> None
 class endpoint.ModelConverter(Protocol)(*args, **kwargs)
     endpoint.ModelConverter.convert(self, value: Any, target: Any) -> Any
-class endpoint.Mount(Declaration, Generic)(path: str | None, kind: str, fn: Callable[..., CompT], statics: Mapping[str, object]) -> None
+class endpoint.Mount(Declaration, Generic)(path: str | None, fn: Callable[..., CompT], statics: Mapping[str, object]) -> None
     endpoint.Mount.check_mode(self, parent: type[Any], child: type[CompT]) -> None
     endpoint.Mount.placeholders(self, seen: frozenset[type]) -> frozenset[str]
     endpoint.Mount.resolve_child(self) -> type[CompT]
@@ -213,25 +194,6 @@ class endpoint.MsgspecAdapter(object)() -> None
     endpoint.MsgspecAdapter.convert(self, value: Any, target: Any) -> Any
     endpoint.MsgspecAdapter.decode(self, content: bytes, target: Any) -> Any
     endpoint.MsgspecAdapter.encode(self, value: Any) -> bytes
-class endpoint.Namespace(SyncComponent, Generic)(runtime: Runtime | None = None, prefix: PathTemplate | None = None, bound: Mapping[str, object] | None = None, fixed: frozenset[str] = frozenset(), lineage: tuple[type[BaseComponent], ...] = ()) -> None
-    endpoint.Namespace.AUTH
-    endpoint.Namespace.ERRORS
-    endpoint.Namespace.HOST
-    endpoint.Namespace.MODEL
-    endpoint.Namespace.PATH
-    endpoint.Namespace.attach(self, runtime: Runtime, prefix: PathTemplate, bound: Mapping[str, object], fixed: frozenset[str] = frozenset(), lineage: tuple[type[BaseComponent], ...] = ()) -> None
-    endpoint.Namespace.bind(self: SelfT, **params: object) -> SelfT
-    endpoint.Namespace.declared_host(self) -> str | None
-    endpoint.Namespace.declared_params(cls, seen: frozenset[type] = frozenset()) -> frozenset[str]
-    endpoint.Namespace.error_map(cls) -> dict[int, ErrorRule]
-    endpoint.Namespace.is_ready
-    endpoint.Namespace.merged_errors(self) -> dict[int, ErrorRule]
-    endpoint.Namespace.path_template(cls) -> PathTemplate
-    endpoint.Namespace.request(self, method: str, path: str, response: Any, path_params: Mapping[str, object] | None = None, params: Mapping[str, object] | None = None, headers: Mapping[str, str | None] | None = None, body: object = None, media_type: str = application/json, options: RequestOptions | None = None) -> Any
-    endpoint.Namespace.require_runtime(self) -> Runtime
-    endpoint.Namespace.sends_auth(self) -> bool
-    endpoint.Namespace.unbound
-    endpoint.Namespace.url_for(self, path: str, values: Mapping[str, object]) -> str
 class endpoint.NoAuth(object)() -> None
     endpoint.NoAuth.apply(self, request: Request) -> Request
 class endpoint.NotFoundError(HTTPStatusError)(message: str, response: Response) -> None
@@ -464,11 +426,10 @@ class endpoint.XMLCodec(object)(lists: Iterable[str] = ()) -> None
     endpoint.XMLCodec.encode(self, value: Any) -> NoReturn
     endpoint.XMLCodec.read_element(self, element: ElementTree.Element) -> Any
 def endpoint.integer_header(response: Response, name: str) -> int | None
-def endpoint.namespace(path: Any = Ellipsis, /, **statics: Any) -> Callable[[Callable[..., CompT]], Mount[CompT]]
+def endpoint.mount(path: Any = Ellipsis, /, **statics: Any) -> Callable[[Callable[..., CompT]], Mount[CompT]]
 OperationDecorator endpoint.operation(method: str | OpMethod, path: str = /, response: Any = None, unwrap: Callable[[Any], Any] | None = None, status: int | None = None, errors: Mapping[int, ErrorRule] = {}, auth: bool | None = None, media_type: str | None = None, retry: bool | None = None, headers: Mapping[str, str] = {}, next_page: NextPage | None = None, page_limit: int = 1000, formats: tuple[Format[Any], ...] = ()) -> Declarator
 def endpoint.paginate(first: PageT, token: Callable[[PageT], TokenT | None], fetch: Callable[[TokenT], PageT], limit: int = 1000) -> Iterator[PageT]
 def endpoint.paginate_async(first: PageT, token: Callable[[PageT], TokenT | None], fetch: Callable[[TokenT], Awaitable[PageT]], limit: int = 1000) -> AsyncIterator[PageT]
-def endpoint.resource(path: Any = Ellipsis, /, **statics: Any) -> Callable[[Callable[..., CompT]], Mount[CompT]]
 def endpoint.type_argument(value: object, generic: type) -> Any
 class endpoint.testing.AsyncMockTransport(MockRouter)(routes: Sequence[Route] = (), fallback: Callable[[Request], Response] | None = None) -> None
     endpoint.testing.AsyncMockTransport.add(self, route: Route) -> None

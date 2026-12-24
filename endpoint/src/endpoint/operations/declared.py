@@ -41,7 +41,7 @@ class Operation[OwnerT: BaseComponent, **P, T](BaseOperation[OwnerT, P, T]):
             raise DefinitionError(
                 f"{owner.__name__}.{name} is declared `async def` on a "
                 f"blocking component; write `def`, or declare the component "
-                f"as AsyncNamespace/AsyncResource",
+                f"as AsyncResource",
             )
 
     @overload

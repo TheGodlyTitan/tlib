@@ -417,5 +417,5 @@ def on_client(owner: type[Any], name: str) -> DefinitionError:
     """Return the error for an operation declared on a client."""
     return DefinitionError(
         f"{owner.__name__}.{name} is an operation on a client; declare it on "
-        f"a Namespace or AsyncNamespace and mount that with @namespace",
+        f"a Resource or AsyncResource and mount that with @mount",
     )

@@ -67,7 +67,7 @@ This runs, but a type checker still asks for `server_id`.
 
 ## Operations
 
-| Namespace | Calls |
+| Resource | Calls |
 |---|---|
 | `servers` | `list`, `retrieve`, `create`, `update`, `delete`, `start`, `stop`, `restart`, `upload_icon`, `logs` |
 | `servers.worlds` | `list`, `retrieve`, `create`, `delete`, `download`, `export` |

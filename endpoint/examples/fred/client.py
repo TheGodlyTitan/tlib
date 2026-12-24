@@ -6,12 +6,12 @@ from datetime import date
 from endpoint import (
     MsgspecAdapter,
     ApiKeyAuth,
-    namespace,
     operation,
-    Namespace,
+    Resource,
     XMLCodec,
     Client,
     Stream,
+    mount,
     Query,
 )
 
@@ -62,7 +62,7 @@ def next_offset(
     return {"offset": following} if following < page.count else None
 
 
-class SeriesNamespace(Namespace[Series]):
+class SeriesNamespace(Resource[Series]):
     """Series, and the values in one."""
 
     PATH = "/series"
@@ -92,7 +92,7 @@ class SeriesNamespace(Namespace[Series]):
     ) -> Observations: ...
 
 
-class GraphNamespace(Namespace[list[dict[str, str]]]):
+class GraphNamespace(Resource[list[dict[str, str]]]):
     """CSV downloads, served by the website and needing no key."""
 
     PATH = "/graph/fredgraph.csv"
@@ -154,8 +154,8 @@ class FRED(Client):
         message: str = body.get("error_message") or body["message"]
         return message
 
-    @namespace()
+    @mount()
     def series(self) -> SeriesNamespace: ...
 
-    @namespace()
+    @mount()
     def graph(self) -> GraphNamespace: ...

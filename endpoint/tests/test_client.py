@@ -10,7 +10,7 @@ from endpoint import (
     ConfigurationError,
     DefinitionError,
     HTTPXTransport,
-    AsyncNamespace,
+    AsyncResource,
     RequestOptions,
     HTTPStatusError,
     NotFoundError,
@@ -19,8 +19,8 @@ from endpoint import (
     AsyncClient,
     BearerAuth,
     ApiKeyAuth,
-    Namespace,
-    namespace,
+    Resource,
+    mount,
     operation,
     Response,
     Client,
@@ -197,7 +197,7 @@ def test_a_followed_link_that_fails_raises_its_status(mode):
 
 # ── Declarations ─────────────────────────────────────────────────────────────
 
-class Shelves(Namespace[dict]):
+class Shelves(Resource[dict]):
     PATH = "/rooms/{room}/shelves"
 
     @operation.get("/{shelf}")
@@ -217,7 +217,7 @@ class Shelves(Namespace[dict]):
 class Building(Client):
     HOST = HOST
 
-    @namespace()
+    @mount()
     def shelves(self) -> Shelves: ...
 
 
@@ -265,7 +265,7 @@ def test_options_of_another_type_are_refused(building):
         building.shelves.bind(room="a").get(2, options={"timeout": 1})
 
 
-class Demanding(Namespace[dict]):
+class Demanding(Resource[dict]):
     @operation.get("/")
     def get(self, options: RequestOptions) -> dict[str, Any]: ...
 
@@ -273,7 +273,7 @@ class Demanding(Namespace[dict]):
 class Demands(Client):
     HOST = HOST
 
-    @namespace()
+    @mount()
     def demanding(self) -> Demanding: ...
 
 
@@ -282,7 +282,7 @@ def test_options_a_caller_must_pass_are_a_definition_error():
         check_operations(Demands(transport=BLOCKING.mock()))
 
 
-class Forms(Namespace[dict]):
+class Forms(Resource[dict]):
     @operation.post("/")
     def send(
         self,
@@ -293,7 +293,7 @@ class Forms(Namespace[dict]):
 class Office(Client):
     HOST = HOST
 
-    @namespace()
+    @mount()
     def forms(self) -> Forms: ...
 
 
@@ -304,7 +304,7 @@ def test_a_multipart_scalar_is_a_field_and_the_rest_are_files():
 
 
 def test_mounts_and_operations_name_themselves(building):
-    assert repr(Building.shelves).startswith("<Mount namespace shelves")
+    assert repr(Building.shelves).startswith("<Mount shelves")
     assert repr(Shelves.get) == "<Operation GET /{shelf}>"
 
 
@@ -313,7 +313,7 @@ def test_a_mount_read_from_anything_else_is_refused():
         Building.shelves.__get__(object(), object)
 
 
-class AsyncExports(AsyncNamespace[dict]):
+class AsyncExports(AsyncResource[dict]):
     @operation.get("/csv", media_type="text/csv")
     async def rows(self) -> dict[str, Any]: ...
 
@@ -321,7 +321,7 @@ class AsyncExports(AsyncNamespace[dict]):
 class AsyncReports(AsyncClient):
     HOST = HOST
 
-    @namespace()
+    @mount()
     def exports(self) -> AsyncExports: ...
 
 
@@ -349,25 +349,25 @@ def test_a_query_value_named_in_a_call_replaces_the_default(mode):
     assert transport.last.query == (("lang", "en"), ("page", "2"))
 
 
-class Status(Namespace[dict]):
+class Status(Resource[dict]):
     AUTH = False
 
 
-class AsyncStatus(AsyncNamespace[dict]):
+class AsyncStatus(AsyncResource[dict]):
     AUTH = False
 
 
 class Monitored(Client):
     HOST = HOST
 
-    @namespace()
+    @mount()
     def status(self) -> Status: ...
 
 
 class AsyncMonitored(AsyncClient):
     HOST = HOST
 
-    @namespace()
+    @mount()
     def status(self) -> AsyncStatus: ...
 
 

@@ -29,7 +29,7 @@ class Format[T]:
 
         FEED = Format("application/atom+xml", AlertFeed)
 
-        class Alerts(Namespace[AlertCollection]):
+        class Alerts(Resource[AlertCollection]):
             @operation.get("/", formats=(FEED,))
             def active(self, area: str) -> AlertCollection: ...
 

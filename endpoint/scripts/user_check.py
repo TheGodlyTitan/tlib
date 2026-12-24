@@ -19,12 +19,12 @@ import endpoint
 import endpoint.testing
 from endpoint import (
     AsyncClient,
-    AsyncNamespace,
+    AsyncResource,
     Client,
     ConfigurationError,
     MsgspecAdapter,
-    Namespace,
-    namespace,
+    Resource,
+    mount,
     operation,
     PydanticAdapter,
     ResponseAdapter,
@@ -43,23 +43,23 @@ class Book:
     id: int
 
 
-class Books(Namespace[Book]):
+class Books(Resource[Book]):
     @operation.get("/books/{book_id}")
     def get(self, book_id: int) -> Book: ...
 
 
-class AsyncBooks(AsyncNamespace[Book]):
+class AsyncBooks(AsyncResource[Book]):
     @operation.get("/books/{book_id}")
     async def get(self, book_id: int) -> Book: ...
 
 
 class Library(Client):
-    @namespace()
+    @mount()
     def books(self) -> Books: ...
 
 
 class AsyncLibrary(AsyncClient):
-    @namespace()
+    @mount()
     def books(self) -> AsyncBooks: ...
 
 

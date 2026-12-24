@@ -6,6 +6,7 @@ from endpoint.errors import DefinitionError
 from endpoint.messages import (
     same_segment,
     PathTemplate,
+    ROOT_PATH,
 )
 from endpoint.binding import (
     written_annotations,
@@ -26,8 +27,6 @@ from endpoint.components import (
     SyncComponent,
 )
 
-from .rules import check_mount
-
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
     from typing import Any
@@ -39,43 +38,41 @@ __all__ = (
 
 
 class Mount[CompT: BaseComponent](Declaration):
-    """One child component declared on a client, namespace or resource.
+    """One child component declared on a client or another component.
 
     Resolves its child's mount path by joining the declared path beneath
     its parent's, then hands the child the parent's runtime and bound
     values. A static binding supplied at declaration time is fixed: a
     later `bind` or argument naming a different value is rejected rather
     than silently replacing it.
-
-    Attributes
-    ----------
-    kind : `str`
-        Either ``namespace`` or ``resource``, which decides where this
-        mount is legal.
     """
 
     def __init__(
         self,
         path:    str | None,
-        kind:    str,
         fn:      Callable[..., CompT],
         statics: Mapping[str, object],
     ) -> None:
         self.declared = path
-        self.kind     = kind
         self.fn       = fn
         self.statics  = dict(statics)
         self.name     = fn.__name__
         self.owner: type[Any] | None   = None
         self.child: type[CompT] | None = None
+        self.path: PathTemplate | None = None
 
     def __set_name__(self, owner: type[Any], name: str) -> None:
-        """Record the declared name and check the mount is legal here."""
+        """Record the declared name and check Endpoint does not use it."""
         self.name  = name
         self.owner = owner
-        check_mount(self.kind, owner, name)
-        on_client = self.kind == "namespace"
-        check_name(owner, name, CLIENT_NAMES if on_client else COMPONENT_NAMES)
+        if issubclass(owner, BaseClient):
+            reserved = CLIENT_NAMES
+        elif issubclass(owner, BaseComponent):
+            reserved = COMPONENT_NAMES
+        else:
+            # Either kind may inherit a mixin, so it keeps clear of both.
+            reserved = CLIENT_NAMES | COMPONENT_NAMES
+        check_name(owner, name, reserved)
 
     def resolve_child(self) -> type[CompT]:
         """Return the component class this mount yields.
@@ -99,28 +96,28 @@ class Mount[CompT: BaseComponent](Declaration):
         written = written_annotations(self.fn).get("return")
         if annotation is None and written is not None:
             raise DefinitionError(
-                f"@{self.kind} {self.name!r} returns {written!r}, which cannot "
+                f"@mount {self.name!r} returns {written!r}, which cannot "
                 f"be resolved at runtime; declare the component at module "
                 f"level and import it outside TYPE_CHECKING",
             )
         if annotation is None:
             raise DefinitionError(
-                f"@{self.kind} {self.name!r} has no return annotation; it "
+                f"@mount {self.name!r} has no return annotation; it "
                 f"must name the component class it mounts",
             )
         origin = get_origin(annotation)
         named  = annotation if origin is None else origin
         if not (isinstance(named, type) and issubclass(named, BaseComponent)):
             raise DefinitionError(
-                f"@{self.kind} {self.name!r} returns {annotation!r}, which is "
-                f"not a Namespace or Resource subclass",
+                f"@mount {self.name!r} returns {annotation!r}, which is "
+                f"not a Resource or AsyncResource subclass",
             )
 
         if origin is not None:
             listed = ", ".join(open_parameters(annotation, ()))
             if listed:
                 raise DefinitionError(
-                    f"@{self.kind} {self.name!r} mounts {named.__name__} with "
+                    f"@mount {self.name!r} mounts {named.__name__} with "
                     f"{listed} left open; name a model for it",
                 )
             annotation = new_class(named.__name__, (annotation,))
@@ -131,10 +128,13 @@ class Mount[CompT: BaseComponent](Declaration):
 
     def template(self) -> PathTemplate:
         """Return the path this mount declares, or its child's own."""
-        child = self.resolve_child()
-        if self.declared is not None:
-            return PathTemplate.parse(self.declared)
-        return child.path_template()
+        if self.path is None:
+            child     = self.resolve_child()
+            self.path = (
+                child.path_template() if self.declared is None
+                else PathTemplate.parse(self.declared)
+            )
+        return self.path
 
     def placeholders(self, seen: frozenset[type]) -> frozenset[str]:
         """Return the path parameters of this mount and all beneath it."""
@@ -161,12 +161,11 @@ class Mount[CompT: BaseComponent](Declaration):
         if obj is None:
             return self
 
-        check_mount(self.kind, type(obj), self.name)
         child = self.resolve_child()
 
         if isinstance(obj, BaseClient):
             runtime = obj.require_runtime()
-            parent  = PathTemplate.parse("/")
+            parent  = ROOT_PATH
             bound: dict[str, object] = dict(obj.bound)
             fixed:   frozenset[str]                  = frozenset()
             lineage: tuple[type[BaseComponent], ...] = ()
@@ -178,7 +177,7 @@ class Mount[CompT: BaseComponent](Declaration):
             lineage = obj.lineage
         else:
             raise DefinitionError(
-                f"@{self.kind} {self.name!r} is declared on "
+                f"@mount {self.name!r} is declared on "
                 f"{type(obj).__name__}, which is neither a client nor a "
                 f"component",
             )
@@ -188,13 +187,13 @@ class Mount[CompT: BaseComponent](Declaration):
         unknown = self.statics.keys() - prefix.params
         if unknown and (unknown := unknown - child.declared_params()):
             raise DefinitionError(
-                f"@{self.kind} {self.name!r} fixes {sorted(unknown)}, which "
+                f"@mount {self.name!r} fixes {sorted(unknown)}, which "
                 f"no path beneath it names",
             )
         for name, value in self.statics.items():
             if name in bound and not same_segment(bound[name], value):
                 raise DefinitionError(
-                    f"@{self.kind} {self.name!r} fixes {name} to {value!r}, "
+                    f"@mount {self.name!r} fixes {name} to {value!r}, "
                     f"but {bound[name]!r} is already bound above it",
                 )
 
@@ -215,10 +214,10 @@ class Mount[CompT: BaseComponent](Declaration):
             kinds = ("awaited", "blocking")
             above, below = kinds if awaited else reversed(kinds)
             raise DefinitionError(
-                f"@{self.kind} {self.name!r} mounts {child.__name__}, whose "
+                f"@mount {self.name!r} mounts {child.__name__}, whose "
                 f"calls are {below}, on {parent.__name__}, whose calls are "
                 f"{above}",
             )
 
     def __repr__(self) -> str:
-        return f"<Mount {self.kind} {self.name} {self.declared}>"
+        return f"<Mount {self.name} {self.declared}>"

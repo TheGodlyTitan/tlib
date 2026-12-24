@@ -8,11 +8,11 @@ import pytest
 
 from endpoint import (
     AsyncClient,
-    AsyncNamespace,
+    AsyncResource,
     Client,
     DefinitionError,
-    Namespace,
-    namespace,
+    Resource,
+    mount,
     NotFoundError,
     operation,
     PaginationError,
@@ -53,7 +53,7 @@ def after_header(page, sent):
     return None if found is None else {"page": int(found)}
 
 
-class Items(Namespace[Item]):
+class Items(Resource[Item]):
     PATH = "/items"
 
     @operation("GET", "/", next_page=after)
@@ -90,11 +90,11 @@ class Items(Namespace[Item]):
 class Api(Client):
     HOST = "https://api.test"
 
-    @namespace()
+    @mount()
     def items(self) -> Items: ...
 
 
-class AsyncItems(AsyncNamespace[Item]):
+class AsyncItems(AsyncResource[Item]):
     PATH = "/items"
 
     @operation("GET", "/", next_page=after)
@@ -107,7 +107,7 @@ class AsyncItems(AsyncNamespace[Item]):
 class AsyncApi(AsyncClient):
     HOST = "https://api.test"
 
-    @namespace()
+    @mount()
     def items(self) -> AsyncItems: ...
 
 

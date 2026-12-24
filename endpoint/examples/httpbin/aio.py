@@ -14,8 +14,8 @@ from endpoint import (
     Result,
     Query,
     Body,
-    AsyncNamespace,
-    namespace,
+    AsyncResource,
+    mount,
     operation,
 )
 
@@ -30,7 +30,7 @@ __all__ = (
 )
 
 
-class AsyncInspection(AsyncNamespace[Echo]):
+class AsyncInspection(AsyncResource[Echo]):
     """Requests echoed back."""
 
     @operation.get("/get")
@@ -69,7 +69,7 @@ class AsyncInspection(AsyncNamespace[Echo]):
     ) -> Echo: ...
 
 
-class AsyncBodies(AsyncNamespace[Any]):
+class AsyncBodies(AsyncResource[Any]):
     """Responses in every shape a body takes."""
 
     @operation.get("/bytes/{size}")
@@ -88,7 +88,7 @@ class AsyncBodies(AsyncNamespace[Any]):
     async def text(self) -> str: ...
 
 
-class AsyncBehaviour(AsyncNamespace[Any]):
+class AsyncBehaviour(AsyncResource[Any]):
     """Statuses, redirects, delays and challenges."""
 
     @operation.get("/status/{code}")
@@ -118,11 +118,11 @@ class AsyncHTTPBin(AsyncClient):
     ADAPTER       = StdlibAdapter
     MAX_REDIRECTS = 5
 
-    @namespace()
+    @mount()
     def inspect(self) -> AsyncInspection: ...
 
-    @namespace()
+    @mount()
     def bodies(self) -> AsyncBodies: ...
 
-    @namespace()
+    @mount()
     def behaviour(self) -> AsyncBehaviour: ...

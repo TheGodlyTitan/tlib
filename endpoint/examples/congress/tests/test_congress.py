@@ -561,7 +561,7 @@ def test_a_missing_key_is_told_apart_by_its_code(transport):
 
 
 def test_the_client_error_map_reaches_a_nested_resource(transport):
-    """`ERRORS` is declared once on the client, not on each namespace."""
+    """`ERRORS` is declared once on the client, not on each resource."""
     transport.add(Route.json(
         "GET",
         f"{V3}/bill/119/hr/1/actions",

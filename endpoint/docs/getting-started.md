@@ -22,7 +22,7 @@ from dataclasses import dataclass, field
 from typing import Annotated
 
 from endpoint import (
-    Client, Namespace, Query, namespace, operation,
+    Client, Resource, Query, mount, operation,
 )
 
 
@@ -33,7 +33,7 @@ class Post:
     user_id: int = field(metadata={"alias": "userId"})
 
 
-class Posts(Namespace[Post]):
+class Posts(Resource[Post]):
     PATH = "/posts"
 
     @operation.get("/")
@@ -48,7 +48,7 @@ class Posts(Namespace[Post]):
 class Blog(Client):
     HOST = "https://jsonplaceholder.typicode.com"
 
-    @namespace()
+    @mount()
     def posts(self) -> Posts: ...
 
 
@@ -85,7 +85,7 @@ assert transport.last.path == "/posts/1"
 | To | Read |
 |---|---|
 | Configure hosts, headers, timeouts and hooks | [Clients](guides/clients.md) |
-| Nest and bind resources | [Namespaces and resources](guides/components.md) |
+| Nest and bind resources | [Resources](guides/components.md) |
 | Declare parameters and bodies | [Operations](operations.md) |
 | Choose a model library | [Models and formats](guides/models.md) |
 | See a complete client | [the examples](../examples/) |

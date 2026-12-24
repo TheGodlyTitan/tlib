@@ -106,10 +106,10 @@ def client(transport):
 def test_each_game_mounts_at_its_documented_path(
     client, transport, call, expected,
 ):
-    namespace_name, method = call.split(".")
+    resource_name, method = call.split(".")
 
     async def go():
-        component = getattr(client, namespace_name)
+        component = getattr(client, resource_name)
         return await getattr(component, method)()
 
     run(go())
@@ -180,7 +180,7 @@ def test_expansion_cards_resolve_beneath_their_expansion(client, transport):
     assert transport.last.path == "/pokemon/v1/expansions/me2/cards"
 
 
-def test_the_account_namespace_sits_outside_any_game(client, transport):
+def test_the_account_resource_sits_outside_any_game(client, transport):
     async def go():
         return await client.account.usage()
 
@@ -471,7 +471,7 @@ def test_a_client_bound_game_fills_its_path(transport):
     assert transport.last.path == "/pokemon/v1/cards/me2-125"
 
 
-def test_the_bound_game_reaches_every_namespace(transport):
+def test_the_bound_game_reaches_every_resource(transport):
     client = ScrydexGame("k", "team-1", game="pokemon", transport=transport)
 
     async def go():

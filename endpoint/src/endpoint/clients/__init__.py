@@ -1,7 +1,7 @@
 """Holds the two clients an SDK subclasses, and what they own.
 
 A client owns the host, the credentials, the transport, the model
-adapter and the lifetime of all of it. It hands every mounted namespace
+adapter and the lifetime of all of it. It hands every mounted component
 a `Runtime` carrying those, and does nothing else: it builds no URLs and
 decodes no bodies.
 
@@ -11,7 +11,7 @@ An SDK declares its host and mounts on a subclass:
 class Minecraft(AsyncClient):
     HOST = "https://api.minecraft.com/v1"
 
-    @namespace()
+    @mount()
     def servers(self) -> Servers: ...
 ```
 """

@@ -20,10 +20,10 @@ from endpoint import (
     RetryBudget,
     RetryPolicy,
     ApiKeyAuth,
-    AsyncNamespace,
+    AsyncResource,
     BearerAuth,
-    Namespace,
-    namespace,
+    Resource,
+    mount,
     operation,
     Response,
     Header,
@@ -45,12 +45,12 @@ def longest(monkeypatch):
     monkeypatch.setattr(policy_module, "uniform", lambda low, high: high)
 
 
-def mount(component):
+def mounted_as(component):
     """Return a mount of `component`, for a client made inside a test."""
     def mounted(self): ...
 
     mounted.__annotations__ = {"return": component}
-    return namespace()(mounted)
+    return mount()(mounted)
 
 
 def moved(location, status=302, path="/books/1", method="GET"):
@@ -400,7 +400,7 @@ def test_a_redirected_stream_is_closed_and_the_last_is_not(mode):
     assert [opened.closed for opened in transport.streams] == [True, False]
 
 
-class Finding(Namespace[dict]):
+class Finding(Resource[dict]):
     @operation.get("/found", status=302)
     def found(self) -> Response: ...
 
@@ -408,7 +408,7 @@ class Finding(Namespace[dict]):
     def other(self) -> Response: ...
 
 
-class AsyncFinding(AsyncNamespace[dict]):
+class AsyncFinding(AsyncResource[dict]):
     @operation.get("/found", status=302)
     async def found(self) -> Response: ...
 
@@ -420,7 +420,7 @@ class AsyncFinding(AsyncNamespace[dict]):
 def test_a_redirect_an_operation_accepts_is_returned(mode, name, status):
     mounted   = Finding if mode is BLOCKING else AsyncFinding
     transport = mode.mock(moved("/elsewhere", status, f"/{name}"))
-    library   = mode.library(transport, MAX_REDIRECTS=5, finding=mount(mounted))
+    library   = mode.library(transport, MAX_REDIRECTS=5, finding=mounted_as(mounted))
     reply     = mode.run(getattr(library.finding, name))
     assert (reply.status_code, len(transport.calls)) == (status, 1)
     assert reply.headers["location"] == "/elsewhere"
@@ -442,7 +442,7 @@ def test_a_key_in_a_link_is_not_sent_twice(mode):
 
 # ── Idempotency Keys ─────────────────────────────────────────────────────────
 
-class Payments(Namespace[dict]):
+class Payments(Resource[dict]):
     @operation.post("/pay")
     def pay(
         self, key: Annotated[str | None, Header("idempotency-key")] = None,
@@ -452,7 +452,7 @@ class Payments(Namespace[dict]):
     def fixed_key(self) -> dict: ...
 
 
-class AsyncPayments(AsyncNamespace[dict]):
+class AsyncPayments(AsyncResource[dict]):
     @operation.post("/pay")
     async def pay(
         self, key: Annotated[str | None, Header("idempotency-key")] = None,
@@ -480,7 +480,7 @@ def test_a_callers_own_idempotency_key_is_kept(mode, clock, call, attributes):
         transport,
         {"retry": POLICY},
         IDEMPOTENCY_HEADER = "Idempotency-Key",
-        payments           = mount(
+        payments           = mounted_as(
             Payments if mode is BLOCKING else AsyncPayments,
         ),
         **attributes,

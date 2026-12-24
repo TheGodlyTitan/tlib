@@ -23,14 +23,14 @@ from endpoint import (
     StdlibAdapter,
     DictAdapter,
     FORM_MEDIA,
-    Namespace,
-    namespace,
     operation,
     FormCodec,
+    Resource,
     XMLCodec,
     CSVCodec,
     OpMethod,
     Client,
+    mount,
     Body,
 )
 from endpoint.testing import MockTransport, Route
@@ -349,7 +349,7 @@ def test_an_adapter_without_convert_is_named():
 
 # ── Accepted Decisions ───────────────────────────────────────────────────────
 
-class VersionedNotes(Namespace[dict]):
+class VersionedNotes(Resource[dict]):
     PATH = "/notes"
 
     @operation(OpMethod.GET, "/", media_type="application/json; version=1")
@@ -365,7 +365,7 @@ class VersionedNotes(Namespace[dict]):
 class VersionedApi(Client):
     HOST = "https://api.test"
 
-    @namespace()
+    @mount()
     def notes(self) -> VersionedNotes: ...
 
 

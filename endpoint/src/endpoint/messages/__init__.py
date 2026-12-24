@@ -26,7 +26,10 @@ from .segments import (
     same_segment,
     check_fixed,
 )
-from .template import PathTemplate
+from .template import (
+    PathTemplate,
+    ROOT_PATH,
+)
 from .addresses import (
     fill_address,
     is_complete,
@@ -76,6 +79,7 @@ __all__ = (
     "JSON_MEDIA",
     "QueryStyle",
     "bare_media",
+    "ROOT_PATH",
     "OpMethod",
     "Response",
     "Headers",

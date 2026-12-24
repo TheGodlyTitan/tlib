@@ -8,11 +8,11 @@ import pytest
 
 from endpoint import (
     AsyncClient,
-    AsyncNamespace,
+    AsyncResource,
     Client,
     DefinitionError,
-    Namespace,
-    namespace,
+    Resource,
+    mount,
     NotFoundError,
     operation,
     ResponseValidationError,
@@ -53,7 +53,7 @@ def after(page, sent):
     return None if page.next is None else {"page": page.next}
 
 
-class Records[RecordT](Namespace[RecordT]):
+class Records[RecordT](Resource[RecordT]):
     @operation(
         "GET", "/one",
         response = Envelope[RecordT],
@@ -95,11 +95,11 @@ class Items(Records[Item]):
 class Api(Client):
     HOST = "https://api.test"
 
-    @namespace()
+    @mount()
     def items(self) -> Items: ...
 
 
-class AsyncItems(AsyncNamespace[Item]):
+class AsyncItems(AsyncResource[Item]):
     PATH = "/items"
 
     @operation(
@@ -113,7 +113,7 @@ class AsyncItems(AsyncNamespace[Item]):
 class AsyncApi(AsyncClient):
     HOST = "https://api.test"
 
-    @namespace()
+    @mount()
     def items(self) -> AsyncItems: ...
 
 
@@ -177,6 +177,6 @@ def test_an_error_the_function_raises_itself_is_kept():
 @pytest.mark.parametrize("model", [None, Stream])
 def test_an_envelope_must_be_named(model):
     with pytest.raises(DefinitionError, match="unwrap="):
-        class Bad(Namespace[Item]):
+        class Bad(Resource[Item]):
             @operation("GET", "/", response=model, unwrap=attrgetter("data"))
             def retrieve(self) -> Item: ...

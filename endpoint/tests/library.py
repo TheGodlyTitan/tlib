@@ -11,15 +11,15 @@ from typing import Any
 import asyncio
 
 from endpoint import (
-    AsyncNamespace,
+    AsyncResource,
     AsyncClient,
     AsyncStream,
-    Namespace,
-    namespace,
     operation,
+    Resource,
     Response,
     Client,
     Stream,
+    mount,
 )
 from endpoint.testing import AsyncMockTransport, MockTransport, Route
 
@@ -47,7 +47,7 @@ class Book:
     title: str = ""
 
 
-class Books(Namespace[Book]):
+class Books(Resource[Book]):
     PATH = "/books"
 
     @operation.get("/{book_id}")
@@ -63,7 +63,7 @@ class Books(Namespace[Book]):
     def text(self, book_id: object) -> Stream: ...
 
 
-class AsyncBooks(AsyncNamespace[Book]):
+class AsyncBooks(AsyncResource[Book]):
     PATH = "/books"
 
     @operation.get("/{book_id}")
@@ -82,14 +82,14 @@ class AsyncBooks(AsyncNamespace[Book]):
 class Library(Client):
     HOST = HOST
 
-    @namespace()
+    @mount()
     def books(self) -> Books: ...
 
 
 class AsyncLibrary(AsyncClient):
     HOST = HOST
 
-    @namespace()
+    @mount()
     def books(self) -> AsyncBooks: ...
 
 
@@ -110,7 +110,7 @@ def serve(
 
     c.__annotations__ = {"return": component}
 
-    api = type("Api", (base,), {"HOST": HOST, "c": namespace()(c)})
+    api = type("Api", (base,), {"HOST": HOST, "c": mount()(c)})
     return api(
         transport = MockTransport(fallback=lambda request: Response(
             status, {"content-type": kind}, body, request,

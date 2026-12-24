@@ -1,23 +1,20 @@
 """Holds the classes an SDK subclasses to declare its API structure.
 
-Two kinds, two modes:
+One class per mode:
 
-|           | Blocking    | Awaited           | Mounts on              |
-|-----------|-------------|-------------------|------------------------|
-| Namespace | `Namespace` | `AsyncNamespace`  | a client               |
-| Resource  | `Resource`  | `AsyncResource`   | a namespace / resource |
+| Blocking   | Awaited         |
+|------------|-----------------|
+| `Resource` | `AsyncResource` |
 
-The kinds differ only in where they may be mounted, and `check_mount`
-enforces that while the class is being defined. The test an SDK applies:
-**can this be reached directly from the client, without going through
-another component?** Yes gives a namespace, no gives a resource.
+`@mount` places a component on a client, or on another component of the
+same mode.
 
 The generic parameter tells a reader what the component is about and has
 no effect at run time. `MODEL` sets the default response model, used by any
 operation that declares none of its own:
 
 ```python
-class Servers(Namespace[Server]):
+class Servers(Resource[Server]):
     PATH  = "/servers"
     MODEL = Server
 ```
@@ -32,8 +29,6 @@ from .base import (
 )
 from .component import SyncComponent
 from .async_component import AsyncComponent
-from .namespace import Namespace
-from .async_namespace import AsyncNamespace
 from .resource import Resource
 from .async_resource import AsyncResource
 
@@ -41,10 +36,8 @@ from .async_resource import AsyncResource
 __all__ = (
     "COMPONENT_NAMES",
     "AsyncComponent",
-    "AsyncNamespace",
     "AsyncResource",
     "BaseComponent",
     "SyncComponent",
-    "Namespace",
     "Resource",
 )
