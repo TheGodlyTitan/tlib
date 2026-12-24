@@ -21,15 +21,13 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Annotated, Any
 
 from endpoint import (
-    Namespace,
-    Stream,
     Resource,
+    Stream,
     Client,
-    namespace,
+    mount,
     operation,
     PydanticAdapter,
     Response,
-    resource,
     Query,
     Body,
     Path,
@@ -89,7 +87,7 @@ def next_cursor(
 class Worlds(Resource[World]):
     """The worlds belonging to one server.
 
-    `PATH` carries ``{server_id}``, which the parent namespace supplies
+    `PATH` carries ``{server_id}``, which the parent resource supplies
     either from a call argument or from `bind`.
     """
 
@@ -195,7 +193,7 @@ class ServerStatisticsResource(Resource[ServerStatistics]):
     def retrieve(self, server_id: str) -> ServerStatistics: ...
 
 
-class Servers(Namespace[Server]):
+class Servers(Resource[Server]):
     """Every server, and the resources hanging beneath one.
 
     `ERRORS` applies to this component and everything mounted under it,
@@ -206,16 +204,16 @@ class Servers(Namespace[Server]):
     PATH   = "/servers"
     ERRORS = {404: ServerNotFoundError}
 
-    @resource()
+    @mount()
     def worlds(self) -> Worlds: ...
 
-    @resource()
+    @mount()
     def players(self) -> ServerPlayers: ...
 
-    @resource()
+    @mount()
     def settings(self) -> ServerSettingsResource: ...
 
-    @resource()
+    @mount()
     def statistics(self) -> ServerStatisticsResource: ...
 
     @operation.get("/", auth=False, next_page=next_cursor)
@@ -322,12 +320,12 @@ class Inventory(Resource[InventorySlot]):
     ) -> InventorySlot: ...
 
 
-class Players(Namespace[Player]):
+class Players(Resource[Player]):
     """Every player, independent of which server they are on."""
 
     PATH = "/players"
 
-    @resource()
+    @mount()
     def inventory(self) -> Inventory: ...
 
     @operation.get("/", next_page=next_cursor)
@@ -343,7 +341,7 @@ class Players(Namespace[Player]):
     def retrieve(self, player_id: str) -> Player: ...
 
 
-class Accounts(Namespace[Account]):
+class Accounts(Resource[Account]):
     """Every user account."""
 
     PATH = "/accounts"
@@ -363,7 +361,7 @@ class Accounts(Namespace[Account]):
     def retrieve(self, account_id: str) -> Account: ...
 
 
-class Catalog(Namespace[CatalogItem]):
+class Catalog(Resource[CatalogItem]):
     """Item, block and entity definitions.
 
     `AUTH` is false for the whole component, so none of its operations
@@ -411,14 +409,14 @@ class Minecraft(Client):
 
     error_message = staticmethod(read_message)
 
-    @namespace()
+    @mount()
     def servers(self) -> Servers: ...
 
-    @namespace()
+    @mount()
     def players(self) -> Players: ...
 
-    @namespace()
+    @mount()
     def accounts(self) -> Accounts: ...
 
-    @namespace()
+    @mount()
     def catalog(self) -> Catalog: ...

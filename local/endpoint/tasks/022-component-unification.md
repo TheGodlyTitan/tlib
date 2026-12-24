@@ -1,7 +1,7 @@
 ---
 number: "022"
 name: "Component Unification"
-status: approved
+status: complete
 commit: e69ba45
 ---
 # 022: Component Unification Proposals
@@ -483,3 +483,46 @@ answers. The design, scope and goal are unchanged.
 
 approved by the owner, 2026-12-23. All three phases. The merged classes are
 `Resource` and `AsyncResource`, and the decorator is `mount`.
+
+## Result
+
+Implemented by an agent (Claude Sonnet 5.6), 2026-12-23, all three phases, on
+branch `endpoint-restructure` from `95c9dde`, left uncommitted. Windows, Python
+3.14, `dev` extras, run from `endpoint/`.
+
+**Gates.** Phase 1: 2,039 passed and 1 skipped, `mypy` clean; taking `request`
+or `follow` out of `CLIENT_NAMES`, or `request` out of `COMPONENT_NAMES`, each
+made the kept-names test fail. Phase 2: 2,040 passed and 1 skipped, `mypy`
+clean.
+
+**Done when.**
+
+| Check | Outcome |
+|---|---|
+| `request` and `follow` refused in both modes, and every reserved name on a mixin | Passed: all 49 declarations raised `DefinitionError` in a one-off script (4 on clients, 4 on components, 41 on a mixin) |
+| A second read of a mount never calls `PathTemplate.parse` | Passed: `test_a_second_read_of_a_mount_parses_no_path` |
+| `endpoint` exports `Resource`, `AsyncResource`, `mount` and none of the old names | Passed |
+| `pytest` | Passed: 2,076 passed, 1 skipped |
+| `mypy` | Passed: 229 source files |
+| `pyright` (with `--pythonpath`) | Passed: 0 errors |
+| `ruff check src tests examples scripts` | Passed |
+| `python scripts/check_package.py` | Passed: wheel and sdist, three installs each |
+| Twin `--check` in `github`, `httpbin`, `minecraft` | Passed |
+| First phase 3 search, untracked files included | Passed: nothing |
+| Second phase 3 search | Passed: only XML namespaces, a game's namespace in the scrydex example, and the shared scope in `tests/test_samples.py` |
+
+**Built differently.** As proposed, with these details it did not spell out:
+
+- The helper in `tests/test_reliability.py` is `mounted_as`.
+- `tests/test_samples.py` now puts every bare `@mount` sample on a `Client`,
+  since the decorator no longer says which parent it had.
+- Two test names and a variable in the scrydex example say "resource" where
+  they said "namespace".
+- `docs/guides/components.md` is titled "Resources", and links to it say so.
+
+**Left as is.** Example classes named `SeriesNamespace`, `GraphNamespace`,
+`ForecastNamespace`, `ArchiveNamespace`, `PokemonNamespace` and
+`SpeciesNamespace` keep their names. Neither search matches them.
+
+**Not run.** Integration and live tests. The timings in §3 were not measured
+again.

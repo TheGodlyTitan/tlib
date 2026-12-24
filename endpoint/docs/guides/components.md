@@ -1,7 +1,8 @@
-# Namespaces and resources
+# Resources
 
-Can it be reached directly from the client? Then it is a namespace.
-Otherwise it is a resource.
+A resource is one part of an API's path. It declares operations and mounts
+other resources beneath it, and `@mount` places it on a client or on
+another resource.
 
 ```python
 class Worlds(Resource[World]):
@@ -11,10 +12,10 @@ class Worlds(Resource[World]):
     def retrieve(self, server_id: str, world_id: str) -> World: ...
 
 
-class Servers(Namespace[Server]):
+class Servers(Resource[Server]):
     PATH = "/servers"
 
-    @resource()
+    @mount()
     def worlds(self) -> Worlds: ...
 ```
 
@@ -27,7 +28,7 @@ Django's often do, write `"/{user_id}/"`. An operation at `"/"` has the
 component's own path, so `PATH = "/users/"` gives it the slash.
 
 Pass the path by position to fix a placeholder named `path` itself:
-`@resource("/{path}", path="readme")`.
+`@mount("/{path}", path="readme")`.
 
 A mounted component is made afresh each time it is read, so state set on one
 does not last. A declaration may not take a name Endpoint uses, such as
@@ -40,7 +41,7 @@ Kinds of record that offer the same operations share one generic base. Each
 subclass names its model, and every operation returning `T` answers in it:
 
 ```python
-class Records[T](Namespace[T]):
+class Records[T](Resource[T]):
     @operation.get("/{key}")
     def retrieve(self, key: str) -> T: ...
 
@@ -62,7 +63,7 @@ A subclass that would add only a path need not be written. Name the model
 where the base is mounted:
 
 ```python
-@resource(path="/actions")
+@mount(path="/actions")
 def actions(self) -> Listing[ActionsPage]: ...
 ```
 
@@ -80,7 +81,7 @@ binds its children.
 A value fixed by the declaration cannot be changed later:
 
 ```python
-@namespace(path="/bill/{congress}/{bill_type}", congress=119, bill_type="hr")
+@mount(path="/bill/{congress}/{bill_type}", congress=119, bill_type="hr")
 def house_bills(self) -> HouseBills: ...
 
 api.house_bills.bind(congress=118)      # DefinitionError

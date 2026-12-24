@@ -12,11 +12,11 @@ from endpoint import (
     RetryPolicy,
     BearerAuth,
     FORM_MEDIA,
-    namespace,
     operation,
-    Namespace,
+    Resource,
     Response,
     Client,
+    mount,
     Query,
     Body,
 )
@@ -73,7 +73,7 @@ def next_customers(
     return {"starting_after": page.data[-1].id} if page.has_more else None
 
 
-class Customers(Namespace[Customer]):
+class Customers(Resource[Customer]):
     """Customers."""
 
     PATH = "/customers"
@@ -123,7 +123,7 @@ class Customers(Namespace[Customer]):
     def delete(self, customer_id: str) -> Deleted: ...
 
 
-class PaymentIntents(Namespace[PaymentIntent]):
+class PaymentIntents(Resource[PaymentIntent]):
     """Payments being collected."""
 
     PATH = "/payment_intents"
@@ -185,8 +185,8 @@ class Stripe(Client):
         message: str = body["error"]["message"]
         return message
 
-    @namespace()
+    @mount()
     def customers(self) -> Customers: ...
 
-    @namespace()
+    @mount()
     def payment_intents(self) -> PaymentIntents: ...

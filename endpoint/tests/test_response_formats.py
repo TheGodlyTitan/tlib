@@ -7,12 +7,12 @@ import pytest
 
 from endpoint import (
     AsyncClient,
-    AsyncNamespace,
+    AsyncResource,
     Client,
     DefinitionError,
     Format,
-    Namespace,
-    namespace,
+    Resource,
+    mount,
     NotFoundError,
     operation,
     PaginationError,
@@ -48,7 +48,7 @@ def next_page(page, sent):
     return None
 
 
-class Contents(Namespace[File]):
+class Contents(Resource[File]):
     PATH = "/contents"
 
     @operation(
@@ -67,14 +67,14 @@ class Contents(Namespace[File]):
 class Api(Client):
     HOST = "https://api.test"
 
-    @namespace()
+    @mount()
     def contents(self) -> Contents: ...
 
-    @namespace(path="/other")
+    @mount(path="/other")
     def others(self) -> Contents: ...
 
 
-class AsyncContents(AsyncNamespace[File]):
+class AsyncContents(AsyncResource[File]):
     PATH = "/contents"
 
     @operation("GET", "/{path}", formats=(FOLDER, RAW))
@@ -84,7 +84,7 @@ class AsyncContents(AsyncNamespace[File]):
 class AsyncApi(AsyncClient):
     HOST = "https://api.test"
 
-    @namespace()
+    @mount()
     def contents(self) -> AsyncContents: ...
 
 

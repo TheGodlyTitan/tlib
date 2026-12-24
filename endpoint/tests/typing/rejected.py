@@ -9,8 +9,8 @@ from __future__ import annotations
 from endpoint import (
     BearerAuth,
     Client,
-    namespace,
-    Namespace,
+    mount,
+    Resource,
     operation,
     PathTemplate,
     RetryPolicy,
@@ -63,7 +63,7 @@ RetryPolicy(max_attempts="3")                      # type: ignore[arg-type]
 PathTemplate.parse(1)                              # type: ignore[arg-type]
 
 
-class Books(Namespace[Book]):
+class Books(Resource[Book]):
     @operation.get(1)                              # type: ignore[arg-type]
     def unnamed(self) -> Book: ...
 
@@ -73,5 +73,5 @@ class Books(Namespace[Book]):
     @operation.get("/", retry="yes")               # type: ignore[arg-type]
     def eager(self) -> Book: ...
 
-    @namespace(path=1)          # type: ignore[call-overload, untyped-decorator]
+    @mount(path=1)          # type: ignore[call-overload, untyped-decorator]
     def nested(self) -> Books: ...

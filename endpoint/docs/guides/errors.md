@@ -72,7 +72,7 @@ combined with `ERROR_BASE` too, unless it already extends it:
 ```python
 class ServerNotFound(NotFoundError): ...
 
-class Servers(Namespace[Server]):
+class Servers(Resource[Server]):
     ERRORS = {404: ServerNotFound}
 ```
 

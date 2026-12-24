@@ -10,7 +10,6 @@ from typing import Annotated, Unpack, assert_type
 
 from endpoint import (
     AsyncClient,
-    AsyncNamespace,
     AsyncResource,
     AsyncStream,
     BearerAuth,
@@ -19,13 +18,11 @@ from endpoint import (
     Format,
     HTTPXTransport,
     MemoryCache,
-    Namespace,
-    namespace,
+    Resource,
+    mount,
     operation,
     paginate,
     Query,
-    Resource,
-    resource,
     Response,
     Result,
     RetryPolicy,
@@ -63,7 +60,7 @@ class Notes(Resource[Book]):
     def get(self, book_id: int, note_id: int) -> str: ...
 
 
-class Books(Namespace[Book]):
+class Books(Resource[Book]):
     @operation.get("/", next_page=lambda page, sent: None)
     def list(self, limit: Annotated[int, Query()] = 20) -> Shelf: ...
 
@@ -95,7 +92,7 @@ class Books(Namespace[Book]):
     )
     def unwrapped(self, book_id: int) -> Book: ...
 
-    @resource()
+    @mount()
     def notes(self) -> Notes: ...
 
 
@@ -106,7 +103,7 @@ class AsyncNotes(AsyncResource[Book]):
     def get(self, book_id: int, note_id: int) -> str: ...
 
 
-class AsyncBooks(AsyncNamespace[Book]):
+class AsyncBooks(AsyncResource[Book]):
     @operation.get("/", next_page=lambda page, sent: None)
     def list(self, limit: int = 20) -> Shelf: ...
 
@@ -116,7 +113,7 @@ class AsyncBooks(AsyncNamespace[Book]):
     @operation.get("/{book_id}/text")
     def text(self, book_id: int) -> AsyncStream: ...
 
-    @resource()
+    @mount()
     def notes(self) -> AsyncNotes: ...
 
 
@@ -126,14 +123,14 @@ class Library(Client):
     def __init__(self, token: str, **options: Unpack[ClientOptions]) -> None:
         super().__init__(auth=BearerAuth(token), **options)
 
-    @namespace()
+    @mount()
     def books(self) -> Books: ...
 
 
 class AsyncLibrary(AsyncClient):
     HOST = "https://library.test"
 
-    @namespace()
+    @mount()
     def books(self) -> AsyncBooks: ...
 
 

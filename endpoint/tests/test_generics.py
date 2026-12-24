@@ -19,17 +19,15 @@ import pytest
 from endpoint import (
     AdapterRegistry,
     AsyncClient,
-    AsyncNamespace,
+    AsyncResource,
     Body,
     Client,
     DefinitionError,
     MsgspecAdapter,
-    Namespace,
-    namespace,
+    Resource,
+    mount,
     operation,
     PydanticAdapter,
-    Resource,
-    resource,
     Result,
     StdlibAdapter,
 )
@@ -71,7 +69,7 @@ class ModelPage[T](pydantic.BaseModel):
 type Several[T] = list[T]
 
 
-class Records[RecordT, NewT](Namespace[RecordT]):
+class Records[RecordT, NewT](Resource[RecordT]):
     @operation("GET", "/{key}")
     def retrieve(self, key: int) -> RecordT: ...
 
@@ -128,7 +126,7 @@ class Lists(Records[list[Plain], Plain]):
     PATH = "/lists"
 
 
-class Older(Namespace[ItemT], Generic[ItemT, KeyT]):
+class Older(Resource[ItemT], Generic[ItemT, KeyT]):
     @operation("GET", "/{key}")
     def retrieve(self, key: int) -> ItemT: ...
 
@@ -150,26 +148,26 @@ class Named(Records):
 class Api(Client):
     HOST = "https://api.test"
 
-    @namespace()
+    @mount()
     def plains(self) -> Plains: ...
 
-    @namespace()
+    @mount()
     def structs(self) -> Structs: ...
 
-    @namespace()
+    @mount()
     def models(self) -> Models: ...
 
-    @namespace()
+    @mount()
     def lists(self) -> Lists: ...
 
-    @namespace()
+    @mount()
     def olds(self) -> Olds: ...
 
-    @namespace()
+    @mount()
     def named(self) -> Named: ...
 
 
-class AsyncRecords[RecordT](AsyncNamespace[RecordT]):
+class AsyncRecords[RecordT](AsyncResource[RecordT]):
     @operation("GET", "/{key}")
     async def retrieve(self, key: int) -> RecordT: ...
 
@@ -181,7 +179,7 @@ class AsyncPlains(AsyncRecords[Plain]):
 class AsyncApi(AsyncClient):
     HOST = "https://api.test"
 
-    @namespace()
+    @mount()
     def plains(self) -> AsyncPlains: ...
 
 
@@ -276,14 +274,14 @@ def test_an_unfilled_parameter_is_refused_before_sending(module, name, args):
 
 
 def test_a_functions_own_parameter_is_refused():
-    class Loose(Namespace[Any]):
+    class Loose(Resource[Any]):
         @operation("GET", "/")
         def go[T](self) -> list[T]: ...
 
     class Own(Client):
         HOST = "https://api.test"
 
-        @namespace()
+        @mount()
         def loose(self) -> Loose: ...
 
     with pytest.raises(DefinitionError, match="returns T"):
@@ -291,7 +289,7 @@ def test_a_functions_own_parameter_is_refused():
 
 
 def test_a_bare_generic_model_still_leaves_its_own_items_open():
-    class Bare(Namespace[Any]):
+    class Bare(Resource[Any]):
         PATH = "/records/page"
 
         @operation("GET", "/")
@@ -300,7 +298,7 @@ def test_a_bare_generic_model_still_leaves_its_own_items_open():
     class Own(Client):
         HOST = "https://api.test"
 
-        @namespace()
+        @mount()
         def bare(self) -> Bare: ...
 
     assert Own(transport=MockTransport(ROUTES)).bare.go().data == [ONE]
@@ -318,33 +316,33 @@ class Listing[PageT](Resource[PageT]):
     def retrieve(self, key: int) -> PageT: ...
 
 
-class Passing[PageT](Namespace[PageT]):
-    @resource()
+class Passing[PageT](Resource[PageT]):
+    @mount()
     def beneath(self) -> Listing[PageT]: ...
 
 
-class Mounts(Namespace[Any]):
-    @resource()
+class Mounts(Resource[Any]):
+    @mount()
     def plains(self) -> Listing[Plain]: ...
 
-    @resource(path="/lists")
+    @mount(path="/lists")
     def lists(self) -> Listing[list[Plain]]: ...
 
 
 class AsyncMounts(AsyncClient):
     HOST = "https://api.test"
 
-    @namespace(path="/records")
+    @mount(path="/records")
     def plains(self) -> AsyncRecords[Plain]: ...
 
 
 class Mounted(Client):
     HOST = "https://api.test"
 
-    @namespace()
+    @mount()
     def mounts(self) -> Mounts: ...
 
-    @namespace()
+    @mount()
     def passing(self) -> Passing[Plain]: ...
 
 
@@ -373,10 +371,10 @@ def test_a_mounted_type_that_is_no_component_is_still_refused():
     class Wrong(Client):
         HOST = "https://api.test"
 
-        @namespace()
+        @mount()
         def wrong(self) -> list[Plain]: ...
 
-    with pytest.raises(DefinitionError, match="not a Namespace or Resource"):
+    with pytest.raises(DefinitionError, match="not a Resource or AsyncResource"):
         Wrong(transport=MockTransport()).wrong
 
 
@@ -410,7 +408,7 @@ def test_an_unresolvable_name_does_not_blame_a_marker_that_resolves():
     assert set(hints) == {"new"}
 
 
-class Choosing[KindT](Namespace[KindT]):
+class Choosing[KindT](Resource[KindT]):
     @operation("GET", "/records/1")
     def pick(self) -> Annotated[KindT | Literal["none"], "a note"]: ...
 
@@ -422,7 +420,7 @@ class Chosen(Choosing[Plain]):
 class Choices(Client):
     HOST = "https://api.test"
 
-    @namespace()
+    @mount()
     def chosen(self) -> Chosen: ...
 
 
@@ -437,7 +435,7 @@ def test_a_parameter_beside_a_literal_is_filled():
 def test_a_parameter_nothing_fills_uses_its_default():
     Default = TypeVar("Default", default=Plain)
 
-    class Open(Namespace[Default], Generic[Default]):
+    class Open(Resource[Default], Generic[Default]):
         @operation("GET", "/records/1")
         def one(self) -> Default: ...
 
@@ -447,7 +445,7 @@ def test_a_parameter_nothing_fills_uses_its_default():
     class Api(Client):
         HOST = "https://api.test"
 
-        @namespace()
+        @mount()
         def settled(self) -> Settled: ...
 
     assert type(Api(transport=MockTransport(ROUTES)).settled.one()) is Plain

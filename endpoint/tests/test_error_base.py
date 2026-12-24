@@ -7,14 +7,14 @@ import pytest
 
 from endpoint import (
     AsyncClient,
-    AsyncNamespace,
+    AsyncResource,
     AuthenticationError,
     Client,
     ConflictError,
     HTTPStatusError,
     InternalServerError,
-    Namespace,
-    namespace,
+    Resource,
+    mount,
     NotFoundError,
     operation,
     RateLimitError,
@@ -45,7 +45,7 @@ def classify(response):
     return {"key": AuthenticationError, "busy": RateLimitError}.get(body["code"])
 
 
-class Things(Namespace[dict]):
+class Things(Resource[dict]):
     PATH = "/things"
 
     @operation("GET", "/")
@@ -60,11 +60,11 @@ class Api(Client):
     ERROR_BASE = ApiError
     ERRORS     = {403: classify, 409: Clash}
 
-    @namespace()
+    @mount()
     def things(self) -> Things: ...
 
 
-class AsyncThings(AsyncNamespace[dict]):
+class AsyncThings(AsyncResource[dict]):
     PATH = "/things"
 
     @operation("GET", "/")
@@ -75,7 +75,7 @@ class AsyncApi(AsyncClient):
     HOST       = "https://api.test"
     ERROR_BASE = ApiError
 
-    @namespace()
+    @mount()
     def things(self) -> AsyncThings: ...
 
 
@@ -200,7 +200,7 @@ def test_an_error_leaves_an_uploaded_file_behind(tmp_path):
 
 
 def test_an_unexpected_success_says_what_was_expected():
-    class Making(Namespace[dict]):
+    class Making(Resource[dict]):
         @operation.post("/", status=201)
         def make(self) -> dict: ...
 

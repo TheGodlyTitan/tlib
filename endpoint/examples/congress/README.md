@@ -49,7 +49,7 @@ bill  = await house.retrieve(1)
 
 ## Operations
 
-| Namespace | Calls |
+| Resource | Calls |
 |---|---|
 | `bills` | `list`, `by_congress`, `by_type`, `item.retrieve` |
 | `bills.item` | `actions`, `amendments`, `committees`, `cosponsors`, `related`, `subjects`, `summaries`, `text`, `titles`, each with `list` |

@@ -5,16 +5,14 @@ from collections.abc import Sequence
 from typing import TYPE_CHECKING, Annotated, Any
 
 from endpoint import (
-    Namespace,
-    PydanticAdapter,
     Resource,
+    PydanticAdapter,
     QueryStyle,
     Client,
     Stream,
     BearerAuth,
-    namespace,
+    mount,
     operation,
-    resource,
     Header,
     Result,
     Query,
@@ -128,11 +126,11 @@ class Releases(Resource[Release]):
         """Return one file unread, redirected to where it is stored."""
         ...
 
-    @resource(path="/{release_id}/assets")
+    @mount(path="/{release_id}/assets")
     def uploads(self) -> Uploads: ...
 
 
-class Repositories(Namespace[Repository]):
+class Repositories(Resource[Repository]):
     """Repositories. Bind an owner and a name to reach what is in one."""
 
     PATH = "/repos/{owner}/{repo}"
@@ -140,13 +138,13 @@ class Repositories(Namespace[Repository]):
     @operation.get("/")
     def retrieve(self) -> Repository: ...
 
-    @resource(path="/issues")
+    @mount(path="/issues")
     def issues(self) -> Issues: ...
 
-    @resource(path="/pulls")
+    @mount(path="/pulls")
     def pulls(self) -> Pulls: ...
 
-    @resource(path="/releases")
+    @mount(path="/releases")
     def releases(self) -> Releases: ...
 
 
@@ -191,5 +189,5 @@ class GitHub(Client):
         message: str = body["message"]
         return message
 
-    @namespace()
+    @mount()
     def repositories(self) -> Repositories: ...

@@ -9,9 +9,10 @@ __all__ = (
 
 
 class Resource[ModelT](SyncComponent):
-    """A blocking component mounted beneath a namespace or resource.
+    """A blocking component, mounted on a client or another component.
 
-    Identical to `Namespace` in every way but where it may be mounted. A
-    resource receives its parent's bound path parameters, so it does not
+    Subclass it, set `PATH` or let the mount declare one, and declare
+    operations with `@operation` and children with `@mount`. A mounted
+    component receives its parent's bound path parameters, so it does not
     restate them.
     """

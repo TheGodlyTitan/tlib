@@ -49,7 +49,7 @@ def samples(page):
 
 def whole(sample):
     """Return a sample as a module, a bare declaration put inside a class."""
-    if not re.match(r"@(operation|namespace|resource)|FEED =", sample):
+    if not re.match(r"@(operation|mount)|FEED =", sample):
         return sample
     if "def " not in sample:
         sample = "".join(
@@ -63,7 +63,7 @@ def whole(sample):
     )
     start  = next(at for at, line in enumerate(lines) if line.startswith("@"))
     inside = indent("".join(lines[start:ending + 1]), "    ")
-    parent = "Client" if "@namespace" in sample else "Namespace[Any]"
+    parent = "Client" if "@mount" in sample else "Resource[Any]"
     return "".join((
         *lines[:start], f"class Sample({parent}):\n{inside}\n",
         *lines[ending + 1:],

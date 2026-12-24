@@ -9,7 +9,8 @@ __all__ = (
 
 
 class AsyncResource[ModelT](AsyncComponent):
-    """An awaited component mounted beneath a namespace or resource.
+    """An awaited component, mounted on a client or another component.
 
-    The async twin of `Resource`.
+    The async twin of `Resource`, declared with the same `@operation` and
+    `@mount`.
     """

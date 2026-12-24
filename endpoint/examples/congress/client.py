@@ -25,13 +25,11 @@ from operator import attrgetter
 from endpoint import (
     AuthenticationError,
     PydanticAdapter,
-    AsyncNamespace,
     AsyncResource,
     AsyncClient,
     ApiKeyAuth,
-    namespace,
     operation,
-    resource,
+    mount,
     Query,
     Path,
 )
@@ -120,33 +118,33 @@ class BillItem(AsyncResource[Bill]):
 
     PATH = "/{congress}/{bill_type}/{bill_number}"
 
-    @resource(path="/actions")
+    @mount(path="/actions")
     def actions(self) -> Listing[ActionsPage]: ...
 
-    @resource(path="/cosponsors")
+    @mount(path="/cosponsors")
     def cosponsors(self) -> Listing[CosponsorsResponse]: ...
 
-    @resource(path="/summaries")
+    @mount(path="/summaries")
     def summaries(self) -> Listing[SummariesResponse]: ...
 
-    @resource(path="/titles")
+    @mount(path="/titles")
     def titles(self) -> Listing[TitlesResponse]: ...
 
-    @resource(path="/text")
+    @mount(path="/text")
     def text(self) -> Listing[TextResponse]:
         """The published versions, answered under a ``textVersions`` key."""
         ...
 
-    @resource(path="/subjects")
+    @mount(path="/subjects")
     def subjects(self) -> Listing[SubjectsPage]: ...
 
-    @resource(path="/relatedbills")
+    @mount(path="/relatedbills")
     def related(self) -> Listing[RelatedBillPage]: ...
 
-    @resource(path="/committees")
+    @mount(path="/committees")
     def committees(self) -> Listing[CommitteePage]: ...
 
-    @resource(path="/amendments")
+    @mount(path="/amendments")
     def amendments(self) -> Listing[AmendmentPage]: ...
 
     @operation.get(
@@ -162,7 +160,7 @@ class BillItem(AsyncResource[Bill]):
     ) -> Bill: ...
 
 
-class Bills(AsyncNamespace[BillPage]):
+class Bills(AsyncResource[BillPage]):
     """Bills and resolutions, filtered by Congress and type.
 
     The API narrows this collection by path rather than by query: the
@@ -171,7 +169,7 @@ class Bills(AsyncNamespace[BillPage]):
     is a separate operation rather than one with optional parameters.
     """
 
-    @resource()
+    @mount()
     def item(self) -> BillItem: ...
 
     @operation.get("/", next_page=next_link)
@@ -220,7 +218,7 @@ class Bills(AsyncNamespace[BillPage]):
     ) -> BillPage: ...
 
 
-class HouseBills(AsyncNamespace[BillPage]):
+class HouseBills(AsyncResource[BillPage]):
     """Bills of one type, fixed by the mount, in a Congress a caller binds.
 
     The mount path holds ``{congress}`` and ``{bill_type}``, so an
@@ -234,7 +232,7 @@ class HouseBills(AsyncNamespace[BillPage]):
         bill  = await house.retrieve(1)
     """
 
-    @resource(path="/{bill_number}/actions")
+    @mount(path="/{bill_number}/actions")
     def actions(self) -> Listing[ActionsPage]: ...
 
     @operation.get("/", next_page=next_link)
@@ -252,7 +250,7 @@ class HouseBills(AsyncNamespace[BillPage]):
     def retrieve(self, bill_number: Annotated[int, Path()]) -> Bill: ...
 
 
-class Laws(AsyncNamespace[BillPage]):
+class Laws(AsyncResource[BillPage]):
     """Enacted laws, which the API serves as bills under another path.
 
     A law is a bill that passed, so the response shape is identical and
@@ -297,10 +295,10 @@ class AmendmentItem(AsyncResource[Amendment]):
 
     PATH = "/{congress}/{amendment_type}/{amendment_number}"
 
-    @resource(path="/actions")
+    @mount(path="/actions")
     def actions(self) -> Listing[ActionsPage]: ...
 
-    @resource(path="/cosponsors")
+    @mount(path="/cosponsors")
     def cosponsors(self) -> Listing[CosponsorsResponse]: ...
 
     @operation.get(
@@ -316,10 +314,10 @@ class AmendmentItem(AsyncResource[Amendment]):
     ) -> Amendment: ...
 
 
-class Amendments(AsyncNamespace[AmendmentPage]):
+class Amendments(AsyncResource[AmendmentPage]):
     """Amendments, filtered by Congress and type."""
 
-    @resource()
+    @mount()
     def item(self) -> AmendmentItem: ...
 
     @operation.get("/", next_page=next_link)
@@ -355,10 +353,10 @@ class MemberItem(AsyncResource[Member]):
 
     PATH = "/{bioguide_id}"
 
-    @resource(path="/sponsored-legislation")
+    @mount(path="/sponsored-legislation")
     def sponsored(self) -> Listing[SponsoredItemPage]: ...
 
-    @resource(path="/cosponsored-legislation")
+    @mount(path="/cosponsored-legislation")
     def cosponsored(self) -> Listing[SponsoredItemPage]: ...
 
     @operation.get(
@@ -372,7 +370,7 @@ class MemberItem(AsyncResource[Member]):
     ) -> Member: ...
 
 
-class Members(AsyncNamespace[MemberPage]):
+class Members(AsyncResource[MemberPage]):
     """Members of Congress, past and present.
 
     Two of these routes resolve similar-looking paths -- ``/member/{id}``
@@ -381,7 +379,7 @@ class Members(AsyncNamespace[MemberPage]):
     incoming URL.
     """
 
-    @resource()
+    @mount()
     def item(self) -> MemberItem: ...
 
     @operation.get("/", next_page=next_link)
@@ -431,7 +429,7 @@ class Members(AsyncNamespace[MemberPage]):
 
 # ── Congresses ───────────────────────────────────────────────────────────────
 
-class Congresses(AsyncNamespace[CongressPage]):
+class Congresses(AsyncResource[CongressPage]):
     """The Congresses themselves, and their sessions.
 
     The API does not filter this collection at the list level, so
@@ -531,23 +529,23 @@ class AsyncCongress(AsyncClient):
         message: str = error if isinstance(error, str) else error["message"]
         return message
 
-    @namespace(path="/v3/bill")
+    @mount(path="/v3/bill")
     def bills(self) -> Bills: ...
 
-    @namespace(
+    @mount(
         path      = "/v3/bill/{congress}/{bill_type}",
         bill_type = BillType.HR,
     )
     def house_bills(self) -> HouseBills: ...
 
-    @namespace(path="/v3/law")
+    @mount(path="/v3/law")
     def laws(self) -> Laws: ...
 
-    @namespace(path="/v3/amendment")
+    @mount(path="/v3/amendment")
     def amendments(self) -> Amendments: ...
 
-    @namespace(path="/v3/member")
+    @mount(path="/v3/member")
     def members(self) -> Members: ...
 
-    @namespace(path="/v3/congress")
+    @mount(path="/v3/congress")
     def congresses(self) -> Congresses: ...

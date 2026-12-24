@@ -15,19 +15,16 @@ parameters, errors and examples: `python -m pydoc endpoint.RetryPolicy`.
 
 | Name | Purpose |
 |---|---|
-| `AsyncNamespace` | An awaited component mounted directly on a client. |
 | `AsyncPagedCall` | Types an operation read from an async component. |
-| `AsyncResource` | An awaited component mounted beneath a namespace or resource. |
+| `AsyncResource` | An awaited component, mounted on a client or another component. |
 | `Declarator` | Types the decorator `operation` returns. |
 | `Format` | One more representation an operation answers in, and its model. |
-| `Mount` | One child component declared on a client, namespace or resource. |
-| `Namespace` | A blocking component mounted directly on a client. |
-| `namespace` | Mount a namespace on a client, at `path`. |
-| `operation` | Declare one API call on a namespace or resource, by any method or with `.get`, `.post`, `.put`, `.patch` or `.delete`. |
+| `Mount` | One child component declared on a client or another component. |
+| `mount` | Mount a component on a client or another component, at `path`. |
+| `operation` | Declare one API call on a component, by any method or with `.get`, `.post`, `.put`, `.patch` or `.delete`. |
 | `Operation` | One declared API call, run in the mode of the component it is on. |
 | `PagedCall` | Types an operation read from a blocking component. |
-| `Resource` | A blocking component mounted beneath a namespace or resource. |
-| `resource` | Mount a resource beneath a namespace or another resource. |
+| `Resource` | A blocking component, mounted on a client or another component. |
 
 ## Requests and parameters
 

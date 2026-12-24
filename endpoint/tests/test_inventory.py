@@ -6,18 +6,16 @@ import pytest
 
 from endpoint import (
     AsyncClient,
-    AsyncNamespace,
+    AsyncResource,
     AsyncStream,
     Client,
     DefinitionError,
     Format,
-    Namespace,
-    namespace,
+    Resource,
+    mount,
     NotFoundError,
     operation,
     RequestValidationError,
-    Resource,
-    resource,
 )
 from endpoint.testing import (
     AsyncMockTransport,
@@ -36,11 +34,11 @@ class Replies(Resource[dict]):
     @operation("GET", "/")
     def list(self) -> dict: ...
 
-    @resource()
+    @mount()
     def nested(self) -> Replies: ...
 
 
-class Records(Namespace[dict]):
+class Records(Resource[dict]):
     @operation("GET", "/")
     def list(self) -> dict: ...
 
@@ -54,7 +52,7 @@ class Members(Records):
     @operation("GET", "/{state}")
     def by_state(self, state: str) -> dict: ...
 
-    @resource()
+    @mount()
     def replies(self) -> Replies: ...
 
 
@@ -68,17 +66,17 @@ class Quiet(Records):
 class Api(Client):
     HOST = "https://api.test"
 
-    @namespace()
+    @mount()
     def members(self) -> Members: ...
 
-    @namespace(path="/{year}/members", year=2026)
+    @mount(path="/{year}/members", year=2026)
     def past(self) -> Records: ...
 
-    @namespace()
+    @mount()
     def quiet(self) -> Quiet: ...
 
 
-class AsyncThings(AsyncNamespace[dict]):
+class AsyncThings(AsyncResource[dict]):
     PATH = "/things"
 
     @operation("GET", "/")
@@ -91,7 +89,7 @@ class AsyncThings(AsyncNamespace[dict]):
 class AsyncApi(AsyncClient):
     HOST = "https://api.test"
 
-    @namespace()
+    @mount()
     def things(self) -> AsyncThings: ...
 
 
@@ -191,7 +189,7 @@ def test_an_awaited_client_and_a_closed_one_are_read():
 
 # ── Broken Declarations ──────────────────────────────────────────────────────
 
-class Unanswered(Namespace):
+class Unanswered(Resource):
     PATH = "/unanswered"
 
     @operation("GET", "/")
@@ -201,7 +199,7 @@ class Unanswered(Namespace):
     def silent(self): ...
 
 
-class Reports(Namespace):
+class Reports(Resource):
     PATH = "/reports"
 
     @operation("GET", "/", formats=(Format("text/csv", AsyncStream),))
@@ -214,14 +212,14 @@ class Deep(Resource):
     @operation("GET", "/")
     def silent(self): ...
 
-    @resource()
+    @mount()
     def again(self) -> Deep: ...
 
 
-class Holder(Namespace):
+class Holder(Resource):
     PATH = "/holder"
 
-    @resource()
+    @mount()
     def deep(self) -> Deep: ...
 
 
@@ -229,7 +227,7 @@ def mounting(component, **statics):
     class Mounting(Client):
         HOST = "https://api.test"
 
-        @namespace(**statics)
+        @mount(**statics)
         def child(self): ...
 
     Mounting.child.fn.__annotations__["return"] = component

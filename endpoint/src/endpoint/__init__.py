@@ -8,22 +8,21 @@ models to inherit from it.
 Everything a caller needs is importable from this module. Picking an
 execution mode decides which half to import:
 
-| Blocking    | Awaited          |
-|-------------|------------------|
-| `Client`    | `AsyncClient`    |
-| `Namespace` | `AsyncNamespace` |
-| `Resource`  | `AsyncResource`  |
+| Blocking   | Awaited         |
+|------------|-----------------|
+| `Client`   | `AsyncClient`   |
+| `Resource` | `AsyncResource` |
 
-`@operation`, `@namespace` and `@resource` serve both.
+`@operation` and `@mount` serve both.
 
 Examples
 --------
 .. code-block:: python
 
-    from endpoint import AsyncClient, AsyncNamespace
-    from endpoint import namespace, operation
+    from endpoint import AsyncClient, AsyncResource
+    from endpoint import mount, operation
 
-    class Servers(AsyncNamespace[dict]):
+    class Servers(AsyncResource[dict]):
         PATH = "/servers"
 
         @operation.get("/{server_id}")
@@ -32,7 +31,7 @@ Examples
     class Minecraft(AsyncClient):
         HOST = "https://api.minecraft.com/v1"
 
-        @namespace()
+        @mount()
         def servers(self) -> Servers: ...
 """
 from __future__ import annotations
@@ -144,14 +143,11 @@ from .clients import (
     Client,
 )
 from .components import (
-    AsyncNamespace,
     AsyncResource,
-    Namespace,
     Resource,
 )
 from .mounts import (
-    namespace,
-    resource,
+    mount,
     Mount,
 )
 from .operations import (
@@ -171,15 +167,12 @@ __all__ = (
     "Client",
 
     # Components
-    "AsyncNamespace",
     "AsyncResource",
-    "Namespace",
     "Resource",
 
     # Declaration
-    "namespace",
     "operation",
-    "resource",
+    "mount",
     "AsyncPagedCall",
     "Declarator",
     "OpMethod",

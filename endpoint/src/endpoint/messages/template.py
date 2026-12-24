@@ -25,6 +25,7 @@ if TYPE_CHECKING:
 __all__ = (
     "PARAM_PATTERN",
     "PathTemplate",
+    "ROOT_PATH",
 )
 
 
@@ -152,3 +153,7 @@ class PathTemplate:
 
     def __str__(self) -> str:
         return self.template
+
+
+ROOT_PATH = PathTemplate("/")
+"""The path of a client, and of a component mounted nowhere."""

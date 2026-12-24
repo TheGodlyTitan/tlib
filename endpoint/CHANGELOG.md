@@ -82,12 +82,19 @@ Not published. Changes since the first pre-alpha state:
   `bound` that no path has.
 - An operation declared on a client, or a declaration taking a name Endpoint
   uses itself, such as `bind` or `host`, raises `DefinitionError`.
+- A mount named `request` or `follow` on a client, and an operation or mount
+  named `request` on a component, raise `DefinitionError`. Each replaced the
+  method of that name.
+- `Namespace` is `Resource`, `AsyncNamespace` is `AsyncResource`, and
+  `@namespace` and `@resource` are `@mount`, which places a component on a
+  client or on another component. `Mount` takes no `kind`. A mount on a mixin
+  may not use a name Endpoint keeps on a client or on a component, such as
+  `host` or `bind`.
 - A parameter annotation that cannot be resolved raises `DefinitionError`. The
   parameter was sent in the query, request options included.
 - Two parameters with one wire name, a union holding two markers, and a loose
   brace in a path raise `DefinitionError`.
-- A mount fixing a value already bound to another raises `DefinitionError`, and
-  so does a `@resource` a client inherits from a mixin.
+- A mount fixing a value already bound to another raises `DefinitionError`.
 - `bind` refuses a parameter only an overridden operation named.
 - A value with no text form, such as `bytes`, a `None` in a list or a list in a
   path, raises `RequestValidationError`. Its `repr` was sent.
@@ -119,8 +126,8 @@ Not published. Changes since the first pre-alpha state:
   header in `request`, which leaves out a default. A `timeout` of `math.inf`
   sets no limit.
 - `host=` on a mock `Route`, `limit=`, `remaining=` and `reset=` on
-  `RateLimit.read` and `RateLimitTracker`, and a positional path on `@namespace`
-  and `@resource`, which frees the name `path` for a placeholder.
+  `RateLimit.read` and `RateLimitTracker`, and a positional path on `@mount`,
+  which frees the name `path` for a placeholder.
 - `request` and `follow` accept a union such as `Item | None` under a type
   checker, giving `Any`.
 

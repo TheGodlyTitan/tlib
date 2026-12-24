@@ -7,10 +7,10 @@ from datetime import date
 from endpoint import (
     PydanticAdapter,
     QueryStyle,
-    namespace,
     operation,
-    Namespace,
+    Resource,
     Client,
+    mount,
     Query,
 )
 
@@ -36,7 +36,7 @@ Variables = Annotated[Sequence[str] | None, Query(style=QueryStyle.COMMA)]
 """Variable names, sent as one comma-separated value."""
 
 
-class ForecastNamespace(Namespace[Forecast]):
+class ForecastNamespace(Resource[Forecast]):
     """The forecast for one location."""
 
     PATH = "/v1/forecast"
@@ -67,7 +67,7 @@ class ForecastNamespace(Namespace[Forecast]):
         ...
 
 
-class ArchiveNamespace(Namespace[Forecast]):
+class ArchiveNamespace(Resource[Forecast]):
     """Past weather, which Open-Meteo serves from a host of its own."""
 
     PATH = "/v1/archive"
@@ -113,8 +113,8 @@ class OpenMeteo(Client):
         message: str = body["reason"]
         return message
 
-    @namespace()
+    @mount()
     def forecast(self) -> ForecastNamespace: ...
 
-    @namespace()
+    @mount()
     def archive(self) -> ArchiveNamespace: ...

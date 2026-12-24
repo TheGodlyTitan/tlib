@@ -1,14 +1,14 @@
 """JSONPlaceholder collection declarations."""
 from typing import Annotated, Any
 
-from endpoint import Body, Namespace, operation
+from endpoint import Body, Resource, operation
 
 
 type Row = dict[str, Any]
 """A record left as the API sends it, for a collection with no model."""
 
 
-class Collection[RecordT, NewT, ChangesT](Namespace[RecordT]):
+class Collection[RecordT, NewT, ChangesT](Resource[RecordT]):
     """Operations every collection shares, answering in its own model.
 
     A subclass names the record it returns, the body that creates or

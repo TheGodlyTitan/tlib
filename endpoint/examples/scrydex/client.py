@@ -29,12 +29,10 @@ from operator import attrgetter
 
 from endpoint import (
     PydanticAdapter,
-    AsyncNamespace,
     AsyncResource,
     AsyncClient,
-    namespace,
     operation,
-    resource,
+    mount,
     Query,
     Path,
 )
@@ -147,7 +145,7 @@ class ExpansionSealed(AsyncResource[SealedProduct]):
     ) -> Page[SealedProduct]: ...
 
 
-class Records[RecordT](AsyncNamespace[RecordT]):
+class Records[RecordT](AsyncResource[RecordT]):
     """What every kind of record offers: one of them, by its identifier."""
 
     @operation.get(
@@ -180,7 +178,7 @@ class Cards(Records[Card]):
 
     PATH = "/cards"
 
-    @resource()
+    @mount()
     def price_history(self) -> PriceHistory: ...
 
     @operation.get("/", next_page=next_page)
@@ -209,7 +207,7 @@ class Cards(Records[Card]):
 class PokemonCards(Cards):
     """Pokemon's cards, the only ones served with listings."""
 
-    @resource()
+    @mount()
     def listings(self) -> Listings: ...
 
 
@@ -222,10 +220,10 @@ class Expansions(Catalogue[Expansion]):
 class StockedExpansions(Expansions):
     """The expansions of a game that also serves what each one holds."""
 
-    @resource()
+    @mount()
     def cards(self) -> ExpansionCards: ...
 
-    @resource()
+    @mount()
     def sealed(self) -> ExpansionSealed: ...
 
 
@@ -235,7 +233,7 @@ class Sealed(Catalogue[SealedProduct]):
     PATH = "/sealed"
 
 
-class Account(AsyncNamespace[Usage]):
+class Account(AsyncResource[Usage]):
     """The account's own metering, outside any game's namespace."""
 
     PATH = "/account/v1"
@@ -284,36 +282,36 @@ class Scrydex(AsyncClient):
         super().__init__(auth=ScrydexAuth(api_key, team_id), **options)
 
     # Pokemon serves the full surface.
-    @namespace(path="/pokemon/v1/cards")
+    @mount(path="/pokemon/v1/cards")
     def pokemon_cards(self) -> PokemonCards: ...
 
-    @namespace(path="/pokemon/v1/expansions")
+    @mount(path="/pokemon/v1/expansions")
     def pokemon_expansions(self) -> StockedExpansions: ...
 
-    @namespace(path="/pokemon/v1/sealed")
+    @mount(path="/pokemon/v1/sealed")
     def pokemon_sealed(self) -> Sealed: ...
 
     # Lorcana serves cards and expansions, with no sealed products.
-    @namespace(path="/lorcana/v1/cards")
+    @mount(path="/lorcana/v1/cards")
     def lorcana_cards(self) -> Cards: ...
 
-    @namespace(path="/lorcana/v1/expansions")
+    @mount(path="/lorcana/v1/expansions")
     def lorcana_expansions(self) -> Expansions: ...
 
     # Magic's path segment is spelled out rather than abbreviated.
-    @namespace(path="/magicthegathering/v1/cards")
+    @mount(path="/magicthegathering/v1/cards")
     def mtg_cards(self) -> Cards: ...
 
-    @namespace(path="/magicthegathering/v1/expansions")
+    @mount(path="/magicthegathering/v1/expansions")
     def mtg_expansions(self) -> Expansions: ...
 
-    @namespace(path="/onepiece/v1/cards")
+    @mount(path="/onepiece/v1/cards")
     def one_piece_cards(self) -> Cards: ...
 
-    @namespace(path="/onepiece/v1/expansions")
+    @mount(path="/onepiece/v1/expansions")
     def one_piece_expansions(self) -> StockedExpansions: ...
 
-    @namespace()
+    @mount()
     def account(self) -> Account: ...
 
 
@@ -357,8 +355,8 @@ class ScrydexGame(AsyncClient):
             **options,
         )
 
-    @namespace(path="/{game}/v1/cards")
+    @mount(path="/{game}/v1/cards")
     def cards(self) -> Cards: ...
 
-    @namespace(path="/{game}/v1/expansions")
+    @mount(path="/{game}/v1/expansions")
     def expansions(self) -> Expansions: ...

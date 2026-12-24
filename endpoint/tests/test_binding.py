@@ -9,14 +9,14 @@ from endpoint import (
     RequestValidationError,
     DefinitionError,
     RequestOptions,
+    AsyncResource,
+    PathTemplate,
     AsyncClient,
-    Namespace,
-    Resource,
-    namespace,
     operation,
-    resource,
+    Resource,
     Client,
     Header,
+    mount,
     Query,
     Body,
     Path,
@@ -38,7 +38,7 @@ type Options = RequestOptions | None
 # ── Markers ──────────────────────────────────────────────────────────────────
 
 def test_a_marker_is_found_in_a_union_an_alias_and_both():
-    class Items(Namespace[dict]):
+    class Items(Resource[dict]):
         @operation.post("/{id}")
         def aliased(
             self, key: Key, size: Size, trace: Trace, data: Payload,
@@ -71,7 +71,7 @@ def test_a_marker_is_found_in_a_union_an_alias_and_both():
 
 
 def test_aliased_options_are_not_sent():
-    class Items(Namespace[dict]):
+    class Items(Resource[dict]):
         @operation.get("/")
         def list(self, options: Options = None) -> dict: ...
 
@@ -82,7 +82,7 @@ def test_aliased_options_are_not_sent():
 
 
 def test_a_union_of_two_markers_is_refused():
-    class Items(Namespace[dict]):
+    class Items(Resource[dict]):
         @operation.get("/")
         def list(
             self,
@@ -98,7 +98,7 @@ def test_an_annotation_that_cannot_be_resolved_is_refused(annotation):
     def find(self, ids): ...
 
     find.__annotations__ = {"ids": annotation, "return": "dict"}
-    items = type("Items", (Namespace,), {"find": operation.get("/")(find)})
+    items = type("Items", (Resource,), {"find": operation.get("/")(find)})
     with pytest.raises(DefinitionError, match="cannot be resolved"):
         serve(items).c.find(1)
 
@@ -107,7 +107,7 @@ type Broken = Missing  # noqa: F821
 
 
 def test_an_alias_that_cannot_be_resolved_is_refused():
-    class Items(Namespace[dict]):
+    class Items(Resource[dict]):
         @operation.get("/")
         def find(self, ids: Broken) -> dict: ...
 
@@ -121,7 +121,7 @@ def test_an_alias_that_cannot_be_resolved_is_refused():
     ("/", Header("X-A"), Header("x-a")),
 ])
 def test_two_parameters_may_not_share_a_wire_name(path, first, second):
-    class Items(Namespace[dict]):
+    class Items(Resource[dict]):
         @operation.get(path)
         def get(self, a: Any, b: Any) -> dict: ...
 
@@ -134,7 +134,7 @@ def test_two_parameters_may_not_share_a_wire_name(path, first, second):
 
 # ── Arguments ────────────────────────────────────────────────────────────────
 
-class Things(Namespace[dict]):
+class Things(Resource[dict]):
     @operation.get("/")
     def list(self, cls: str = "x", *, limit: int = 5) -> dict: ...
 
@@ -180,11 +180,11 @@ class Days(Resource[dict]):
 DAY = date(2026, 1, 2)
 
 
-class Calendar(Namespace[dict]):
-    @resource()
+class Calendar(Resource[dict]):
+    @mount()
     def days(self) -> Days: ...
 
-    @resource(day=DAY)
+    @mount(day=DAY)
     def pinned(self) -> Days: ...
 
 
@@ -209,8 +209,8 @@ class Data(Resource[dict]):
     def get(self) -> dict: ...
 
 
-class Root(Namespace[dict]):
-    @resource(region="us")
+class Root(Resource[dict]):
+    @mount(region="us")
     def data(self) -> Data: ...
 
 
@@ -225,7 +225,7 @@ def test_a_mount_does_not_replace_a_value_already_bound():
 
 
 def test_an_overridden_path_no_longer_counts():
-    class Old(Namespace[dict]):
+    class Old(Resource[dict]):
         @operation.get("/{old_id}")
         def get(self, old_id: int) -> dict: ...
 
@@ -246,14 +246,14 @@ def test_an_overridden_path_no_longer_counts():
 
     stale.__annotations__ = {"return": New}
     kind = type("Api", (Client,), {
-        "HOST": HOST, "stale": namespace(old_id=1)(stale),
+        "HOST": HOST, "stale": mount(old_id=1)(stale),
     })
     with pytest.raises(DefinitionError, match="old_id"):
         kind(transport=MockTransport()).stale
 
 
 def test_bind_copies_a_component_with_an_init_of_its_own():
-    class Counted(Namespace[dict]):
+    class Counted(Resource[dict]):
         PATH = "/{id}"
 
         def __init__(self) -> None:
@@ -278,7 +278,7 @@ def test_bind_copies_a_component_with_an_init_of_its_own():
 
 
 def test_a_component_reads_its_lineage_alike_attached_or_bound():
-    class Files(Namespace[dict]):
+    class Files(Resource[dict]):
         HOST = "https://files.test"
         PATH = "/{id}"
 
@@ -301,14 +301,14 @@ class Entries(Resource[dict]):
     def get(self) -> dict: ...
 
 
-class Browser(Namespace[dict]):
-    @resource("/{path}", path="x")
+class Browser(Resource[dict]):
+    @mount("/{path}", path="x")
     def inner(self) -> Entries: ...
 
-    @resource(path="/named")
+    @mount(path="/named")
     def named(self) -> Entries: ...
 
-    @resource()
+    @mount()
     def plain(self) -> Entries: ...
 
 
@@ -320,33 +320,53 @@ def test_a_mount_can_fix_a_placeholder_named_path():
     assert api.transport.paths() == ["/x", "/named", "/"]
 
 
-class NamespaceMixin:
-    @namespace()
+class Inherited(Resource[dict]):
+    PATH = "/inherited"
+
+
+class Passed(Resource[dict]): ...
+
+
+def test_a_second_read_of_a_mount_parses_no_path(monkeypatch):
+    class Api(Client):
+        HOST = HOST
+
+        @mount()
+        def inherited(self) -> Inherited: ...
+
+        @mount(path="/passed")
+        def passed(self) -> Passed: ...
+
+    api    = Api(transport=MockTransport())
+    parsed: list[str] = []
+    parse  = PathTemplate.parse
+
+    def counting(template: str) -> PathTemplate:
+        parsed.append(template)
+        return parse(template)
+
+    monkeypatch.setattr(PathTemplate, "parse", counting)
+    for expected in (["/inherited", "/passed"], []):
+        parsed.clear()
+        assert (api.inherited.prefix.template, api.passed.prefix.template) == (
+            "/inherited", "/passed",
+        )
+        assert parsed == expected
+
+
+class BrowserMixin:
+    @mount()
     def browser(self) -> Browser: ...
 
 
-class ResourceMixin:
-    @resource()
-    def entries(self) -> Entries: ...
-
-
-def test_a_mixin_is_judged_by_the_class_that_inherits_it():
-    class Good(NamespaceMixin, Client):
+def test_a_mixin_mount_works_on_a_client_and_on_a_component():
+    class Above(BrowserMixin, Client):
         HOST = HOST
 
-    class Bad(ResourceMixin, Client):
-        HOST = HOST
+    class Below(BrowserMixin, Resource[dict]): ...
 
-    class Below(ResourceMixin, Namespace[dict]): ...
-
-    class Wrong(NamespaceMixin, Namespace[dict]): ...
-
-    assert type(Good(transport=MockTransport()).browser) is Browser
-    assert type(serve(Below).c.entries) is Entries
-    with pytest.raises(DefinitionError, match="is a Client"):
-        Bad(transport=MockTransport()).entries
-    with pytest.raises(DefinitionError, match="is not a Client"):
-        serve(Wrong).c.browser
+    assert type(Above(transport=MockTransport()).browser) is Browser
+    assert type(serve(Below).c.browser) is Browser
 
 
 # ── Refused Names And Places ─────────────────────────────────────────────────
@@ -356,35 +376,48 @@ def stub(self) -> dict: ...
 
 @pytest.mark.parametrize("name", sorted(COMPONENT_NAMES))
 def test_a_component_keeps_its_own_names(name):
-    for declared in (operation.get("/")(stub), resource()(stub)):
+    for declared in (operation.get("/")(stub), mount()(stub)):
         with pytest.raises(DefinitionError, match="Endpoint uses itself"):
-            type("Items", (Namespace,), {name: declared})
+            type("Items", (Resource,), {name: declared})
 
 
 @pytest.mark.parametrize("name", sorted(CLIENT_NAMES))
 def test_a_client_keeps_its_own_names(name):
     with pytest.raises(DefinitionError, match="Endpoint uses itself"):
-        type("Api", (Client,), {name: namespace()(stub)})
+        type("Api", (Client,), {name: mount()(stub)})
+
+
+@pytest.mark.parametrize("name", sorted(CLIENT_NAMES | COMPONENT_NAMES))
+def test_a_mixin_mount_keeps_the_names_of_both(name):
+    with pytest.raises(DefinitionError, match="Endpoint uses itself"):
+        type("Mixin", (), {name: mount()(stub)})
 
 
 def test_the_kept_names_are_every_attribute_there_is():
     api = serve(Things)
     assert vars(api).keys() <= CLIENT_NAMES
     assert vars(api.c).keys() <= COMPONENT_NAMES
+    for kept, classes in (
+        (CLIENT_NAMES, (Client, AsyncClient)),
+        (COMPONENT_NAMES, (Resource, AsyncResource)),
+    ):
+        for cls in classes:
+            missed = {name for name in dir(cls) if not name.startswith("__")}
+            assert not missed - kept, cls
 
 
 @pytest.mark.parametrize("base", [Client, AsyncClient])
 def test_an_operation_on_a_client_is_refused(base):
-    with pytest.raises(DefinitionError, match="declare it on a Namespace"):
+    with pytest.raises(DefinitionError, match="declare it on a Resource"):
         type("Api", (base,), {"ping": operation.get("/ping")(stub)})
 
     mixin = type("Mixin", (), {"ping": operation.get("/ping")(stub)})
     api   = type("Api", (mixin, base), {"HOST": HOST})
     built = api(transport=MockTransport() if base is Client else None)
-    with pytest.raises(DefinitionError, match="declare it on a Namespace"):
+    with pytest.raises(DefinitionError, match="declare it on a Resource"):
         check_operations(built)
     if base is Client:
-        with pytest.raises(DefinitionError, match="declare it on a Namespace"):
+        with pytest.raises(DefinitionError, match="declare it on a Resource"):
             built.ping()
 
 

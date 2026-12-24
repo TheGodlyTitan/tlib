@@ -9,7 +9,7 @@ class Congress(AsyncClient):
     QUERY_PARAMS = {"format": "json"}
     ERRORS       = {403: ApiKeyError}
 
-    @namespace(path="/v3/bill")
+    @mount(path="/v3/bill")
     def bills(self) -> Bills: ...
 ```
 

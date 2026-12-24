@@ -6,9 +6,9 @@ from typing import TYPE_CHECKING, Annotated, Any
 from endpoint import (
     StdlibAdapter,
     QueryStyle,
-    namespace,
+    mount,
     operation,
-    Namespace,
+    Resource,
     Response,
     Format,
     XMLCodec,
@@ -67,7 +67,7 @@ def format_degrees(value: float) -> str:
     return f"{value:.4f}".rstrip("0").rstrip(".")
 
 
-class Points(Namespace[PointFeature]):
+class Points(Resource[PointFeature]):
     """What covers one latitude and longitude."""
 
     PATH = "/points"
@@ -85,7 +85,7 @@ class Points(Namespace[PointFeature]):
     ) -> PointFeature: ...
 
 
-class Gridpoints(Namespace[ForecastFeature]):
+class Gridpoints(Resource[ForecastFeature]):
     """Forecasts, by issuing office and grid cell."""
 
     PATH = "/gridpoints/{office}/{x},{y}"
@@ -94,7 +94,7 @@ class Gridpoints(Namespace[ForecastFeature]):
     def forecast(self, office: str, x: int, y: int) -> ForecastFeature: ...
 
 
-class Alerts(Namespace[AlertCollection]):
+class Alerts(Resource[AlertCollection]):
     """Active watches, warnings and advisories."""
 
     PATH = "/alerts/active"
@@ -157,11 +157,11 @@ class NWS(Client):
         ]
         return "; ".join((body["detail"], *faults))
 
-    @namespace()
+    @mount()
     def points(self) -> Points: ...
 
-    @namespace()
+    @mount()
     def gridpoints(self) -> Gridpoints: ...
 
-    @namespace()
+    @mount()
     def alerts(self) -> Alerts: ...

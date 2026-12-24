@@ -8,12 +8,12 @@ import pytest
 
 from endpoint import (
     AsyncClient,
-    AsyncNamespace,
+    AsyncResource,
     Client,
     ForbiddenError,
     HTTPStatusError,
-    Namespace,
-    namespace,
+    Resource,
+    mount,
     operation,
     RateLimitError,
     RateLimitReset,
@@ -31,7 +31,7 @@ def classify(response):
     return RateLimitError if "x-spent" in response.headers else None
 
 
-class Things(Namespace[dict]):
+class Things(Resource[dict]):
     PATH = "/things"
 
     @operation("GET", "/")
@@ -55,14 +55,14 @@ class Api(Client):
     HOST   = "https://api.test"
     ERRORS = {403: classify}
 
-    @namespace()
+    @mount()
     def things(self) -> Things: ...
 
-    @namespace()
+    @mount()
     def own(self) -> Own: ...
 
 
-class AsyncThings(AsyncNamespace[dict]):
+class AsyncThings(AsyncResource[dict]):
     PATH = "/things"
 
     @operation("GET", "/")
@@ -73,7 +73,7 @@ class AsyncApi(AsyncClient):
     HOST   = "https://api.test"
     ERRORS = {403: classify}
 
-    @namespace()
+    @mount()
     def things(self) -> AsyncThings: ...
 
 

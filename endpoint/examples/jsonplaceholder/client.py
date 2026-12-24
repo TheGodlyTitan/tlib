@@ -1,5 +1,5 @@
-"""JSONPlaceholder client and namespace mounts."""
-from endpoint import Client, StdlibAdapter, namespace
+"""JSONPlaceholder client and resource mounts."""
+from endpoint import Client, StdlibAdapter, mount
 
 from .posts import Posts
 from .comments import Comments
@@ -15,20 +15,20 @@ class JSONPlaceholder(Client):
     HOST    = "https://jsonplaceholder.typicode.com"
     ADAPTER = StdlibAdapter
 
-    @namespace()
+    @mount()
     def posts(self) -> Posts: ...
 
-    @namespace()
+    @mount()
     def comments(self) -> Comments: ...
 
-    @namespace()
+    @mount()
     def albums(self) -> Albums: ...
 
-    @namespace()
+    @mount()
     def photos(self) -> Photos: ...
 
-    @namespace()
+    @mount()
     def todos(self) -> Todos: ...
 
-    @namespace()
+    @mount()
     def users(self) -> Users: ...

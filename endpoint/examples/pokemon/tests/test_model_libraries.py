@@ -9,11 +9,11 @@ import pytest
 
 from endpoint import (
     AdapterRegistry,
-    namespace,
     operation,
-    Namespace,
+    Resource,
     OpMethod,
     Client,
+    mount,
 )
 from endpoint.testing import MockTransport
 from captured import answer
@@ -57,7 +57,7 @@ class DictMove(TypedDict):
     power: int | None
 
 
-class MixedMoves(Namespace[DataMove]):
+class MixedMoves(Resource[DataMove]):
     PATH = "/move"
 
     @operation(OpMethod.GET, "/{key}")
@@ -77,7 +77,7 @@ class MixedAPI(Client):
     HOST    = PokeAPI.HOST
     ADAPTER = AdapterRegistry
 
-    @namespace()
+    @mount()
     def moves(self) -> MixedMoves: ...
 
 

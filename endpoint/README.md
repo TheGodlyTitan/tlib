@@ -11,10 +11,10 @@ response.
 ```python
 from __future__ import annotations
 from typing import Annotated
-from endpoint import AsyncClient, AsyncNamespace, BearerAuth, Query
-from endpoint import namespace, operation
+from endpoint import AsyncClient, AsyncResource, BearerAuth, Query
+from endpoint import operation, mount
 
-class Servers(AsyncNamespace[Server]):
+class Servers(AsyncResource[Server]):
     PATH   = "/servers"
     ERRORS = {404: ServerNotFoundError}
 
@@ -28,7 +28,7 @@ class Minecraft(AsyncClient):
     HOST    = "https://api.minecraft.com/v1"
     ADAPTER = PydanticAdapter
 
-    @namespace()
+    @mount()
     def servers(self) -> Servers: ...
 
 
@@ -55,9 +55,8 @@ and an SDK you want to keep authoring yourself.**
 
 ## What it gives you
 
-- **Declarative structure** — client, namespace, resource, operation, with
-  resources nesting arbitrarily and inheriting their parent's path
-  parameters.
+- **Declarative structure** — client, resource, operation, with resources
+  nesting arbitrarily and inheriting their parent's path parameters.
 - **Static types that survive it** — `mc.servers.worlds.bind(server_id="x")
   .retrieve("x", "y")` resolves to `World` under mypy *and* pyright, with
   no `# type: ignore` in SDK code.
@@ -100,27 +99,24 @@ endpoint/
 
 ```text
 Client ──────────── host, credentials, transport, adapter, lifetime
-  └── Namespace ──── mounted on a client; owns a path from the host root
+  └── Resource ───── one part of the API's path
         ├── Operation ── one API call
-        └── Resource ─── mounted on a namespace or resource
+        └── Resource ─── mounted beneath it, to any depth
               └── Operation
 ```
 
-**Namespace or resource?** Can it be reached directly from the client,
-without going through another component? Yes gives a namespace, no gives a
-resource. Nothing else differs, and `@namespace`/`@resource` raise
-`DefinitionError` at class-definition time if mounted in the wrong place —
-so the rule never becomes a question.
+`@mount` places a resource on the client or on another resource. Its path
+starts at the host root on the client, and beneath its parent's path
+otherwise.
 
 ### Modes
 
 | Blocking | Awaited |
 |---|---|
 | `Client` | `AsyncClient` |
-| `Namespace` | `AsyncNamespace` |
 | `Resource` | `AsyncResource` |
 
-`@operation`, `@namespace` and `@resource` serve both. An SDK serving both
+`@operation` and `@mount` serve both. An SDK serving both
 modes declares its components twice, or generates the second tree with
 `python -m endpoint.twin`. [Execution modes](docs/execution.md) explains why.
 
@@ -169,7 +165,7 @@ type checker can verify, calls it must refuse included. pyright must see the int
 | [Getting started](docs/getting-started.md) | A first client and its test |
 | [Architecture](docs/architecture.md) | Responsibilities, precedence, limitations |
 | [Clients](docs/guides/clients.md) | Settings, lifetime, undeclared calls |
-| [Namespaces and resources](docs/guides/components.md) | Mounting, binding, inheritance |
+| [Resources](docs/guides/components.md) | Mounting, binding, inheritance |
 | [Operations](docs/operations.md) | Parameters, bodies, responses |
 | [Models and formats](docs/guides/models.md) | Adapters, codecs, streams |
 | [Authentication](docs/guides/authentication.md) | Schemes and what is guaranteed |

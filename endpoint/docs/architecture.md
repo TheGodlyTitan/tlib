@@ -5,7 +5,7 @@
 | Component | Owns | Never does |
 |---|---|---|
 | Client | Host, credentials, transport, adapter, policies, lifetime | Build URLs or decode bodies |
-| Namespace, Resource | A path, its children, inherited settings | Send anything |
+| Resource | A path, its children, inherited settings | Send anything |
 | Operation | One call's signature, path and contract | Hold state between calls |
 | Binding | A signature to an argument plan | Read an argument's value |
 | Engine | Attempts, redirects, deadline, cache, signing, encoding and decoding bodies | Know which operation it serves |
@@ -13,8 +13,7 @@
 | Codec | Bytes to plain values, per media type | Know about models |
 | Adapter | JSON or plain values to models | Negotiate content |
 
-A namespace mounts on a client and a resource mounts beneath a component.
-Nothing else differs between them.
+`@mount` places a resource on a client or on another resource.
 
 ## One call
 

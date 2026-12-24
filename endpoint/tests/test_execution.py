@@ -19,7 +19,7 @@ from endpoint import (
     InternalServerError,
     ConfigurationError,
     HTTPStatusError,
-    AsyncNamespace,
+    AsyncResource,
     DefinitionError,
     RateLimitError,
     RequestOptions,
@@ -32,8 +32,8 @@ from endpoint import (
     AsyncStream,
     ApiKeyAuth,
     BearerAuth,
-    Namespace,
-    namespace,
+    Resource,
+    mount,
     operation,
     OpMethod,
     Response,
@@ -51,7 +51,7 @@ HOST = "https://api.test"
 FAST = RetryPolicy(base_delay=0.0)
 
 
-class Items(Namespace[dict]):
+class Items(Resource[dict]):
     PATH = "/items"
 
     @operation(OpMethod.GET, "/{item_id}")
@@ -105,7 +105,7 @@ class Items(Namespace[dict]):
     ) -> dict[str, Any]: ...
 
 
-class AsyncItems(AsyncNamespace[dict]):
+class AsyncItems(AsyncResource[dict]):
     PATH = "/items"
 
     @operation(OpMethod.GET, "/{item_id}")
@@ -140,14 +140,14 @@ class AsyncItems(AsyncNamespace[dict]):
 class Api(Client):
     HOST = HOST
 
-    @namespace()
+    @mount()
     def items(self) -> Items: ...
 
 
 class AsyncApi(AsyncClient):
     HOST = HOST
 
-    @namespace()
+    @mount()
     def items(self) -> AsyncItems: ...
 
 
@@ -664,7 +664,7 @@ def test_a_retried_stream_closes_the_failed_attempt():
     assert stream.read().content == BLOB.content
 
 
-class WrongMode(Namespace[dict]):
+class WrongMode(Resource[dict]):
     @operation(OpMethod.GET, "/")
     def go(self) -> AsyncStream: ...
 
@@ -672,7 +672,7 @@ class WrongMode(Namespace[dict]):
 class Bad(Client):
     HOST = HOST
 
-    @namespace()
+    @mount()
     def wrong(self) -> WrongMode: ...
 
 

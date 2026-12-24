@@ -5,10 +5,10 @@ from typing import Annotated
 from endpoint import (
     type_argument,
     StdlibAdapter,
-    namespace,
     operation,
-    Namespace,
+    Resource,
     Client,
+    mount,
     Query,
 )
 
@@ -24,7 +24,7 @@ __all__ = (
 )
 
 
-class Collection[EntityT](Namespace[EntityT]):
+class Collection[EntityT](Resource[EntityT]):
     """What every collection has: a listing of references, and one entity."""
 
     @operation.get("/", next_page=lambda page, sent: page.next)
@@ -77,16 +77,16 @@ class PokeAPI(Client):
     HOST    = "https://pokeapi.co/api/v2"
     ADAPTER = StdlibAdapter
 
-    @namespace()
+    @mount()
     def pokemon(self) -> PokemonNamespace: ...
 
-    @namespace()
+    @mount()
     def species(self) -> SpeciesNamespace: ...
 
-    @namespace()
+    @mount()
     def abilities(self) -> Abilities: ...
 
-    @namespace()
+    @mount()
     def moves(self) -> Moves: ...
 
     def resolve[T](self, reference: Reference[T]) -> T:

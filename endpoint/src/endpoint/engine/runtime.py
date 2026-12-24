@@ -1,9 +1,9 @@
 """Holds what a declaration needs at call time.
 
-A declaration -- a `Namespace`, a `Resource`, an operation -- carries no
-transport and no credentials. It is mounted onto a client, and the client
-hands it a `Runtime`: the one object every call reads to find out where
-to send a request and how to decode the answer.
+A declaration -- a component, an operation -- carries no transport and no
+credentials. It is mounted onto a client, and the client hands it a
+`Runtime`: the one object every call reads to find out where to send a
+request and how to decode the answer.
 """
 from __future__ import annotations
 from typing import TYPE_CHECKING
