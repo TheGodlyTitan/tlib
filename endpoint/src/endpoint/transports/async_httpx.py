@@ -12,7 +12,7 @@ from .sent_cookies import fixed_jar
 from .httpx_messages import (
     translate_errors,
     build_response,
-    send_kwargs,
+    build_call,
     build_head,
     check_open,
 )
@@ -92,8 +92,8 @@ class AsyncHTTPXTransport:
         """Return the response to `request`."""
         check_open(self.client)
         with translate_errors(request), hide_queries():
-            raw = await self.client.request(
-                **send_kwargs(request),
+            raw = await self.client.send(
+                build_call(self.client, request),
                 follow_redirects = False,
             )
         return build_response(raw, request)
@@ -102,7 +102,7 @@ class AsyncHTTPXTransport:
         """Return the response to `request` with its body unread."""
         check_open(self.client)
         with translate_errors(request), hide_queries():
-            built = self.client.build_request(**send_kwargs(request))
+            built = build_call(self.client, request)
             raw   = await self.client.send(
                 built,
                 stream           = True,
