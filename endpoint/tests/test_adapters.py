@@ -416,6 +416,18 @@ def test_a_bare_generic_takes_its_parameters_default(value, target, expected):
     assert StdlibAdapter().convert(value, target) == expected
 
 
+def test_a_dataclass_names_a_class_of_its_own():
+    @dataclass
+    class Owner:
+        class Kind(Enum):
+            A = "a"
+
+        kind: "Kind"
+
+    built = StdlibAdapter().convert({"kind": "a"}, Owner)
+    assert built.kind is Owner.Kind.A
+
+
 def test_annotations_are_resolved_once_for_a_class(monkeypatch):
     @dataclass
     class Row:
