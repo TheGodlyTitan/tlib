@@ -386,6 +386,8 @@ def test_namespaces_are_dropped_from_xml_attributes():
 
 def test_whitespace_round_an_xml_value_is_stripped():
     assert XMLCodec().decode(b"<r><a>\n  1\n</a></r>") == {"a": "1"}
+    beside = XMLCodec().decode(b'<a x="1">\n  t\n</a>')
+    assert beside == {"x": "1", "text": "t"}
 
 
 def test_a_declared_multi_byte_charset_is_a_decoding_error():
