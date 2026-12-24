@@ -70,14 +70,19 @@ def test_a_value_json_cannot_hold_is_an_encoding_error(kind):
         kind().encode({"a": object()})
 
 
-@pytest.mark.parametrize("kind", [
-    DictAdapter, StdlibAdapter, PydanticAdapter, MsgspecAdapter,
-])
+@each_adapter
 def test_a_value_holding_itself_is_an_encoding_error(kind):
     circle: list[Any] = []
     circle.append(circle)
     with pytest.raises(RequestEncodingError):
         kind().encode(circle)
+
+
+def test_a_registry_writes_a_deeply_nested_body():
+    deep: list[Any] = []
+    for _ in range(2000):
+        deep = [deep]
+    assert AdapterRegistry().encode(deep) == StdlibAdapter().encode(deep)
 
 
 def test_a_dict_adapter_converts_nothing():

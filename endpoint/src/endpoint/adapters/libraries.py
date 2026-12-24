@@ -83,10 +83,14 @@ def model_libraries(target: Any, opened: tuple[Any, ...] = ()) -> frozenset[str]
 
 def value_libraries(value: Any) -> frozenset[str]:
     """Return which of `MODEL_LIBRARIES` a value's own models come from."""
-    if isinstance(value, dict):
-        items = list(value.values())
-    elif isinstance(value, (list, tuple, set, frozenset)):
-        items = list(value)
-    else:
-        return model_libraries(type(value))
-    return frozenset().union(*(value_libraries(item) for item in items))
+    found: set[str]       = set()
+    seen:  dict[int, Any] = {}  # Holds each container, so no id is reused.
+    pending = [value]
+    while pending:
+        item = pending.pop()
+        if not isinstance(item, (dict, list, tuple, set, frozenset)):
+            found |= model_libraries(type(item))
+        elif id(item) not in seen:
+            seen[id(item)] = item
+            pending += item.values() if isinstance(item, dict) else item
+    return frozenset(found)
