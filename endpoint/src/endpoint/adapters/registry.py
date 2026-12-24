@@ -1,7 +1,10 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
 
-from endpoint.errors import DefinitionError
+from endpoint.errors import (
+    ConfigurationError,
+    DefinitionError,
+)
 
 from .converter import ModelConverter
 from .libraries import (
@@ -94,10 +97,16 @@ class AdapterRegistry:
         return self.adapter_for(target).decode(content, target)
 
     def convert(self, value: Any, target: Any) -> Any:
-        """Return plain values built by the adapter `target` belongs to."""
+        """Return plain values built by the adapter `target` belongs to.
+
+        Raises
+        ------
+        `ConfigurationError`
+            If that adapter has no ``convert()``.
+        """
         adapter = self.adapter_for(target)
         if not isinstance(adapter, ModelConverter):
-            raise DefinitionError(
+            raise ConfigurationError(
                 f"{type(adapter).__name__} has no convert(), so it cannot "
                 f"build {target!r} from a body that is not JSON",
             )

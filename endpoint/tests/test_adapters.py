@@ -461,7 +461,7 @@ def test_a_registered_adapter_serves_only_the_types_it_matches():
     assert adapter.encode(1j) == b"encoded"
     assert adapter.decode(b"1", int) == 1
     assert adapter.encode(1) == b"1"
-    with pytest.raises(DefinitionError, match="Fixed has no convert"):
+    with pytest.raises(ConfigurationError, match="Fixed has no convert"):
         adapter.convert("1", complex)
 
 
