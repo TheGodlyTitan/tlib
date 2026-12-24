@@ -5,7 +5,7 @@ Each mode-sensitive rule runs through `call`, which drives a blocking or
 an awaited client over the same scripted answers.
 """
 from __future__ import annotations
-from typing import Annotated, Any
+from typing import Annotated, Any, Optional
 from dataclasses import dataclass, replace
 from fractions import Fraction
 from decimal import Decimal
@@ -1192,6 +1192,25 @@ def test_closing_twice_releases_once(mode):
     assert released == [1]
 
 
+def test_two_tasks_closing_at_once_release_once():
+    async def go():
+        released = []
+
+        async def closer():
+            # Lets the second task in while the first is still releasing.
+            await asyncio.sleep(0)
+            released.append(1)
+
+        async def chunks():
+            yield b""
+
+        stream = AsyncStream(Response(200), chunks(), closer)
+        await asyncio.gather(stream.close(), stream.close())
+        assert released == [1]
+
+    asyncio.run(go())
+
+
 def test_a_closer_that_fails_is_not_run_again(mode):
     calls = []
 
@@ -1586,6 +1605,63 @@ def test_only_form_data_is_sent_in_parts():
             "POST", "/x", dict, body={"a": "1"}, media_type="multipart/mixed",
         )
     assert transport.calls == []
+
+
+@pytest.mark.parametrize("kind", [bytearray, memoryview])
+def test_a_buffer_is_sent_as_bytes_alone_or_in_a_tuple(kind):
+    transport = MockTransport([Route.json("POST", "/x", {})])
+    Client(HOST, transport=transport).request(
+        "POST", "/x", dict,
+        body       = {"a": kind(b"x"), "b": ("n", kind(b"y"), "text/plain")},
+        media_type = "multipart/form-data",
+    )
+    (_, bare), (_, (_, held, _)) = transport.last.files
+    assert type(bare) is bytes and type(held) is bytes
+
+
+def test_a_file_tuple_takes_text_and_no_more_than_four_items():
+    transport = MockTransport([Route.json("POST", "/x", {})])
+    api       = Client(HOST, transport=transport)
+
+    def send(part):
+        api.request(
+            "POST", "/x", dict,
+            body={"f": part}, media_type="multipart/form-data",
+        )
+
+    send(("n", "text"))
+    with pytest.raises(RequestEncodingError):
+        send(("n", b"x", "text/plain", {}, "extra"))
+
+
+def test_a_relative_link_stays_under_the_hosts_path():
+    transport = MockTransport([Route.json("GET", "/api/x", {})])
+    Client(f"{HOST}/api", transport=transport).follow("x", dict)
+    assert transport.last.path == "/api/x"
+
+
+def test_a_bad_link_is_reported_without_its_password():
+    api = Client(HOST, transport=MockTransport())
+    with pytest.raises(RequestValidationError) as caught:
+        api.follow("//user:hunter2@[", dict)
+    assert "hunter2" not in str(caught.value)
+
+
+type OptionalBody = bytes
+
+
+# Optional[bytes] is its own case: before 3.14 it is not a `UnionType`.
+@pytest.mark.parametrize("model", [OptionalBody | None, Optional[bytes]])
+def test_an_optional_body_type_is_opened(model):
+    transport = MockTransport([Route("GET", "/x", content=b"abc")])
+    api       = Client(HOST, transport=transport)
+    assert api.request("GET", "/x", model) == b"abc"
+
+
+def test_the_adapter_sees_the_whole_declared_type():
+    transport = MockTransport([Route("GET", "/x", content=b"null")])
+    api       = Client(HOST, transport=transport)
+    assert api.request("GET", "/x", dict | None) is None
 
 
 # ── Accepted Decisions ───────────────────────────────────────────────────────

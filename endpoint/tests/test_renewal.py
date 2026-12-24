@@ -213,6 +213,33 @@ def test_a_renewal_refused_through_the_same_client_does_not_hang(mode):
     assert transport.paths() == ["/books/1", "/token"]
 
 
+def finishes(call):
+    """Return whether `call` ends in time, on a thread that may be left."""
+    thread = Thread(target=call, daemon=True)
+    thread.start()
+    thread.join(5)
+    return not thread.is_alive()
+
+
+def test_two_clients_renewing_through_each_other_do_not_hang():
+    class Through(Token):
+        def refresh(self, response):
+            return self.other.request("GET", "/books/1", Response) is not None
+
+    a, b = Through(), Through()
+    first, second = (
+        BLOCKING.library(BLOCKING.mock(routes=[REFUSED]), {"auth": auth})
+        for auth in (a, b)
+    )
+    a.other, b.other = second, first
+
+    def call():
+        with pytest.raises(AuthenticationError):
+            first.books.get(1)
+
+    assert finishes(call)
+
+
 def test_a_blocking_client_refuses_an_awaited_renewal():
     class Returning(AsyncToken):
         def refresh(self, response):
