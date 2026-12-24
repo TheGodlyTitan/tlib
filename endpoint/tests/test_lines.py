@@ -113,3 +113,72 @@ def test_a_charset_that_reads_no_text_is_an_endpoint_error(mode, charset):
     kind = f"text/plain; charset={charset}"
     with pytest.raises(ResponseDecodingError, match="not valid"):
         read_lines(mode, [b"a\n"], kind)
+
+
+@pytest.mark.parametrize("charset, body", [
+    ("utf-16", "a\nb".encode("utf-16")),
+    ("utf-16", "a\nb".encode("utf-16-le")),
+    ("utf-16", "a\nb".encode("utf-16-be")),
+    ("utf-16", b"\xfe\xff\x00a"),
+    ("utf-16", b"a"),
+    ("utf-32", "a\nb".encode("utf-32")),
+    ("utf-32", "a\nb".encode("utf-32-le")),
+    ("utf-32", "a\nb".encode("utf-32-be")),
+    ("utf-32", b"\x00\x00\xfe\xff\x00\x00\x00a"),
+    ("utf-32", b"\xff\xfe"),
+    ("utf-8", b"\xef"),
+    ("utf-8-sig", b"\xef\xbb"),
+    ("punycode", "caf\u00e9\nb".encode("punycode")),
+    ("punycode", b"\x00\x00"),
+    ("idna", b"xn--\n"),
+])
+def test_lines_agree_with_the_text_of_the_whole_body(mode, charset, body):
+    kind = f"text/plain; charset={charset}"
+    try:
+        expected = Response(200, {"content-type": kind}, body).text().split()
+    except ResponseDecodingError:
+        expected = None
+
+    for at in range(len(body) + 1):
+        try:
+            found = read_lines(mode, [body[:at], body[at:]], kind)[0]
+        except ResponseDecodingError:
+            found = None
+        assert found == expected
+
+
+@pytest.mark.parametrize("charset", ["utf-16", "utf-32"])
+def test_a_line_without_a_byte_order_mark_arrives_before_the_body_ends(
+    mode, charset,
+):
+    def chunks():
+        yield "a\n".encode(charset.replace("-", "_") + "_le")
+        pytest.fail("read past the first line")
+
+    kind = f"text/plain; charset={charset}"
+    assert read_lines(mode, chunks(), kind, stop=1) == (["a"], True)
+
+
+def test_an_unreadable_line_closes_the_stream(mode):
+    head   = Response(200, {"content-type": "text/plain; charset=utf-16"})
+    closed = []
+
+    async def later():
+        yield b"a"
+
+    async def close():
+        closed.append(True)
+
+    async def go():
+        stream = mode.stream(head, later(), close)
+        with pytest.raises(ResponseDecodingError):
+            async for _ in stream.iter_lines():
+                pass
+
+    if mode is BLOCKING:
+        stream = mode.stream(head, iter([b"a"]), lambda: closed.append(True))
+        with pytest.raises(ResponseDecodingError):
+            list(stream.iter_lines())
+    else:
+        asyncio.run(go())
+    assert closed == [True]
