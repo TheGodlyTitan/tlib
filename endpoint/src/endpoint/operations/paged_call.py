@@ -48,20 +48,20 @@ class PagedCall[**P, T](Protocol):
 
     @overload
     def items[ItemT](
-        self: PagedCall[P, list[ItemT]], *args: P.args, **kwargs: P.kwargs,
+        self: PagedCall[P, list[ItemT] | None], *args: P.args, **kwargs: P.kwargs,
     ) -> Iterator[ItemT]: ...
     @overload
     def items[ItemT](
-        self: PagedCall[P, Result[list[ItemT]]],
+        self: PagedCall[P, Result[list[ItemT] | None]],
         *args: P.args, **kwargs: P.kwargs,
     ) -> Iterator[ItemT]: ...
     @overload
     def items[ItemT](
-        self: PagedCall[P, ItemPage[ItemT]], *args: P.args, **kwargs: P.kwargs,
+        self: PagedCall[P, ItemPage[ItemT] | None], *args: P.args, **kwargs: P.kwargs,
     ) -> Iterator[ItemT]: ...
     @overload
     def items[ItemT](
-        self: PagedCall[P, Result[ItemPage[ItemT]]],
+        self: PagedCall[P, Result[ItemPage[ItemT] | None]],
         *args: P.args, **kwargs: P.kwargs,
     ) -> Iterator[ItemT]: ...
     def items(self, *args: Any, **kwargs: Any) -> Iterator[Any]:
