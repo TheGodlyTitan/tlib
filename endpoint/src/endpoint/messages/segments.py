@@ -62,11 +62,18 @@ def encode_segment(value: object) -> str:
 def same_segment(first: object, second: object) -> bool:
     """Return whether two values are written alike in a path.
 
-    An enum member and its value are.
+    An enum member and its value are. Equal values written differently are
+    not. Values with no path text are alike if they are equal and of one
+    type.
     """
-    if type(first) is type(second) and first == second:
+    if first is second:
         return True
-    return encode_segment(first) == encode_segment(second)
+    try:
+        return encode_segment(first) == encode_segment(second)
+    except Exception:  # No text to compare, only the values themselves.
+        if type(first) is type(second) and first == second:
+            return True
+        raise
 
 
 def check_fixed(name: str, declared: object, supplied: object) -> None:

@@ -1,5 +1,7 @@
 """Covers the public request and response types, read directly."""
 from __future__ import annotations
+from datetime import datetime, timedelta, timezone, UTC
+from decimal import Decimal
 
 import pytest
 
@@ -15,6 +17,7 @@ from endpoint import (
 )
 from endpoint.messages import (
     hide_credentials,
+    same_segment,
     fill_address,
     same_origin,
     decode_text,
@@ -286,3 +289,18 @@ def test_an_unusable_charset_is_a_decoding_error(charset):
     labelled = {"content-type": f"text/plain; charset={charset}"}
     with pytest.raises(ResponseDecodingError):
         Response(200, labelled, b"x").text()
+
+
+# ── Fixed Path Values ────────────────────────────────────────────────────────
+
+NOON = datetime(2026, 1, 1, 12, tzinfo=UTC)
+
+
+@pytest.mark.parametrize("first, second", [
+    (NOON, NOON.astimezone(timezone(timedelta(hours=1)))),
+    (Decimal("1.0"), Decimal("1.00")),
+    (0.0, -0.0),
+])
+def test_equal_values_written_differently_are_not_alike(first, second):
+    assert first == second
+    assert not same_segment(first, second)
