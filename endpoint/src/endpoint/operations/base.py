@@ -8,9 +8,11 @@ from endpoint.errors import (
     DefinitionError,
     PaginationError,
     EndpointError,
+    RequestValidationError,
 )
 from endpoint.messages import (
     PathTemplate,
+    encode_segment,
     merge_headers,
     AsyncStream,
     Stream,
@@ -429,7 +431,15 @@ def on_client(owner: type[Any], name: str) -> DefinitionError:
 def fixed_key(fixed: Mapping[str, object]) -> frozenset[tuple[str, str]]:
     """Return what tells apart mounts that fix different values.
 
-    By `repr`, which any value has, where not every one hashes or can be
-    written in a path.
+    Each as a path writes it, so binding one again in another form, as
+    `bind` allows, changes nothing.
     """
-    return frozenset((name, repr(value)) for name, value in fixed.items())
+    return frozenset((name, written(value)) for name, value in fixed.items())
+
+
+def written(value: object) -> str:
+    """Return a value as a path segment, or its `repr` if it cannot be one."""
+    try:
+        return encode_segment(value)
+    except RequestValidationError:
+        return repr(value)
