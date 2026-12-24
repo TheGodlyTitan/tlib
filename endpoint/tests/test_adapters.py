@@ -462,6 +462,11 @@ def test_a_body_that_is_not_utf_8_is_a_decoding_error():
         MsgspecAdapter().decode(b'{"page": "\xff"}', dict)
 
 
+def test_a_number_sent_as_text_is_refused_in_json():
+    with pytest.raises(ResponseValidationError):
+        MsgspecAdapter().decode(b'["7"]', list[int])
+
+
 class Deleted(msgspec.Struct):
     id: str
 
