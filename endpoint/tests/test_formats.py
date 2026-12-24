@@ -1,7 +1,9 @@
 """Covers the model adapters and the codecs, and the line between them."""
 from __future__ import annotations
 from typing import Annotated, Any, Literal, NotRequired, TypedDict
+from collections import ChainMap, UserDict
 from dataclasses import dataclass, field
+from types import MappingProxyType
 from datetime import datetime
 from decimal import Decimal
 from enum import StrEnum
@@ -307,6 +309,11 @@ def test_csv_rows_are_keyed_by_their_header():
 def test_a_form_body_must_be_a_mapping():
     with pytest.raises(RequestEncodingError, match="mapping"):
         FormCodec().encode([1])
+
+
+@pytest.mark.parametrize("kind", [MappingProxyType, UserDict, ChainMap])
+def test_a_form_body_may_be_any_mapping(kind):
+    assert FormCodec().encode(kind({"a": 1})) == b"a=1"
 
 
 @pytest.mark.parametrize("body", [{"a": "\ud800"}, {"\ud800": 1}])

@@ -1,6 +1,7 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
 from urllib.parse import parse_qsl, urlencode
+from collections.abc import Mapping
 
 from endpoint.errors import (
     RequestValidationError,
@@ -49,7 +50,7 @@ class FormCodec:
 
     def encode(self, value: Any) -> bytes:
         """Return one mapping as form pairs, nesting written in brackets."""
-        if not isinstance(value, dict):
+        if not isinstance(value, Mapping):
             raise RequestEncodingError(
                 f"a form body must be a mapping, got {type(value).__name__}",
             )
