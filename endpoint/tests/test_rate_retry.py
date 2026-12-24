@@ -197,6 +197,12 @@ def test_only_a_spent_allowance_waits_and_never_below_zero(
     assert RateLimitReset(in_seconds=in_seconds)(reply) == wait
 
 
+@pytest.mark.parametrize("in_seconds", [True, False])
+@pytest.mark.parametrize("reset", ["nan", "inf", "-inf"])
+def test_a_reset_that_is_no_time_says_nothing(reset, in_seconds):
+    assert RateLimitReset(in_seconds=in_seconds)(spent(reset)) is None
+
+
 def test_a_wrong_local_clock_does_not_matter():
     sent  = 1_000_000_000
     reply = spent(str(sent + 20), date=formatdate(sent, usegmt=True))
