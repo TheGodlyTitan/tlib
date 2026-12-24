@@ -661,6 +661,24 @@ def test_an_awaited_stream_reads_and_closes():
     assert transport.streams[0].closed
 
 
+def test_a_break_leaves_an_awaited_stream_open_until_the_block_ends():
+    async def go():
+        transport = AsyncMockTransport([BLOB])
+        async with await AsyncApi(transport=transport).items.raw() as stream:
+            async for _ in stream:
+                break
+            await asyncio.sleep(0.01)
+            assert not stream.closed
+            assert (await stream.read()).content == BLOB.content[1024:]
+        with pytest.raises(KeyError):
+            async with await AsyncApi(transport=transport).items.raw() as other:
+                async for _ in other:
+                    raise KeyError
+        assert stream.closed and other.closed
+
+    asyncio.run(go())
+
+
 def test_a_rejected_stream_raises_with_its_body():
     transport = MockTransport([
         Route.json("GET", "/items/raw", {"why": "gone"}, 404),

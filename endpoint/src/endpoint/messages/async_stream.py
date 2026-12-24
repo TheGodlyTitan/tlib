@@ -31,7 +31,7 @@ class AsyncStream:
     Notes
     -----
     Use the ``async with`` form. Breaking out of a bare ``async for``
-    leaves the connection open until the iterator is collected.
+    leaves the connection open until the stream is closed or collected.
 
     Examples
     --------
@@ -58,8 +58,13 @@ class AsyncStream:
         try:
             async for chunk in self._chunks:
                 yield chunk
-        finally:
+        except GeneratorExit:
+            # A break: what is left can still be read.
+            raise
+        except BaseException:
             await self.close()
+            raise
+        await self.close()
 
     async def iter_lines(self) -> AsyncIterator[str]:
         """Yield the body as lines of text, each without its ending.
