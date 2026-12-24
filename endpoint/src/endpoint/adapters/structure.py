@@ -78,6 +78,10 @@ def build_value(value: Any, target: Any, at: str = "$") -> Any:
     `Mismatch`
         If the value's structure is not the type's.
     """
+    # Most values are plain scalars, so they skip the dispatch below, which
+    # still has to catch one behind an alias or a note.
+    if target in SCALARS:
+        return value
     target = open_alias(target)
     origin = get_origin(target)
 
