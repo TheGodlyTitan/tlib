@@ -1,11 +1,13 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING, NoReturn
 from xml.etree import ElementTree
+import codecs
 
 from endpoint.errors import (
     ResponseDecodingError,
     RequestEncodingError,
 )
+from endpoint.messages import decode_text
 
 from .xml_builder import StrictTreeBuilder
 
@@ -17,6 +19,15 @@ if TYPE_CHECKING:
 __all__ = (
     "XMLCodec",
 )
+
+
+EXPAT_CHARSETS = frozenset({
+    "iso-8859-1", "us-ascii", "utf-8", "utf-16", "utf-16be", "utf-16le",
+})
+"""The charset names Expat reads by itself."""
+
+QUADRATIC_CHARSETS = frozenset({"idna", "punycode"})
+"""Codecs too slow to run over a body a server chose."""
 
 
 class XMLCodec:
@@ -43,12 +54,8 @@ class XMLCodec:
 
     def decode(self, content: bytes, charset: str | None = None) -> Any:
         """Return the root element's own value, without its tag."""
-        parser = ElementTree.XMLParser(
-            target   = StrictTreeBuilder(),
-            encoding = charset,
-        )
         try:
-            root = ElementTree.fromstring(content, parser=parser)
+            root = self._parse_root(content, charset)
             return self.read_element(root)
         except (
             ElementTree.ParseError, LookupError, ValueError, RecursionError,
@@ -56,6 +63,29 @@ class XMLCodec:
             raise ResponseDecodingError(
                 f"response body is not valid XML: {exc}",
             ) from exc
+
+    def _parse_root(
+        self,
+        content: bytes,
+        charset: str | None,
+    ) -> ElementTree.Element:
+        """Return the root element, decoding the text where Expat cannot.
+
+        Expat is tried first, so what it reads is read as before. It knows
+        few multi-byte charsets, and not every spelling of those.
+        """
+        try:
+            return parse_xml(content, charset)
+        except (ElementTree.ParseError, LookupError, ValueError):
+            if charset is None or charset.lower() in EXPAT_CHARSETS:
+                raise
+            if codecs.lookup(charset).name in QUADRATIC_CHARSETS:
+                raise
+            text = decode_text(content, charset)
+            # No XML holds a NUL, and Expat would read one as a sign of UTF-16.
+            if "\0" in text:
+                raise
+        return parse_xml(text)
 
     def read_element(self, element: ElementTree.Element) -> Any:
         """Return one element as text or a mapping, children included."""
@@ -88,6 +118,18 @@ class XMLCodec:
         raise RequestEncodingError(
             "XMLCodec does not write XML; pass the body as bytes",
         )
+
+
+def parse_xml(
+    document: bytes | str,
+    charset:  str | None = None,
+) -> ElementTree.Element:
+    """Return the root element, refusing a document type."""
+    parser = ElementTree.XMLParser(
+        target   = StrictTreeBuilder(),
+        encoding = charset,
+    )
+    return ElementTree.fromstring(document, parser=parser)
 
 
 def local_name(tag: str) -> str:

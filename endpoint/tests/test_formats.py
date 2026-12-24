@@ -325,6 +325,28 @@ def test_malformed_xml_is_a_decoding_error():
         XMLCodec().decode(b"<r>")
 
 
+@pytest.mark.parametrize("charset", [
+    "utf8", "utf_8", "utf-8-sig", "shift_jis", "gbk", "UTF16", "utf-16-le",
+])
+def test_xml_is_read_in_any_charset_python_knows(charset):
+    content = "<a>\u65e5\u672c</a>".encode(charset)
+    assert XMLCodec().decode(content, charset) == "\u65e5\u672c"
+
+
+@pytest.mark.parametrize("charset", [
+    "utf-8\x00", "utf-8\ud800", "punycode", "idna",
+])
+def test_a_charset_xml_cannot_be_read_in_is_a_decoding_error(charset):
+    with pytest.raises(ResponseDecodingError):
+        XMLCodec().decode("<a>\u65e5\u672c</a>".encode(), charset)
+
+
+def test_a_utf_16_body_labelled_with_one_byte_charset_is_refused():
+    content = "<a>\u00e9\u00e9</a>".encode("utf-16-le")
+    with pytest.raises(ResponseDecodingError):
+        XMLCodec().decode(content, "latin1")
+
+
 def test_csv_rows_are_keyed_by_their_header():
     rows = CSVCodec().decode(b'\xef\xbb\xbfa,b\r\n1,"x\ny"\r\n')
     assert rows == [{"a": "1", "b": "x\ny"}]
