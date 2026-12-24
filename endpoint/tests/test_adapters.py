@@ -4,9 +4,10 @@ from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
 from enum import Enum
-from typing import Annotated, Any, Literal, NewType, TypedDict
+from typing import Annotated, Any, Generic, Literal, NewType, TypedDict, Unpack
 import sys
 
+import typing_extensions
 import msgspec
 import pydantic
 import pytest
@@ -22,9 +23,15 @@ from endpoint import (
     PydanticAdapter,
     StdlibAdapter,
     DictAdapter,
+    operation,
+    Resource,
     CSVCodec,
     XMLCodec,
+    Response,
+    Client,
+    mount,
 )
+from endpoint.testing import MockTransport
 from endpoint.adapters import fields
 
 
@@ -203,6 +210,39 @@ def test_an_annotation_that_names_nothing_is_a_definition_error():
         StdlibAdapter().decode(b'{"other": 1}', Unresolvable)
 
 
+type Lazy  = list[Missing]  # noqa: F821 -- the missing name is the test
+type Wrong = date.Missing
+
+
+@dataclass
+class Aliased:
+    other: Lazy
+
+
+@dataclass
+class Dotted:
+    other: date.Missing
+
+
+@dataclass
+class Unparsed:
+    other: "list[int"  # noqa: F722 -- the bad text is the test
+
+
+@pytest.mark.parametrize("value, target", [
+    ([1], Lazy),
+    (1, Wrong),
+    ({"other": [1]}, Aliased),
+    ({"other": 1}, Dotted),
+    ({"other": 1}, Unparsed),
+])
+def test_any_annotation_that_cannot_be_resolved_is_a_definition_error(
+    value, target,
+):
+    with pytest.raises(DefinitionError, match="cannot be resolved"):
+        StdlibAdapter().convert(value, target)
+
+
 @dataclass
 class Nested:
     inside: Nested | None = None
@@ -212,6 +252,26 @@ def test_a_body_nested_deeper_than_its_type_can_follow_is_refused():
     body = b'{"inside": ' * 900 + b"null" + b"}" * 900
     with pytest.raises((ResponseValidationError, ResponseDecodingError)):
         StdlibAdapter().decode(body, Nested)
+
+
+@pytest.mark.parametrize("value, target, expected", [
+    ({"s": 1}, dict[Size, int], {Size.SMALL: 1}),
+    ({"2026-01-02": 1}, dict[date, int], {date(2026, 1, 2): 1}),
+    ({"1": 1}, dict[int, int], {"1": 1}),
+    ({"a": 1}, dict[str, int], {"a": 1}),
+])
+def test_a_mapping_builds_its_keys(value, target, expected):
+    assert StdlibAdapter().convert(value, target) == expected
+
+
+def test_a_key_that_is_not_its_type_is_refused():
+    with pytest.raises(ResponseValidationError, match="not a valid Size"):
+        StdlibAdapter().convert({"x": 1}, dict[Size, int])
+
+
+def test_a_new_type_is_read_as_the_type_it_names():
+    built = StdlibAdapter().convert("2026-01-02", NewType("Day", date))
+    assert built == date(2026, 1, 2)
 
 
 # ── Pydantic And The Registry ────────────────────────────────────────────────
@@ -236,6 +296,36 @@ def test_one_registry_builds_and_writes_each_librarys_models():
         assert type(built) is kind
         assert adapter.convert({"id": 1}, kind) == built
         assert DictAdapter().decode(adapter.encode(built), None) == {"id": 1}
+
+
+@pytest.mark.parametrize("model", [Card, Coin])
+def test_a_registry_finds_the_model_behind_a_new_type(model):
+    named = NewType("Named", model)
+    assert type(AdapterRegistry().decode(b'{"id": 1}', named)) is model
+
+
+Text = NewType("Text", str)
+
+
+class Texts(Resource):
+    @operation("GET", "/text")
+    def read(self) -> Text: ...
+
+
+class TextApi(Client):
+    HOST = "https://api.test"
+
+    @mount()
+    def texts(self) -> Texts: ...
+
+
+def test_an_operation_returning_a_new_type_of_text_gives_the_body():
+    def answer(request):
+        sent = {"content-type": "application/json"}
+        return Response(200, sent, b'"abc"', request)
+
+    api = TextApi(transport=MockTransport(fallback=answer))
+    assert api.texts.read() == '"abc"'
 
 
 class Fixed:
@@ -316,6 +406,113 @@ def test_a_typed_dict_fills_and_joins_a_union_like_a_dataclass():
     assert decode(body, Annotated[Cat, "x"] | DotPaged)["items"] == [Dot(1)]
 
 
+@dataclass
+class Row[*Ts]:
+    cells: tuple[*Ts]
+
+
+type Many[A, *Ts] = tuple[A, *Ts]
+
+
+@pytest.mark.parametrize("value, target, expected", [
+    ({"cells": [1, "a"]}, Row[int, str], Row((1, "a"))),
+    ({"cells": [1, "a"]}, Row, Row((1, "a"))),
+    ([1, "a", "2026-01-02"], Many[int, str, date], (1, "a", date(2026, 1, 2))),
+])
+def test_a_variadic_parameter_takes_all_its_arguments(value, target, expected):
+    assert StdlibAdapter().convert(value, target) == expected
+
+
+# From typing_extensions, since Python 3.12 cannot write ``[T = Dot]``.
+Kept  = typing_extensions.TypeVar("Kept", default=Dot)
+Items = typing_extensions.TypeAliasType("Items", list[Kept], type_params=(Kept,))
+
+
+@dataclass
+class Page(Generic[Kept]):  # noqa: UP046
+    item: Kept
+
+
+type Pages = Page
+
+
+@pytest.mark.parametrize("value, target, expected", [
+    ({"item": {"id": 1}}, Page, Page(Dot(1))),
+    ({"item": {"id": 1}}, Pages, Page(Dot(1))),
+    ([{"id": 1}], Items, [Dot(1)]),
+])
+def test_a_bare_generic_takes_its_parameters_default(value, target, expected):
+    assert StdlibAdapter().convert(value, target) == expected
+
+
+def test_a_dataclass_names_a_class_of_its_own():
+    @dataclass
+    class Owner:
+        class Kind(Enum):
+            A = "a"
+
+        kind: "Kind"
+
+    built = StdlibAdapter().convert({"kind": "a"}, Owner)
+    assert built.kind is Owner.Kind.A
+
+
+@dataclass
+class Nests[*Ts]:
+    keyed:  dict[str, tuple[Dot, *Ts]] = field(default_factory=dict)
+    rows:   list[tuple[date, *Ts]]     = field(default_factory=list)
+    lists:  list[tuple[*Ts]]           = field(default_factory=list)
+    maybe:  tuple[*Ts] | None          = None
+    led:    tuple[date, *Ts]           = ()
+    closed: tuple[*Ts, date]           = ()
+
+
+type Listing[*Ts] = list[tuple[*Ts]]
+type Perhaps[*Ts] = tuple[*Ts] | None
+
+
+@pytest.mark.parametrize("name, sent, built", [
+    ("keyed", {"k": [{"id": 1}, "x"]}, {"k": (Dot(1), "x")}),
+    ("rows", [["2026-01-02", 1]], [(date(2026, 1, 2), 1)]),
+    ("lists", [[1, "a"]], [(1, "a")]),
+    ("maybe", [1, "a"], (1, "a")),
+    ("led", ["2026-01-02", "a", "b"], (date(2026, 1, 2), "a", "b")),
+    ("led", ["2026-01-02"], (date(2026, 1, 2),)),
+    ("closed", ["a", "2026-01-02"], ("a", date(2026, 1, 2))),
+])
+def test_an_unfilled_variadic_keeps_the_rest_of_its_annotation(
+    name, sent, built,
+):
+    made = StdlibAdapter().convert({name: sent}, Nests)
+    assert getattr(made, name) == built
+
+
+@pytest.mark.parametrize("value, target", [
+    ({"lists": "nope"}, Nests),
+    ({"maybe": "nope"}, Nests),
+    ({"led": ["no"]}, Nests),
+    ({"led": []}, Nests),
+    ({"closed": ["2026-01-02", "a"]}, Nests),
+    ("nope", Listing),
+    ("nope", Perhaps),
+])
+def test_an_unfilled_variadic_still_refuses_another_shape(value, target):
+    with pytest.raises(ResponseValidationError):
+        StdlibAdapter().convert(value, target)
+
+
+@pytest.mark.parametrize("target", [
+    tuple[int, *tuple[str, ...]],
+    tuple[int, Unpack[tuple[str, ...]]],
+])
+def test_a_written_unpacked_tuple_takes_any_number_of_items(target):
+    convert = StdlibAdapter().convert
+    assert convert([1], target) == (1,)
+    assert convert([1, "a", "b"], target) == (1, "a", "b")
+    with pytest.raises(ResponseValidationError):
+        convert([], target)
+
+
 def test_annotations_are_resolved_once_for_a_class(monkeypatch):
     @dataclass
     class Row:
@@ -389,3 +586,55 @@ def test_a_union_takes_the_member_that_knows_the_most_keys():
     assert decode(b'{"name": "a", "bark": 3}', Cat | Dog) == Dog("a", 3)
     assert decode(b'{"name": "a"}', Cat | Dog) == Cat("a")
     assert decode(b'{"name": "a"}', Dog | Cat) == Dog("a")
+
+
+type Id    = str
+type Maybe = str | None
+type Pet   = Cat | Dog
+
+
+@pytest.mark.parametrize("text", [
+    Id, Maybe, NewType("DotId", str), Annotated[str, "x"],
+])
+def test_a_union_does_not_take_an_object_as_text_that_has_a_name(text):
+    assert StdlibAdapter().convert({"id": 1}, text | Dot) == Dot(1)
+    assert StdlibAdapter().convert("a", text | Dot) == "a"
+
+
+def test_a_union_behind_an_alias_is_ranked_with_the_rest():
+    convert = StdlibAdapter().convert
+    assert convert({"bark": 2}, Pet | Dot) == Dog(bark=2)
+    assert convert({"id": 2}, Pet | Dot) == Dot(2)
+    assert convert(None, Maybe | Dot) is None
+
+
+BUILT: list[str] = []
+
+
+@dataclass
+class Add:
+    left: Add | Mul | int
+    op:   Literal["add"]
+
+    def __post_init__(self):
+        BUILT.append(self.op)
+
+
+@dataclass
+class Mul:
+    left: Add | Mul | int
+    op:   Literal["mul"]
+
+    def __post_init__(self):
+        BUILT.append(self.op)
+
+
+def test_a_member_whose_tag_is_wrong_is_not_built():
+    value: Any = 1
+    for _ in range(10):
+        value = {"left": value, "op": "mul"}
+    BUILT.clear()
+    assert isinstance(StdlibAdapter().convert(value, Add | Mul), Mul)
+    assert BUILT == ["mul"] * 10
+    with pytest.raises(ResponseValidationError, match="'div' is not a value"):
+        StdlibAdapter().convert({"left": 1, "op": "div"}, Add | Mul)

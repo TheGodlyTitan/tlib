@@ -15,11 +15,12 @@ from typing import (
     get_args,
     Literal,
     TypeVar,
+    Unpack,
     Union,
     Any,
 )
 from dataclasses import is_dataclass, MISSING, fields
-from collections.abc import Collection, Mapping
+from collections.abc import Collection, Iterable, Mapping
 from contextlib import suppress
 from types import UnionType, NoneType
 from datetime import date, time
@@ -159,7 +160,8 @@ def build_union(value: Any, members: tuple[Any, ...], at: str) -> Any:
     A scalar has to match its member's class here, unlike elsewhere, or
     ``str | Card`` would accept a mapping as a string. Where `None` is the
     only alternative there is nothing to tell apart, so ``int | None``
-    accepts what ``int`` does.
+    accepts what ``int`` does. A member behind a ``type`` alias, a
+    `NewType` or ``Annotated`` counts as what it stands for.
     """
     if value is None and NoneType in members:
         return None
@@ -167,8 +169,19 @@ def build_union(value: Any, members: tuple[Any, ...], at: str) -> Any:
     if len(others) == 1:
         return build_value(value, others[0], at)
 
+    # Only here, so that ``str | None`` costs nothing more.
+    others = open_members(others)
+    if value is None and NoneType in others:
+        return None
+
     reasons: list[str] = []
     for member in rank_members(value, others):
+        # Building a record first and reading its tag after would double the
+        # work at every level of a tree of tagged ones.
+        wrong = wrong_tag(value, member, at)
+        if wrong is not None:
+            reasons.append(wrong)
+            continue
         if member in SCALARS:
             accepted = (int, float) if member is float else member
             if isinstance(value, accepted):
@@ -183,6 +196,20 @@ def build_union(value: Any, members: tuple[Any, ...], at: str) -> Any:
     raise Mismatch(
         f"{at}: {type(value).__name__} fits no member of the union ({detail})",
     )
+
+
+def open_members(members: Iterable[Any]) -> list[Any]:
+    """Return a union's members, those behind an alias or a note included."""
+    opened: list[Any] = []
+    for member in members:
+        member = open_alias(member)
+        while get_origin(member) is Annotated:
+            member = open_alias(get_args(member)[0])
+        if get_origin(member) in (Union, UnionType):
+            opened.extend(open_members(get_args(member)))
+        else:
+            opened.append(member)
+    return opened
 
 
 def rank_members(value: Any, members: list[Any]) -> list[Any]:
@@ -209,14 +236,37 @@ def rank_members(value: Any, members: list[Any]) -> list[Any]:
 
 def known_keys(member: Any) -> frozenset[str] | None:
     """Return the wire keys a record type names, or `None` for another."""
-    target = open_alias(member)
-    while get_origin(target) is Annotated:
-        target = open_alias(get_args(target)[0])
-    kind = get_origin(target) or target
+    kind = get_origin(member) or member
     if is_typeddict(kind):
         return frozenset(declared_types(kind))
     if isinstance(kind, type) and is_dataclass(kind):
         return frozenset(wire_name(spec) for spec in fields(kind) if spec.init)
+    return None
+
+
+def wrong_tag(value: Any, member: Any, at: str) -> str | None:
+    """Return why a `Literal` field rules a record type out, if one does."""
+    kind   = get_origin(member) or member
+    record = isinstance(kind, type) and is_dataclass(kind)
+    if not isinstance(value, Mapping) or not (record or is_typeddict(kind)):
+        return None
+    try:
+        types = declared_types(kind)
+    except DefinitionError:
+        return None             # Building it reports that, if it is tried.
+
+    names = (
+        {spec.name: wire_name(spec) for spec in fields(kind) if spec.init}
+        if record else {name: name for name in types}
+    )
+    for attribute, name in names.items():
+        hint = types[attribute]
+        if get_origin(hint) is Literal and name in value:
+            if value[name] not in get_args(hint):
+                return (
+                    f"{at}.{name}: {value[name]!r} is not a value "
+                    f"{kind.__name__} takes"
+                )
     return None
 
 
@@ -231,6 +281,7 @@ def build_items(
         raise Mismatch(f"{at}: expected a list, got {type(value).__name__}")
 
     if kind is tuple and members and members[-1] is not Ellipsis:
+        members = spread_members(members, len(value))
         if len(members) != len(value):
             raise Mismatch(
                 f"{at}: expected {len(members)} item(s), got {len(value)}",
@@ -253,12 +304,36 @@ def build_items(
         raise Mismatch(f"{at}: {exc}") from exc
 
 
+def spread_members(members: tuple[Any, ...], count: int) -> tuple[Any, ...]:
+    """Return a tuple's member types, an unpacked one repeated to fit `count`.
+
+    ``tuple[int, *tuple[str, ...]]`` with three items gives `int`, `str`,
+    `str`.
+    """
+    for index, member in enumerate(members):
+        # Written ``Unpack[...]`` or with a star, which `typing` keeps apart.
+        if get_origin(member) is Unpack:
+            member = get_args(member)[0]
+        elif not getattr(member, "__unpacked__", False):
+            continue
+        args = get_args(member)
+        if get_origin(member) is tuple and args[-1:] == (Ellipsis,):
+            repeats = max(count - len(members) + 1, 0)
+            return (
+                *members[:index],
+                *(args[0],) * repeats,
+                *members[index + 1:],
+            )
+    return members
+
+
 def build_mapping(value: Any, members: tuple[Any, ...], at: str) -> Any:
-    """Return a dictionary with every value built."""
-    source = expect_mapping(value, at)
-    member = members[1] if len(members) == 2 else Any
+    """Return a dictionary with every key and value built."""
+    source        = expect_mapping(value, at)
+    named, member = members if len(members) == 2 else (Any, Any)
     return {
-        key: build_value(item, member, f"{at}.{key}")
+        build_value(key, named, f"{at}.{key}"):
+            build_value(item, member, f"{at}.{key}")
         for key, item in source.items()
     }
 
