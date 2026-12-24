@@ -57,6 +57,11 @@ def test_an_ending_is_not_a_line_of_its_own(mode, chunks, lines):
     assert read_lines(mode, chunks) == (lines, True)
 
 
+def test_a_mark_is_dropped_however_utf_8_is_spelled(mode):
+    kind = "text/plain; charset=UTF-8"
+    assert read_lines(mode, [b"\xef\xbb\xbfa\n"], kind)[0] == ["a"]
+
+
 def test_the_charset_named_is_read(mode):
     kind = "text/plain; charset=utf-16-le"
     body = "\u010a\nb".encode("utf-16-le")
