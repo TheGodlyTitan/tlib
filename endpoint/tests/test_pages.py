@@ -13,7 +13,13 @@ from endpoint import (
     NotFoundError,
     PaginationError,
     RequestOptions,
+    AsyncResource,
+    AsyncClient,
     BearerAuth,
+    operation,
+    Resource,
+    Client,
+    mount,
 )
 from endpoint.testing import AsyncMockTransport, MockTransport, Route
 from endpoint.twin import write_twin
@@ -280,3 +286,50 @@ def test_an_operation_is_still_a_function():
     assert inspect.isfunction(
         blocking.Api(transport=MockTransport()).items.get,
     )
+
+
+def test_a_bound_call_reports_its_name_and_signature_without_self():
+    for client in (
+        awaited.AsyncApi(transport=AsyncMockTransport()),
+        blocking.Api(transport=MockTransport()),
+    ):
+        get = client.items.get
+        assert get.__name__ == "get"
+        assert list(inspect.signature(get).parameters) == ["item_id"]
+
+
+def signed_fetch(self, item_id: int) -> None: ...
+
+
+signed_fetch.__signature__ = inspect.signature(signed_fetch)
+
+
+class Signed(Resource):
+    get = operation.get("/{item_id}")(signed_fetch)
+
+
+class AsyncSigned(AsyncResource):
+    get = operation.get("/{item_id}")(signed_fetch)
+
+
+class SignedApi(Client):
+    HOST = "https://api.test"
+
+    @mount()
+    def signed(self) -> Signed: ...
+
+
+class AsyncSignedApi(AsyncClient):
+    HOST = "https://api.test"
+
+    @mount()
+    def signed(self) -> AsyncSigned: ...
+
+
+def test_a_declaration_with_its_own_signature_is_reported_without_self():
+    for client in (
+        AsyncSignedApi(transport=AsyncMockTransport()),
+        SignedApi(transport=MockTransport()),
+    ):
+        get = client.signed.get
+        assert list(inspect.signature(get).parameters) == ["item_id"]
