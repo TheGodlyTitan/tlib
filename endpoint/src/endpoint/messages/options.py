@@ -2,11 +2,14 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from dataclasses import dataclass, field
 from collections.abc import Mapping
+import math
 
+from endpoint.errors import RequestValidationError
 from .query import read_iterators
 
 if TYPE_CHECKING:
     from types import EllipsisType
+    from typing import Any
 
 
 __all__ = (
@@ -39,6 +42,13 @@ class RequestOptions:
         Extra query parameters, winning over every declared one. `None`
         leaves out the declared one of that name. An iterator in it is
         read into a list when the options are made.
+
+    Raises
+    ------
+    `RequestValidationError`
+        If `timeout` is not a positive number, or `deadline` not a number.
+        NaN is neither. A `deadline` of zero or less is accepted, and the
+        call raises `DeadlineExceededError`.
     """
 
     timeout:         float | EllipsisType | None = ...
@@ -57,7 +67,41 @@ class RequestOptions:
     )
 
     def __post_init__(self) -> None:
+        for name, needed in (
+            ("timeout",  "a positive number"),
+            ("deadline", "a number"),
+        ):
+            given = getattr(self, name)
+            if given is None or given is ...:
+                continue
+            seconds = read_seconds(given)
+            # A spent deadline is left to raise `DeadlineExceededError`.
+            is_usable = (
+                seconds > 0 if name == "timeout" else seconds >= -math.inf
+            )
+            if not is_usable:
+                raise RequestValidationError(
+                    f"{name}= must be {needed} of seconds, got {given!r}",
+                )
+            object.__setattr__(self, name, seconds)
+
         # One set of options is sent with every page and every reuse, and an
         # iterator would be empty after the first.
         if isinstance(self.params, Mapping):
             object.__setattr__(self, "params", read_iterators(self.params))
+
+
+def read_seconds(value: Any) -> float:
+    """Return a time limit as an `int` or `float`, NaN where it is none."""
+    if isinstance(value, (int, float)):
+        return value
+    # A socket refuses a `Fraction` or a numpy scalar, which convert. Text
+    # converts too, but has neither method.
+    kind = type(value)
+    if hasattr(kind, "__float__") or hasattr(kind, "__index__"):
+        try:
+            return float(value)
+        except (TypeError, ValueError, OverflowError):
+            pass
+    return math.nan
+
