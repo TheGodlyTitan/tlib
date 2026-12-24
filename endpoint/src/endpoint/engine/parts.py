@@ -49,7 +49,7 @@ def encode_part(name: str, part: Any) -> list[tuple[str, Any]]:
     try:
         return [(name, (None, query_scalar(part)))]
     except RequestValidationError as exc:
-        if exc.__cause__:  # The right kind of value, but writing it failed.
+        if exc.__cause__ is not None:  # The right kind, but it has no text.
             raise RequestEncodingError(
                 f"multipart field {name!r} cannot be sent: {exc}",
             ) from exc
