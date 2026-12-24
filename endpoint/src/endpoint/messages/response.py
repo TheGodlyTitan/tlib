@@ -240,6 +240,6 @@ def read_http_date(value: str) -> datetime | None:
     """Return an HTTP date header's moment, or `None` if it is not one."""
     try:
         moment = parsedate_to_datetime(value)
-    except ValueError:
+    except (ValueError, OverflowError):
         return None
     return moment if moment.tzinfo else moment.replace(tzinfo=UTC)

@@ -200,3 +200,13 @@ def test_links_follow_the_header_grammar(header, links):
 
 def test_a_link_header_of_unclosed_urls_is_read_at_once():
     assert Response(200, {"Link": "<" * 100_000}).links == {}
+
+
+@pytest.mark.parametrize("value", [
+    "Mon, 01 Jan 99999999999 00:00:00 GMT",
+    "Mon, 01 Jan 2024 00:00:00 +9999999999999999",
+])
+def test_a_date_too_large_reads_as_absent(value):
+    assert Response(429, {"retry-after": value}).retry_after is None
+    dated = {"retry-after": "Mon, 01 Jan 2024 00:00:00 GMT", "date": value}
+    assert Response(429, dated).retry_after == 0.0
