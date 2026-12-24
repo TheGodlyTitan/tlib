@@ -349,6 +349,83 @@ def test_a_registered_adapter_serves_only_the_types_it_matches():
         adapter.convert("1", complex)
 
 
+# ── msgspec ──────────────────────────────────────────────────────────────────
+
+def test_a_body_that_is_not_utf_8_is_a_decoding_error():
+    with pytest.raises(ResponseDecodingError):
+        MsgspecAdapter().decode(b'{"page": "\xff"}', dict)
+
+
+class Deleted(msgspec.Struct):
+    id: str
+
+
+class Broken(msgspec.Struct):
+    size: "Missing"  # noqa: F821 -- the missing name is the test
+
+
+@pytest.mark.parametrize("target", [Coin | Deleted, Broken])
+def test_a_type_msgspec_cannot_build_is_a_definition_error(target):
+    with pytest.raises(DefinitionError, match="cannot build"):
+        MsgspecAdapter().decode(b"{}", target)
+    with pytest.raises(DefinitionError, match="cannot build"):
+        MsgspecAdapter().convert({}, target)
+
+
+class Link(msgspec.Struct):
+    child: "Link | None" = None
+
+
+def test_a_value_nested_too_deeply_to_convert_is_a_validation_error():
+    deep: dict[str, Any] = {}
+    for _ in range(100_000):
+        deep = {"child": deep}
+    with pytest.raises(ResponseValidationError):
+        MsgspecAdapter().convert(deep, Link)
+
+
+class Reading(msgspec.Struct):
+    value: float
+    note: str | None = None
+
+
+@pytest.mark.parametrize("value", [
+    {"x": float("nan")},
+    [None, {"x": float("-inf")}],
+    Reading(float("inf")),
+])
+def test_a_float_json_cannot_hold_is_not_sent_as_null(value):
+    with pytest.raises(RequestEncodingError, match="Out of range float"):
+        MsgspecAdapter().encode(value)
+
+
+def test_a_null_beside_finite_floats_is_still_sent():
+    sent = MsgspecAdapter().encode([Reading(1.5), msgspec.Raw(b"null")])
+    assert sent == b'[{"value":1.5,"note":null},null]'
+
+
+def test_a_byte_order_mark_is_read_past_when_a_type_is_declared():
+    assert MsgspecAdapter().decode(b"\xef\xbb\xbf[1]", list[int]) == [1]
+
+
+class Narrow(pydantic.BaseModel):
+    x: int
+
+
+class Wide(pydantic.BaseModel):
+    x: int
+    y: int = 0
+
+
+@pytest.mark.parametrize("wrap", [lambda union: union, lambda union: list[union]])
+def test_a_union_is_validated_in_its_own_order(wrap):
+    adapter = PydanticAdapter()
+    value   = [{"x": 1}] if wrap(int) == list[int] else {"x": 1}
+    adapter.convert(value, wrap(Narrow | Wide))
+    built = adapter.convert(value, wrap(Wide | Narrow))
+    assert type(built[0] if isinstance(built, list) else built) is Wide
+
+
 # ── Generic Bases, Aliases And Unions ────────────────────────────────────────
 
 @dataclass

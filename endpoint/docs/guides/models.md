@@ -17,6 +17,10 @@ The guarantees differ. With `StdlibAdapter`, a string where an `int` was
 declared arrives as a string. Values from XML and CSV are text, so the
 other adapters convert them to the declared scalar.
 
+A JSON number with a fraction is read as a `float` first, so `StdlibAdapter`
+and `PydanticAdapter` may round a `Decimal` of more than 15 digits, with no
+error. To keep every digit, have it sent as text or use `MsgspecAdapter`.
+
 With `StdlibAdapter`, `int | None` is read as `int` is. In a union of several
 dataclasses or `TypedDict` types, the one naming most of the object's keys is
 built, and the first of them on a tie.
@@ -24,7 +28,8 @@ built, and the first of them on a tie.
 `StdlibAdapter` reads a wire name from `field(metadata={"alias": ...})`.
 The other libraries use their own aliases. When a model is sent, a
 Pydantic or dataclass field holding `None` is omitted; use
-`omit_defaults=True` on a msgspec struct.
+`omit_defaults=True` on a msgspec struct. `MsgspecAdapter` writes a dataclass
+as it does a struct, so there the field is sent as `null`.
 
 ## Formats
 
