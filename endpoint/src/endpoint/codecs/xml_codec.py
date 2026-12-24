@@ -1,7 +1,6 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING, NoReturn
 from xml.etree import ElementTree
-import codecs
 
 from endpoint.errors import (
     ResponseDecodingError,
@@ -26,10 +25,6 @@ EXPAT_CHARSETS = frozenset({
     "iso-8859-1", "us-ascii", "utf-8", "utf-16", "utf-16be", "utf-16le",
 })
 """The charset names Expat reads by itself."""
-
-QUADRATIC_CHARSETS = frozenset({"idna", "punycode"})
-"""Codecs too slow to run over a body a server chose."""
-
 
 class XMLCodec:
     """Reads XML into nested mappings.
@@ -90,8 +85,6 @@ class XMLCodec:
             return parse_xml(content, charset)
         except (ElementTree.ParseError, LookupError, ValueError):
             if charset is None or charset.lower() in EXPAT_CHARSETS:
-                raise
-            if codecs.lookup(charset).name in QUADRATIC_CHARSETS:
                 raise
             text = decode_text(content, charset)
             # No XML holds a NUL, and Expat would read one as a sign of UTF-16.
