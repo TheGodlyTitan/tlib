@@ -416,3 +416,23 @@ def test_a_union_takes_the_member_that_knows_the_most_keys():
     assert decode(b'{"name": "a", "bark": 3}', Cat | Dog) == Dog("a", 3)
     assert decode(b'{"name": "a"}', Cat | Dog) == Cat("a")
     assert decode(b'{"name": "a"}', Dog | Cat) == Dog("a")
+
+
+type Id    = str
+type Maybe = str | None
+type Pet   = Cat | Dog
+
+
+@pytest.mark.parametrize("text", [
+    Id, Maybe, NewType("DotId", str), Annotated[str, "x"],
+])
+def test_a_union_does_not_take_an_object_as_text_that_has_a_name(text):
+    assert StdlibAdapter().convert({"id": 1}, text | Dot) == Dot(1)
+    assert StdlibAdapter().convert("a", text | Dot) == "a"
+
+
+def test_a_union_behind_an_alias_is_ranked_with_the_rest():
+    convert = StdlibAdapter().convert
+    assert convert({"bark": 2}, Pet | Dot) == Dog(bark=2)
+    assert convert({"id": 2}, Pet | Dot) == Dot(2)
+    assert convert(None, Maybe | Dot) is None

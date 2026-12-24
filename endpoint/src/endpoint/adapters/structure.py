@@ -19,7 +19,7 @@ from typing import (
     Any,
 )
 from dataclasses import is_dataclass, MISSING, fields
-from collections.abc import Collection, Mapping
+from collections.abc import Collection, Iterable, Mapping
 from contextlib import suppress
 from types import UnionType, NoneType
 from datetime import date, time
@@ -159,13 +159,19 @@ def build_union(value: Any, members: tuple[Any, ...], at: str) -> Any:
     A scalar has to match its member's class here, unlike elsewhere, or
     ``str | Card`` would accept a mapping as a string. Where `None` is the
     only alternative there is nothing to tell apart, so ``int | None``
-    accepts what ``int`` does.
+    accepts what ``int`` does. A member behind a ``type`` alias, a
+    `NewType` or ``Annotated`` counts as what it stands for.
     """
     if value is None and NoneType in members:
         return None
     others = [member for member in members if member is not NoneType]
     if len(others) == 1:
         return build_value(value, others[0], at)
+
+    # Only here, so that ``str | None`` costs nothing more.
+    others = open_members(others)
+    if value is None and NoneType in others:
+        return None
 
     reasons: list[str] = []
     for member in rank_members(value, others):
@@ -183,6 +189,20 @@ def build_union(value: Any, members: tuple[Any, ...], at: str) -> Any:
     raise Mismatch(
         f"{at}: {type(value).__name__} fits no member of the union ({detail})",
     )
+
+
+def open_members(members: Iterable[Any]) -> list[Any]:
+    """Return a union's members, those behind an alias or a note included."""
+    opened: list[Any] = []
+    for member in members:
+        member = open_alias(member)
+        while get_origin(member) is Annotated:
+            member = open_alias(get_args(member)[0])
+        if get_origin(member) in (Union, UnionType):
+            opened.extend(open_members(get_args(member)))
+        else:
+            opened.append(member)
+    return opened
 
 
 def rank_members(value: Any, members: list[Any]) -> list[Any]:
@@ -209,10 +229,7 @@ def rank_members(value: Any, members: list[Any]) -> list[Any]:
 
 def known_keys(member: Any) -> frozenset[str] | None:
     """Return the wire keys a record type names, or `None` for another."""
-    target = open_alias(member)
-    while get_origin(target) is Annotated:
-        target = open_alias(get_args(target)[0])
-    kind = get_origin(target) or target
+    kind = get_origin(member) or member
     if is_typeddict(kind):
         return frozenset(declared_types(kind))
     if isinstance(kind, type) and is_dataclass(kind):
