@@ -11,7 +11,7 @@ from endpoint import PaginationError, paginate, paginate_async
 def walk(request):
     """Return a runner giving the pages one walk yields, and its fetches."""
     def run(following, **options):
-        fetched = []
+        fetched = run.fetched = []
 
         def fetch(token):
             fetched.append(token)
@@ -51,3 +51,30 @@ def test_a_walk_yields_no_more_than_its_limit(walk):
 
 def test_an_empty_token_ends_a_walk(walk):
     assert walk({0: ""}) == ([0], [])
+
+
+def test_a_token_of_zero_is_followed(walk):
+    with pytest.raises(PaginationError, match="already visited"):
+        walk({0: 0})
+    assert walk.fetched == [0]
+
+
+def test_a_refused_page_is_not_fetched(walk):
+    with pytest.raises(PaginationError, match="after 2 page"):
+        walk({0: 1, 1: 2}, limit=2)
+    assert walk.fetched == [1]
+
+
+def test_an_awaited_page_is_fetched_only_when_reached():
+    fetched = []
+
+    async def fetch(token):
+        fetched.append(token)
+        return token
+
+    async def go():
+        async for _ in paginate_async(0, {0: 1}.get, fetch):
+            break
+
+    asyncio.run(go())
+    assert fetched == []

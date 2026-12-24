@@ -1260,6 +1260,14 @@ def test_a_closed_awaited_mock_stream_cannot_be_read():
     asyncio.run(go())
 
 
+def test_a_mock_streams_head_has_no_body(mode):
+    transport = mode.transport([Route("GET", "/x", content=b"abc")])
+    stream    = mode.run(
+        lambda: transport.stream(Request("GET", "https://h.test/x")),
+    )
+    assert stream.response.content == b""
+
+
 def test_a_rejected_stream_raises_with_its_body():
     transport = MockTransport([
         Route.json("GET", "/items/raw", {"why": "gone"}, 404),
