@@ -8,6 +8,8 @@ from __future__ import annotations
 from typing import Annotated, Any
 from enum import Enum, auto
 import asyncio
+import pickle
+import copy
 import io
 
 import httpx2
@@ -1219,6 +1221,21 @@ def test_an_exception_may_define_its_own_detail_and_constructor():
         get_one(Mapped(transport=transport))
     assert caught.value.seen
     assert caught.value.detail == f"own: {NOT_FOUND}: why"
+
+
+@pytest.mark.parametrize("duplicate", [
+    copy.copy, copy.deepcopy, lambda value: pickle.loads(pickle.dumps(value)),
+], ids=["copy", "deepcopy", "pickle"])
+def test_a_rejected_response_can_be_duplicated(mode, duplicate):
+    route   = Route("GET", "/x", 404, WHY_XML, {"Content-Type": "text/xml"})
+    library = mode.library(mode.mock(route), {"auth": BearerAuth("t")})
+    with pytest.raises(NotFoundError) as caught:
+        mode.run(lambda: library.request("GET", "/x", dict))
+    error = caught.value
+    body  = {"error": {"message": "why"}}
+    assert duplicate(error.response).error_body == body
+    assert duplicate(error).response.status_code == 404
+    assert b"BearerAuth" not in pickle.dumps(error.response)
 
 
 # ── Imperative Requests ──────────────────────────────────────────────────────
