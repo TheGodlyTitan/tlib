@@ -112,11 +112,11 @@ class XMLCodec:
         for child in element:
             self.add(value, local_name(child.tag), self.read_element(child))
 
-        text = "".join(element.itertext()).strip()
         if not value:
-            return text
+            return "".join(element.itertext()).strip()
         own = (element.text, *(child.tail for child in element))
         if any(part and not part.isspace() for part in own):
+            text = "".join(element.itertext()).strip()
             self.add(value, "text", text)
         return value
 
