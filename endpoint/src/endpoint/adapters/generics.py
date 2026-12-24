@@ -24,6 +24,7 @@ if TYPE_CHECKING:
 
 __all__ = (
     "type_arguments",
+    "bind_arguments",
     "fill_parameters",
     "own_parameters",
 )

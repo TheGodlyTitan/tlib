@@ -880,3 +880,32 @@ def test_an_unreadable_default_that_is_needed_is_a_definition_error(
 ):
     with pytest.raises(DefinitionError, match="cannot be resolved"):
         StdlibAdapter().convert({"x": 1}, unreadable["Holder"])
+
+
+class Linked[*Ts]: ...
+
+
+class LinkedOn[*Us](Linked[*Us]): ...
+
+
+class LinkedPair(Linked[int, str]): ...
+
+
+class LinkedLast[U](Linked[U, int]): ...
+
+
+@pytest.mark.parametrize("value", [LinkedOn[int](), Linked[int]()])
+def test_a_variadic_given_one_type_is_that_type(value):
+    assert type_argument(value, Linked) is int
+
+
+@pytest.mark.parametrize("value", [
+    Linked[int, str](),
+    LinkedOn[int, str](),
+    LinkedPair(),
+    LinkedLast(),
+    LinkedLast[str](),
+])
+def test_a_variadic_given_several_types_has_no_one_argument(value):
+    with pytest.raises(DefinitionError, match="does not say what fills"):
+        type_argument(value, Linked)
