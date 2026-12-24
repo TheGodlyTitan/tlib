@@ -1201,6 +1201,119 @@ def test_a_default_naming_an_earlier_parameter_is_filled():
     assert built.items == [Dot(1)]
 
 
+Echoed  = typing_extensions.TypeVar("Echoed", default=First)
+Texted  = typing_extensions.TypeVar("Texted", default="Dot")
+Unfound = typing_extensions.TypeVar("Unfound", default="Nowhere")  # noqa: F821
+
+
+@dataclass
+class Wrote(Generic[First, Echoed]):  # noqa: UP046
+    sent: First
+    kept: Echoed
+
+
+@dataclass
+class TextPage(Generic[Texted]):  # noqa: UP046
+    items: list[Texted]
+
+
+@dataclass
+class TextPageOn(TextPage): ...
+
+
+class TextDict(TypedDict, Generic[Texted]):
+    item: Texted
+
+
+class TextDictOn(TextDict):
+    total: int
+
+
+class EchoDict(TypedDict, Generic[First, Echoed]):
+    sent: First
+    kept: Echoed
+
+
+class EchoDictOn(EchoDict[Dot]): ...
+
+
+TextItems = typing_extensions.TypeAliasType(
+    "TextItems", list[Texted], type_params=(Texted,),
+)
+EchoPair  = typing_extensions.TypeAliasType(
+    "EchoPair", tuple[First, Echoed], type_params=(First, Echoed),
+)
+
+
+@pytest.mark.parametrize("value, target, expected", [
+    ({"sent": {"id": 1}, "kept": {"id": 2}}, Wrote[Dot], Wrote(Dot(1), Dot(2))),
+    ({"items": [{"id": 1}]}, TextPage, TextPage([Dot(1)])),
+    ({"items": [{"id": 1}]}, TextPageOn, TextPageOn([Dot(1)])),
+    ({"item": {"id": 1}}, TextDict, {"item": Dot(1)}),
+    ({"item": {"id": 1}, "total": 1}, TextDictOn, {"item": Dot(1), "total": 1}),
+    (
+        {"sent": {"id": 1}, "kept": {"id": 2}}, EchoDictOn,
+        {"sent": Dot(1), "kept": Dot(2)},
+    ),
+    ([{"id": 1}], TextItems, [Dot(1)]),
+    ([{"id": 1}, {"id": 2}], EchoPair[Dot], (Dot(1), Dot(2))),
+])
+def test_a_default_naming_a_type_or_a_parameter_is_built(value, target, expected):
+    assert StdlibAdapter().convert(value, target) == expected
+
+
+@dataclass
+class Spare(Generic[First, Unfound]):  # noqa: UP046
+    item: First
+
+
+@dataclass
+class SpareDot(Spare[Dot]): ...
+
+
+@dataclass
+class Needed(Generic[Unfound]):  # noqa: UP046
+    item: Unfound
+
+
+@dataclass
+class NeededOn(Needed): ...
+
+
+Through = typing_extensions.TypeVar("Through", default=list[Unfound])
+
+
+@dataclass
+class NeededThrough(Generic[Unfound, Through]):  # noqa: UP046
+    item: Through
+
+
+@pytest.mark.parametrize("target", [Spare[Dot], SpareDot])
+def test_a_default_no_field_uses_may_name_nothing(target):
+    built = StdlibAdapter().convert({"item": {"id": 1}}, target)
+    assert built.item == Dot(1)
+
+
+@pytest.mark.parametrize("target", [Needed, NeededOn, NeededThrough])
+def test_a_needed_default_that_names_nothing_is_a_definition_error(target):
+    with pytest.raises(DefinitionError, match="default of Unfound cannot be"):
+        StdlibAdapter().convert({"item": {"id": 1}}, target)
+
+
+def test_a_text_default_naming_a_parameter_is_built(unreadable):
+    names = unreadable | {"Dot": Dot}
+    exec(  # noqa: S102 -- fixed text
+        "@dataclass\n"
+        "class LT[A, B = 'list[A]']:\n    item: B\n"
+        "@dataclass\n"
+        "class LTS(LT[Dot]): ...",
+        names,
+    )
+    for target in (names["LTS"], names["LT"][Dot]):
+        built = StdlibAdapter().convert({"item": [{"id": 1}]}, target)
+        assert built.item == [Dot(1)]
+
+
 @dataclass
 class Trailed[*Ts, T]:
     cells: tuple[*Ts]
@@ -1230,8 +1343,13 @@ def test_a_variadic_base_does_not_shift_the_parameters_after_it(kind):
 class TwoCells(Row[int, Dot]): ...
 
 
-def test_a_variadic_base_takes_all_its_arguments():
-    built = StdlibAdapter().convert({"cells": [1, {"id": 1}]}, TwoCells)
+@dataclass
+class TextCells(Row[int, "Dot"]): ...
+
+
+@pytest.mark.parametrize("kind", [TwoCells, TextCells])
+def test_a_variadic_base_takes_all_its_arguments(kind):
+    built = StdlibAdapter().convert({"cells": [1, {"id": 1}]}, kind)
     assert built.cells == (1, Dot(1))
 
 
