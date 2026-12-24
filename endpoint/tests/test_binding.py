@@ -771,6 +771,21 @@ def test_an_operations_error_map_that_works_stays_accepted(errors):
         serve(Items, status=404).c.list()
 
 
+def test_an_operation_may_send_no_credentials():
+    class Items(Resource[dict]):
+        @operation.get("/open", auth=False)
+        def public(self) -> dict: ...
+
+        @operation.get("/closed")
+        def private(self) -> dict: ...
+
+    api = serve(Items, auth=BearerAuth("secret"))
+    api.c.public()
+    assert "Authorization" not in api.transport.last.headers
+    api.c.private()
+    assert api.transport.last.headers["Authorization"] == "Bearer secret"
+
+
 def test_every_page_of_a_walk_is_sent_an_iterator_header():
     class Items(Resource[dict]):
         @operation.get(
