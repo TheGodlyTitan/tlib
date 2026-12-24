@@ -10,6 +10,7 @@ __all__ = (
     "check_late_password",
     "hide_credentials",
     "USER_INFORMATION",
+    "LATE_PASSWORD",
     "DEFAULT_PORTS",
     "same_origin",
     "origin_of",
@@ -41,14 +42,25 @@ USER_INFORMATION = re.compile(
 )
 """Matches a URL up to the end of its username and password."""
 
+LATE_PASSWORD = re.compile(
+    # The address is empty, or has a port, a user name or an IPv6 host.
+    r"^((?:[^/?#@:]*:)?//)(?=/|[^/?#]*[:@])[^/?#]*/[^?#]*@",
+)
+"""Matches a URL whose path holds an ``@`` that may end a password."""
+
 
 def hide_credentials(url: str) -> str:
     """Return `url` as it may be logged.
 
     Its query, fragment and password are left out. A signed URL carries a
     credential in its query. The text need not be a valid URL, since the
-    error reporting a bad one shows it too.
+    error reporting a bad one shows it too. Only the scheme is shown of one
+    such as ``http://a.test:80/@me``, which has the form of a password with
+    an unencoded ``/``.
     """
+    unsure = LATE_PASSWORD.match(url)
+    if unsure:
+        return f"{unsure[1]}..."
     found = USER_INFORMATION.match(url)
     if found and ("?" in found[0] or "#" in found[0]):
         # A password holding "?" or "#", or a query or fragment holding "@"
