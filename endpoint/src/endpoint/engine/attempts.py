@@ -55,7 +55,8 @@ def open_attempts(
     Raises
     ------
     `DeadlineExceededError`
-        If the deadline passes before a response arrives.
+        If the deadline passes before a response arrives, or while the
+        body of a rejected stream is read.
     `TransportError`
         If the last attempt failed in transit. An attempt that ran into
         its own, shorter timeout is one.
@@ -107,10 +108,14 @@ def open_attempts(
 
         if delay is None:
             if reply is not None and head is not None:
-                if not (isinstance(reply, Response)
+                if (isinstance(reply, Response)
                         or call.accepts(head.status_code)):
+                    return reply
+                try:
                     return (yield reply.read)  # type: ignore[no-any-return]
-                return reply
+                except TransportError as exc:
+                    failure = exc
+                    now     = time.monotonic()
             if expires is not None and (
                 now >= expires
                 or is_cut and isinstance(failure, EndpointTimeoutError)

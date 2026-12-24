@@ -24,6 +24,7 @@ from endpoint import (
     AsyncResource,
     DefinitionError,
     HTTPXTransport,
+    AsyncHTTPXTransport,
     RateLimitError,
     RequestOptions,
     TransportError,
@@ -48,6 +49,8 @@ from endpoint import (
     Body,
 )
 from endpoint.testing import AsyncMockTransport, MockTransport, Route
+
+from library import BLOCKING
 
 
 HOST = "https://api.test"
@@ -366,6 +369,54 @@ def test_running_out_of_time_raises_the_deadline_error(call):
     with pytest.raises(DeadlineExceededError) as caught:
         call(Api, [slow, OK], get_one, deadline=5)
     assert isinstance(caught.value.__cause__, EndpointTimeoutError)
+
+
+def rejected_stream(mode, clock, error, waited, **settings):
+    """Raise what reading a 500 stream's body raises, `waited` seconds in."""
+    def fail():
+        clock.now += waited
+        raise error("stalled")
+
+    class Body(httpx2.SyncByteStream):
+        def __iter__(self):
+            fail()
+            yield b""
+
+    class AsyncBody(httpx2.AsyncByteStream):
+        async def __aiter__(self):
+            fail()
+            yield b""
+
+    if mode is BLOCKING:
+        session: Any = httpx2.Client(transport=httpx2.MockTransport(
+            lambda request: httpx2.Response(500, stream=Body())))
+        transport: Any = HTTPXTransport(session)
+    else:
+        session   = httpx2.AsyncClient(transport=httpx2.MockTransport(
+            lambda request: httpx2.Response(500, stream=AsyncBody())))
+        transport = AsyncHTTPXTransport(session)
+    library = mode.library(transport, settings)
+    mode.run(lambda: library.request("GET", "/x", mode.stream))
+
+
+@pytest.mark.parametrize("error, waited", [
+    (httpx2.ReadTimeout, 0),    # The deadline cut the attempt short.
+    (httpx2.ReadError,   6),    # The deadline passed while it was read.
+])
+def test_a_deadline_covers_the_body_of_a_rejected_stream(
+    mode, clock, error, waited,
+):
+    with pytest.raises(DeadlineExceededError) as caught:
+        rejected_stream(mode, clock, error, waited, deadline=5)
+    assert isinstance(caught.value.__cause__, TransportError)
+
+
+@pytest.mark.parametrize("settings", [{}, {"timeout": 2, "deadline": 5}])
+def test_a_rejected_streams_own_timeout_is_not_the_deadline(
+    mode, clock, settings,
+):
+    with pytest.raises(EndpointTimeoutError):
+        rejected_stream(mode, clock, httpx2.ReadTimeout, 0, **settings)
 
 
 # ── Redirects ────────────────────────────────────────────────────────────────
