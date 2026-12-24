@@ -66,7 +66,7 @@ class MsgspecAdapter:
             return msgspec.convert(value, type=target, strict=False)
         except (TypeError, NameError) as exc:
             raise unbuildable(target, exc) from exc
-        except msgspec.ValidationError as exc:
+        except (msgspec.ValidationError, RecursionError) as exc:
             raise ResponseValidationError(
                 f"response does not satisfy {target!r}: {exc}",
             ) from exc

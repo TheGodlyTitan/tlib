@@ -282,6 +282,18 @@ def test_a_type_msgspec_cannot_build_is_a_definition_error(target):
         MsgspecAdapter().convert({}, target)
 
 
+class Link(msgspec.Struct):
+    child: "Link | None" = None
+
+
+def test_a_value_nested_too_deeply_to_convert_is_a_validation_error():
+    deep: dict[str, Any] = {}
+    for _ in range(100_000):
+        deep = {"child": deep}
+    with pytest.raises(ResponseValidationError):
+        MsgspecAdapter().convert(deep, Link)
+
+
 # ── Generic Bases, Aliases And Unions ────────────────────────────────────────
 
 @dataclass
