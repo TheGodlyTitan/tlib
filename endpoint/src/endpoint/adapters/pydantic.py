@@ -116,6 +116,10 @@ class PydanticAdapter:
 
         A model's fields holding `None` are omitted. A plain mapping's
         are kept.
+
+        A NaN or infinity raises `RequestEncodingError`. On newer Pydantic,
+        one in an `Any` field of a model or Pydantic dataclass is sent as
+        ``null`` instead.
         """
         if isinstance(value, bytes):
             return value

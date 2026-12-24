@@ -42,8 +42,8 @@ as it does a struct, so there the field is sent as `null`.
 | `application/x-www-form-urlencoded` | `FormCodec` |
 
 A CSV row longer or shorter than its header is refused, as are a column
-named twice, a quote that is never closed, and text after the closing quote of
-a cell that runs over several lines. A request body is
+named twice, a quote that is never closed, and text after a closing
+quote in a row that runs over several lines. A request body is
 written by the codec for its own media type, in the charset that type names.
 
 The response's `Content-Type` chooses. Name a format with `media_type=`,
