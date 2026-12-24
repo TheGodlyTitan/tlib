@@ -850,6 +850,22 @@ def test_a_loop_that_fails_closes_the_stream(mode, failure):
     assert released == [1]
 
 
+def test_read_keeps_the_status_and_headers(mode):
+    head = Response(
+        201,
+        {"etag": "v1"},
+        request   = Request("GET", f"{HOST}/items/raw"),
+        raw       = object(),
+        elapsed   = 0.5,
+        cacheable = False,
+    )
+    stream = counted_stream(mode, lambda: None, [b"a", b"b"], head)
+    whole  = mode.run(stream.read)
+    assert (whole.status_code, whole.etag, whole.content) == (201, "v1", b"ab")
+    assert (whole.request, whole.raw) == (head.request, head.raw)
+    assert (whole.elapsed, whole.cacheable) == (0.5, False)
+
+
 def test_a_closed_mock_stream_cannot_be_read():
     transport = MockTransport([BLOB, Route("GET", "/items/none", content=b"")])
     for path, chunks in [("raw", 0), ("raw", 1), ("none", 0)]:
