@@ -89,6 +89,15 @@ def plan_binding(
                     f"operation {fn.__qualname__!r} requires {name!r}; "
                     f"request options must default to None",
                 )
+            default = parameter.default
+            if not (
+                default is None or default is ... or default == RequestOptions()
+            ):
+                raise DefinitionError(
+                    f"operation {fn.__qualname__!r} gives {name!r} a default "
+                    f"that is never applied; request options must default "
+                    f"to None",
+                )
             options = name
             continue
 

@@ -88,6 +88,34 @@ def test_aliased_options_are_not_sent():
     assert api.transport.last.timeout == 3
 
 
+@pytest.mark.parametrize("default", [
+    RequestOptions(timeout=60),
+    RequestOptions(headers={"X-Trace": "1"}),
+    {"timeout": 60},
+], ids=["timeout", "headers", "mapping"])
+def test_a_default_for_options_that_would_be_dropped_is_refused(default):
+    class Patient(Resource[dict]):
+        @operation.get("/")
+        def get(self, options: RequestOptions = default) -> dict: ...
+
+    with pytest.raises(DefinitionError, match="must default to None"):
+        serve(Patient).c.get()
+
+
+@pytest.mark.parametrize("default", [
+    None, ..., RequestOptions(),
+], ids=["none", "ellipsis", "empty"])
+def test_a_default_for_options_that_says_nothing_is_accepted(default):
+    class Plain(Resource[dict]):
+        @operation.get("/")
+        def get(self, options: RequestOptions | None = default) -> dict: ...
+
+    api = serve(Plain)
+    api.c.get()
+    api.c.get(options=RequestOptions(timeout=3))
+    assert api.transport.last.timeout == 3
+
+
 def test_a_union_of_two_markers_is_refused():
     class Items(Resource[dict]):
         @operation.get("/")
