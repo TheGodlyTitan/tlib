@@ -125,6 +125,69 @@ def test_two_threads_may_expire_the_same_entry(monkeypatch):
     assert store.get("a") is None
 
 
+def test_a_memory_entry_stored_as_the_old_one_expires_is_kept(monkeypatch):
+    """The other thread stores between the read and the check."""
+    store = MemoryCache()
+
+    class Racing:
+        @staticmethod
+        def monotonic():
+            monkeypatch.setattr(memory, "time", Clock)
+            store.set("a", b"new")
+            return Clock.now
+
+    store.store["a"] = (b"old", 5.0)
+    monkeypatch.setattr(memory, "time", Racing)
+    assert store.get("a") is None
+    assert store.get("a") == b"new"
+
+
+def test_a_memory_entry_cannot_be_stored_between_check_and_removal():
+    store = MemoryCache()
+    rival = Thread(target=store.set, args=("a", b"new"))
+
+    class Racing(dict):
+        reads = 0
+
+        def get(self, key):
+            found = super().get(key)
+            self.reads += 1
+            if self.reads == 2:  # the check before the removal
+                rival.start()
+                rival.join(0.2)  # a lock holds it back until the removal
+            return found
+
+    store.store = Racing(a=(b"old", 0.0))
+    assert store.get("a") is None
+    rival.join()
+    assert store.get("a") == b"new"
+
+
+def test_a_sqlite_entry_stored_as_the_old_one_expires_is_kept(ticking):
+    store = SQLiteCache(":memory:", default_ttl=1)
+    store.set("a", b"old")
+    ticking.now += 2
+
+    class Racing:
+        """Stores a fresh entry once the old one has been read."""
+
+        def __init__(self, lock):
+            self.lock = lock
+
+        def __enter__(self):
+            self.lock.acquire()
+
+        def __exit__(self, *error):
+            self.lock.release()
+            store._lock = self.lock
+            store.set("a", b"new")
+
+    store._lock = Racing(store._lock)
+    assert store.get("a") is None
+    assert store.get("a") == b"new"
+    store.close()
+
+
 @pytest.mark.parametrize("build_shared", [
     MemoryCache, lambda: SQLiteCache(":memory:"),
 ], ids=["memory", "sqlite"])
