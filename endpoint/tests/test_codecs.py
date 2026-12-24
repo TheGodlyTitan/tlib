@@ -54,6 +54,16 @@ def test_a_csv_cell_utf8_cannot_hold_is_refused(rows):
         CSVCodec().encode(rows)
 
 
+@pytest.mark.parametrize("content", [b"a,a\n1,2\n", b'id,"id"\n'])
+def test_a_csv_column_named_twice_is_refused(content):
+    with pytest.raises(ResponseDecodingError, match="twice"):
+        CSVCodec().decode(content)
+
+
+def test_a_csv_header_may_end_in_unnamed_columns():
+    assert CSVCodec().decode(b"a,,\n1,,\n") == [{"a": "1", "": ""}]
+
+
 @pytest.mark.parametrize("codec", [CSVCodec(), FormCodec()])
 def test_text_is_read_in_the_named_charset(codec):
     for charset in ("utf-8", "no-such-charset"):

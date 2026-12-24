@@ -37,16 +37,20 @@ class CSVCodec:
         Raises
         ------
         `ResponseDecodingError`
-            If the document cannot be read, or a row has more or fewer
-            cells than the header names.
+            If the document cannot be read, the header names a column twice,
+            or a row has more or fewer cells than the header names.
         """
         text = decode_text(content, charset)
         try:
-            rows = list(csv.DictReader(io.StringIO(text, newline="")))
+            reader = csv.DictReader(io.StringIO(text, newline=""))
+            names  = [name for name in reader.fieldnames or () if name]
+            rows   = list(reader)
         except csv.Error as exc:
             raise ResponseDecodingError(
                 f"response body is not valid CSV: {exc}",
             ) from exc
+        if len(names) != len(set(names)):
+            raise ResponseDecodingError("CSV header names a column twice")
         for number, row in enumerate(rows, start=1):
             if None in row:
                 raise ResponseDecodingError(
