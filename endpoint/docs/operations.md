@@ -258,7 +258,9 @@ await client.servers.worlds.retrieve("srv_001")
 `client.request(method, path, model, ...)` sends a call nothing declares,
 and a component's own `request` does the same beneath its path. Both get
 the client's retries, errors and codecs. A complete URL is sent to where it
-points, with its placeholders filled like any other path.
+points, with its placeholders filled like any other path. A query or
+fragment is sent as written; a relative path with a placeholder there is
+refused, so pass the value in `params=`.
 
 ## Operations with logic
 

@@ -15,6 +15,7 @@ from endpoint.errors import (
     DefinitionError,
 )
 
+from .origins import hide_credentials
 from .query import render_named
 from .segments import encode_segment
 
@@ -25,12 +26,32 @@ if TYPE_CHECKING:
 __all__ = (
     "PARAM_PATTERN",
     "PathTemplate",
+    "check_query",
     "ROOT_PATH",
 )
 
 
 PARAM_PATTERN = re.compile(r"\{([A-Za-z_][A-Za-z0-9_]*)\}")
 """Matches one ``{name}`` placeholder. Names follow Python identifiers."""
+
+
+def check_query(path: str) -> None:
+    """Refuse a placeholder in the query or fragment of `path`.
+
+    A value there would be encoded as a path segment, which leaves ``&``
+    and ``=`` to add parameters of their own.
+
+    Raises
+    ------
+    `DefinitionError`
+        If a ``{name}`` follows the first ``?`` or ``#``.
+    """
+    start = re.search("[?#]", path)
+    if start and PARAM_PATTERN.search(path, start.start()):
+        raise DefinitionError(
+            f"path {hide_credentials(path)!r} has a placeholder in its query "
+            f"or fragment; declare a Query argument, or pass params=",
+        )
 
 
 @dataclass(frozen=True, slots=True)

@@ -5,13 +5,14 @@ import pytest
 
 from endpoint import (
     ResponseDecodingError,
+    DefinitionError,
     HTTPStatusError,
     PathTemplate,
     OpMethod,
     Response,
     Request,
 )
-from endpoint.messages import same_origin
+from endpoint.messages import fill_address, same_origin
 from endpoint.messages.origins import origin_of
 
 
@@ -86,6 +87,25 @@ def test_a_template_lists_its_placeholders_in_order():
     template = PathTemplate.parse("/b/{second}/a/{first}")
     assert list(template) == ["second", "first"]
     assert str(template) == "/b/{second}/a/{first}"
+
+
+# ── Filling an address ───────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("path, sent", [
+    ("/a?dir=a//", "/items/a?dir=a//"),
+    ('/a?f={"a":1}', '/items/a?f={"a":1}'),
+    ("?page=2", "/items?page=2"),
+    ("#top", "/items#top"),
+    ("https://a.test/x?q={q}", "https://a.test/x?q={q}"),
+])
+def test_what_follows_the_path_of_a_url_is_sent_as_given(path, sent):
+    assert fill_address(PathTemplate.parse("/items"), path, {}, {}) == sent
+
+
+@pytest.mark.parametrize("path", ["/a?q={q}", "/a#{q}", "?q={q}"])
+def test_a_relative_path_takes_no_placeholder_in_its_query(path):
+    with pytest.raises(DefinitionError, match=r"params="):
+        fill_address(PathTemplate.parse("/items"), path, {}, {"q": "a&b=1"})
 
 
 # ── Origins ──────────────────────────────────────────────────────────────────
