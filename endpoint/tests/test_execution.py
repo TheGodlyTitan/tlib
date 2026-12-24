@@ -491,6 +491,22 @@ def test_a_port_the_transport_can_read_is_followed(mode, port):
     assert mode.run(lambda: library.request("GET", "/x", dict)) == {}
 
 
+def test_a_303_drops_the_query_and_the_upload(mode):
+    transport = mode.mock(
+        Route("POST", "/books", 303, headers={"Location": "https://cdn.test/x"}),
+        routes=[Route.json("GET", "/x", {})],
+    )
+    library = mode.library(transport, MAX_REDIRECTS=1)
+    mode.run(lambda: library.request(
+        "POST", "/books", dict, params={"q": "1"}, body={"a": b"x"},
+        media_type="multipart/form-data",
+    ))
+    assert (transport.calls[0].query, transport.calls[0].files is None) == (
+        (("q", "1"),), False,
+    )
+    assert (transport.calls[1].query, transport.calls[1].files) == ((), None)
+
+
 def test_a_redirect_to_another_scheme_is_not_followed():
     transport = MockTransport([moved("file:///etc/passwd")])
     with pytest.raises(HTTPStatusError):
