@@ -2,6 +2,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from dataclasses import replace
 
+from endpoint.errors import TransportError
 from endpoint.messages import AsyncStream
 
 from .chunks import chunk_body
@@ -50,8 +51,15 @@ class AsyncMockTransport(MockRouter):
         """
         full = self.resolve(request)
 
+        def refuse_closed() -> None:
+            if opened.closed:
+                raise TransportError(f"{request} failed: the stream is closed")
+
         async def chunks() -> AsyncIterator[bytes]:
+            # As a real transport does, refuse once closed.
+            refuse_closed()
             for chunk in chunk_body(full.content):
+                refuse_closed()
                 yield chunk
 
         async def closer() -> None:

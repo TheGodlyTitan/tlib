@@ -661,6 +661,122 @@ def test_an_awaited_stream_reads_and_closes():
     assert transport.streams[0].closed
 
 
+def test_a_break_leaves_an_awaited_stream_open_until_the_block_ends():
+    async def go():
+        transport = AsyncMockTransport([BLOB])
+        async with await AsyncApi(transport=transport).items.raw() as stream:
+            async for _ in stream:
+                break
+            await asyncio.sleep(0.01)
+            assert not stream.closed
+            assert (await stream.read()).content == BLOB.content[1024:]
+        with pytest.raises(KeyError):
+            async with await AsyncApi(transport=transport).items.raw() as other:
+                async for _ in other:
+                    raise KeyError
+        assert stream.closed and other.closed
+
+    asyncio.run(go())
+
+
+def test_a_break_leaves_a_stream_open_until_the_block_ends():
+    transport = MockTransport([BLOB])
+    with Api(transport=transport).items.raw() as stream:
+        for _ in stream:
+            break
+        assert not stream.closed
+        assert stream.read().content == BLOB.content[1024:]
+
+    # A generator of chunks, as a real transport gives, not the mock list.
+    released = []
+    with pytest.raises(KeyError):
+        chunks = (c for c in [b"a", b"b"])
+        with Stream(Response(200), chunks, lambda: released.append(1)) as other:
+            next(iter(other))
+            assert other.read().content == b"b"
+            raise KeyError
+    with Stream(Response(200), (c for c in [b"a", b"b"]), lambda: None) as kept:
+        next(iter(kept))
+        assert not kept.closed
+        assert kept.read().content == b"b"
+    assert released == [1] and stream.closed and kept.closed
+
+
+def test_a_read_that_failed_fails_again():
+    def lost():
+        yield b"a"
+        raise TransportError("lost")
+
+    def interrupted():
+        yield b"a"
+        raise KeyboardInterrupt
+
+    stream = Stream(Response(200), lost(), lambda: None)
+    for _ in range(2):
+        with pytest.raises(TransportError, match="lost"):
+            stream.read()
+    stream = Stream(Response(200), interrupted(), lambda: None)
+    with pytest.raises(KeyboardInterrupt):
+        stream.read()
+    with pytest.raises(TransportError, match="interrupted"):
+        stream.read()
+
+
+def test_an_awaited_read_that_failed_fails_again():
+    async def lost():
+        yield b"a"
+        raise TransportError("lost")
+
+    async def slow():
+        yield b"a"
+        await asyncio.sleep(10)
+
+    async def closer():
+        pass
+
+    async def go():
+        stream = AsyncStream(Response(200), lost(), closer)
+        for _ in range(2):
+            with pytest.raises(TransportError, match="lost"):
+                await stream.read()
+        stream = AsyncStream(Response(200), slow(), closer)
+        with pytest.raises(TimeoutError):
+            await asyncio.wait_for(stream.read(), 0.01)
+        assert stream.closed
+        with pytest.raises(TransportError, match="interrupted"):
+            await stream.read()
+
+    asyncio.run(go())
+
+
+def test_a_closed_mock_stream_cannot_be_read():
+    transport = MockTransport([BLOB, Route("GET", "/items/none", content=b"")])
+    for path, chunks in [("raw", 0), ("raw", 1), ("none", 0)]:
+        request = Request("GET", f"https://h.test/items/{path}")
+        opened  = transport.stream(request)
+        for _ in zip(range(chunks), opened):
+            pass
+        opened.close()
+        with pytest.raises(TransportError, match="closed"):
+            opened.read()
+
+
+def test_a_closed_awaited_mock_stream_cannot_be_read():
+    async def go():
+        transport = AsyncMockTransport([BLOB])
+        request   = Request("GET", "https://h.test/items/raw")
+        for chunks in (0, 1):
+            opened = await transport.stream(request)
+            if chunks:
+                async for _ in opened:
+                    break
+            await opened.close()
+            with pytest.raises(TransportError, match="closed"):
+                await opened.read()
+
+    asyncio.run(go())
+
+
 def test_a_rejected_stream_raises_with_its_body():
     transport = MockTransport([
         Route.json("GET", "/items/raw", {"why": "gone"}, 404),
