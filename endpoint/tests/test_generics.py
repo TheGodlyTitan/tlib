@@ -449,3 +449,26 @@ def test_a_parameter_nothing_fills_uses_its_default():
         def settled(self) -> Settled: ...
 
     assert type(Api(transport=MockTransport(ROUTES)).settled.one()) is Plain
+
+
+def test_a_wrapped_declaration_is_read_in_its_own_module():
+    wrapper = ModuleType("wrapper")
+    exec(
+        "import functools\n"
+        "class Theirs: pass\n"
+        "def wrap(fn):\n"
+        "    @functools.wraps(fn)\n"
+        "    def inner(*args): return fn(*args)\n"
+        "    return inner\n",
+        wrapper.__dict__,
+    )
+    source = ModuleType("wrapped")
+    source.wrap = wrapper.wrap
+    exec(
+        "from __future__ import annotations\n"
+        "class Local: pass\n"
+        "@wrap\n"
+        "def go(self, f: Local, g: Theirs) -> Missing: ...\n",
+        source.__dict__,
+    )
+    assert type_hints(source.go) == {"f": source.Local, "g": wrapper.Theirs}

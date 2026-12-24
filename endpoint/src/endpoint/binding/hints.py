@@ -1,7 +1,7 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING, get_type_hints, get_origin, Annotated, get_args
 from contextlib import suppress
-from inspect import signature
+from inspect import signature, unwrap
 import sys
 
 from endpoint.errors import DefinitionError
@@ -64,8 +64,14 @@ def type_hints(
 
     # One at a time, so that one failure does not lose the others. Python 3.14
     # reads a name in the class's scope, where an operation called `list` hides
-    # the type. The text is then read in the module's.
-    known    = {**getattr(fn, "__globals__", {}), **enclosed_names(fn), **scope}
+    # the type. The text is then read in the module's. A decorator's module is
+    # read too, and the module of the function it wraps wins.
+    known    = {
+        **getattr(fn, "__globals__", {}),
+        **getattr(unwrap(fn), "__globals__", {}),
+        **enclosed_names(fn),
+        **scope,
+    }
     texts    = written_annotations(fn)
     receiver = next(iter(signature_of(fn)), None)
 
