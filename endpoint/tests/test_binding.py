@@ -15,6 +15,7 @@ from endpoint import (
     AsyncResource,
     PathTemplate,
     AsyncClient,
+    BearerAuth,
     MemoryCache,
     RetryPolicy,
     CSVCodec,
@@ -643,3 +644,34 @@ def test_a_retry_policy_without_a_budget_is_refused(mode):
 def test_a_retry_policy_with_a_budget_of_none_is_accepted(mode, policy):
     library = mode.library(mode.mock(), {"retry": policy})
     assert library.runtime.retry is policy
+
+
+class Outermost(NotFoundError): ...
+class Nearest(NotFoundError): ...
+
+
+class Innermost(Resource[dict]):
+    HOST   = "https://inner.test"
+    AUTH   = True
+    ERRORS = {404: Nearest}
+
+    @operation.get("/")
+    def get(self) -> dict: ...
+
+
+class Surrounding(Resource[dict]):
+    HOST   = "https://outer.test"
+    AUTH   = False
+    ERRORS = {404: Outermost}
+
+    @mount(path="/in")
+    def inner(self) -> Innermost: ...
+
+
+def test_the_nearest_host_auth_and_errors_win():
+    api = serve(Surrounding, status=404, auth=BearerAuth("secret"))
+    with pytest.raises(NotFoundError) as caught:
+        api.c.inner.get()
+    assert type(caught.value) is Nearest
+    assert api.transport.last.url == "https://inner.test/in"
+    assert api.transport.last.headers["Authorization"] == "Bearer secret"
