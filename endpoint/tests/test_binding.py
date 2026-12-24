@@ -2,6 +2,7 @@
 from __future__ import annotations
 from datetime import date
 from http import HTTPStatus
+from itertools import islice
 from typing import Annotated, Any
 import asyncio
 
@@ -662,6 +663,29 @@ def test_a_header_encoder_taking_one_item_a_page_goes_on_through_a_walk():
     api = serve(Items)
     assert len([*api.c.list.pages(marks=iter("ab"))]) == 2
     assert [sent.headers["X-Mark"] for sent in api.transport.calls] == ["a", "b"]
+
+
+def test_a_header_encoder_taking_part_of_a_generator_a_page_does_not_start_over():
+    class Items(Resource[dict]):
+        @operation.get(
+            "/",
+            next_page=lambda page, sent: (
+                {"n": sent["n"] + 1} if sent["n"] < 3 else None
+            ),
+        )
+        def list(
+            self,
+            marks: Annotated[Any, Header(
+                "X-Mark", encoder=lambda marks: ",".join(islice(marks, 2)),
+            )],
+            n:     int = 1,
+        ) -> dict: ...
+
+    api = serve(Items)
+    assert len([*api.c.list.pages(marks=(x for x in "abc"))]) == 3
+    assert [sent.headers["X-Mark"] for sent in api.transport.calls] == [
+        "a,b", "c", "",
+    ]
 
 
 def test_a_relative_next_link_is_resolved_against_the_page_that_gave_it(mode):

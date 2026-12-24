@@ -1,24 +1,31 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 from dataclasses import replace
+from inspect import getgeneratorstate, GEN_CLOSED
+from types import GeneratorType
 from urllib.parse import parse_qsl, urlsplit, urljoin
 from uuid import uuid4
 
 from endpoint.errors import DefinitionError
 from endpoint.messages import (
     same_origin,
+    Headers,
     OpMethod,
     Result,
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Hashable, Iterable, Mapping
+    from collections.abc import Callable, Hashable, Iterable, Mapping, Sequence
+    from endpoint.binding import ArgumentSpec
     from endpoint.engine import Call
     from endpoint.messages import Request
 
 
 __all__ = (
+    "open_generators",
+    "restore_headers",
     "headers_without",
+    "used_headers",
     "page_token",
     "page_items",
     "renew_key",
@@ -122,6 +129,52 @@ def page_items(page: Any) -> Iterable[Any]:
             f".pages()",
         ) from cause
     return found or ()
+
+
+def open_generators(
+    specs: Iterable[ArgumentSpec],
+    sent:  Mapping[str, object],
+) -> list[tuple[ArgumentSpec, GeneratorType[Any, Any, Any]]]:
+    """Return each header with an encoder given a generator not yet ended."""
+    return [
+        (spec, value) for spec in specs
+        if spec.marker.encoder is not None
+        and isinstance(value := sent[spec.name], GeneratorType)
+        and getgeneratorstate(value) != GEN_CLOSED
+    ]
+
+
+def used_headers(
+    first:  Call,
+    unread: Sequence[tuple[ArgumentSpec, GeneratorType[Any, Any, Any]]],
+) -> list[tuple[str, object, str, str]]:
+    """Return the headers whose generator encoding `first` read to its end.
+
+    Each as its argument's name, the generator, the header's name and the
+    text `first` sends in it. Only a generator tells whether it has ended,
+    so any other iterator is left as it is.
+    """
+    headers = Headers(first.request.headers)
+    return [
+        (spec.name, value, spec.wire, text) for spec, value in unread
+        if getgeneratorstate(value) == GEN_CLOSED
+        and (text := headers.get(spec.wire)) is not None
+    ]
+
+
+def restore_headers(
+    call: Call,
+    used: Sequence[tuple[str, object, str, str]],
+    sent: Mapping[str, object],
+) -> Call:
+    """Return a later page's call with the first page's `used` headers.
+
+    One whose argument `next_page` has since replaced is left as built.
+    """
+    kept = {
+        wire: text for name, value, wire, text in used if sent[name] is value
+    }
+    return replace(call, request=call.request.with_headers(kept))
 
 
 def headers_without(request: Request, *names: str | None) -> dict[str, str]:

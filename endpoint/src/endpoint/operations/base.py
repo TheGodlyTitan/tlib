@@ -41,9 +41,11 @@ from endpoint.clients import BaseClient
 from endpoint.pagination import PageGuard
 
 from .plan import RequestPlan
-from .replayed import ReplayedIterator
 from .arguments import plan_call
 from .pages import (
+    open_generators,
+    restore_headers,
+    used_headers,
     page_token,
     renew_key,
     url_call,
@@ -343,20 +345,19 @@ class BaseOperation[OwnerT: BaseComponent, **P, T](Declaration):
                 f"{self.fn.__qualname__!r} declares no next_page=, so it has "
                 f"no pages to walk",
             )
-        # Every page is sent these, so what is read from an iterator is kept.
+        # Every page is sent these, so an iterator is read once and kept.
         binding = self.plan_for(component).binding
         sent    = binding.arguments(args, kwargs, component.bound)
         for spec in binding.query:
             value = sent[spec.name]
             if isinstance(value, Iterator):
                 sent[spec.name] = [*value]
-        # A header's encoder is handed the iterator itself, so it stays one.
-        # Without an encoder an iterator is refused.
-        for spec in binding.headers:
-            value = sent[spec.name]
-            if spec.marker.encoder and isinstance(value, Iterator):
-                sent[spec.name] = ReplayedIterator(value)
+        # A header's encoder is handed a generator itself, so one it reads to
+        # the end for the first page has nothing left for the next.
+        unread  = open_generators(binding.headers, sent)
+        options = sent.get(binding.options or "")
         plan, runtime, first = self.prepare(component, (), sent)
+        used    = used_headers(first, unread)
 
         header = runtime.idempotency_header
         guard  = PageGuard(self.page_limit)
@@ -380,6 +381,9 @@ class BaseOperation[OwnerT: BaseComponent, **P, T](Declaration):
             else:
                 sent = {**sent, **following}
                 call = self.prepare(component, (), sent)[2]
+                # Other options may set the header themselves.
+                if sent.get(binding.options or "") is options:
+                    call = restore_headers(call, used, sent)
                 call = renew_key(call, first, header)
             guard.admit(page_token(call.request, header))
             page = yield plan, runtime, call
