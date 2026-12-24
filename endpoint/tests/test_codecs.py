@@ -31,6 +31,11 @@ def test_a_csv_cell_is_written_as_a_query_writes_it():
     assert encoded == b"a,b,c,d\r\ntrue,false,,1.5\r\n"
 
 
+def test_a_csv_is_headed_by_the_keys_of_every_row():
+    encoded = CSVCodec().encode([{"a": 1}, {"a": 2, "b": 3}, {"c": 4}])
+    assert encoded == b"a,b,c\r\n1,,\r\n2,3,\r\n,,4\r\n"
+
+
 @pytest.mark.parametrize("value", [[1], [], {"k": None}, {1}, b"x", object()])
 def test_a_csv_cell_with_no_text_form_is_refused(value):
     with pytest.raises(RequestEncodingError, match="no text form"):

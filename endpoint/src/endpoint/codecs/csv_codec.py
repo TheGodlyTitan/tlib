@@ -58,7 +58,7 @@ class CSVCodec:
         return rows
 
     def encode(self, value: Any) -> bytes:
-        """Return a list of mappings as CSV, headed by the first one's keys.
+        """Return a list of mappings as CSV, headed by all of their keys.
 
         A cell is written as a query writes it, and `None` as an empty one.
 
@@ -72,7 +72,8 @@ class CSVCodec:
             rows = list(value)
             if not rows:
                 return b""
-            writer = csv.DictWriter(buffer, fieldnames=list(rows[0]))
+            names  = dict.fromkeys(name for row in rows for name in row)
+            writer = csv.DictWriter(buffer, fieldnames=list(names))
             writer.writeheader()
             writer.writerows(
                 {name: cell_text(item) for name, item in row.items()}
