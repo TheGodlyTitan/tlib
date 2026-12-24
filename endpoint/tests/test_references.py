@@ -167,6 +167,14 @@ def test_a_name_that_leads_nowhere_is_refused():
         type_argument(LostLink("/1"), StructLink)
 
 
+@pytest.mark.parametrize("name", [
+    "sys.Nowhere", "int.Nowhere", "int[str]",
+])
+def test_a_name_that_cannot_be_evaluated_is_refused(name):
+    with pytest.raises(DefinitionError, match="cannot be resolved"):
+        type_argument(Link[name](url="/1"), Link)
+
+
 @pytest.mark.parametrize("value, generic", [
     ("text", Link), (User([]), User),
 ])

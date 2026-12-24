@@ -26,7 +26,10 @@ from endpoint.adapters import (
     own_parameters,
 )
 
-from .hints import NamedAnnotation
+from .hints import (
+    NamedAnnotation,
+    UNRESOLVED,
+)
 
 if TYPE_CHECKING:
     from typing import Any
@@ -93,7 +96,7 @@ def type_argument(value: object, generic: type) -> Any:
         scope = vars(sys.modules[kind.__module__])
         try:
             hints = get_type_hints(NamedAnnotation(found), globalns=scope)
-        except NameError as exc:
+        except UNRESOLVED as exc:
             raise DefinitionError(
                 f"{kind.__name__} names a type that cannot be resolved at "
                 f"runtime: {exc}",
