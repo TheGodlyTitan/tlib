@@ -984,3 +984,14 @@ def test_a_spread_argument_left_none_sends_no_parameter_of_its_own():
     api.c.get()
     api.c.get(None)
     assert [call.query for call in api.transport.calls] == [(), ()]
+
+
+@pytest.mark.parametrize("raw", [b"token=hunter2", b"\xff hunter2", b""])
+def test_spread_bytes_that_are_not_json_are_refused_without_their_text(raw):
+    api = serve(Sifted)
+    with pytest.raises(RequestValidationError, match="got bytes") as caught:
+        api.c.get(raw)
+    assert "hunter2" not in str(caught.value)
+    assert caught.value.__context__ is caught.value.__cause__ is None
+    api.c.get(b'{"x": 1}')
+    assert [call.query for call in api.transport.calls] == [(("x", "1"),)]
