@@ -490,6 +490,12 @@ def test_bad_text_in_a_top_level_json_is_not_a_bad_body():
         PydanticAdapter().decode(bytearray(b"{bad"), pydantic.Json)
 
 
+def test_pydantic_reads_past_a_byte_order_mark():
+    assert PydanticAdapter().decode(b"\xef\xbb\xbf[1]", list[int]) == [1]
+    with pytest.raises(ResponseDecodingError):
+        PydanticAdapter().decode(b"\xef\xbb\xbf", list[int])
+
+
 # ── Generic Bases, Aliases And Unions ────────────────────────────────────────
 
 @dataclass

@@ -1,6 +1,7 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING, get_args
 from functools import partial
+from codecs import BOM_UTF8
 import json
 
 from endpoint.errors import (
@@ -70,6 +71,9 @@ class PydanticAdapter:
             PydanticUserError,
             ValidationError,
         )
+
+        if content[:3] == BOM_UTF8:
+            content = content[3:]
 
         try:
             return self.adapter_for(target).validate_json(content)
