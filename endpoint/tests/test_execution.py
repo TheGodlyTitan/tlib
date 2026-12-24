@@ -409,6 +409,19 @@ def test_a_redirect_off_the_origin_drops_every_credential(call, target):
     assert transport.last.headers["X-Plain"] == "kept"
 
 
+def test_another_origin_gets_no_default_query_or_client_credential():
+    transport = MockTransport([Route.json("GET", "/y", {})])
+    api       = Client(
+        host      = HOST,
+        transport = transport,
+        params    = {"api_key": "secret"},
+        headers   = {"Authorization": "secret"},
+    )
+    api.request("GET", "https://other.test/y", dict)
+    assert transport.last.query == ()
+    assert "Authorization" not in transport.last.headers
+
+
 def test_a_redirect_back_home_stays_unsigned(call):
     """Another host chose that URL, so it does not get the credential."""
     _, transport = call(
