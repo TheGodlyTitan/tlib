@@ -42,6 +42,9 @@ def fill_address(
 
     Raises
     ------
+    `DefinitionError`
+        If the path is malformed, repeats a placeholder, or shares one with
+        `prefix`, or if a relative path has one in its query or fragment.
     `RequestValidationError`
         If `values` names no placeholder of the path, or a placeholder has
         no value.

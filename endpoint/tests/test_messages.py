@@ -134,6 +134,11 @@ def test_an_unknown_placeholder_error_hides_the_password():
     assert "hunter2" not in str(error.value)
 
 
+def test_a_placeholder_shared_with_the_prefix_is_a_definition_error():
+    with pytest.raises(DefinitionError):
+        fill_address(PathTemplate.parse("/x/{a}"), "/{a}", {}, {})
+
+
 # ── Origins ──────────────────────────────────────────────────────────────────
 
 @pytest.mark.parametrize("url, origin", [
