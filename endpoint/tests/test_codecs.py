@@ -26,6 +26,17 @@ def test_rows_survive_a_round_trip():
     assert CSVCodec().encode([]) == b""
 
 
+def test_a_csv_cell_is_written_as_a_query_writes_it():
+    encoded = CSVCodec().encode([{"a": True, "b": False, "c": None, "d": 1.5}])
+    assert encoded == b"a,b,c,d\r\ntrue,false,,1.5\r\n"
+
+
+@pytest.mark.parametrize("value", [[1], [], {"k": None}, {1}, b"x", object()])
+def test_a_csv_cell_with_no_text_form_is_refused(value):
+    with pytest.raises(RequestEncodingError, match="no text form"):
+        CSVCodec().encode([{"a": value}])
+
+
 @pytest.mark.parametrize("codec", [CSVCodec(), FormCodec()])
 def test_text_is_read_in_the_named_charset(codec):
     for charset in ("utf-8", "no-such-charset"):
