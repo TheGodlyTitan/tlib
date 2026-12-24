@@ -174,7 +174,7 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         expected = write_twin(
-            chosen.source.read_text(encoding="utf-8"),
+            chosen.source.read_text(encoding="utf-8-sig"),
             chosen.source.name,
         )
     except ValueError as exc:

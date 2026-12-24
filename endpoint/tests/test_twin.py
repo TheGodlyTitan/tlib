@@ -170,6 +170,13 @@ def test_a_dotted_awaitable_is_opened_whole(dotted):
     assert body.endswith("\ndef go() -> int: return 1\n")
 
 
+def test_a_source_with_a_byte_order_mark_is_read(files):
+    source, target = files
+    source.write_text(AWAITED, encoding="utf-8-sig")
+    assert main([str(source), str(target)]) == 0
+    assert target.read_bytes() == BLOCKING.encode()
+
+
 def test_a_source_is_not_written_over(files):
     source, _ = files
     with pytest.raises(SystemExit):
