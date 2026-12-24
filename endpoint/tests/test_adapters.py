@@ -54,7 +54,12 @@ from endpoint import (
     mount,
 )
 from endpoint.testing import MockTransport, Route
-from endpoint.adapters import fields, open_alias, type_arguments
+from endpoint.adapters import (
+    fill_parameters,
+    type_arguments,
+    open_alias,
+    fields,
+)
 
 from library import BLOCKING
 
@@ -1340,6 +1345,46 @@ def test_a_variadic_base_does_not_shift_the_parameters_after_it(kind):
     body  = {"cells": [1, "a"], "last": {"id": 1}}
     built = StdlibAdapter().convert(body, kind)
     assert built == kind((1, "a"), Dot(1))
+
+
+@dataclass
+class Settled[T]:
+    item: Final[T]
+
+
+@dataclass
+class SettledDot(Settled[Dot]): ...
+
+
+@dataclass
+class DatedRow[T]:
+    cells: tuple[date, *tuple[T, ...]]
+
+
+@dataclass
+class DatedRowDot(DatedRow[Dot]): ...
+
+
+@pytest.mark.parametrize("target", [Settled[Dot], SettledDot])
+def test_a_final_field_of_a_generic_model_is_filled(target):
+    built = StdlibAdapter().convert({"item": {"id": 1}}, target)
+    assert built.item == Dot(1)
+
+
+@pytest.mark.parametrize("target", [DatedRow[Dot], DatedRowDot])
+def test_an_open_ended_tuple_of_a_generic_model_is_filled(target):
+    built = StdlibAdapter().convert(
+        {"cells": ["2026-01-02", {"id": 1}, {"id": 2}]}, target,
+    )
+    assert built.cells == (date(2026, 1, 2), Dot(1), Dot(2))
+
+
+def test_a_starred_tuple_keeps_its_star_when_filled():
+    [parameter] = DatedRow.__type_params__
+    filled      = fill_parameters(
+        tuple[date, *tuple[parameter, ...]], {parameter: int},
+    )
+    assert filled == tuple[date, Unpack[tuple[int, ...]]]
 
 
 def mounted_bare(mode, component, *arguments):

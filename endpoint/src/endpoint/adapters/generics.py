@@ -246,7 +246,12 @@ def fill_parameters(annotation: Any, filled: Mapping[Any, Any]) -> Any:
         args = fill_parameters(given, filled)
     if args == given:
         return annotation
-    return (Union if origin is UnionType else origin)[args]
+    # ``*tuple[T, ...]`` has `tuple` as its origin, and `Unpack` takes one
+    # type and no tuple of them.
+    if getattr(annotation, "__unpacked__", False):
+        return Unpack[origin[args]]
+    made = args[0] if len(args) == 1 else args
+    return (Union if origin is UnionType else origin)[made]
 
 
 def fill_item(item: Any, filled: Mapping[Any, Any]) -> tuple[Any, ...]:
