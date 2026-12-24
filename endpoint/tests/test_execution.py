@@ -6,6 +6,7 @@ an awaited client over the same scripted answers.
 """
 from __future__ import annotations
 from typing import Annotated, Any
+from dataclasses import dataclass
 from enum import Enum, auto
 import asyncio
 import io
@@ -16,6 +17,7 @@ import pytest
 from endpoint import (
     DeadlineExceededError,
     RequestValidationError,
+    RequestEncodingError,
     ResponseDecodingError,
     EndpointTimeoutError,
     InternalServerError,
@@ -1168,6 +1170,34 @@ def test_a_presigned_url_is_sent_untouched_and_unsigned():
     assert transport.last.url     == signed
     assert transport.last.content == b"data"
     assert transport.last.headers == {"Content-Type": "image/png"}
+
+
+def test_a_text_body_under_json_is_a_json_string():
+    transport = MockTransport([Route.json("POST", "/x", {})])
+    Client(HOST, transport=transport).request("POST", "/x", dict, body="a")
+    assert transport.last.content == b'"a"'
+
+
+def test_a_codec_is_given_plain_values():
+    @dataclass
+    class Item:
+        a: int
+
+    transport = MockTransport([Route.json("POST", "/x", {})])
+    Client(HOST, transport=transport).request(
+        "POST", "/x", dict,
+        body=Item(1), media_type="application/x-www-form-urlencoded",
+    )
+    assert transport.last.content == b"a=1"
+
+
+def test_only_form_data_is_sent_in_parts():
+    transport = MockTransport([Route.json("POST", "/x", {})])
+    with pytest.raises(RequestEncodingError):
+        Client(HOST, transport=transport).request(
+            "POST", "/x", dict, body={"a": "1"}, media_type="multipart/mixed",
+        )
+    assert transport.calls == []
 
 
 # ── Accepted Decisions ───────────────────────────────────────────────────────
