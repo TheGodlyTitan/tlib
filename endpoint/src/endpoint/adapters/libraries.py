@@ -51,7 +51,8 @@ def adapter_advice(kind: type) -> str | None:
         if owner is not None:
             return (
                 f"{kind.__name__}; set ADAPTER = {owner} on the client, or "
-                f"AdapterRegistry to mix model libraries"
+                f"AdapterRegistry to mix model libraries, which does not look "
+                f"inside a dataclass"
             )
     return None
 

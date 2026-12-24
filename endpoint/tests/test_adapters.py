@@ -78,6 +78,18 @@ def test_a_value_holding_itself_is_an_encoding_error(kind):
         kind().encode(circle)
 
 
+def test_the_advice_to_use_a_registry_says_what_it_does_not_read():
+    @dataclass
+    class Box:
+        card: Card
+
+    body = Box(Card(id=1))
+    with pytest.raises(RequestEncodingError, match="inside a dataclass"):
+        AdapterRegistry().encode(body)
+    with pytest.raises(DefinitionError, match="inside a dataclass"):
+        AdapterRegistry().decode(b'{"card":{"id":1}}', Box)
+
+
 def test_a_registry_writes_a_deeply_nested_body():
     deep: list[Any] = []
     for _ in range(2000):
