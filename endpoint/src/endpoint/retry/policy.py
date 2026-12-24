@@ -138,5 +138,6 @@ class RetryPolicy:
 
         # Capped, since a float cannot hold 2 ** 1024.
         doubled = 2 ** min(attempt - 1, 1000)
-        ceiling = min(self.max_delay, self.base_delay * doubled)
+        # `uniform` cannot multiply a `Decimal` by a float.
+        ceiling = float(min(self.max_delay, self.base_delay * doubled))
         return uniform(0, ceiling)

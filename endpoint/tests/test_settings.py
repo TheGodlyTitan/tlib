@@ -88,6 +88,16 @@ def test_a_retry_number_no_float_can_hold_is_refused(setting, name, value):
         setting(**{name: value})
 
 
+@pytest.mark.parametrize("delays", [
+    {"base_delay": Decimal("0.5")},
+    {"max_delay": Decimal("0.1")},
+])
+def test_a_decimal_retry_delay_is_waited(delays):
+    wait = RetryPolicy(**delays).next_delay(1, None)
+    assert isinstance(wait, float)
+    assert 0 <= wait <= 0.5
+
+
 def test_a_codec_is_found_in_any_case():
     class Upper:
         def decode(self, content: bytes, charset: str | None) -> Any:
