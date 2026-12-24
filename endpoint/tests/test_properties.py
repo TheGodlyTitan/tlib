@@ -41,6 +41,10 @@ from endpoint.messages.query import encode_query
 from endpoint.transports.httpx_messages import complete_url
 
 
+# A busy machine can pause one example past Hypothesis's limit of 200 ms.
+settings.register_profile("steady", deadline=None)
+settings.load_profile("steady")
+
 TEXT = st.text(st.characters(exclude_categories=["Cs"]))
 NAME = st.text(ascii_letters, min_size=1, max_size=8)
 HOST = "https://library.test"
@@ -268,7 +272,7 @@ def refuse(call, *args):
         pass
 
 
-@settings(deadline=None, max_examples=300)
+@settings(max_examples=300)
 @pytest.mark.parametrize("adapter", ADAPTERS, ids=lambda a: type(a).__name__)
 @given(value=ODD, body=BODY, kind=KINDS)
 def test_an_adapter_raises_only_our_own_errors(adapter, value, body, kind):
@@ -277,7 +281,7 @@ def test_an_adapter_raises_only_our_own_errors(adapter, value, body, kind):
     refuse(adapter.decode, body, kind)
 
 
-@settings(deadline=None, max_examples=300)
+@settings(max_examples=300)
 @pytest.mark.parametrize("codec", CODECS, ids=lambda c: type(c).__name__)
 @given(value=ODD, body=BODY)
 def test_a_codec_raises_only_our_own_errors(codec, value, body):
