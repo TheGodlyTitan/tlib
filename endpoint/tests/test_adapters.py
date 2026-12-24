@@ -1030,6 +1030,48 @@ def test_any_ordinary_error_from_post_init_is_a_validation_error(sent, error):
     }
 
 
+class AnyCase(Enum):
+    RED = "red"
+
+    @classmethod
+    def _missing_(cls, value):
+        text = value.lower()
+        return next((member for member in cls if member.value == text), None)
+
+
+class Renamed(Enum):
+    RED = "red"
+
+    @classmethod
+    def _missing_(cls, value):
+        return {"crimson": cls.RED}[value]
+
+
+class Ranked(list[str]):
+    def __init__(self, items: Iterable[str] = ()) -> None:
+        super().__init__(items)
+        self.ranks = [{"gold": 1}[item] for item in self]
+
+
+@pytest.mark.parametrize("value, target, error", [
+    (None, AnyCase, AttributeError),
+    ("tin", Renamed, KeyError),
+    ({"tin": 1}, dict[Renamed, int], KeyError),
+    (["tin"], Ranked, KeyError),
+])
+def test_an_ordinary_error_from_an_enum_or_a_collection_is_a_validation_error(
+    value, target, error,
+):
+    with pytest.raises(ResponseValidationError) as told:
+        StdlibAdapter().convert(value, target)
+    assert isinstance(told.value.__cause__.__cause__, error)
+
+
+@pytest.mark.parametrize("target", [AnyCase, Renamed])
+def test_a_union_goes_on_past_an_enum_whose_code_raises(target):
+    assert StdlibAdapter().convert({"id": 1}, target | Dot) == Dot(1)
+
+
 @pytest.mark.parametrize("codec, content", [
     (XMLCodec(), b"<row><size>3</size></row>"),
     (CSVCodec(), b"size\n3\n"),
