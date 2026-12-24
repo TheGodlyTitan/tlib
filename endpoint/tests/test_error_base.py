@@ -125,6 +125,32 @@ def test_the_combined_class_is_built_once_and_says_what_it_is():
     assert first.__module__ == ApiError.__module__
 
 
+def test_the_base_wins_over_the_class_for_the_status():
+    class Late(HTTPStatusError):
+        retry_after = 5.0
+
+    class Slow(Api):
+        ERROR_BASE = Late
+
+    error = fail(lambda api: api.things.read(), 429, kind=Slow)
+    assert isinstance(error, RateLimitError)
+    assert error.retry_after == 5.0
+
+
+def test_two_clients_do_not_share_a_combined_class():
+    class OtherError(HTTPStatusError):
+        """Another API's own error."""
+
+    class Other(Api):
+        ERROR_BASE = OtherError
+
+    first  = fail(lambda api: api.things.read(), 404)
+    second = fail(lambda api: api.things.read(), 404, kind=Other)
+    assert isinstance(second, OtherError)
+    assert not isinstance(second, ApiError)
+    assert not isinstance(first, OtherError)
+
+
 def test_a_client_naming_no_base_is_unchanged():
     class Bare(Api):
         ERROR_BASE = None
