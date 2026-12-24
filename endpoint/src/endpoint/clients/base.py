@@ -132,7 +132,7 @@ class BaseClient:
         retry:       RetryPolicy | None           = None,
         deadline:    float | None                 = None,
     ) -> None:
-        resolved = host or type(self).HOST
+        resolved = host if host is not None else type(self).HOST
         if not resolved:
             raise ConfigurationError(
                 f"{type(self).__name__} has no host; set HOST on the class "

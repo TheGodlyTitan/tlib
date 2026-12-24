@@ -486,6 +486,11 @@ def test_a_subclass_codec_wins_in_any_case():
     assert Three(transport=MockTransport()).runtime.codecs["text/x"] is c
 
 
+def test_an_empty_host_is_not_replaced_by_the_class_host(mode):
+    with pytest.raises(ConfigurationError, match="no host"):
+        mode.library(mode.mock(), {"host": ""})
+
+
 def test_client_options_match_the_constructor():
     """Annotations too, or a widened setting would be refused by one."""
     from endpoint.clients import BaseClient
