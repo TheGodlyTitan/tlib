@@ -4,6 +4,7 @@ import re
 
 from endpoint.errors import RequestValidationError
 
+from .origins import hide_credentials
 from .template import PathTemplate, check_query
 
 if TYPE_CHECKING:
@@ -60,7 +61,7 @@ def fill_address(
         listed   = ", ".join(unknown)
         declared = ", ".join(sorted(template.params)) or "none"
         raise RequestValidationError(
-            f"path {template.template!r} has no placeholder(s) {listed}; it "
-            f"declares: {declared}",
+            f"path {hide_credentials(template.template)!r} has no "
+            f"placeholder(s) {listed}; it declares: {declared}",
         )
     return template.render({**bound, **values}) + path[at:]

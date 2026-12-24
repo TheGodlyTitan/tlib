@@ -6,6 +6,7 @@ import pytest
 from endpoint import (
     ResponseDecodingError,
     DefinitionError,
+    RequestValidationError,
     HTTPStatusError,
     PathTemplate,
     OpMethod,
@@ -125,6 +126,12 @@ def test_a_declared_path_takes_no_placeholder_in_its_query(path):
 def test_a_complete_url_is_checked_as_a_relative_path_is(url):
     with pytest.raises(DefinitionError):
         fill_address(ROOT_PATH, url, {"a": 1}, {})
+
+
+def test_an_unknown_placeholder_error_hides_the_password():
+    with pytest.raises(RequestValidationError) as error:
+        fill_address(ROOT_PATH, "https://me:hunter2@a.test/x", {}, {"id": 1})
+    assert "hunter2" not in str(error.value)
 
 
 # ── Origins ──────────────────────────────────────────────────────────────────
