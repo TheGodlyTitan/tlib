@@ -47,6 +47,15 @@ class Shelf:
 
 
 @dataclass
+class SparseShelf:
+    books: list[Book] | None
+
+    @property
+    def items(self) -> list[Book] | None:
+        return self.books
+
+
+@dataclass
 class Envelope[T]:
     data: T
 
@@ -82,6 +91,9 @@ class Books(Resource[Book]):
 
     @operation.get("/boxed", next_page=lambda page, sent: None)
     def boxed(self) -> Result[Shelf]: ...
+
+    @operation.get("/sparse", next_page=lambda page, sent: None)
+    def sparse(self) -> SparseShelf: ...
 
     @operation.get("/{book_id}", formats=(FEED,))
     def get(self, book_id: int) -> Book: ...
@@ -184,6 +196,7 @@ def blocking(library: Library) -> None:
     assert_type(library.books.list.items(limit=5), Iterator[Book])
     assert_type(library.books.boxed.items(), Iterator[Book])
     assert_type(library.books.maybe.items(), Iterator[Book])
+    assert_type(library.books.sparse.items(), Iterator[Book])
     assert_type(library.request("GET", "/", Book), Book)
     assert_type(library.follow("https://library.test", Shelf), Shelf)
     with library as same, library.books.text(1) as stream:
