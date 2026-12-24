@@ -35,8 +35,8 @@ Pydantic or dataclass field holding `None` is omitted; use
 | `text/csv`, `application/csv` | `CSVCodec` |
 | `application/x-www-form-urlencoded` | `FormCodec` |
 
-A CSV row longer than its header is refused. A request body is written by the
-codec for its own media type, in the charset that type names.
+A CSV row longer or shorter than its header is refused. A request body is
+written by the codec for its own media type, in the charset that type names.
 
 The response's `Content-Type` chooses. Name a format with `media_type=`,
 which sends it as `Accept` and refuses a response labelled otherwise, a

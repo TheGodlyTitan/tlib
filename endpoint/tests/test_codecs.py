@@ -45,6 +45,17 @@ def test_text_is_read_in_the_named_charset(codec):
     assert "ÿ" in str(codec.decode(b"a=\xff\nb=\xff", "latin-1"))
 
 
+@pytest.mark.parametrize("content", [b"a,b\n1\n", b"a,b\n1,2\nTotal\n"])
+def test_a_csv_row_shorter_than_its_header_is_refused(content):
+    with pytest.raises(ResponseDecodingError, match="fewer cells"):
+        CSVCodec().decode(content)
+
+
+def test_a_blank_csv_line_and_an_empty_cell_are_not_a_short_row():
+    rows = CSVCodec().decode(b"a,b\n\n1,\n")
+    assert rows == [{"a": "1", "b": ""}]
+
+
 def test_a_byte_order_mark_is_not_part_of_the_first_name():
     assert CSVCodec().decode(b"\xef\xbb\xbfid\n1\n") == [{"id": "1"}]
 

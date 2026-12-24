@@ -36,8 +36,8 @@ class CSVCodec:
         Raises
         ------
         `ResponseDecodingError`
-            If the document cannot be read, or a row has more cells than
-            the header names.
+            If the document cannot be read, or a row has more or fewer
+            cells than the header names.
         """
         text = decode_text(content, charset)
         try:
@@ -50,6 +50,10 @@ class CSVCodec:
             if None in row:
                 raise ResponseDecodingError(
                     f"CSV row {number} has more cells than the header",
+                )
+            if None in row.values():
+                raise ResponseDecodingError(
+                    f"CSV row {number} has fewer cells than the header",
                 )
         return rows
 
