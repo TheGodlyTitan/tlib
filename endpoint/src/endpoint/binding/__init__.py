@@ -37,6 +37,7 @@ from .generics import (
 from .plan import BindingPlan
 from .hints import (
     written_annotations,
+    UNRESOLVED,
     type_hints,
 )
 from .resolve import plan_binding
@@ -56,6 +57,7 @@ __all__ = (
     "check_called",
     "BindingPlan",
     "Declaration",
+    "UNRESOLVED",
     "check_name",
     "type_hints",
 )

@@ -36,7 +36,13 @@ from endpoint.binding import plan_binding
 from endpoint.clients import CLIENT_NAMES
 from endpoint.components import COMPONENT_NAMES
 from endpoint.operations.pages import page_items
-from endpoint.testing import MockTransport, Route, check_operations
+from endpoint.testing import (
+    AsyncMockTransport,
+    check_operations,
+    list_operations,
+    MockTransport,
+    Route,
+)
 
 from library import BLOCKING, HOST, serve
 
@@ -954,20 +960,70 @@ def test_a_broken_mount_path_is_refused_with_its_class(path, match):
             def entries(self) -> Entries: ...
 
 
+class Listed[T](Resource[T]):
+    @operation.get("/listed")
+    def get(self) -> dict: ...
+
+
+class AwaitedEntries(AsyncResource[dict]):
+    @operation.get("/")
+    async def get(self) -> dict: ...
+
+
 type EntriesAlias = Entries
-type GenericAlias[T] = Listed[T]
+type AliasOfAlias = EntriesAlias
+type FilledAlias  = Listed[dict]
+type AwaitedAlias = AwaitedEntries
 
 
-class Listed[T](Resource[T]): ...
+@pytest.mark.parametrize("named, path", [
+    (EntriesAlias, "/a"),
+    (AliasOfAlias, "/a"),
+    (FilledAlias, "/a/listed"),
+    (AwaitedAlias, "/a"),
+])
+def test_a_mount_follows_a_type_alias_to_its_component(named, path):
+    def entries(self): ...
+
+    entries.__annotations__ = {"return": named}
+    awaited   = named is AwaitedAlias
+    base      = AsyncClient if awaited else Client
+    declared  = mount(path="/a")(entries)
+    kind      = type("Api", (base,), {"HOST": HOST, "entries": declared})
+    answer    = Route.json("GET", path, {})
+    transport = AsyncMockTransport([answer]) if awaited else MockTransport([answer])
+    api       = kind(transport=transport)
+    check_operations(api)
+    assert [each.path for each in list_operations(api)] == [path]
+    call = api.entries.get()
+    if awaited:
+        asyncio.run(call)
+    assert transport.paths() == [path]
 
 
-@pytest.mark.parametrize("named", [EntriesAlias, GenericAlias[dict]])
-def test_a_mount_annotated_with_a_type_alias_says_so(named):
+type SelfAlias          = SelfAlias
+type UnionAlias         = Entries | None
+type NoneAlias          = None
+type UnknownAlias       = NoSuchComponent  # noqa: F821
+type GenericAlias[T]    = Listed[T]
+type AliasOfGenericUsed = GenericAlias[dict]
+
+
+@pytest.mark.parametrize("named, match", [
+    (SelfAlias, "returns SelfAlias, which is not a Resource"),
+    (UnionAlias, "returns UnionAlias, which is not a Resource"),
+    (NoneAlias, "returns NoneAlias, which is not a Resource"),
+    (UnknownAlias, "cannot be resolved at runtime"),
+    (GenericAlias, "generic `type` alias"),
+    (GenericAlias[dict], "generic `type` alias"),
+    (AliasOfGenericUsed, "generic `type` alias"),
+])
+def test_a_type_alias_a_mount_cannot_follow_is_refused(named, match):
     def entries(self): ...
 
     entries.__annotations__ = {"return": named}
     kind = type("Api", (Client,), {"HOST": HOST, "entries": mount()(entries)})
-    with pytest.raises(DefinitionError, match="a `type` alias"):
+    with pytest.raises(DefinitionError, match=match):
         kind(transport=MockTransport()).entries
 
 
