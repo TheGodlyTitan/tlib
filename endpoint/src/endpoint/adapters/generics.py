@@ -54,9 +54,14 @@ def type_arguments(owner: type, declaring: type) -> dict[Any, Any]:
     filled: dict[Any, Any] = {}
     for base in owner.__dict__.get("__orig_bases__", owner.__bases__):
         origin = get_origin(base) or base
+        args   = get_args(base)
+        # Pydantic makes a class for ``Page[U]``, which `typing` cannot read.
+        made = getattr(base, "__pydantic_generic_metadata__", None)
+        if isinstance(base, type) and made and made["origin"]:
+            origin, args = made["origin"], made["args"]
         if not issubclass(origin, declaring):
             continue
-        args  = written_arguments(owner, get_args(base))
+        args  = written_arguments(owner, args)
         given = dict(zip(own_parameters(origin), args))
         for parameter in own_parameters(origin):
             if parameter not in given and has_default(parameter):

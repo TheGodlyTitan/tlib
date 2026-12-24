@@ -78,7 +78,8 @@ def type_argument(value: object, generic: type) -> Any:
     given = dict(zip(own_parameters(origin), args))
     found = type_arguments(origin, generic).get(parameter, parameter)
     found = fill_parameters(found, given)
-    if isinstance(found, ForwardRef):
+    # Pydantic keeps ``Page["Card"]`` as the text itself.
+    if isinstance(found, ForwardRef | str):
         scope = vars(sys.modules[kind.__module__])
         try:
             hints = get_type_hints(NamedAnnotation(found), globalns=scope)

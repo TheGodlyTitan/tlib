@@ -24,6 +24,7 @@ from endpoint import (
     StdlibAdapter,
     DictAdapter,
     operation,
+    type_argument,
     Resource,
     CSVCodec,
     XMLCodec,
@@ -677,3 +678,25 @@ def test_a_member_whose_tag_is_wrong_is_not_built():
     assert BUILT == ["mul"] * 10
     with pytest.raises(ResponseValidationError, match="'div' is not a value"):
         StdlibAdapter().convert({"left": 1, "op": "div"}, Add | Mul)
+
+
+class Pointer[T](pydantic.BaseModel):
+    url: str = ""
+
+
+class Special[U](Pointer[U]): ...
+
+
+class ManyOf[U](Pointer[list[U]]): ...
+
+
+class NamesDot(Pointer["Dot"]): ...
+
+
+@pytest.mark.parametrize("value, filled", [
+    (Special[Dot](), Dot),
+    (ManyOf[Dot](), list[Dot]),
+    (NamesDot(), Dot),
+])
+def test_a_parameter_passes_through_a_generic_pydantic_subclass(value, filled):
+    assert type_argument(value, Pointer) == filled
