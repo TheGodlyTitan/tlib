@@ -24,7 +24,8 @@ built, and the first of them on a tie.
 `StdlibAdapter` reads a wire name from `field(metadata={"alias": ...})`.
 The other libraries use their own aliases. When a model is sent, a
 Pydantic or dataclass field holding `None` is omitted; use
-`omit_defaults=True` on a msgspec struct.
+`omit_defaults=True` on a msgspec struct. `MsgspecAdapter` writes a dataclass
+as it does a struct, so there the field is sent as `null`.
 
 ## Formats
 
