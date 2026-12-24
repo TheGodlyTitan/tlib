@@ -106,4 +106,3 @@ def read_seconds(value: Any) -> float:
         except (TypeError, ValueError, OverflowError):
             pass
     return math.nan
-

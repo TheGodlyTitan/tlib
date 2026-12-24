@@ -1243,4 +1243,3 @@ def test_a_spent_deadline_and_no_limit_are_accepted():
     for spent in (0, -1, -float("inf")):
         assert RequestOptions(deadline=spent).deadline == spent
     assert RequestOptions(timeout=None, deadline=None).timeout is None
-
