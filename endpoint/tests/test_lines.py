@@ -160,6 +160,12 @@ def test_a_host_name_codec_never_reads_lines(mode, charset, body):
         read_lines(mode, [body], kind)
 
 
+@pytest.mark.parametrize("chunks", [[b"\xef"], [b"\xef\xbb"], [b"\xef", b"\xbb"]])
+def test_half_a_byte_order_mark_is_an_endpoint_error(mode, chunks):
+    with pytest.raises(ResponseDecodingError, match="not valid"):
+        read_lines(mode, chunks)
+
+
 @pytest.mark.parametrize("charset", ["utf-16", "utf-32"])
 def test_a_missing_byte_order_mark_is_an_endpoint_error(mode, charset):
     kind = f"text/plain; charset={charset}"

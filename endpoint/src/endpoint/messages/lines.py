@@ -52,6 +52,9 @@ class LineReader:
             text = self.decoder.decode(chunk, final)
         except UnicodeError as exc:
             raise self.failure() from exc
+        # Half a byte order mark is left over without an error.
+        if final and self.decoder.getstate()[0]:
+            raise self.failure()
 
         first, *others = text.split("\n")
         self.partial.append(first)
