@@ -480,7 +480,7 @@ Held = TypeVar("Held")
 
 
 @pydantic.dataclasses.dataclass
-class Boxed(Generic[Held]):  # noqa: UP046  # Pydantic 2.4.2 cannot read `[T]`.
+class AliasedBox(Generic[Held]):  # noqa: UP046  # Pydantic 2.4.2 cannot read `[T]`.
     held_item: Held = pydantic.Field(alias="heldItem")
 
 
@@ -494,7 +494,7 @@ def test_a_registry_reads_and_sends_a_pydantic_dataclass_by_alias(kind):
 
 def test_a_registry_finds_a_generic_pydantic_dataclass():
     adapter = AdapterRegistry()
-    built   = adapter.decode(b'{"heldItem": "1"}', Boxed[int])
+    built   = adapter.decode(b'{"heldItem": "1"}', AliasedBox[int])
     assert adapter.encode(built) == b'{"heldItem": 1}'
 
 
