@@ -14,7 +14,8 @@ Work through the area one module at a time. Each has a report ready in
 3. Test what the docstrings and guides promise, with real input and output and
    odd values: empty, huge, nested, wrong type, and options a guide invites
    users to set. **Most serious bugs have come from this, not from reading.**
-   If the code has a blocking and an async form, try each fault on both.
+   Try each fault on the async form and on every sibling that takes the same
+   input.
 4. Check any focus you were given first.
 5. For each concern, look for the reason it might be intended: callers, tests,
    comments, docs, history and the known work. If there is one, put it under

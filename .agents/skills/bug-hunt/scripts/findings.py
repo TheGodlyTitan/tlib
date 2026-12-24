@@ -8,6 +8,7 @@ Usage, from the repository root:
     python findings.py finish <run-dir>
     python findings.py show <findings.md> <ID>...
     python findings.py set <findings.md> <ID>... --<field> <text>
+    python findings.py unproven <findings.md> <text>...
     python findings.py plan <findings.md> [--only high,medium or IDs]
 
 Exit codes: 0 clean; 1 problems found, nothing written; 2 bad usage or input.
@@ -94,6 +95,20 @@ def bullets(lines: list[str], title: str) -> list[str]:
         elif line.strip() and found:
             found[-1] += f" {line.strip()}"
     return [line for line in found if line.lower() not in ("- none", "- none.")]
+
+
+def append(lines: list[str], title: str, fresh: list[str]) -> None:
+    """Add bullets at the end of a section, skipping those already there."""
+    fresh      = [line for line in fresh if line not in lines]
+    start, end = section(lines, title)
+    if start < 0:
+        raise ValueError(f"findings.md has no '## {title}' section")
+    while not lines[end - 1].strip():
+        end -= 1
+    # The first bullet needs a blank line after the paragraph.
+    if fresh and not lines[end - 1].startswith(("- ", "  ")):
+        fresh.insert(0, "")
+    lines[end:end] = fresh
 
 
 def new(hunts: Path, scope: str) -> list[str]:
@@ -204,15 +219,8 @@ def combine(run: Path) -> list[str]:
             problems += [f"{path.stem}: {problem}" for problem in wrong]
             continue
         for title in ("Minor", "Unproven"):
-            extra  = [f"- {path.stem}: {b[2:]}" for b in bullets(report, title)]
-            _, end = section(lines, title)
-            while not lines[end - 1].strip():
-                end -= 1
-            fresh = [line for line in extra if line not in lines]
-            # The first bullet needs a blank line after the paragraph.
-            if fresh and not lines[end - 1].startswith("- "):
-                fresh.insert(0, "")
-            lines[end:end] = fresh
+            extra = [f"- {path.stem}: {b[2:]}" for b in bullets(report, title)]
+            append(lines, title, extra)
         for finding in parse_findings(report):
             if finding.ident in known:
                 continue
@@ -316,6 +324,9 @@ def change(path: Path, idents: list[str], values: dict[str, str]) -> list[str]:
     """Set fields on the named rows."""
     entries = tracked(path)
     before  = check_tracker(entries)
+    for commit in re.split(r"[,\s]+", values.get("commit", "none").strip()):
+        if commit not in ("", "none") and not is_on_branch(path.parent, commit):
+            return [f"commit {commit} is not on the branch checked out here"]
     # An answer to an earlier question must not approve a new one.
     if "question" in values:
         values = {"answer": "none"} | values
@@ -325,6 +336,29 @@ def change(path: Path, idents: list[str], values: dict[str, str]) -> list[str]:
     if problems := [p for p in check_tracker(entries) if p not in before]:
         return problems
     write(path, store(read(path), entries))
+    return []
+
+
+def is_on_branch(folder: Path, commit: str) -> bool:
+    """Return whether HEAD in a folder contains a commit."""
+    try:
+        git("-C", str(folder), "merge-base", "--is-ancestor", commit, "HEAD")
+    except ValueError:
+        return False
+    return True
+
+
+def unproven(path: Path, texts: list[str]) -> list[str]:
+    """Add numbered entries to Unproven, and print their numbers."""
+    lines = read(path)
+    used  = [int(number) for number in re.findall(r"\bU-(\d+)", "\n".join(lines))]
+    fresh = [
+        f"- **U-{number:02d}**: {" ".join(text.split())}"
+        for number, text in enumerate(texts, max(used, default=0) + 1)
+    ]
+    append(lines, "Unproven", fresh)
+    write(path, lines)
+    print("\n".join(fresh))
     return []
 
 
@@ -367,6 +401,9 @@ def parse_args() -> argparse.Namespace:
         command.add_argument("ids", nargs="+")
     for name in EDITABLE:
         command.add_argument(f"--{name}")
+    command = commands.add_parser("unproven")
+    command.add_argument("path", type=Path)
+    command.add_argument("texts", nargs="+")
     command = commands.add_parser("plan")
     command.add_argument("path", type=Path)
     command.add_argument("--only", default="")
@@ -388,6 +425,8 @@ def run_command(args: argparse.Namespace) -> list[str]:
             return finish(args.path)
         case "show":
             return show(args.path, args.ids)
+        case "unproven":
+            return unproven(args.path, args.texts)
         case "plan":
             return plan(args.path, args.only)
     values = {name: getattr(args, name) for name in EDITABLE}

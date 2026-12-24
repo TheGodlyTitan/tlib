@@ -15,9 +15,9 @@ For each finding, stop at the first step that rejects it:
    Do not let true but trivial findings through.
 5. **Is the severity right?** Check the named caller really meets it.
 6. **Would the fix work?** Look for input that works today and would break, and
-   for a smaller or better placed change. Try it in a scratch copy when the
-   finding is `high` or `medium` or you have any doubt. A wrong fix does not
-   reject a real problem: correct the fix.
+   for a smaller or better placed change. Try it in a scratch copy when it
+   changes behavior, on input that works today. A passing suite is not enough. A
+   wrong fix does not reject a real problem: correct the fix.
 7. **Could someone fix it from this alone?** Check that **Cause** names the real
    fault and not a symptom, that **Context** misses no caller or twin, and that
    **Files** and **Question** are complete.

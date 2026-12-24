@@ -5,6 +5,9 @@ each one's current state and its report. Work only in your worktree, and follow
 the project's instructions and coding skills. Do not edit `findings.md` or the
 reports, start other agents, call live services or write secrets.
 
+Other agents share this computer and repository. Do not load the CPU on purpose,
+open thousands of sockets or event loops, or use `git stash`.
+
 For each finding, in the order given:
 
 1. **Confirm it.** Read **Cause** and **Context**, then open the code they name:
@@ -17,8 +20,11 @@ For each finding, in the order given:
    wrong or a smaller change works, do that and say why. The owner's
    `answer` is binding; "recommended" means the recommendation in `question`.
    Change nothing unrelated.
-4. **Try to break it** with unusual input that works today, and on both the
-   blocking and async forms if there are two.
+4. **Compare before and after.** Run the old and new code on the same unusual
+   input, in both the blocking and async forms, and on the oldest supported
+   dependency if the change touches one. Every difference must be one the
+   finding asks for. Do this for the report's own code too: passing the suite
+   is not proof.
 5. **Run** the related tests, linters and type checkers.
 6. **Commit** with the ID in the message, one commit per finding, before
    starting the next.

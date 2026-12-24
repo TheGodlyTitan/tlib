@@ -42,10 +42,16 @@ def report(name: str, *blocks: str, stage: str = "verified") -> str:
     return "\n".join([f"# Module: {name}\n\n- Stage: {stage}\n", *blocks, tail])
 
 
-def git(*args: str) -> None:
-    """Run git with a throwaway identity."""
+def git(*args: str) -> str:
+    """Run git with a throwaway identity and return its output."""
     identity = ["-c", "user.name=t", "-c", "user.email=t@t"]
-    subprocess.run(["git", *identity, *args], check=True, capture_output=True)
+    result   = subprocess.run(
+        ["git", *identity, *args],
+        check=True,
+        capture_output=True,
+        encoding="utf-8",
+    )
+    return result.stdout.strip()
 
 
 def output(*args: str) -> tuple[int, str]:
@@ -211,10 +217,17 @@ def test_fix(path: Path) -> None:
     assert "Lane 1" in text and "a-01" in text and "not planned" not in text
 
     assert output("set", str(path), "a-01", "--status", "fixed")[0] == 1
-    done = ("--status", "fixed", "--commit", "abc", "--note", "x | y")
+    head = git("rev-parse", "HEAD")
+    # A real commit that no branch holds, as after a batch that was dropped.
+    lost = git("commit-tree", "HEAD^{tree}", "-m", "lost")
+    for commit in ("abc", f"{head} {lost}"):
+        code, text = output("set", str(path), "a-01", "--commit", commit)
+        assert code == 1 and "is not on the branch" in text
+    both = f"{head[:9]} {head}"
+    done = ("--status", "fixed", "--commit", both, "--note", "x | y")
     assert output("set", str(path), "a-01", *done)[0] == 0
     body = path.read_text(encoding="utf-8")
-    assert "| fixed | none | abc | x \\| y |" in body
+    assert f"| fixed | none | {both} | x \\| y |" in body
     assert output("combine", str(path.parent))[0] == 0
     assert path.read_text(encoding="utf-8") == body
 
@@ -232,6 +245,16 @@ def test_fix(path: Path) -> None:
     body = path.read_text(encoding="utf-8")
     path.write_text(body.replace("| fixed |", "|"), encoding="utf-8")
     assert "needs 7 columns" in output("plan", str(path))[1]
+
+
+def test_unproven(path: Path) -> None:
+    """New entries are numbered after the highest one in the file."""
+    assert output("unproven", str(path), "one\n  more", "two")[0] == 0
+    code, text = output("unproven", str(path), "three")
+    assert code == 0 and text.strip() == "- **U-03**: three"
+    [*_, first, second, third] = cli.bullets(cli.read(path), "Unproven")
+    assert first == "- **U-01**: one more"
+    assert (second, third) == ("- **U-02**: two", "- **U-03**: three")
 
 
 def test_dirty_scope(base: Path) -> None:
@@ -259,7 +282,9 @@ def main() -> None:
             test_template()
             test_report_checks(base)
             test_lanes()
-            test_fix(test_hunt())
+            path = test_hunt()
+            test_unproven(path)
+            test_fix(path)
             test_dirty_scope(base)
         finally:
             os.chdir(start)

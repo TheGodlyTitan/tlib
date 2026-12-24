@@ -8,7 +8,7 @@ description: >
   for reviewing a diff or pull request, debugging one known failure, or fixing
   findings (bug-fix does that).
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Bug hunt
@@ -135,7 +135,8 @@ checks and `scripts/lanes.py` the split into parallel fixes. All are covered by
 | `combine <run-dir>` | Add verified reports; never changes a row already there |
 | `finish <run-dir>` | Combine, check, mark the hunt finished |
 | `show <findings.md> <ID>...` | Print the baseline, and the state and report of only those findings |
-| `set <findings.md> <ID>... --<field> <text>` | Change tracked fields |
+| `set <findings.md> <ID>... --<field> <text>` | Change tracked fields. `--commit` takes several hashes and refuses one that is not on the branch checked out where the file is |
+| `unproven <findings.md> <text>...` | Add numbered `U-` entries to **Unproven** |
 | `plan <findings.md> [--only <severities or IDs>]` | Print parallel lanes for `bug-fix` |
 
 Exit `0` is clean, `1` lists problems and writes nothing, `2` is bad usage. No
