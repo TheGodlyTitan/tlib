@@ -1,7 +1,7 @@
 """Holds the path template, its parameters, and how a value becomes a segment.
 
-An operation's template is parsed once, when it is declared. A mount's path
-and a ``request`` path are parsed each time they are used. Rendering encodes
+An operation's template and a mount's path are parsed once, when they are
+declared. A ``request`` path is parsed each time it is used. Rendering encodes
 each value as a single path segment, so an identifier containing ``/`` stays
 one segment instead of silently becoming two.
 """

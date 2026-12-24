@@ -500,7 +500,7 @@ def test_a_second_read_of_a_mount_parses_no_path(monkeypatch):
         return parse(template)
 
     monkeypatch.setattr(PathTemplate, "parse", counting)
-    for expected in (["/inherited", "/passed"], []):
+    for expected in (["/inherited"], []):
         parsed.clear()
         assert (api.inherited.prefix.template, api.passed.prefix.template) == (
             "/inherited", "/passed",
@@ -931,3 +931,13 @@ def test_a_components_own_request_sends_what_it_is_given(mode):
     assert sent.content == b"a=1"
 
 
+@pytest.mark.parametrize("path, match", [
+    ("/{bad", "malformed"),
+    ("/{a}/{a}", "repeats"),
+    ("/x?y={z}", "query"),
+])
+def test_a_broken_mount_path_is_refused_with_its_class(path, match):
+    with pytest.raises(DefinitionError, match=match):
+        class Api(Client):
+            @mount(path=path)
+            def entries(self) -> Entries: ...

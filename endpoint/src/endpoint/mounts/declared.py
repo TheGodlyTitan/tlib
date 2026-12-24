@@ -59,7 +59,8 @@ class Mount[CompT: BaseComponent](Declaration):
         self.name     = fn.__name__
         self.owner: type[Any] | None   = None
         self.child: type[CompT] | None = None
-        self.path: PathTemplate | None = None
+        # Parsed here, so that a malformed one fails with the class.
+        self.path = None if path is None else PathTemplate.parse(path)
 
     def __set_name__(self, owner: type[Any], name: str) -> None:
         """Record the declared name and check Endpoint does not use it."""
@@ -129,11 +130,7 @@ class Mount[CompT: BaseComponent](Declaration):
     def template(self) -> PathTemplate:
         """Return the path this mount declares, or its child's own."""
         if self.path is None:
-            child     = self.resolve_child()
-            self.path = (
-                child.path_template() if self.declared is None
-                else PathTemplate.parse(self.declared)
-            )
+            self.path = self.resolve_child().path_template()
         return self.path
 
     def placeholders(self, seen: frozenset[type]) -> frozenset[str]:
