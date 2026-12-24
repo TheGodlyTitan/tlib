@@ -1,0 +1,42 @@
+# Fixing a batch
+
+Read your findings with `findings.py show <findings.md> <ID>...`. Work only in
+your worktree, and follow the project's instructions and coding skills. Do not
+edit `findings.md`, start other agents, call live services or write secrets.
+
+For each finding, in the order given:
+
+1. **Confirm it.** Run the evidence. If the problem is gone, report `stale`
+   with proof and move on.
+2. **Write the test first**, in an existing test file where one fits, through
+   the public interface. See it fail for the reason the finding gives.
+3. **Fix the cause.** The finding's **Fix** is a starting point. If it is
+   wrong or a smaller change works, do that and say why. An **Answer** from the
+   owner is binding; "recommended" means the recommendation in **Question**.
+   Change nothing unrelated.
+4. **Try to break it** with unusual input that works today, and on both the
+   blocking and async forms if there are two.
+5. **Run** the related tests, linters and type checkers.
+6. **Commit** with the ID in the message, one commit per finding, before
+   starting the next.
+
+| Kind | Instead of a failing test first |
+|---|---|
+| Docs or wording | Check the text against real behavior |
+| Missing test | It passes now, and fails when you break the behavior |
+| Simplification | Existing tests cover the behavior before and after |
+| Performance | Measure before and after |
+
+- Never weaken or remove a test to make it pass.
+- After two failed attempts, undo the change and report `blocked`.
+- If the fix would change the public API, add a dependency or break input that
+  works today, and no **Answer** covers it, undo it and report `question`.
+- If you must edit a file the finding does not list, say so in your reply. Do
+  not touch the changelog.
+
+After the last finding, run the full tests. Reply with one line per finding,
+then any new problem you noticed, with evidence and not fixed:
+
+```
+<ID> | fixed, stale, blocked or question | <commit> | <note>
+```
