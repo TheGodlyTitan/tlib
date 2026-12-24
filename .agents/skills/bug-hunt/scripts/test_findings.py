@@ -10,14 +10,21 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import findings as cli
 from checks import check_report
-from finding import FIELDS, PARTS, parse_findings
+from constants import (
+    FIELDS,
+    FINDINGS_TEMPLATE,
+    MODULE_TEMPLATE,
+    MOVES,
+    PARTS,
+    SETTLED,
+    STATUSES,
+)
+from entry import Entry
+from finding import parse_findings
 from lanes import is_test, make_lanes, select
-from tracker import Entry
-
-ASSETS = Path(__file__).resolve().parent.parent / "assets"
 
 
-def finding(ident: str, status: str = "open", **fields: str) -> str:
+def finding(ident: str, verdict: str = "confirmed", **fields: str) -> str:
     """Return a valid finding whose evidence holds text that looks like one."""
     values = {
         "Severity": "low",
@@ -25,9 +32,10 @@ def finding(ident: str, status: str = "open", **fields: str) -> str:
         "Where": "`pkg/a.py:1`",
         "Files": "`pkg/a.py`",
         "Depends": "none",
-        "Status": status,
+        "After": "none",
         "Question": "none",
         "Note": "none",
+        "Verdict": verdict,
     } | fields
     head  = "\n".join(f"- {name}: {value}" for name, value in values.items())
     fence = "```python\n## fake-99: not a heading\n### Fix\n```"
@@ -38,7 +46,7 @@ def finding(ident: str, status: str = "open", **fields: str) -> str:
 
 def report(name: str, *blocks: str, stage: str = "verified") -> str:
     """Return a module report."""
-    tail = f"## Minor\n\n- small in {name},\n  continued\n\n## Unproven\n\n- none\n"
+    tail = f"## Checked\n\n- held up in {name}\n"
     return "\n".join([f"# Module: {name}\n\n- Stage: {stage}\n", *blocks, tail])
 
 
@@ -65,12 +73,22 @@ def output(*args: str) -> tuple[int, str]:
     return result.returncode, result.stdout + result.stderr
 
 
+def test_words() -> None:
+    """The word lists agree with each other."""
+    assert set(SETTLED) <= set(STATUSES)
+    assert all(set(moves) <= set(STATUSES) for moves in MOVES.values())
+
+
 def test_template() -> None:
     """The report template and the parser agree on the format."""
-    text     = (ASSETS / "report.md").read_text(encoding="utf-8")
+    text     = MODULE_TEMPLATE.read_text(encoding="utf-8")
     [parsed] = parse_findings(text.replace("<module>-", "x.y-").splitlines())
-    assert set(parsed.fields) == set(FIELDS)
+    assert tuple(parsed.fields) == FIELDS
     assert tuple(parsed.parts) == PARTS
+    tracker = FINDINGS_TEMPLATE.read_text(encoding="utf-8").splitlines()
+    assert [line[3:] for line in tracker if line.startswith("## ")] == [
+        "Baseline", "Areas", "Skipped", "Findings", "Questions",
+    ]
 
 
 def test_report_checks(base: Path) -> None:
@@ -78,7 +96,7 @@ def test_report_checks(base: Path) -> None:
     path = base / "one.md"
     good = finding("one-01").replace("### Fix\n```", "<item id='1'>\n```")
     [template] = parse_findings(
-        (ASSETS / "report.md").read_text(encoding="utf-8")
+        MODULE_TEMPLATE.read_text(encoding="utf-8")
         .replace("<module>-", "x-")
         .splitlines(),
     )
@@ -86,13 +104,13 @@ def test_report_checks(base: Path) -> None:
     cases = {
         "Severity must be": good.replace("Severity: low", "Severity: minor"),
         "Type must be": good.replace("Type: bug", "Type: oops"),
-        "Status must be": good.replace("Status: open", "Status: fixed"),
+        "Verdict must be": good.replace("Verdict: confirmed", "Verdict: open"),
         "no '- Files:' line": good.replace("- Files: `pkg/a.py`\n", ""),
         "path in backticks": good.replace("Files: `pkg/a.py`", "Files: pkg/a.py"),
         "no such file": good.replace("Files: `pkg/a.py`", "Files: `pgk/a.py`"),
         "no text under '### Fix'": good.replace("### Fix\n\nText | é.", "### Fix"),
         "'Recommended:'": good.replace("Question: none", "Question: Do it?"),
-        "needs a reason": good.replace("Status: open", "Status: rejected"),
+        "needs a reason": good.replace("Verdict: confirmed", "Verdict: rejected"),
         "Type still has": good.replace("Type: bug", "Type: <type>"),
         "'### Cause' still has": good.replace(
             "### Cause\n\nText | é.",
@@ -100,7 +118,7 @@ def test_report_checks(base: Path) -> None:
         ),
         "must start with": good.replace("one-01", "two-01"),
         "listed twice": good + good,
-        "unverified in a verified": good.replace("Status: open", "Status: unverified"),
+        "no Verdict in a verified": good.replace("Verdict: confirmed", "Verdict: none"),
         "1 finding headings": good + good.replace("## one-01:", "## one-2"),
     }
     path.write_text(report("one", good), encoding="utf-8")
@@ -147,10 +165,36 @@ def test_lanes() -> None:
     assert sum(len(batch) for lane in ids for batch in lane) == len(ready) == 19
     assert set(select(entries, {"high"})[0]) == set()
     assert set(select(entries, {"a-01", "high"})[0]) == {"a-01", "a-02"}
+    levels = ("low", "serious", "medium", "high")
+    graded = [entry(level, "x.py", severity=level) for level in levels]
+    ranked = sorted(graded, key=lambda e: e.rank)
+    assert [e.severity for e in ranked] == ["serious", "high", "medium", "low"]
 
 
-def test_hunt() -> Path:
-    """A run cannot finish until every module is verified and combined."""
+def test_order() -> None:
+    """`Depends` holds a finding back, and `After` only orders it."""
+    declined = entry("a-01", "x.py", status="declined", note="kept")
+    after    = entry("b-01", "y.py", severity="serious", after="a-01")
+    depends  = entry("c-01", "z.py", depends="a-01")
+    ready, skipped = select([declined, after, depends], set())
+    assert set(ready) == {"b-01"} and "c-01" in skipped
+    ready, _ = select([entry("a-01", "x.py"), after], set())
+    [[batch]] = make_lanes(ready)
+    assert [e.ident for e in batch] == ["a-01", "b-01"]
+    unchecked = entry("d-01", "w.py", status="unverified")
+    assert select([unchecked], set()) == ({}, {"d-01": "not checked yet"})
+
+
+def set_table(path: Path, title: str, rows: str) -> None:
+    """Replace the rows of one table by hand, as the main agent does."""
+    head, mark, rest = path.read_text(encoding="utf-8").partition(f"## {title}\n")
+    before, rule, after = rest.partition("---|\n")
+    after = after[after.find("\n## ") :] if "\n## " in after else ""
+    path.write_text(head + mark + before + rule + rows + after, encoding="utf-8")
+
+
+def test_prepare() -> Path:
+    """No area is hunted before every module is placed and the owner agrees."""
     code, text = output("new", "local/pkg/hunts", "pkg")
     assert code == 0, text
     path = Path(text.strip())
@@ -158,56 +202,91 @@ def test_hunt() -> Path:
     assert run.as_posix() == "local/pkg/hunts/001"
     assert output("plan", str(path))[0] == 1
 
-    code, text = output("split", str(run))
-    assert code == 1 and "pkg/a.py: in no area" in text
-    checks = "| Check | Command | Result |\n|---|---|---|\n"
-    areas  = "| Area | Depth | Files |\n|---|---|---|\n"
-    body   = path.read_text(encoding="utf-8")
-    body   = body.replace(checks, f"{checks}| tests | `a \\| b` | ok |\n")
-    rows   = "| one | deep | `pkg/a.py`, `pkg/b.py`, `pkg/sub` |\n"
-    rows  += "| cross | deep | all |\n"
-    path.write_text(body.replace(areas, areas + rows), encoding="utf-8")
-    assert "reports: a b sub.c" in output("split", str(run))[1]
-    (run / "modules" / "b.md").unlink()
-    body = path.read_text(encoding="utf-8")
-    skip = "| skipped | none | `pkg/b.py` |\n"
-    path.write_text(body.replace(areas, areas + skip), encoding="utf-8")
-    code, text = output("split", str(run))
-    assert code == 0 and "one: 3 lines, reports: a sub.c" in text, text
-    modules = run / "modules"
-    assert {p.name for p in modules.iterdir()} == {"a.md", "sub.c.md", "cross.md"}
-
-    empty = (modules / "a.md").read_text(encoding="utf-8")
-    assert "- File: pkg/a.py" in empty and "## Considered" in empty
+    set_table(path, "Baseline", "| tests | `a \\| b` | ok |\n")
+    set_table(path, "Areas", "| 2 | one | `a`, `x` | odd | gpt | opus | none |\n")
+    code, text = output("prepare", str(run))
+    assert code == 1
+    for message in (
+        "number 1",
+        "Depth must be",
+        "Hunter must be",
+        "sub.c: in no area",
+        "x: no such module",
+    ):
+        assert message in text, (message, text)
+    rows = "| 1 | one | `a`, `b`, `sub` | deep | opus | sonnet | none |\n"
+    set_table(path, "Areas", rows)
+    assert "reports: a b sub.c" in output("prepare", str(run))[1]
+    # The owner moves a module out before agreeing. Its empty report goes too.
+    rows  = "| 1 | one | `a`, `sub` | deep | opus | sonnet | none |\n"
+    rows += "| 2 | whole | `cross` | deep | opus | opus | none |\n"
+    set_table(path, "Areas", rows)
+    set_table(path, "Skipped", "| `b` | only re-exports |\n")
+    assert "changed since prepare" in output("approve", str(run))[1]
+    code, text = output("prepare", str(run))
+    assert code == 0 and "one: 3 lines, deep, hunter opus" in text, text
+    names = {p.name for p in (run / "modules").iterdir()}
+    assert names == {"a.md", "sub.c.md", "cross.md"}
+    empty = (run / "modules" / "a.md").read_text(encoding="utf-8")
+    assert "- File: pkg/a.py" in empty and "## Checked" in empty
     assert "<" not in empty and "{" not in empty and "### " not in empty
+    brief = (run / "briefs" / "one.md").read_text(encoding="utf-8")
+    assert "`modules/sub.c.md`: pkg/sub/c.py" in brief and "| tests |" in brief
+    assert "{" not in brief
 
-    text = finding("a-01", Question="Q? Recommended: yes")
-    (modules / "a.md").write_text(report("a", text), encoding="utf-8")
-    assert output("split", str(run))[0] == 0
-    assert "a-01" in (modules / "a.md").read_text(encoding="utf-8")
-    code, text = output("finish", str(run))
-    assert code == 1 and "one: sub.c: todo" in text and "cross: cross: todo" in text
-    # The verified module is already usable, though the run is not finished.
-    assert "[a-01](modules/a.md)" in path.read_text(encoding="utf-8")
+    assert "not approved" in output("combine", str(run))[1]
+    assert output("approve", str(run))[0] == 0
+    assert "- Status: in progress" in path.read_text(encoding="utf-8")
+    assert output("prepare", str(run))[0] == 1
+    return path
+
+
+def test_hunt(path: Path) -> None:
+    """A hunt completes only when every finding has a verdict."""
+    run     = path.parent
+    modules = run / "modules"
+    asked   = {"Question": "Q? Recommended: yes"}
+    text    = report("a", finding("a-01", "none", **asked), stage="hunted")
+    (modules / "a.md").write_text(text, encoding="utf-8")
+    assert output("combine", str(run))[0] == 0
+    assert "| unverified |" in path.read_text(encoding="utf-8")
+    code, text = output("set", str(path), "a-01", "--status", "open")
+    assert code == 1 and "unverified cannot become open" in text
+
+    # The verifier changes the severity too, and that wins until the verdict.
+    text = report("a", finding("a-01", Severity="medium", **asked))
+    (modules / "a.md").write_text(text, encoding="utf-8")
+    assert "run combine" in output("check", str(run))[1]
+    assert output("lesson", str(run), "try the\n oldest")[0] == 0
+    assert "- try the oldest" in (run / "briefs/one.md").read_text(encoding="utf-8")
+    code, text = output("complete", str(run))
+    assert code == 1 and "one: sub.c: todo" in text and "whole: cross: todo" in text
+    assert "| medium | open |" in path.read_text(encoding="utf-8")
 
     text = finding("sub.c-01", Files="`pkg/sub/c.py`", Severity="high")
     (modules / "sub.c.md").write_text(report("sub.c", text), encoding="utf-8")
-    text = finding("cross-01", "duplicate", Note="Repeats sub.c-01")
+    text = finding("cross-01", "rejected", Note="Intended")
     (modules / "cross.md").write_text(report("cross", text), encoding="utf-8")
-    code, text = output("finish", str(run))
+    assert "Combined run" in output("complete", str(run))[1]
+    body = path.read_text(encoding="utf-8")
+    body = body.replace("- Combined run: none", "- Combined run: 9 passed")
+    path.write_text(body, encoding="utf-8")
+    code, text = output("complete", str(run))
     assert code == 0, text
     body = path.read_text(encoding="utf-8")
-    assert "- Hunt: finished" in body
-    assert "3 findings: 1 open, 1 waiting, 1 duplicate" in body
-    assert body.count("- a: small in a, continued") == 1
+    assert "- Status: complete" in body
+    assert "3 findings: 1 open, 1 waiting, 1 rejected" in body
     assert "Title a\\|b" in body and "### Evidence" not in body
     assert body.index("[sub.c-01]") < body.index("[a-01]") < body.index("[cross-01]")
-    return path
 
 
 def test_fix(path: Path) -> None:
     """The tracker records fixes, and refuses what would make it wrong."""
-    assert "not planned: a-01, waiting" in output("plan", str(path))[1]
+    text = output("plan", str(path))[1]
+    assert "not planned: a-01, waiting" in text and "fixer: none" in text
+    assert output("assign", str(path), "1", "--fixer", "gpt")[0] == 2
+    assert output("assign", str(path), "seven", "--fixer", "opus")[0] == 2
+    assert output("assign", str(path), "one", "2", "--fixer", "sonnet")[0] == 0
     # The owner may type an answer into the table by hand.
     body = path.read_text(encoding="utf-8")
     ask  = "| Q? Recommended: yes |"
@@ -215,6 +294,7 @@ def test_fix(path: Path) -> None:
     path.write_text(body, encoding="utf-8")
     text = output("plan", str(path))[1]
     assert "Lane 1" in text and "a-01" in text and "not planned" not in text
+    assert "fixer: sonnet" in text
 
     assert output("set", str(path), "a-01", "--status", "fixed")[0] == 1
     head = git("rev-parse", "HEAD")
@@ -227,34 +307,58 @@ def test_fix(path: Path) -> None:
     done = ("--status", "fixed", "--commit", both, "--note", "x | y")
     assert output("set", str(path), "a-01", *done)[0] == 0
     body = path.read_text(encoding="utf-8")
-    assert f"| fixed | none | {both} | x \\| y |" in body
+    assert f"| fixed | none | none | {both} | x \\| y |" in body
     assert output("combine", str(path.parent))[0] == 0
     assert path.read_text(encoding="utf-8") == body
+    assert output("set", str(path), "a-01", "--status", "open")[0] == 1
 
     text = output("show", str(path), "sub.c-01")[1]
     assert "| tests |" in text and "### Evidence" in text and "## a-01" not in text
     assert output("show", str(path), "a-77")[0] == 2
     assert output("plan", str(path), "--only", "hihg")[0] == 2
     assert output("set", str(path), "a-01", "--depends", "sub.c-01")[0] == 0
-    code, text = output("set", str(path), "sub.c-01", "--depends", "a-01")
+    code, text = output("set", str(path), "sub.c-01", "--after", "a-01")
     assert code == 1 and "depends on itself" in text
     ask = "Really? Recommended: no"
     assert output("set", str(path), "sub.c-01", "--answer", "old")[0] == 0
     assert output("set", str(path), "sub.c-01", "--question", ask)[0] == 0
     assert "not planned: sub.c-01, waiting" in output("plan", str(path))[1]
+    assert output("set", str(path), "sub.c-01", "--status", "declined")[0] == 1
+    kept = ("--status", "declined", "--note", "The owner keeps it")
+    assert output("set", str(path), "sub.c-01", *kept)[0] == 0
+    # The owner may think again. A fix that is committed stays.
+    for status, code in (("open", 0), ("declined", 0), ("fixed", 1)):
+        assert output("set", str(path), "sub.c-01", "--status", status)[0] == code
+
+
+def test_add(path: Path) -> None:
+    """A bug met while fixing joins the same hunt and is checked there."""
+    draft = Path("draft.md")
+    draft.write_text(finding("a-00", "confirmed"), encoding="utf-8")
+    assert "already has a Verdict" in output("add", str(path), str(draft))[1]
+    draft.write_text(finding("gone-00", "none"), encoding="utf-8")
+    assert "no such module" in output("add", str(path), str(draft))[1]
+    # `b` was skipped, so it has no report yet.
+    text = finding("a-00", "none") + "\n" + finding("b-00", "none")
+    draft.write_text(text, encoding="utf-8")
+    code, text = output("add", str(path), str(draft))
+    assert code == 0 and text.split() == ["a-02", "b-01", "ok"], text
+    assert "not planned: a-02, not checked yet" in output("plan", str(path))[1]
+    assert "| fixed |" in path.read_text(encoding="utf-8")
+
+    for name in ("a", "b"):
+        report_path = path.parent / "modules" / f"{name}.md"
+        body        = report_path.read_text(encoding="utf-8")
+        assert body.index("### Evidence") < body.index("## Checked")
+        body = body.replace("- Verdict: none", "- Verdict: confirmed")
+        body = body.replace("- Stage: hunted", "- Stage: verified")
+        report_path.write_text(body, encoding="utf-8")
+    assert output("combine", str(path.parent))[0] == 0
+    assert output("check", str(path.parent)) == (0, "ok\n")
+    assert "a-02" in output("plan", str(path))[1]
     body = path.read_text(encoding="utf-8")
     path.write_text(body.replace("| fixed |", "|"), encoding="utf-8")
-    assert "needs 7 columns" in output("plan", str(path))[1]
-
-
-def test_unproven(path: Path) -> None:
-    """New entries are numbered after the highest one in the file."""
-    assert output("unproven", str(path), "one\n  more", "two")[0] == 0
-    code, text = output("unproven", str(path), "three")
-    assert code == 0 and text.strip() == "- **U-03**: three"
-    [*_, first, second, third] = cli.bullets(cli.read(path), "Unproven")
-    assert first == "- **U-01**: one more"
-    assert (second, third) == ("- **U-02**: two", "- **U-03**: three")
+    assert "needs 8 columns" in output("plan", str(path))[1]
 
 
 def test_dirty_scope(base: Path) -> None:
@@ -279,12 +383,15 @@ def main() -> None:
             git("init", "-q")
             git("add", ".")
             git("commit", "-qm", "x")
+            test_words()
             test_template()
             test_report_checks(base)
             test_lanes()
-            path = test_hunt()
-            test_unproven(path)
+            test_order()
+            path = test_prepare()
+            test_hunt(path)
             test_fix(path)
+            test_add(path)
             test_dirty_scope(base)
         finally:
             os.chdir(start)

@@ -1,46 +1,53 @@
 # Verifying an area
 
-You did not write these reports. Finish one before starting the next. Try to prove its findings wrong. Trust no output
-until you have produced it yourself.
+You did not write these reports. Try to prove the findings wrong, one report at
+a time. Trust no output until you have produced it yourself.
 
-For each finding, stop at the first step that rejects it:
+For each finding without a verdict, stop at the first step that rejects it:
 
 1. **Is it there?** Open the code at **Where**.
-2. **Does it reproduce?** Run the evidence on each supported Python version you
-   have, and compare the output. Run a race many times: one pass disproves
-   nothing. For a missed test, run the whole suite.
-3. **Is it intended or known?** Search callers, tests, docs, history and the
-   known work for a reason the hunter missed.
-4. **Is it worth fixing?** If not, move it to **Minor** and delete the finding.
-   Do not let true but trivial findings through.
-5. **Is the severity right?** Check the named caller really meets it.
-6. **Would the fix work?** Look for input that works today and would break, and
-   for a smaller or better placed change. Try it in a scratch copy when it
-   changes behavior, on input that works today. A passing suite is not enough. A
-   wrong fix does not reject a real problem: correct the fix.
-7. **Could someone fix it from this alone?** Check that **Cause** names the real
-   fault and not a symptom, that **Context** misses no caller or twin, and that
-   **Files** and **Question** are complete.
+2. **Does it reproduce?** Run the evidence on each supported Python, and on the
+   oldest dependencies if it touches one, and compare the output. Run a race many
+   times: one pass disproves nothing. For a missed test, run the whole suite.
+3. **Is it intended?** Search callers, tests, comments, docs and history for a
+   reason the hunter missed.
+4. **Is the severity right?** Use the two questions in `standards.md`, and check
+   that the named caller really meets it.
+5. **Would the fix work?** Try it in a scratch copy when it changes behavior, on
+   input that works today and on the oldest dependencies. Look for a smaller or
+   better placed change. A passing suite is not enough. A wrong fix does not
+   reject a real problem: correct the fix.
+6. **Is the question complete?** It gives today's behavior, the choices and what
+   each breaks.
+7. **Could someone fix it from this alone?** **Cause** names the real fault and
+   not a symptom, **Context** misses no caller or twin, and **Files** is complete.
 
-Edit the finding in place so that it reads correctly on its own, and save after
-each one. Under **Verified**, say what you ran and what you changed. Set:
+Edit the finding in place so that it reads correctly on its own. Under
+**Verified**, say what you ran and what you changed. Then set the verdict, and
+save before the next one:
 
-| Status | When | Note |
+| Verdict | When | Note |
 |---|---|---|
-| `open` | The problem is real | `none` |
-| `rejected` | Wrong, intended, known or not reproducible | The reason |
-| `duplicate` | Another finding in the area has the same cause | `Repeats <ID>` |
+| `confirmed` | The problem is real, however small | A warning for the fixer, or `none` |
+| `rejected` | Wrong, intended or not reproducible | The reason |
 
-Never change an ID. If you find a new problem, put it under **Unproven** with
-its evidence, since nobody would verify it.
+"Not worth fixing" is not a verdict. Confirm it as `low`, with a question that
+recommends keeping today's behavior. Never delete a finding or change an ID. Do
+not judge whether another finding repeats this one: the main agent does that.
 
-In a report with no findings, read the code as a skeptic and check that the
-reasons under **Considered** hold.
+**A new problem you meet** is proved and written up at once, as `hunting.md` says,
+with **Verdict** `none`. Leave that report at `Stage: hunted`: another agent will
+check it.
 
-Set `Stage: verified` on each report as you finish it, and run `findings.py check <report>` until it is clean.
+In a report with no findings, read the code as a skeptic and check that what
+**Checked** says holds.
 
-Reply with one line per module and nothing else, adding any mistake the hunter kept making:
+Otherwise set `Stage: verified` on each report as you finish it. Run
+`findings.py check <report>` until it is clean.
+
+Reply with one line per module and nothing else, adding any mistake the hunter
+kept making:
 
 ```
-<module> | open <IDs> | rejected <IDs> | duplicate <IDs> | new <one line, or none>
+<module> | confirmed <IDs> | rejected <IDs> | new <IDs, or none>
 ```

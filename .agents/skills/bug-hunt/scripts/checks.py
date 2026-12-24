@@ -1,48 +1,34 @@
 """Format checks for module reports and the tracker. They never judge truth."""
 
-import re
+from collections.abc import Collection
+from functools import cache
 from pathlib import Path
 
-from finding import FIELDS, PARTS, Finding, is_none, parse_findings
-from tracker import LEVELS, Entry
-
-TYPES = (
-    "bug",
-    "contract",
-    "boundary",
-    "naming",
-    "simplicity",
-    "performance",
-    "test",
-    "security",
-    "concurrency",
-    "resource",
-    "compatibility",
-    "typing",
-    "docs",
-    "other",
+from constants import (
+    CLOSED,
+    FIELDS,
+    IDENT,
+    MODULE_TEMPLATE,
+    PARTS,
+    SEVERITIES,
+    STAGES,
+    STATUSES,
+    TYPES,
+    UNEXPLAINED,
+    VERDICTS,
+    VERIFIED,
 )
-REPORT_STATUSES  = ("unverified", "open", "rejected", "duplicate")
-TRACKER_STATUSES = (
-    "open",
-    "rejected",
-    "duplicate",
-    "fixed",
-    "stale",
-    "blocked",
-    "deferred",
-)
-STAGES = ("todo", "hunted", "verified")
-
-IDENT    = re.compile(r"[A-Za-z_][\w.]*-\d{2,}")
-TEMPLATE = Path(__file__).resolve().parent.parent / "assets" / "report.md"
+from document import is_none, read
+from entry import Entry
+from finding import Finding, parse_findings
 
 
-def template_lines() -> set[str]:
+@cache
+def template_lines() -> frozenset[str]:
     """Return the template's lines that must be filled in."""
     # Comparing whole lines leaves real XML or generics in evidence alone.
-    lines = TEMPLATE.read_text(encoding="utf-8").splitlines()
-    return {line.strip() for line in lines if "<" in line}
+    lines = read(MODULE_TEMPLATE)
+    return frozenset(line.strip() for line in lines if "<" in line)
 
 
 def stage_of(lines: list[str]) -> str:
@@ -58,48 +44,54 @@ def question_problems(question: str) -> list[str]:
     return ["Question needs a 'Recommended:' answer"]
 
 
-def finding_problems(finding: Finding) -> list[str]:
-    """Return what is wrong with one finding in a report."""
-    fields   = finding.fields
-    problems = [f"no '- {name}:' line" for name in FIELDS if name not in fields]
+def one_of(name: str, value: str | None, allowed: Collection[str]) -> list[str]:
+    """Return a problem if a value is not one of those allowed."""
+    if value in allowed:
+        return []
+    return [f"{name} must be one of {", ".join(allowed)}"]
+
+
+def unfilled_problems(finding: Finding) -> list[str]:
+    """Return a problem for each line still holding template text."""
     unfilled = template_lines()
-    problems += [
+    return [
         f"{name} still has template text"
         for name in FIELDS
-        if f"- {name}: {fields.get(name)}" in unfilled
-    ]
-    problems += [
+        if f"- {name}: {finding.fields.get(name)}" in unfilled
+    ] + [
         f"'### {name}' still has template text: {line.strip()[:40]}"
         for name, text in finding.parts.items()
         for line in text.splitlines()
         if line.strip() in unfilled
     ]
-    for name, allowed in {
-        "Severity": LEVELS,
-        "Type": TYPES,
-        "Status": REPORT_STATUSES,
-    }.items():
-        if fields.get(name) not in allowed:
-            problems.append(f"{name} must be one of {", ".join(allowed)}")
+
+
+def finding_problems(finding: Finding) -> list[str]:
+    """Return what is wrong with one finding in a report."""
+    fields   = finding.fields
+    problems = [f"no '- {name}:' line" for name in FIELDS if name not in fields]
+    problems += unfilled_problems(finding)
+    problems += one_of("Severity", fields.get("Severity"), SEVERITIES)
+    problems += one_of("Type", fields.get("Type"), TYPES)
+    if finding.verdict:
+        problems += one_of("Verdict", finding.verdict, VERDICTS)
     for name in PARTS:
-        needed = name != "Verified" or finding.status != "unverified"
+        needed = name != "Verified" or finding.verdict
         if needed and not finding.parts.get(name):
             problems.append(f"no text under '### {name}'")
     if not finding.files:
         problems.append("Files needs at least one path in backticks")
-    if finding.status in ("rejected", "duplicate") and is_none(fields.get("Note", "")):
-        problems.append(f"{finding.status} needs a reason in Note")
+    if finding.verdict == "rejected" and is_none(fields.get("Note", "")):
+        problems.append("rejected needs a reason in Note")
     return problems + question_problems(fields.get("Question", ""))
 
 
 def check_report(path: Path, root: Path) -> list[str]:
     """Return every problem in one module report."""
-    lines = path.read_text(encoding="utf-8").splitlines()
-    found = parse_findings(lines)
-    stage = stage_of(lines)
-    problems: list[str] = []
-    if stage not in STAGES:
-        problems.append(f"Stage must be one of {", ".join(STAGES)}")
+    lines    = read(path)
+    found    = parse_findings(lines)
+    stage    = stage_of(lines)
+    problems = one_of("Stage", stage, STAGES)
     seen: set[str] = set()
     for finding in found:
         own = finding_problems(finding)
@@ -108,8 +100,8 @@ def check_report(path: Path, root: Path) -> list[str]:
         seen.add(finding.ident)
         if finding.ident.rpartition("-")[0] != path.stem:
             own.append(f"ID must start with '{path.stem}-'")
-        if stage == "verified" and finding.status == "unverified":
-            own.append("unverified in a verified report")
+        if stage == VERIFIED and not finding.verdict:
+            own.append("no Verdict in a verified report")
         # A new file is allowed, so only its folder has to exist.
         own += [
             f"no such file or folder: {name}"
@@ -124,14 +116,33 @@ def check_report(path: Path, root: Path) -> list[str]:
     return problems
 
 
+def order_problems(entry: Entry, by_id: dict[str, Entry]) -> list[str]:
+    """Return what is wrong with the findings one row comes after."""
+    problems: list[str] = []
+    for other in entry.follows:
+        if other not in by_id:
+            problems.append(f"depends on unknown {other}")
+        elif by_id[other].status == "duplicate":
+            problems.append(f"depends on duplicate {other}")
+    reached: set[str] = set()
+    queue = list(entry.follows)
+    while queue:
+        current = queue.pop()
+        if current in by_id and current not in reached:
+            reached.add(current)
+            queue += by_id[current].follows
+    if entry.ident in reached:
+        problems.append("depends on itself")
+    return problems
+
+
 def entry_problems(entry: Entry, by_id: dict[str, Entry]) -> list[str]:
     """Return what is wrong with one tracker row."""
     problems = question_problems(entry.question)
-    if entry.severity not in LEVELS:
-        problems.append(f"Severity must be one of {", ".join(LEVELS)}")
-    if entry.status not in TRACKER_STATUSES:
-        problems.append(f"Status must be one of {", ".join(TRACKER_STATUSES)}")
-    elif entry.status not in ("open", "fixed") and is_none(entry.note):
+    problems += one_of("Severity", entry.severity, SEVERITIES)
+    problems += one_of("Status", entry.status, STATUSES)
+    explained = entry.status in UNEXPLAINED or not is_none(entry.note)
+    if entry.status in STATUSES and not explained:
         problems.append(f"{entry.status} needs a reason in Note")
     if entry.status == "fixed" and is_none(entry.commit):
         problems.append("fixed needs a Commit")
@@ -139,23 +150,9 @@ def entry_problems(entry: Entry, by_id: dict[str, Entry]) -> list[str]:
         named = set(IDENT.findall(entry.note)) - {entry.ident}
         if not named & set(by_id):
             problems.append("Note must name the finding it repeats")
-    if entry.status == "open" and not entry.files:
+    if entry.status not in CLOSED and not entry.files:
         problems.append(f"{entry.report} has no such finding, or no Files")
-    for other in entry.needs:
-        if other not in by_id:
-            problems.append(f"depends on unknown {other}")
-        elif by_id[other].status == "duplicate":
-            problems.append(f"depends on duplicate {other}")
-    reached: set[str] = set()
-    queue = list(entry.needs)
-    while queue:
-        current = queue.pop()
-        if current in by_id and current not in reached:
-            reached.add(current)
-            queue += by_id[current].needs
-    if entry.ident in reached:
-        problems.append("depends on itself")
-    return problems
+    return problems + order_problems(entry, by_id)
 
 
 def check_tracker(entries: list[Entry]) -> list[str]:

@@ -5,14 +5,15 @@
 
 ## <module>-01: <what goes wrong, in plain words the owner understands alone>
 
-- Severity: <high, medium or low>
+- Severity: <serious, high, medium or low>
 - Type: <type>
 - Where: `<path>:<line>`, `<symbol>`
 - Files: `<source file the fix changes>`, `<test file it changes>`
 - Depends: none
-- Status: unverified
+- After: none
 - Question: none
 - Note: none
+- Verdict: none
 
 ### Problem
 
@@ -64,14 +65,6 @@
 
 ### Verified
 
-## Considered
+## Checked
 
-- none
-
-## Minor
-
-- none
-
-## Unproven
-
-- none
+What was tested in this module and held up. No suspicions.
