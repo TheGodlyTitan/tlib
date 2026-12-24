@@ -245,6 +245,27 @@ def test_a_refused_url_keeps_its_password():
     assert "hunter2" not in str(error.value)
 
 
+@pytest.mark.parametrize("url, path", [
+    ("http://a[b:pw@h.test/x",      "/x"),
+    ("http://u:p]w@h.test/x",       "/x"),
+    ("http://u:p\uff0f@h.test/x",   "/x"),
+    ("http://h.test//u@v/x",        "//u@v/x"),
+    ("http://u[@h.test//u@v/x?@=1", "//u@v/x"),
+])
+def test_a_urls_password_does_not_stop_the_mock(mode, url, path):
+    transport = mode.transport([Route("GET", path, 201, host="http://h.test")])
+    answer    = mode.run(lambda: transport.send(Request("GET", url)))
+    assert answer.status_code == 201
+    assert (transport.last.url, transport.last.path) == (url, path)
+
+
+def test_a_host_the_mock_cannot_split_is_refused(mode):
+    transport = mode.transport(fallback=lambda request: Response(200))
+    with pytest.raises(RequestValidationError, match="not valid") as error:
+        mode.run(lambda: transport.send(Request("GET", "http://u:hunter2@a[b]/x")))
+    assert "hunter2" not in str(error.value)
+
+
 def test_a_url_no_transport_could_send_is_refused(mode):
     transport = mode.transport(fallback=lambda request: Response(200))
     with pytest.raises(ConfigurationError, match="does not start with http"):
