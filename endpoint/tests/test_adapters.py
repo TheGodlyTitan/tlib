@@ -1394,6 +1394,21 @@ def test_a_protocol_with_a_data_member_takes_what_satisfies_it(target):
     assert StdlibAdapter().convert(value, target) is value
 
 
+class Unchecked(Protocol):
+    name: str
+
+
+@pytest.mark.parametrize("value, target", [
+    ({"id": 1}, Unchecked),
+    ({"id": 1}, Unchecked | None),
+    ({"id": 1}, Unchecked | Dot),
+    ([{"id": 1}], list[Unchecked]),
+])
+def test_a_protocol_python_cannot_check_is_a_definition_error(value, target):
+    with pytest.raises(DefinitionError, match="what satisfies Unchecked"):
+        StdlibAdapter().convert(value, target)
+
+
 class Positive(list[int]):
     def __init__(self, items: Iterable[int] = ()) -> None:
         super().__init__(items)

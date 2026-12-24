@@ -373,7 +373,8 @@ def build_scalar(value: Any, kind: type, at: str) -> Any:
     Raises
     ------
     `DefinitionError`
-        If `kind` is a model only another adapter can build.
+        If `kind` is a model only another adapter can build, or a protocol
+        without ``@runtime_checkable``.
     `Mismatch`
         If the value is not one `kind` accepts.
     """
@@ -387,8 +388,13 @@ def build_scalar(value: Any, kind: type, at: str) -> Any:
     except REFUSALS as exc:
         raise Mismatch(f"{at}: {exc}") from exc
 
-    if isinstance(value, kind):
-        return value
+    try:
+        if isinstance(value, kind):
+            return value
+    except TypeError as exc:
+        raise DefinitionError(
+            f"StdlibAdapter cannot tell what satisfies {kind.__name__}: {exc}",
+        ) from exc
     advice = adapter_advice(kind)
     if advice is not None:
         raise DefinitionError(f"StdlibAdapter cannot build {advice}")
