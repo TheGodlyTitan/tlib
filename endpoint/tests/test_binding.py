@@ -586,3 +586,16 @@ def test_a_retry_policy_without_a_budget_is_refused(mode):
 def test_a_retry_policy_with_a_budget_of_none_is_accepted(mode, policy):
     library = mode.library(mode.mock(), {"retry": policy})
     assert library.runtime.retry is policy
+
+
+# ── Declared Operations ──────────────────────────────────────────────────────
+
+def test_a_lower_case_method_is_sent_in_upper_case():
+    class Items(Resource[dict]):
+        @operation("get", "/")
+        def list(self) -> dict: ...
+
+    api = serve(Items)
+    api.c.list()
+    assert api.transport.last.method == "GET"
+    assert Items.list.method == "GET"

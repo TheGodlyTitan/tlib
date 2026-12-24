@@ -89,7 +89,7 @@ class BaseOperation[OwnerT: BaseComponent, **P, T](Declaration):
         page_limit: int,
         formats:    tuple[Format[Any], ...],
     ) -> None:
-        self.method     = str(method)
+        self.method     = str(method).upper()
         self.declared   = PathTemplate.parse(path)
         self.fn         = fn
         self.response   = response
