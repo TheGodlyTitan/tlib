@@ -149,6 +149,25 @@ def test_an_api_key_that_cannot_be_sent_is_refused(options):
         ApiKeyAuth(**options)
 
 
+@pytest.mark.parametrize("host", [
+    "https://a.test:abc", "https://a.test:99999", "https://a .test",
+    "https://a.test ", "https://a.test\n", "https://a.test/v1 ",
+    "https://a.test/v\t1", "https://u:SEC/RET@a.test",
+])
+def test_a_host_that_cannot_be_reached_is_refused(mode, host):
+    with pytest.raises(ConfigurationError, match="not a URL") as error:
+        mode.library(mode.mock(), {"host": host})
+    assert "SEC" not in str(error.value)
+
+
+@pytest.mark.parametrize("host", [
+    "https://a.test:", "https://a b:pw@a.test", "https://a.test/a b",
+    "https://a.test/\u00a0x", "https://\u200c.test",
+])
+def test_a_host_that_can_be_sent_stays_accepted(mode, host):
+    mode.library(mode.mock(), {"host": host})
+
+
 def test_no_auth_sends_nothing(mode):
     transport = mode.mock(ONE)
     library   = mode.library(transport, {"auth": NoAuth()})

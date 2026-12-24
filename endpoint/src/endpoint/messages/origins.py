@@ -30,18 +30,31 @@ A redirect to a CDN or storage host must not carry the API credential
 with it. `same_origin` decides when that applies.
 """
 
-USER_INFORMATION = re.compile(r"^([^/?#]*//)?[^/?#]*@")
+USER_INFORMATION = re.compile(
+    # A password with an unencoded "/", "?" or "#", after a scheme or "//":
+    # the text after "user:" is not a port, and a host follows the "@".
+    r"^(?:([^/?#@:]*:/+|[^/?#@]*//)"
+    r"[^/?#@\[]*:(?!\d*(?:[/?#]|$))[^@]*@(?=[^/?#&=]*(?:[/?#]|$))"
+    r"(?:[^/?#]*@)?"
+    r"|([^/?#@:]*:/+|[^/?#]*//)?[^/?#]*@)",
+)
 """Matches a URL up to the end of its username and password."""
 
 
 def hide_credentials(url: str) -> str:
-    """Return `url` as it may be logged, without its query or password.
+    """Return `url` as it may be logged.
 
-    A signed URL carries a credential in its query. The text need not be
-    a valid URL, since the error reporting a bad one shows it too.
+    Its query, fragment and password are left out. A signed URL carries a
+    credential in its query. The text need not be a valid URL, since the
+    error reporting a bad one shows it too.
     """
-    address = url.partition("?")[0]
-    return USER_INFORMATION.sub(r"\1", address)
+    found = USER_INFORMATION.match(url)
+    if found and ("?" in found[0] or "#" in found[0]):
+        # A password holding "?" or "#", or a query or fragment holding "@"
+        # after a bad port. Which cannot be told, so only the scheme shows.
+        return found[1] or found[2] or ""
+    shown = USER_INFORMATION.sub(r"\1\2", url)
+    return shown.partition("?")[0].partition("#")[0]
 
 
 def same_origin(first: str, second: str) -> bool:

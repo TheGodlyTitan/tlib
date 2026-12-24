@@ -27,6 +27,9 @@ class Codec(Protocol):
     def encode(self, value: Any) -> bytes:
         """Return plain values serialised in this format.
 
+        A codec for a ``text/`` type returns UTF-8. The client writes it
+        in the charset the request's ``Content-Type`` names.
+
         Raises
         ------
         `RequestEncodingError`

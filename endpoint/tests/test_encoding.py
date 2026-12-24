@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date, time
 from decimal import Decimal
+from enum import IntFlag, Flag
 from io import BytesIO, StringIO
 from typing import Annotated, Any
 from uuid import UUID
@@ -91,6 +92,31 @@ def test_a_set_inside_a_mapping_is_indexed():
     assert api.transport.last.query == (("ids[a][0]", "1"),)
 
 
+class Access(IntFlag):
+    READ  = 1
+    WRITE = 2
+
+
+class Plain(Flag):
+    READ  = 1
+    WRITE = 2
+
+
+@pytest.mark.parametrize("flag, text", [
+    (Access.READ | Access.WRITE, "3"), (Access(0), "0"),
+    (Plain.READ | Plain.WRITE, "3"),
+])
+def test_a_flag_is_sent_as_one_number(flag, text):
+    api = serve(Items)
+    api.c.get(flag, flag, flag)
+    sent = api.transport.last
+    assert (sent.path, sent.query) == (f"/{text}", (("ids", text),))
+    assert sent.headers["tag"] == text
+    assert FormCodec().encode({"a": flag}) == f"a={text}".encode()
+    parts = send({"a": flag}, "multipart/form-data").files
+    assert parts == (("a", (None, text)),)
+
+
 # ── Body Formats ─────────────────────────────────────────────────────────────
 
 class Tabled(Client):
@@ -123,6 +149,23 @@ def test_text_is_written_in_the_charset_its_label_names(label, content):
 def test_text_a_charset_cannot_write_is_refused(charset):
     with pytest.raises(RequestEncodingError, match=charset):
         send("\u00e9", f"text/plain; charset={charset}")
+
+
+class Latin:
+    def encode(self, value):
+        return "caf\u00e9".encode("latin-1")
+
+    def decode(self, content, charset=None):
+        return content
+
+
+class Latinate(Client):
+    CODECS = {"text/x": Latin()}
+
+
+def test_a_text_codec_that_does_not_write_utf_8_is_refused():
+    with pytest.raises(RequestEncodingError, match="utf-8"):
+        send({"a": 1}, "text/x; charset=utf-8", base=Latinate)
 
 
 def test_a_table_and_a_form_are_checked_like_text():

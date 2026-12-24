@@ -14,6 +14,7 @@ from endpoint import (
     Request,
 )
 from endpoint.messages import (
+    hide_credentials,
     fill_address,
     same_origin,
     ROOT_PATH,
@@ -150,6 +151,55 @@ def test_path_errors_hide_the_password():
         assert "hunter2" not in str(malformed.value)
 
 
+@pytest.mark.parametrize("url", [
+    "https://user:SEC/RET@api.test", "https://user:SEC#RET@api.test",
+    "https://user:SEC?RET@api.test", "https:/user:SECRET@api.test",
+    "https:///user:SECRET@api.test", "user:SECRET@h.test:/x",
+    "/a#token=SECRET", "https//user:SECRET@api.test",
+])
+def test_a_credential_in_a_malformed_url_is_hidden(url):
+    assert "SEC" not in hide_credentials(url)
+
+
+@pytest.mark.parametrize("url, shown", [
+    ("https://a.test:/x@y", "https://a.test:/x@y"),
+    ("items:search?email=a@b.test&key=k", "items:search"),
+    ("https://a.test:{port}?email=a@b.test&key=k", "https://a.test:{port}"),
+])
+def test_an_at_sign_after_the_host_hides_no_more(url, shown):
+    assert hide_credentials(url) == shown
+
+
+@pytest.mark.parametrize("url", [
+    "user:SECRET@api.test//a:b/@me",
+    "user:SECRET@h.test//items:batch?email=a@b.test",
+    "https://h.test:x?token=abc@SECRET",
+    "https://h.test:443\n?sig=ab@SECRET",
+    "http://localhost:PORT?sig=xx@SECRET/more",
+])
+def test_a_secret_beside_a_bad_port_or_a_double_slash_is_hidden(url):
+    assert "SECRET" not in hide_credentials(url)
+
+
+@pytest.mark.parametrize("url, values", [
+    ("https://me:PW{?x@a.test/x", {}),
+    ("https://me:PW?x@a.test/x", {"id": 1}),
+    ("https://me:PW{#x@a.test/x", {}),
+    ("https:/me:PW?x@a.test/x", {"id": 1}),
+])
+def test_a_password_holding_a_query_mark_is_not_shown(url, values):
+    with pytest.raises((DefinitionError, RequestValidationError)) as error:
+        fill_address(ROOT_PATH, url, {}, values)
+    assert "PW" not in str(error.value)
+
+
+def test_a_path_error_does_not_show_a_fragment_as_a_host():
+    url = "https://a.test:x#token=a@SECRET"
+    with pytest.raises(RequestValidationError) as error:
+        fill_address(ROOT_PATH, url, {}, {"id": 1})
+    assert "SECRET" not in str(error.value)
+
+
 def test_a_template_built_directly_has_its_placeholders():
     template = PathTemplate("/a/{id}")
     assert template.params == {"id"}
@@ -175,6 +225,7 @@ def test_an_origin_is_a_scheme_a_host_and_a_port(url, origin):
 @pytest.mark.parametrize("other", [
     "http://a.test", "https://a.test:8443", "https://b.test", "https://a.test.b",
     "https://a.test@b.test", "//a.test", "https://a.test:port",
+    "http://a.test:443",
 ])
 def test_any_other_scheme_host_or_port_is_another_origin(other):
     assert not same_origin("https://a.test", other)

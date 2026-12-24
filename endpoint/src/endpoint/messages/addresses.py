@@ -2,9 +2,15 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 import re
 
-from endpoint.errors import RequestValidationError
+from endpoint.errors import (
+    RequestValidationError,
+    DefinitionError,
+)
 
-from .origins import hide_credentials
+from .origins import (
+    USER_INFORMATION,
+    hide_credentials,
+)
 from .template import PathTemplate, check_query
 
 if TYPE_CHECKING:
@@ -49,9 +55,30 @@ def fill_address(
         If `values` names no placeholder of the path, or a placeholder has
         no value.
     """
-    start   = re.search("[?#]", path)
-    at      = len(path) if start is None else start.start()
-    address = path[:at]
+    start = re.search("[?#]", path)
+    at    = len(path) if start is None else start.start()
+    try:
+        filled = _fill_path(prefix, path[:at], path, bound, values)
+    except (DefinitionError, RequestValidationError) as exc:
+        credentials = USER_INFORMATION.match(path)
+        if credentials is None or credentials.end() <= at:
+            raise
+        # The cut fell inside the password, so the text shows part of it.
+        raise type(exc)(
+            f"path {hide_credentials(path)!r} cannot be filled in; "
+            f"percent-encode its user name and password",
+        ) from None
+    return filled + path[at:]
+
+
+def _fill_path(
+    prefix:  PathTemplate,
+    address: str,
+    path:    str,
+    bound:   Mapping[str, object],
+    values:  Mapping[str, object],
+) -> str:
+    """Return `address`, the part of `path` before its query, filled in."""
     if is_complete(address):
         names    = PathTemplate.parse(address).params  # for its checks
         template = PathTemplate(address, names)
@@ -67,4 +94,4 @@ def fill_address(
             f"path {hide_credentials(template.template)!r} has no "
             f"placeholder(s) {listed}; it declares: {declared}",
         )
-    return template.render({**bound, **values}) + path[at:]
+    return template.render({**bound, **values})
