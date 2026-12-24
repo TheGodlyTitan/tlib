@@ -1,4 +1,4 @@
-"""Holds the request a transport is handed, and the method it carries.
+"""Holds the request a transport is handed.
 
 A request is fully resolved before it reaches a transport: its URL is
 built, its parameters encoded, its body serialised and its credentials
@@ -99,8 +99,7 @@ class Request:
     def with_headers(self, extra: Mapping[str, str]) -> Request:
         """Return a copy carrying `extra` merged over its headers.
 
-        Used by authentication and middleware, which add headers without
-        owning the rest of the request.
+        Names are compared without case, and one in `extra` wins.
 
         Raises
         ------
