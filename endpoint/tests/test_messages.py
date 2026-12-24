@@ -14,6 +14,7 @@ from endpoint import (
     Request,
 )
 from endpoint.messages import (
+    hide_credentials,
     fill_address,
     same_origin,
     ROOT_PATH,
@@ -148,6 +149,37 @@ def test_path_errors_hide_the_password():
         with pytest.raises(DefinitionError) as malformed:
             PathTemplate.parse(broken)
         assert "hunter2" not in str(malformed.value)
+
+
+@pytest.mark.parametrize("url", [
+    "https://user:SEC/RET@api.test", "https://user:SEC#RET@api.test",
+    "https://user:SEC?RET@api.test", "https:/user:SECRET@api.test",
+    "https:///user:SECRET@api.test", "user:SECRET@h.test:/x",
+    "/a#token=SECRET", "https//user:SECRET@api.test",
+])
+def test_a_credential_in_a_malformed_url_is_hidden(url):
+    assert "SEC" not in hide_credentials(url)
+
+
+@pytest.mark.parametrize("url, shown", [
+    ("https://a.test:/x@y", "https://a.test:/x@y"),
+    ("items:search?email=a@b.test&key=k", "items:search"),
+    ("https://a.test:{port}?email=a@b.test&key=k", "https://a.test:{port}"),
+])
+def test_an_at_sign_after_the_host_hides_no_more(url, shown):
+    assert hide_credentials(url) == shown
+
+
+@pytest.mark.parametrize("url, values", [
+    ("https://me:PW{?x@a.test/x", {}),
+    ("https://me:PW?x@a.test/x", {"id": 1}),
+    ("https://me:PW{#x@a.test/x", {}),
+    ("https:/me:PW?x@a.test/x", {"id": 1}),
+])
+def test_a_password_holding_a_query_mark_is_not_shown(url, values):
+    with pytest.raises((DefinitionError, RequestValidationError)) as error:
+        fill_address(ROOT_PATH, url, {}, values)
+    assert "PW" not in str(error.value)
 
 
 def test_a_template_built_directly_has_its_placeholders():
