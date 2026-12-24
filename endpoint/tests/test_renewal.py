@@ -1,7 +1,7 @@
 """Covers credentials renewed after a 401, in both modes."""
 from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
-from threading import Barrier
+from threading import Barrier, Thread
 from functools import partial
 import asyncio
 
@@ -162,6 +162,29 @@ def test_what_a_renewal_raises_reaches_the_caller_and_locks_nothing(mode):
     with pytest.raises(ConnectionError):
         mode.run(lambda: library.books.get(1))
     assert mode.run(lambda: library.books.get(1)).id == 1
+
+
+def test_an_interrupted_renewal_releases_the_lock():
+    class Interrupted(Token):
+        def refresh(self, response):
+            if not self.refused:
+                self.refused.append(response)
+                raise KeyboardInterrupt
+            return super().refresh(response)
+
+    library = BLOCKING.library(
+        BLOCKING.mock(REFUSED, REFUSED, OK), {"auth": Interrupted()},
+    )
+    # `caught` keeps the traceback, and what it holds, alive.
+    with pytest.raises(KeyboardInterrupt) as caught:
+        library.books.get(1)
+    # A daemon, so a lock left held fails the test and does not hang the run.
+    books  = []
+    second = Thread(target=lambda: books.append(library.books.get(1)), daemon=True)
+    second.start()
+    second.join(5)
+    assert [book.id for book in books] == [1]
+    assert caught.type is KeyboardInterrupt
 
 
 def test_a_renewal_refused_through_the_same_client_does_not_hang(mode):
