@@ -162,6 +162,16 @@ def test_a_dict_adapter_refuses_a_body_nested_too_deeply():
         DictAdapter().encode(deep)
 
 
+@pytest.mark.parametrize("media", [
+    "application/x-www-form-urlencoded", "multipart/form-data",
+])
+def test_a_body_read_through_the_default_adapter_refuses_a_nan(media):
+    body = float("nan") if media.startswith("multipart") else {"a": float("nan")}
+    api  = TextApi(transport=MockTransport([]))
+    with pytest.raises(RequestEncodingError, match="Out of range float"):
+        api.request("POST", "/x", dict, body=body, media_type=media)
+
+
 # ── Optional Libraries ───────────────────────────────────────────────────────
 
 @pytest.mark.parametrize("kind, library", [
