@@ -47,7 +47,7 @@ REWRITES: tuple[tuple[str, str], ...] = (
     (r"\bAsync(?=[A-Z])",             ""),
     (r"\basync (?=def |with |for )",  ""),
     (r"\bawait ",                     ""),
-    (r"\bAwaitable\[((?:[^\[\]]|\[(?:[^\[\]]|\[[^\[\]]*\])*\])+)\]", r"\1"),
+    (r"\b(?:\w+\.)*Awaitable\[((?:[^\[\]]|\[(?:[^\[\]]|\[[^\[\]]*\])*\])+)\]", r"\1"),
     (r"\b__a(iter|next|enter|exit)__\b", r"__\1__"),
     (r"(?<![.\w])(?<!def )a(iter|next)\(", r"\1("),
     (r"\bStopAsyncIteration\b",       "StopIteration"),

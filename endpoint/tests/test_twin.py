@@ -164,6 +164,12 @@ def test_the_twin_of_an_awaited_library_name_runs(source, result):
     assert made["go"]() == result
 
 
+@pytest.mark.parametrize("dotted", ["typing.Awaitable", "collections.abc.Awaitable"])
+def test_a_dotted_awaitable_is_opened_whole(dotted):
+    body = write_twin(f"def go() -> {dotted}[int]: return 1\n", "aio.py")
+    assert body.endswith("\ndef go() -> int: return 1\n")
+
+
 def test_a_source_is_not_written_over(files):
     source, _ = files
     with pytest.raises(SystemExit):
