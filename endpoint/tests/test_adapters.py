@@ -376,6 +376,23 @@ def test_a_typed_dict_fills_and_joins_a_union_like_a_dataclass():
     assert decode(body, Annotated[Cat, "x"] | DotPaged)["items"] == [Dot(1)]
 
 
+@dataclass
+class Row[*Ts]:
+    cells: tuple[*Ts]
+
+
+type Many[A, *Ts] = tuple[A, *Ts]
+
+
+@pytest.mark.parametrize("value, target, expected", [
+    ({"cells": [1, "a"]}, Row[int, str], Row((1, "a"))),
+    ({"cells": [1, "a"]}, Row, Row((1, "a"))),
+    ([1, "a", "2026-01-02"], Many[int, str, date], (1, "a", date(2026, 1, 2))),
+])
+def test_a_variadic_parameter_takes_all_its_arguments(value, target, expected):
+    assert StdlibAdapter().convert(value, target) == expected
+
+
 def test_annotations_are_resolved_once_for_a_class(monkeypatch):
     @dataclass
     class Row:

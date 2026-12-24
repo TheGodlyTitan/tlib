@@ -5,6 +5,7 @@ from typing import (
     is_typeddict,
     get_origin,
     get_args,
+    TypeVarTuple,
     TypeVar,
     NewType,
     Any,
@@ -42,7 +43,8 @@ def member_types(target: Any, kind: type) -> dict[str, Any]:
     `DefinitionError`
         If an annotation names something not importable at runtime.
     """
-    filled = dict(zip(getattr(kind, "__parameters__", ()), get_args(target)))
+    parameters = getattr(kind, "__parameters__", ())
+    filled     = bind_arguments(parameters, get_args(target))
     return {
         name: fill_type(hint, filled)
         for name, hint in declared_types(kind).items()
@@ -116,7 +118,7 @@ def open_alias(target: Any) -> Any:
                 f"runtime: {exc}",
             ) from exc
         if alias is origin:
-            filled = dict(zip(origin.__type_params__, get_args(target)))
+            filled = bind_arguments(origin.__type_params__, get_args(target))
             value  = fill_type(value, filled)
         target = value
 
@@ -134,7 +136,35 @@ def fill_type(hint: Any, filled: Mapping[Any, Any]) -> Any:
     parameters = getattr(hint, "__parameters__", ())
     if not parameters or isinstance(hint, type):
         return hint
-    return hint[tuple(filled.get(name, Any) for name in parameters)]
+    if any(
+        isinstance(name, TypeVarTuple) and name not in filled
+        for name in parameters
+    ):
+        # ``tuple[*Ts]`` with nothing for `Ts`: ``tuple[Any]`` is one item.
+        return tuple if get_origin(hint) is tuple else Any
+    given: list[Any] = []
+    for name in parameters:
+        if isinstance(name, TypeVarTuple):
+            given.extend(filled[name])
+        else:
+            given.append(filled.get(name, Any))
+    return hint[tuple(given)]
+
+
+def bind_arguments(
+    parameters: tuple[Any, ...],
+    args:       tuple[Any, ...],
+) -> dict[Any, Any]:
+    """Pair type parameters with arguments, a ``*Ts`` taking several."""
+    for at, parameter in enumerate(parameters):
+        if isinstance(parameter, TypeVarTuple) and args:
+            stop = len(args) - (len(parameters) - at - 1)
+            return {
+                **dict(zip(parameters[:at], args)),
+                parameter: args[at:stop],
+                **dict(zip(parameters[at + 1:], args[stop:])),
+            }
+    return dict(zip(parameters, args))
 
 
 def wire_name(spec: Field[Any]) -> str:
