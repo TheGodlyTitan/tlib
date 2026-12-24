@@ -820,6 +820,12 @@ def test_a_bare_generic_takes_its_parameters_default(value, target, expected):
     assert StdlibAdapter().convert(value, target) == expected
 
 
+def test_a_written_argument_beats_the_parameters_default():
+    class DatedPage(Page[date]): ...
+
+    assert type_arguments(DatedPage, Page) == {Kept: date}
+
+
 def test_a_dataclass_names_a_class_of_its_own():
     @dataclass
     class Owner:
