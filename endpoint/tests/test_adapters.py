@@ -77,6 +77,12 @@ def test_a_value_json_cannot_hold_is_an_encoding_error(kind):
         kind().encode({"a": object()})
 
 
+def test_the_advice_does_not_name_an_adapter_the_client_never_set():
+    card = msgspec.defstruct("Card", [])()
+    with pytest.raises(RequestEncodingError, match="this adapter cannot write"):
+        PydanticAdapter().encode({"c": card})
+
+
 @each_adapter
 def test_a_value_holding_itself_is_an_encoding_error(kind):
     circle: list[Any] = []

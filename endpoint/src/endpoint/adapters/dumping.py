@@ -49,5 +49,5 @@ def plain_value(value: Any) -> Any:
 
     kind = type(value)
     if (advice := adapter_advice(kind)) is not None:
-        raise TypeError(f"StdlibAdapter cannot write {advice}")
+        raise TypeError(f"this adapter cannot write {advice}")
     raise TypeError(f"{kind.__name__} is not JSON serialisable")
