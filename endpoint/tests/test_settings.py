@@ -1,5 +1,7 @@
 """Covers what a client refuses to be made with, and how it reads a URL."""
 from __future__ import annotations
+from decimal import Decimal
+from fractions import Fraction
 from math import inf
 from typing import Any
 
@@ -15,6 +17,7 @@ from endpoint import (
     StdlibAdapter,
     NotFoundError,
     RetryBudget,
+    RetryPolicy,
     BearerAuth,
     Resource,
     operation,
@@ -65,6 +68,24 @@ def test_a_retry_budget_must_be_a_real_amount(value):
     for name in ("capacity", "refill"):
         with pytest.raises(ConfigurationError, match=name):
             RetryBudget(**{name: value})
+
+
+@pytest.mark.parametrize("setting, name", [
+    (RetryBudget, "capacity"),
+    (RetryBudget, "refill"),
+    (RetryPolicy, "base_delay"),
+    (RetryPolicy, "max_delay"),
+])
+@pytest.mark.parametrize("value", [
+    10 ** 400,
+    -10 ** 400,
+    10 ** 5000,
+    Fraction(10 ** 400),
+    Decimal("sNaN"),
+], ids=["huge", "negative", "unprintable", "fraction", "signalling"])
+def test_a_retry_number_no_float_can_hold_is_refused(setting, name, value):
+    with pytest.raises(ConfigurationError, match=f"{name} is not a number"):
+        setting(**{name: value})
 
 
 def test_a_codec_is_found_in_any_case():

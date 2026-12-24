@@ -55,8 +55,8 @@ class RetryPolicy:
     Raises
     ------
     `ConfigurationError`
-        If `max_attempts` is below one, or a delay is negative, infinite or
-        not a number.
+        If `max_attempts` is below one, or a delay is negative, infinite,
+        not a number, or a number no `float` can hold.
     """
 
     max_attempts: int                = 3
@@ -71,7 +71,14 @@ class RetryPolicy:
             raise ConfigurationError("RetryPolicy needs at least one attempt")
         for name in ("base_delay", "max_delay"):
             wait = getattr(self, name)
-            if not isfinite(wait) or wait < 0:
+            try:
+                is_usable = isfinite(wait) and wait >= 0
+            except (OverflowError, ValueError):
+                # Python may refuse to write out a number this long.
+                raise ConfigurationError(
+                    f"RetryPolicy {name} is not a number a float can hold",
+                ) from None
+            if not is_usable:
                 raise ConfigurationError(
                     f"RetryPolicy {name} is {wait}; it must be zero or more "
                     f"seconds, and finite",
