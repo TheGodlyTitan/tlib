@@ -6,7 +6,7 @@
 - Approved: 2026-12-24
 - Focus: problems left over from the fixes of hunt 001
 - Combined run: in groups only, on both Pythons: each area's fixes together, then most of the later source fixes together. All pass but one test case, which messages.origins-02 changes on purpose. All findings at once was not run
-- Count: 95 findings: 71 open, 20 fixed, 3 unverified, 1 declined
+- Count: 96 findings: 71 open, 4 unverified, 20 fixed, 1 declined
 
 ## Baseline
 
@@ -63,6 +63,7 @@ evidence and the fix.
 | [messages.segments-01](modules/messages.segments.md) | A path value that a server reads as `..` can reach another resource | serious | open | none | none | none | none |
 | [transports.httpx-01](modules/transports.httpx.md) | Credentials set on Endpoint's own HTTPX transport are sent to other hosts | serious | open | none | none | none | The change is in `transports.httpx_messages`, called from both transports |
 | [transports.httpx_messages-01](modules/transports.httpx_messages.md) | A cookie or token in a malformed response is shown in the error | serious | open | none | none | none | none |
+| [transports.log_filter-01](modules/transports.log_filter.md) | HTTPX's request log shows a URL's fragment, and a token or password in it | serious | unverified | none | messages.origins-02 | none | none |
 | [adapters.pydantic-01](modules/adapters.pydantic.md) | With `PydanticAdapter`, a null or odd value in an enum, validator or dataclass can let a raw Python error out | medium | open | adapters.structure-01 | none | none | none |
 | [adapters.structure-01](modules/adapters.structure.md) | An enum or list class that refuses a value lets a raw error out, and can break a valid response | medium | open | none | none | none | none |
 | [engine.exchange-03](modules/engine.exchange.md) | With a cache, answers of "not modified" never refill the retry budget, so after an outage retries can stay switched off | medium | fixed | none | none | 56ad28f | none |
