@@ -5,6 +5,8 @@ is sent. Each test runs in both modes.
 """
 from __future__ import annotations
 from http.cookiejar import CookieJar
+import pickle
+import copy
 
 import httpx2
 import pytest
@@ -197,6 +199,55 @@ def test_a_response_can_expire_only_a_given_cookie_that_has_a_domain(
     for _ in range(2):
         mode.run(lambda: transport.send(Request("GET", HOST)))
     assert seen == ["sid=ada", kept]
+
+
+@pytest.mark.parametrize("away", [
+    "https://cdn.test/me", "http://library.test/me", "https://library.test:8443/me",
+])
+def test_a_cookie_with_no_domain_stays_on_the_clients_origin(mode, wire, away):
+    jar = httpx2.Cookies()
+    jar.set("free", "1")
+    jar.set("cdn", "2", domain="cdn.test")
+    seen = {}
+
+    def answer(request):
+        seen[str(request.url)] = request.headers.get("cookie", "")
+        if request.url.path == "/go":
+            return httpx2.Response(302, headers={"Location": away})
+        if str(request.url) == away:
+            return httpx2.Response(302, headers={"Location": f"{HOST}/back"})
+        return httpx2.Response(200, json={})
+
+    transport = wire(transport=httpx2.MockTransport(answer), cookies=jar)
+    library   = mode.library(transport, MAX_REDIRECTS=2)
+    mode.run(lambda: library.request("GET", "/go", dict))
+    off = "cdn=2" if "cdn.test" in away else ""
+    assert seen == {f"{HOST}/go": "free=1", away: off, f"{HOST}/back": ""}
+    seen.clear()
+    mode.run(lambda: library.follow("https://other.test/me", dict))
+    assert seen == {"https://other.test/me": ""}
+
+
+def test_a_lent_clients_cookies_go_where_it_sends_them(mode, wire, site, session):
+    library = mode.library(wire(session(cookies={"sid": "ada"})))
+    mode.run(lambda: library.follow("https://cdn.test/me", dict))
+    assert site.cookies() == ["sid=ada"]
+
+
+def test_a_cookie_header_of_the_transports_own_is_left_as_it_is(mode, wire, site):
+    transport = wire(transport=httpx2.MockTransport(site), headers={"Cookie": "a=1"})
+    mode.run(lambda: mode.library(transport).follow("https://cdn.test/me", dict))
+    assert site.cookies() == ["a=1"]
+
+
+@pytest.mark.parametrize("copied", [
+    copy.copy, copy.deepcopy, lambda request: pickle.loads(pickle.dumps(request)),
+    lambda request: request.with_headers({"X": "1"}),
+    lambda request: request.with_params([("a", "1")]),
+])
+def test_a_copy_of_a_foreign_request_is_still_foreign(copied):
+    assert copied(Request("GET", HOST, is_foreign=True)).is_foreign
+    assert not copied(Request("GET", HOST)).is_foreign
 
 
 def test_asking_again_stays_within_the_deadline(mode, wire, site, session, clock):

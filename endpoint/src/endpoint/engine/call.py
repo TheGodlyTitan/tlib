@@ -67,9 +67,9 @@ class Call:
 
 
 def strip_credentials(request: Request) -> Request:
-    """Return `request` without any header in `CREDENTIAL_HEADERS`."""
+    """Return `request` marked foreign, `CREDENTIAL_HEADERS` removed."""
     headers = {
         name: value for name, value in request.headers.items()
         if name.lower() not in CREDENTIAL_HEADERS
     }
-    return replace(request, headers=headers)
+    return replace(request, headers=headers, is_foreign=True)

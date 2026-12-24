@@ -52,6 +52,10 @@ class Request:
     idempotency_key : `str` | `None`
         The key the request carries, already among its headers. Its
         presence makes any method safe to repeat.
+    is_foreign : `bool`
+        Whether it leaves the origin the call was addressed to, so its
+        credential headers were removed. An HTTPX transport that made its
+        own client also keeps back the cookies that have no domain.
 
     Raises
     ------
@@ -72,6 +76,7 @@ class Request:
     files:   tuple[tuple[str, Any], ...] | None = None
     timeout: float | None                = None
     idempotency_key: str | None          = None
+    is_foreign: bool                     = False
 
     def __post_init__(self) -> None:
         check_headers(self.headers)

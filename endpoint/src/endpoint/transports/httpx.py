@@ -46,9 +46,11 @@ class HTTPXTransport:
     timeout
         Seconds a new client waits. `None` is 30.
     options
-        Passed to the new client. ``cookies`` are sent with every request,
-        and no cookie a server sets is kept: pass a `client` to keep them.
-        A response can still expire one given with a domain.
+        Passed to the new client. ``cookies`` with no domain go to the
+        client's own origin and a component's `HOST`, not where a redirect
+        or link leads off them; one with a domain goes wherever that allows.
+        No cookie a server sets is kept: pass a `client` to keep them. A
+        response can still expire one given with a domain.
 
     Raises
     ------
@@ -92,7 +94,7 @@ class HTTPXTransport:
         check_open(self.client)
         with translate_errors(request), hide_queries():
             raw = self.client.send(
-                build_call(self.client, request),
+                build_call(self.client, request, self.owns_client),
                 follow_redirects = False,
             )
         return build_response(raw, request)
@@ -101,7 +103,7 @@ class HTTPXTransport:
         """Return the response to `request` with its body unread."""
         check_open(self.client)
         with translate_errors(request), hide_queries():
-            built = build_call(self.client, request)
+            built = build_call(self.client, request, self.owns_client)
             raw   = self.client.send(
                 built,
                 stream           = True,
