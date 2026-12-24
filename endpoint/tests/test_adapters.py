@@ -414,6 +414,15 @@ def test_one_registry_builds_and_writes_each_librarys_models():
         assert DictAdapter().decode(adapter.encode(built), None) == {"id": 1}
 
 
+@pytest.mark.parametrize("body", [
+    [Card(id=1), Coin(id=2)],
+    {"a": Card(id=1), "b": Coin(id=2)},
+])
+def test_a_body_mixing_libraries_is_an_encoding_error(body):
+    with pytest.raises(RequestEncodingError, match="msgspec and pydantic"):
+        AdapterRegistry().encode(body)
+
+
 @pytest.mark.parametrize("model", [Card, Coin])
 def test_a_registry_finds_the_model_behind_a_new_type(model):
     named = NewType("Named", model)
