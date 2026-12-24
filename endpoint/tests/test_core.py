@@ -469,6 +469,19 @@ def test_an_unmounted_component_refuses_to_send():
         Thing().go()
 
 
+def test_a_clients_own_settings_win_over_the_defaults(mode):
+    own       = XMLCodec(lists=("entry",))
+    transport = mode.mock(Route.json("GET", "/x", {}))
+    library   = mode.library(
+        transport, {"params": {"v": "2"}},
+        QUERY_PARAMS = {"v": "1"},
+        CODECS       = {"application/xml": own},
+    )
+    assert library.runtime.codecs["application/xml"] is own
+    mode.run(lambda: library.request("GET", "/x", dict))
+    assert transport.last.query == (("v", "2"),)
+
+
 def test_a_client_without_a_host_is_rejected():
     class Hostless(Client): ...
 
