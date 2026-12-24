@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
 from enum import Enum
-from typing import Annotated, Any, Generic, Literal, NewType, TypedDict, Unpack
+from typing import Annotated, Any, Final, Generic, Literal, NewType, TypedDict, Unpack
 import sys
 
 import typing_extensions
@@ -273,6 +273,18 @@ def test_a_key_that_is_not_its_type_is_refused():
 def test_a_new_type_is_read_as_the_type_it_names():
     built = StdlibAdapter().convert("2026-01-02", NewType("Day", date))
     assert built == date(2026, 1, 2)
+
+
+@dataclass
+class Sent:
+    on:    Final[date]
+    again: Final[NewType("Again", date)]
+
+
+def test_a_final_field_is_built_into_its_type():
+    body  = {"on": "2026-01-02", "again": "2026-01-03"}
+    built = StdlibAdapter().convert(body, Sent)
+    assert built == Sent(date(2026, 1, 2), date(2026, 1, 3))
 
 
 # ── Pydantic And The Registry ────────────────────────────────────────────────

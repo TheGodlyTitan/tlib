@@ -13,6 +13,7 @@ from typing import (
     Annotated,
     Required,
     get_args,
+    Final,
     Literal,
     TypeVar,
     Unpack,
@@ -78,7 +79,7 @@ def build_value(value: Any, target: Any, at: str = "$") -> Any:
 
     if target is None or target is Any or isinstance(target, TypeVar):
         return value
-    if origin in (Annotated, Required, NotRequired):
+    if origin in (Annotated, Final, Required, NotRequired):
         return build_value(value, get_args(target)[0], at)
     if origin in (Union, UnionType):
         return build_union(value, get_args(target), at)
