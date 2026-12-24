@@ -38,8 +38,10 @@ def url_call(first: Call, url: str, key_header: str | None) -> Call:
     """Return the GET for a next page an API named by its URL.
 
     It keeps what the caller set on `first`: headers, timeout, deadline
-    and signing. Credentials are removed where the URL is on another
-    origin, because a response body is data and may name any host.
+    and signing. Its query parameters are not kept, `options.params`
+    included, because the URL is sent with its own. Credentials are
+    removed where the URL is on another origin, because a response body is
+    data and may name any host.
 
     Parameters
     ----------
