@@ -426,6 +426,27 @@ def test_a_union_is_validated_in_its_own_order(wrap):
     assert type(built[0] if isinstance(built, list) else built) is Wide
 
 
+@pydantic.dataclasses.dataclass
+class Aliased:
+    card_name: str        = pydantic.Field("unnamed", alias="cardName")
+    note:      str | None = None
+
+
+@dataclass
+class Restated(Aliased):
+    extra: int = 5
+
+
+def test_a_pydantic_dataclass_is_sent_by_alias():
+    sent = PydanticAdapter().encode([Aliased(cardName="x")])
+    assert sent == b'[{"cardName": "x"}]'
+
+
+def test_a_stdlib_subclass_of_a_pydantic_dataclass_keeps_its_own_fields():
+    sent = PydanticAdapter().encode(Restated(card_name="x"))
+    assert b'"extra": 5' in sent
+
+
 # ── Generic Bases, Aliases And Unions ────────────────────────────────────────
 
 @dataclass

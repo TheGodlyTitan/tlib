@@ -1,5 +1,6 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING, get_args
+from functools import partial
 import json
 
 from endpoint.errors import (
@@ -109,9 +110,14 @@ class PydanticAdapter:
     def dump_model(self, value: Any) -> Any:
         """Return one object `json` cannot write as plain values."""
         dump = getattr(value, "model_dump", None)
-        if dump is not None:
-            return dump(mode="json", by_alias=True, exclude_none=True)
-        return plain_value(value)
+        if dump is None:
+            # A Pydantic dataclass, whose aliases only Pydantic knows. `vars`,
+            # as an inherited serializer lacks a stdlib subclass's own fields.
+            serializer = vars(type(value)).get("__pydantic_serializer__")
+            if serializer is None:
+                return plain_value(value)
+            dump = partial(serializer.to_python, value)
+        return dump(mode="json", by_alias=True, exclude_none=True)
 
 
 def member_order(target: Any) -> Any:
