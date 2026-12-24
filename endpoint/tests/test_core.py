@@ -142,6 +142,7 @@ def test_reserved_characters_are_encoded():
 @pytest.mark.parametrize("value, expected", [
     ("plain",            "plain"),
     ("minecraft:apple",  "minecraft:apple"),
+    ("a:@!$&'()*+,;=b",  "a:@!$&'()*+,;=b"),
     ("a/b",              "a%2Fb"),
     ("a b",              "a%20b"),
     ("a?b",              "a%3Fb"),
