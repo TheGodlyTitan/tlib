@@ -24,6 +24,12 @@ class ApiKeyAuth:
         The header or query-parameter name the API reads the key from.
     location : `str`
         Either ``header`` or ``query``.
+
+    Raises
+    ------
+    `ConfigurationError`
+        If the key is empty, or `location` is neither ``header`` nor
+        ``query``.
     """
 
     key:      str
