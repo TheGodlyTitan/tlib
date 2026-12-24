@@ -72,6 +72,37 @@ def test_a_body_that_is_not_text_is_an_endpoint_error(mode, chunks, kind):
         read_lines(mode, chunks, kind)
 
 
+@pytest.mark.parametrize("kind", [
+    "text/plain", "text/plain; charset=nope",
+])
+def test_lines_that_cannot_be_read_close_the_stream(mode, kind):
+    head     = Response(200, {"content-type": kind})
+    released = []
+
+    async def later():
+        yield b"\xff\n"
+        yield b"a"
+
+    async def close():
+        released.append(1)
+
+    async def go():
+        stream = mode.stream(head, later(), close)
+        with pytest.raises(ResponseDecodingError):
+            async for _ in stream.iter_lines():
+                pass
+        assert released == [1]
+
+    if mode is not BLOCKING:
+        asyncio.run(go())
+        return
+    chunks = iter([b"\xff\n", b"a"])
+    stream = mode.stream(head, chunks, lambda: released.append(1))
+    with pytest.raises(ResponseDecodingError):
+        list(stream.iter_lines())
+    assert released == [1]
+
+
 def test_a_line_arrives_before_the_body_ends_and_leaving_closes_it(mode):
     def chunks():
         yield b'{"a": 1}\n'

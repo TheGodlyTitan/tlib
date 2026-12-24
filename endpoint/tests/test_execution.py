@@ -894,6 +894,84 @@ def test_an_awaited_read_that_failed_fails_again():
     asyncio.run(go())
 
 
+def counted_stream(mode, release, chunks=(), head=Response(200)):
+    """Return `mode`'s stream over `chunks`, calling `release` to close."""
+    if mode is BLOCKING:
+        return Stream(head, iter(chunks), release)
+
+    async def later():
+        for chunk in chunks:
+            yield chunk
+
+    async def closer():
+        release()
+
+    return AsyncStream(head, later(), closer)
+
+
+class Stopped(BaseException):
+    """Stands for an interrupt, which is not an `Exception`."""
+
+
+@pytest.mark.parametrize("failure", [TransportError("lost"), Stopped()])
+def test_a_loop_that_fails_closes_the_stream(mode, failure):
+    def chunks():
+        yield b"a"
+        raise failure
+
+    released = []
+    stream   = counted_stream(mode, lambda: released.append(1), chunks())
+
+    async def go():
+        async for _ in stream:
+            pass
+
+    with pytest.raises(type(failure)):
+        if mode is BLOCKING:
+            list(stream)
+        else:
+            asyncio.run(go())
+    assert released == [1]
+
+
+def test_read_keeps_the_status_and_headers(mode):
+    head = Response(
+        201,
+        {"etag": "v1"},
+        request   = Request("GET", f"{HOST}/items/raw"),
+        raw       = object(),
+        elapsed   = 0.5,
+        cacheable = False,
+    )
+    stream = counted_stream(mode, lambda: None, [b"a", b"b"], head)
+    whole  = mode.run(stream.read)
+    assert (whole.status_code, whole.etag, whole.content) == (201, "v1", b"ab")
+    assert (whole.request, whole.raw) == (head.request, head.raw)
+    assert (whole.elapsed, whole.cacheable) == (0.5, False)
+
+
+def test_closing_twice_releases_once(mode):
+    released = []
+    stream   = counted_stream(mode, lambda: released.append(1))
+    mode.run(stream.close)
+    mode.run(stream.close)
+    assert released == [1]
+
+
+def test_a_closer_that_fails_is_not_run_again(mode):
+    calls = []
+
+    def release():
+        calls.append(1)
+        raise OSError("release failed")
+
+    stream = counted_stream(mode, release)
+    with pytest.raises(OSError, match="release failed"):
+        mode.run(stream.close)
+    mode.run(stream.close)
+    assert calls == [1]
+
+
 def test_a_closed_mock_stream_cannot_be_read():
     transport = MockTransport([BLOB, Route("GET", "/items/none", content=b"")])
     for path, chunks in [("raw", 0), ("raw", 1), ("none", 0)]:
