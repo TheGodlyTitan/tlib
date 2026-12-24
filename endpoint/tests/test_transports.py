@@ -33,6 +33,7 @@ from endpoint import (
     Request,
 )
 from endpoint.transports.httpx_messages import read_elapsed
+from endpoint.transports.log_filter import FILTER
 
 from library import AWAITED, BLOCKING
 from loopback import LoopbackServer
@@ -422,6 +423,17 @@ def test_a_class_that_sends_without_an_instance_is_a_transport(mode):
     kind = ClassSends if mode is BLOCKING else ClassSendsAwaited
     api  = mode.client(host="https://a.test", transport=kind)
     assert mode.run(lambda: api.request("GET", "/", bytes)) == b""
+
+
+@pytest.mark.parametrize("kind", [HTTPXTransport, AsyncHTTPXTransport])
+def test_each_transport_adds_the_log_filter(kind):
+    logger = logging.getLogger("httpx2")
+    logger.removeFilter(FILTER)
+    transport = kind()
+    assert FILTER in logger.filters
+    closed = transport.close()
+    if closed is not None:
+        asyncio.run(closed)
 
 
 def test_a_requests_own_timeout_replaces_the_clients():
