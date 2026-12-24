@@ -1,7 +1,7 @@
 """Covers the contract every adapter keeps, and what each does alone."""
 from __future__ import annotations
 from dataclasses import dataclass, field
-from datetime import date, time
+from datetime import date, datetime, time
 from decimal import Decimal
 from collections.abc import Container, Iterable, MutableSet, Set, Sized
 from collections import UserString, deque
@@ -360,6 +360,24 @@ def test_a_final_field_is_built_into_its_type():
     body  = {"on": "2026-01-02", "again": "2026-01-03"}
     built = StdlibAdapter().convert(body, Sent)
     assert built == Sent(date(2026, 1, 2), date(2026, 1, 3))
+
+
+@pytest.mark.parametrize("value, sent", [
+    (datetime(2026, 1, 2, 3, 4), b'"2026-01-02T03:04:00"'),
+    (time(3, 4), b'"03:04:00"'),
+    ({1}, b"[1]"),
+])
+def test_a_value_json_lacks_is_written_in_its_wire_form(value, sent):
+    assert StdlibAdapter().encode(value) == sent
+
+
+def test_a_dataclass_itself_is_not_written_as_its_defaults():
+    @dataclass
+    class Defaulted:
+        id: int = 1
+
+    with pytest.raises(RequestEncodingError):
+        StdlibAdapter().encode(Defaulted)
 
 
 # ── Pydantic And The Registry ────────────────────────────────────────────────
