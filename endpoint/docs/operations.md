@@ -147,7 +147,8 @@ API expecting `?id=1,2` reads `?id=1&id=2` as a single value of `1`.
 
 An empty collection emits nothing, since no API reads an empty repeat as a
 value. Booleans render `true` and `false`, enum members as their value,
-and dates in ISO 8601. A mapping renders as `name[key]=value`.
+and dates in ISO 8601. A mapping renders as `name[key]=value`, and a
+collection inside it as `name[key][0]=value` whatever the style.
 
 ## Response models
 

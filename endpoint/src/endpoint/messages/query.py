@@ -48,7 +48,8 @@ def encode_query(
     """Return `value` as query pairs, in the convention `style` names.
 
     A collection renders per `style`; a scalar renders as one pair
-    regardless of it. A mapping renders as ``name[key]`` pairs.
+    regardless of it. A mapping renders as ``name[key]`` pairs, and a
+    collection inside one as ``name[key][0]`` whatever `style` is.
 
     Parameters
     ----------
