@@ -63,6 +63,10 @@ def test_text_uses_the_given_charset_then_the_named_one_then_utf_8():
     assert Response(200, {}, "é".encode()).text() == "é"
 
 
+def test_a_named_charset_is_known_by_its_codec_not_its_label():
+    assert Response(200, {}, b"\xef\xbb\xbfhi").text("UTF8") == "hi"
+
+
 def test_an_error_body_is_read_as_json_or_not_at_all():
     assert Response(400, {}, b'{"a": 1}').error_body == {"a": 1}
     assert Response(400, {}, b"<html>").error_body is None
