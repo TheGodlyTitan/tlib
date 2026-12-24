@@ -40,6 +40,10 @@ class RetryPolicy:
     max_delay : `float`
         Longest wait in seconds. A ``Retry-After`` beyond it ends the
         call instead of being shortened.
+    statuses : `frozenset[int]`
+        Statuses `should_retry` repeats, `RETRY_STATUSES` by default.
+        Leaving out 429 also stops the repeats made only because
+        ``ERRORS`` reads a status as a `RateLimitError`.
     budget : `RetryBudget` | `None`
         Shared limit on retries. `None` limits each call alone.
     reset_after : `Callable[[Response], float | None]` | `None`
