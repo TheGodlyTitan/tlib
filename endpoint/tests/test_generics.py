@@ -89,6 +89,9 @@ class Records[RecordT, NewT](Resource[RecordT]):
     @operation("GET", "/{key}")
     def optional(self, key: int) -> RecordT | None: ...
 
+    @operation("GET", "/")
+    def maybe_all(self) -> list[RecordT] | None: ...
+
     @operation("GET", "/{key}", response=RecordT)
     def named(self, key: int) -> Any: ...
 
@@ -225,6 +228,7 @@ def test_a_type_parameter_becomes_the_subclasss_model(
     kind    = module[model]
     assert type(records.retrieve(1))            is kind
     assert type(records.optional(1))            is kind
+    assert type(records.maybe_all()[0])         is kind
     assert type(records.named(1))               is kind
     assert type(records.with_response(1).value) is kind
     assert type(records.create({"id": 1}))      is kind
