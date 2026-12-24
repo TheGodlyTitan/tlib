@@ -63,6 +63,18 @@ def test_a_name_an_enclosing_function_never_assigns():
 
 
 @pytest.mark.skipif(sys.version_info < (3, 14), reason="evaluated at once")
+def test_a_quoted_name_of_an_enclosing_function_is_read():
+    Word = str
+
+    class Books(Resource[Book]):
+        # Python keeps `Word` only because `more` names it unquoted.
+        @operation.get("/", response=Book)
+        def find(self, word: "Word", more: Word = "y") -> "Nowhere": ...  # noqa: F821
+
+    assert serve(Books, b'{"id": 1}').c.find("x") == Book(1)
+
+
+@pytest.mark.skipif(sys.version_info < (3, 14), reason="evaluated at once")
 def test_a_class_in_the_body_survives_a_hidden_type():
     class Books(Resource[Book]):
         class Filter(str):
