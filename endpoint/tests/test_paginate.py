@@ -57,3 +57,9 @@ def test_a_token_of_zero_is_followed(walk):
     with pytest.raises(PaginationError, match="already visited"):
         walk({0: 0})
     assert walk.fetched == [0]
+
+
+def test_a_refused_page_is_not_fetched(walk):
+    with pytest.raises(PaginationError, match="after 2 page"):
+        walk({0: 1, 1: 2}, limit=2)
+    assert walk.fetched == [1]
