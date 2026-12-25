@@ -92,6 +92,13 @@ def test_the_module_runs_from_a_command_line(files, monkeypatch):
     ("run_async: bool = True", "rename 'run_async'"),
     ("dict(run_async=True)", "rename 'run_async'"),
     ('raise ValueError("please await approval")', "rename 'please await approval'"),
+    ('x = "async with care"', "rename 'async with care'"),
+    ('x = "an async for loop"', "rename 'an async for loop'"),
+    ('x = "async def f"', "rename 'async def f'"),
+    ('x = b"mode=fetch_async"', "rename b'mode=fetch_async'"),
+    ('x = b"await approval"', "rename b'await approval'"),
+    ('x = b"async with care"', "rename b'async with care'"),
+    ('x = b"AsyncBooks"', "rename b'AsyncBooks'"),
 ])
 def test_what_has_no_blocking_form_is_refused_with_its_line(files, capsys, line, said):
     source, target = files
@@ -116,6 +123,8 @@ def test_a_name_is_never_made_a_keyword_and_a_nested_type_is_opened():
     'LIMIT = 1\n"""Bounds fetch_async."""\n',
     'def g(is_async=False, **more):\n    g(is_async=True, **more)\n',
     'h = "respond-async"\n',
+    'h = b"respond-async, an async task"\n',
+    'h = (\n    b"a"  # await the reply\n    b"b"\n)\n',
     'import asyncio\n',
     'import asyncio as asyncio\n',
     "from .asyncio_tools import x\n",
@@ -124,6 +133,16 @@ def test_a_name_is_never_made_a_keyword_and_a_nested_type_is_opened():
 ])
 def test_a_docstring_or_a_keyword_name_is_not_refused(kept):
     assert write_twin(kept, "aio.py").startswith("# Generated from aio.py ")
+
+
+def test_a_broken_bytes_escape_names_the_source_line() -> None:
+    with pytest.raises(ValueError, match="aio.py:2: the twin is not valid Python"):
+        write_twin("\nX = b'\\await x'\n", "aio.py")
+
+
+def test_a_quoted_annotation_is_renamed() -> None:
+    body = write_twin('def f() -> "AsyncBooks": ...\n', "aio.py")
+    assert body.endswith('\ndef f() -> "Books": ...\n')
 
 
 @pytest.mark.parametrize("listed", [

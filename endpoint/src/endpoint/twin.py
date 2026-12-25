@@ -16,8 +16,10 @@ The rewrite is textual. It drops ``async`` and ``await`` and removes the
 starts with ``Async`` for another reason does not survive it. What it
 cannot rewrite, such as a call into `asyncio`, is refused, and so is a
 string, parameter or field ending ``_async``, which may name something on
-the wire. So is a call of the module's own ``aiter`` or ``anext``, which
-would become one of the builtin.
+the wire. So are a string holding ``await``, ``async def``, ``async with``
+or ``async for``, and any `bytes` the rewrite would change. So is a call
+of the module's own ``aiter`` or ``anext``, which would become one of the
+builtin.
 """
 from __future__ import annotations
 from pathlib import Path
@@ -40,7 +42,10 @@ BANNER = "# Generated from {source} by endpoint.twin. Edit that file instead.\n"
 
 KEYWORDS = "|".join(kwlist)
 
-SUFFIXED = re.compile(rf"\b(?!(?:{KEYWORDS})_async\b)\w+_async\b|\bawait ")
+SUFFIXED = re.compile(
+    rf"\b(?!(?:{KEYWORDS})_async\b)\w+_async\b"
+    r"|\bawait |\basync (?=def |with |for )",
+)
 """Text the rewrite changes that may name something on the wire."""
 
 REWRITES: tuple[tuple[str, str], ...] = (
@@ -85,8 +90,7 @@ def write_twin(source: str, name: str) -> str:
         `asyncio`, naming each line.
     """
     refuse(changed_text(source, name))
-    for pattern, replacement in REWRITES:
-        source = re.sub(pattern, replacement, source)
+    source = rewritten(source)
     try:
         tree = ast.parse(source)
     except SyntaxError as exc:
@@ -99,6 +103,13 @@ def write_twin(source: str, name: str) -> str:
     ]
     refuse(left)
     return BANNER.format(source=name) + source
+
+
+def rewritten(source: str) -> str:
+    """Return source with each of `REWRITES` applied in order."""
+    for pattern, replacement in REWRITES:
+        source = re.sub(pattern, replacement, source)
+    return source
 
 
 def refuse(found: list[str]) -> None:
@@ -139,6 +150,16 @@ def changed_text(source: str, name: str) -> list[str]:
                 pass
             case ast.Constant(value=str(text), lineno=line) if node not in skipped:
                 pass
+            case ast.Constant(value=bytes(raw), lineno=line) if node not in skipped:
+                written = ast.get_source_segment(source, node) or ""
+                try:
+                    value = ast.literal_eval(f"({rewritten(written)})")
+                except SyntaxError:
+                    # Parsing the whole twin reports the original line number.
+                    continue
+                if value != raw:
+                    found.append(f"{name}:{line}: the twin would rename {raw!r}")
+                continue
             case _:
                 continue
         if SUFFIXED.search(text):

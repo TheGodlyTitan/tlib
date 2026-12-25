@@ -51,7 +51,8 @@ The second form exits 1 when the twin is out of date, for CI. Both refuse a
 module holding something with no blocking form, such as `asyncio.sleep` or
 `aclose()`, and name its line. They also refuse a string, parameter name,
 keyword or annotated field holding a word that ends `_async` (but for one such
-as `is_async`, which is left), and a string holding `await `, since it may name
-something on the wire. Docstrings and `__all__` are renamed. A call of your own
-function named `aiter` or `anext` is refused too, since it would become a call
-of the builtin. `github`, `httpbin` and `minecraft` are built this way.
+as `is_async`, which is left), a string holding `await `, `async def `,
+`async with ` or `async for `, and any `bytes` they would change, since it may
+name something on the wire. Docstrings and `__all__` are renamed. A call of your
+own function named `aiter` or `anext` is refused too, since it would become a
+call of the builtin. `github`, `httpbin` and `minecraft` are built this way.
