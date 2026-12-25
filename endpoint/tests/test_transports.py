@@ -263,12 +263,22 @@ class BrokenStream(httpx2.SyncByteStream, httpx2.AsyncByteStream):
         yield
 
 
-def h2_refusal(text):
+def receive_data(text):
+    """Refuse an answer from a function of the name h2's own has."""
+    raise H2Error(text)
+
+
+def send_headers(text):
+    """Refuse a request from a function of the name h2's own has."""
+    raise H2Error(text)
+
+
+def h2_refusal(refuse, text):
     """Return a handler raising as HTTPX does where h2 refuses something."""
     def answer(request):
         try:
             try:
-                raise H2Error(text)
+                refuse(text)
             except H2Error as error:
                 raise ValueError(error)
         except ValueError as wrapped:
@@ -279,9 +289,12 @@ def h2_refusal(text):
 
 @pytest.mark.parametrize("answer", [
     lambda request: httpx2.Response(200, stream=BrokenStream()),
-    h2_refusal("Invalid content-length header: b'x9'"),
-    h2_refusal("Error decoding header block: x"),
-], ids=["body", "length", "header block"])
+    h2_refusal(receive_data, "Invalid content-length header: b'x9'"),
+    h2_refusal(receive_data, "Error decoding header block: x"),
+    h2_refusal(receive_data, "cannot receive data before headers"),
+    h2_refusal(receive_data, "Oversized header block: x"),
+    h2_refusal(receive_data, "Trailers must have END_STREAM set"),
+], ids=["body", "length", "header block", "early", "oversized", "trailers"])
 @pytest.mark.parametrize("streamed", [False, True], ids=["whole", "stream"])
 def test_an_answer_h2_refuses_is_a_transport_error(mode, answer, streamed):
     library = mode.library(wire_of(mode, answer))
@@ -295,9 +308,24 @@ def test_an_answer_h2_refuses_is_a_transport_error(mode, answer, streamed):
         ask()
 
 
-def test_a_request_header_h2_refuses_is_the_requests_fault(mode):
-    wire = wire_of(mode, h2_refusal("Invalid value for TE header: b'gzip'"))
+@pytest.mark.parametrize("value", [
+    "gzip", "content-length", "decoding header block",
+])
+def test_a_request_header_h2_refuses_is_the_requests_fault(mode, value):
+    text = f"Invalid value for TE header: {value.encode()!r}"
+    wire = wire_of(mode, h2_refusal(send_headers, text))
     with pytest.raises(RequestValidationError, match="not sendable"):
+        mode.run(lambda: wire.send(Request("GET", "https://library.test/")))
+
+
+def test_a_request_queued_on_a_connection_h2_closed_is_not_at_fault(mode):
+    """An answer h2 refuses closes the connection others wait to use."""
+    wire = wire_of(mode, h2_refusal(
+        send_headers,
+        "Invalid input ConnectionInputs.SEND_HEADERS in state "
+        "ConnectionState.CLOSED",
+    ))
+    with pytest.raises(TransportError, match="connection had ended"):
         mode.run(lambda: wire.send(Request("GET", "https://library.test/")))
 
 

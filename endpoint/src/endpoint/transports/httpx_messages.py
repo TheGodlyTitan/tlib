@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from urllib.parse import urlencode, quote
 from contextlib import contextmanager
+from traceback import walk_tb
 from base64 import b64encode
 
 from endpoint.errors import (
@@ -147,9 +148,14 @@ def translate_errors(request: Request) -> Iterator[None]:
     except httpx2.LocalProtocolError as exc:
         # HTTP/2 also raises this for a connection that ended, which may pass.
         text = str(exc).lower()
-        if is_answer_fault(exc, text):
+        if is_answer_fault(exc):
             raise TransportError(
                 f"{request} failed: the answer is not valid HTTP/2",
+            ) from None
+        # h2 closes a connection at a bad answer, others still queued on it.
+        if text.startswith("invalid input connectioninputs."):
+            raise TransportError(
+                f"{request} failed: its connection had ended",
             ) from None
         # A refused header's value is quoted, and may hold the same words.
         if "content-length" in text and "illegal" not in text:
@@ -214,12 +220,17 @@ def translate_errors(request: Request) -> Iterator[None]:
         raise RequestValidationError(wrong_length) from None
 
 
-def is_answer_fault(exc: Exception, text: str) -> bool:
+def is_answer_fault(exc: Exception) -> bool:
     """Return whether h2 refused what the server sent, not the request."""
     # HTTPX raises from HTTPCore's error, and HTTPCore while handling h2's.
     source = exc.__cause__ and exc.__cause__.__context__
-    return type(source).__module__.partition(".")[0] == "h2" and any(
-        part in text for part in ("content-length", "decoding header block")
+    if source is None or type(source).__module__.partition(".")[0] != "h2":
+        return False
+    # h2 has one class for both faults and may quote a header in its text,
+    # but reads all a server sends in its `receive_data`.
+    return any(
+        frame.f_code.co_name == "receive_data"
+        for frame, _ in walk_tb(source.__traceback__)
     )
 
 
