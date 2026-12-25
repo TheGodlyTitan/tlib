@@ -170,7 +170,7 @@ def plan(root: Path, records: dict[str, Report], only: str = "", hunt: str = "")
             reason  = skipped.get(key, reasons.get(key, item.fields["status"]))
             details = " | ".join(actions.get(key, []))
             lines.append(f"Hold {key}: {reason} | {details}")
-    return "\n".join(lines) + "\n"
+    return "\n".join(lines).rstrip() + "\n"
 
 
 def change(item: Report, args: argparse.Namespace) -> None:
@@ -284,13 +284,15 @@ def main() -> None:
     legacy = commands.add_parser("import")
     legacy.add_argument("source", type=Path)
     legacy.add_argument("output", type=Path)
+    legacy.add_argument("--results", type=Path)
     args         = parser.parse_args()
     args.project = args.project.resolve(strict=True)
     root         = args.project / "issues"
     if args.command == "import":
         from legacy import migrate
 
-        migrate(args.project, args.source.resolve(strict=True), args.output.resolve())
+        source = args.source.resolve(strict=True)
+        migrate(args.project, source, args.output.resolve(), args.results)
     elif args.command in ("add", "set", "index"):
         if root.is_symlink():
             raise ValueError("redirected issues directory")

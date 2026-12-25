@@ -67,3 +67,8 @@ PROJECT contains issues/. Exit 0 means success, 1 a data or file error,
   crosswalk, gaps, audit, recovery and resume plan before publication.
   scripts/legacy.py reads the trackers. scripts/leads.py holds the reviewed
   source mappings for this migration.
+
+  For survival checks against recorded test runs, add --results DIR.
+  Supply tests-3.12.xml and tests-3.14.xml from full pytest --junitxml
+  runs there, plus endpoint-tree.txt from git rev-parse HEAD:endpoint.
+  Without those results, uncertain changes stay unverified.
