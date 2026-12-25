@@ -1,5 +1,6 @@
 from __future__ import annotations
 from typing import get_origin, get_args, Any
+from dataclasses import is_dataclass
 from importlib import import_module
 
 from endpoint.errors import ConfigurationError
@@ -14,6 +15,7 @@ __all__ = (
     "value_libraries",
     "require_library",
     "adapter_advice",
+    "is_pydantic_dataclass",
 )
 
 
@@ -63,6 +65,15 @@ def adapter_advice(kind: type) -> str | None:
                 f"inside a dataclass"
             )
     return None
+
+
+def is_pydantic_dataclass(kind: type) -> bool:
+    """Return whether Pydantic made this dataclass, and so knows its aliases.
+
+    A stdlib subclass of one is not: the validator it inherits lacks its own
+    fields.
+    """
+    return is_dataclass(kind) and "__pydantic_validator__" in vars(kind)
 
 
 def model_libraries(target: Any, opened: tuple[Any, ...] = ()) -> frozenset[str]:

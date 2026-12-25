@@ -7,6 +7,7 @@ they came, because neither dataclasses nor `TypedDict` check them.
 """
 from __future__ import annotations
 from typing import (
+    TYPE_CHECKING,
     is_typeddict,
     NotRequired,
     get_origin,
@@ -33,17 +34,22 @@ from collections.abc import (
 )
 from collections import Counter, OrderedDict, defaultdict, deque
 from contextlib import suppress
-from functools import partial
-from types import UnionType, NoneType
+from functools import lru_cache, partial
+from inspect import getattr_static
+from types import MemberDescriptorType, UnionType, NoneType
 from datetime import date, time
 from decimal import Decimal
 from enum import Enum
 from uuid import UUID
 
-from endpoint.errors import DefinitionError
+from endpoint.errors import (
+    ResponseValidationError,
+    DefinitionError,
+    EndpointError,
+)
 
 from .mismatch import Mismatch
-from .libraries import adapter_advice
+from .libraries import adapter_advice, is_pydantic_dataclass
 from .fields import (
     declared_types,
     member_types,
@@ -51,9 +57,15 @@ from .fields import (
     wire_name,
 )
 
+if TYPE_CHECKING:
+    from .pydantic import PydanticAdapter
+
 
 __all__ = (
     "build_dataclass",
+    "build_with_pydantic",
+    "pydantic_adapter",
+    "generic_parts",
     "expect_mapping",
     "rank_members",
     "build_mapping",
@@ -164,7 +176,17 @@ def build_dataclass(value: Any, target: Any, kind: type, at: str) -> Any:
     One built from ``Reference[Species]`` remembers it, as Python does for
     a class called that way. One with ``slots=True`` has no room to.
     """
-    source  = expect_mapping(value, at)
+    source = expect_mapping(value, at)
+    if is_pydantic_dataclass(kind):
+        made = build_with_pydantic(source, target, kind, at)
+        # Pydantic builds a generic dataclass without its type argument. What
+        # `typing` cannot read, or is linked too deeply to follow, keeps none.
+        with suppress(DefinitionError, RecursionError):
+            for item, named in generic_parts(made, target) or ():
+                # One that a validator made may have been named there.
+                if "__orig_class__" not in getattr(item, "__dict__", {}):
+                    remember_type(item, named)
+        return made
     members = member_types(target, kind)
     built:   dict[str, Any] = {}
     missing: list[str]      = []
@@ -186,10 +208,169 @@ def build_dataclass(value: Any, target: Any, kind: type, at: str) -> Any:
         made = kind(**built)
     except REFUSALS as exc:
         raise Mismatch(f"{at}: {kind.__name__} refused it: {exc}") from exc
-    if target is not kind:
+    return remember_type(made, target)
+
+
+def stored_field(value: object, name: str) -> object:
+    """Read a stored field without running a user descriptor again."""
+    held = getattr(value, "__dict__", {})
+    if name in held:
+        return held[name]
+    item = getattr_static(value, name, None)
+    if isinstance(item, MemberDescriptorType):
+        return getattr(value, name, None)
+    return item
+
+
+def generic_parts(
+    value:  Any,
+    target: Any,
+    exact:  bool            = False,
+    above:  tuple[int, ...] = (),
+) -> list[tuple[Any, Any]] | None:
+    """Return the generic dataclasses in a built value, each with its type.
+
+    `None` means that `value` is not a `target`.
+
+    Parameters
+    ----------
+    exact
+        Whether everything inside has to fit as well, which tells apart
+        ``Box[Card] | Box[Set]``. Otherwise a part that a validator replaced
+        is passed over.
+    above
+        Ids of the dataclasses `value` is in, as a child may name its parent.
+    """
+    if target in SCALARS:       # First, as most values are.
+        return [] if isinstance(value, target) else None
+    target = open_alias(target)
+    origin = get_origin(target)
+    args   = get_args(target)
+    if origin in (Annotated, Final, Required, NotRequired):
+        return generic_parts(value, args[0], exact, above)
+    if origin in (Union, UnionType):
+        for strictly in (True,) if exact else (True, False):
+            for member in args:
+                parts = generic_parts(value, member, strictly, above)
+                if parts is not None:
+                    return parts
+        return None
+    if origin is Literal:
+        return [] if value in args else None
+
+    kind = origin or target
+    if kind in SCALARS or kind is NoneType:
+        return [] if isinstance(value, kind) else None
+    if not isinstance(kind, type) or id(value) in above:
+        return []
+    found: list[tuple[Any, Any]] = []
+    inner: Iterable[tuple[Any, Any]]
+    if is_dataclass(kind):
+        if type(value) is not kind:
+            return None
+        if origin is not None:
+            found.append((value, target))
+        above = (*above, id(value))
+        inner = built_fields(value, target, kind)
+    elif is_typeddict(kind):
+        if not isinstance(value, dict):
+            return None
+        types = member_types(target, kind)
+        inner = [(value[name], types[name]) for name in types if name in value]
+    elif issubclass(kind, Mapping):
+        if not isinstance(value, Mapping):
+            return None
+        named, member = args if len(args) == 2 else (Any, Any)
+        inner = [
+            pair for key, item in value.items()
+            for pair in ((key, named), (item, member))
+        ]
+    elif (
+        issubclass(kind, Collection) and not issubclass(kind, (str, bytes, Enum))
+    ):
+        if not isinstance(value, Collection) or isinstance(value, (str, bytes)):
+            return None
+        if kind is tuple and args[-1:] != (Ellipsis,):
+            args = spread_members(args, len(value))
+            if exact and args and len(args) != len(value):
+                return None
+            inner = zip(value, args)
+        else:
+            inner = [(item, args[0]) for item in value] if args else []
+    else:
+        # Not followed. A `date` is no list, which another member may name.
+        listed = isinstance(value, Collection) and not isinstance(value, (str, bytes))
+        nested = listed or is_dataclass(value)
+        return None if nested and kind not in type(value).__mro__ else []
+
+    for item, member in inner:
+        parts = generic_parts(item, member, exact, above)
+        if parts is None and exact:
+            return None
+        found += parts or []
+    return found
+
+
+def built_fields(value: Any, target: Any, kind: type) -> list[tuple[Any, Any]]:
+    """Return what a dataclass's fields were given, each with its type."""
+    try:
+        members = member_types(target, kind)
+    except DefinitionError:
+        return []               # Pydantic may read what `typing` cannot.
+    pairs: list[tuple[Any, Any]] = []
+    for spec in fields(kind):
+        item  = stored_field(value, spec.name)
+        # A default is shared, so what it holds is not this field's to name.
+        given = getattr(spec.default, "default", spec.default)
+        if item is not given and item is not spec.default:
+            pairs.append((item, members[spec.name]))
+    return pairs
+
+
+def remember_type(made: Any, target: Any) -> Any:
+    """Return an instance, told the arguments its class was named with."""
+    if get_origin(target) is not None:
         with suppress(AttributeError):
             object.__setattr__(made, "__orig_class__", target)
     return made
+
+
+def build_with_pydantic(
+    source: Mapping[str, Any],
+    target: Any,
+    kind:   type,
+    at:     str,
+) -> Any:
+    """Return a Pydantic dataclass, whose aliases only Pydantic knows.
+
+    Raises
+    ------
+    `DefinitionError`
+        If Pydantic cannot build the type.
+    `Mismatch`
+        If it refuses the value.
+    """
+    adapter = pydantic_adapter(kind)
+    plain   = dict(source)
+    try:
+        return adapter.convert(plain, target)
+    except (ResponseValidationError, *REFUSALS) as exc:
+        reason = exc.__cause__ or exc
+    # A strict class takes an object, or a date as text, from JSON alone.
+    with suppress(EndpointError, *REFUSALS):
+        return adapter.decode(adapter.encode(plain), target)
+    raise Mismatch(f"{at}: {kind.__name__} refused it: {reason}") from reason
+
+
+# Bounded, since a program may make classes for as long as it runs. One for
+# each class, as an adapter keeps every type it has built.
+@lru_cache(maxsize=1024)
+def pydantic_adapter(kind: type) -> PydanticAdapter:
+    """Return the adapter that builds one Pydantic dataclass."""
+    # Here, since that module imports this one.
+    from .pydantic import PydanticAdapter
+
+    return PydanticAdapter()
 
 
 def build_union(value: Any, members: tuple[Any, ...], at: str) -> Any:
@@ -277,14 +458,44 @@ def known_keys(member: Any) -> frozenset[str] | None:
     kind = get_origin(member) or member
     if is_typeddict(kind):
         return frozenset(declared_types(kind))
+    if isinstance(kind, type) and is_pydantic_dataclass(kind):
+        return pydantic_keys(kind)
     if isinstance(kind, type) and is_dataclass(kind):
         return frozenset(wire_name(spec) for spec in fields(kind) if spec.init)
     return None
 
 
+def pydantic_keys(kind: type) -> frozenset[str]:
+    """Return the wire keys a Pydantic dataclass reads."""
+    config   = getattr(kind, "__pydantic_config__", None) or {}
+    generate = config.get("alias_generator")
+    by_name  = config.get("populate_by_name") or config.get("validate_by_name")
+    declared = getattr(kind, "__pydantic_fields__", {})
+    keys: set[str] = set()
+    for spec in fields(kind):
+        if not spec.init:
+            continue
+        alias: Any = getattr(declared.get(spec.name), "validation_alias", None)
+        if alias is None and callable(generate):
+            # Pydantic 2.4.2 does not keep what a generator gave.
+            alias = generate(spec.name)
+        if alias is None or by_name:
+            keys.add(spec.name)
+        # An `AliasChoices` holds several, and an `AliasPath` starts at a key.
+        for choice in getattr(alias, "choices", (alias,)):
+            if choice is not None:
+                keys.add(getattr(choice, "path", (choice,))[0])
+    return frozenset(keys)
+
+
 def wrong_tag(value: Any, member: Any, at: str) -> str | None:
-    """Return why a `Literal` field rules a record type out, if one does."""
+    """Return why a `Literal` field rules a record type out, if one does.
+
+    A Pydantic dataclass is left to Pydantic, which knows the tag's alias.
+    """
     kind   = get_origin(member) or member
+    if isinstance(kind, type) and is_pydantic_dataclass(kind):
+        return None
     record = isinstance(kind, type) and is_dataclass(kind)
     if not isinstance(value, Mapping) or not (record or is_typeddict(kind)):
         return None

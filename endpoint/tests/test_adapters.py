@@ -1,7 +1,7 @@
 """Covers the contract every adapter keeps, and what each does alone."""
 from __future__ import annotations
 from dataclasses import dataclass, field
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from collections.abc import Container, Iterable, MutableSet, Set, Sized
 from collections import Counter, OrderedDict, UserString, defaultdict, deque
@@ -24,9 +24,11 @@ from typing import (
     Unpack,
     runtime_checkable,
 )
+import subprocess
 import typing
 import json
 import sys
+import os
 import re
 
 import typing_extensions
@@ -941,6 +943,421 @@ def test_a_registry_reads_and_sends_a_pydantic_dataclass_by_alias(kind):
     body    = b"[" + body + b"]" if kind == list[SentByAlias] else body
     adapter = AdapterRegistry()
     assert adapter.encode(adapter.decode(body, kind)) == body
+
+
+@dataclass
+class HoldsAliases:
+    held:  SentByAlias | None             = None
+    boxed: AliasedBox[SentByAlias] | None = None
+
+
+each_standard_walk = pytest.mark.parametrize("kind", [StdlibAdapter, AdapterRegistry])
+
+
+@each_standard_walk
+@pytest.mark.parametrize("body", [
+    b'{"held": {"cardName": "x"}}',
+    b'{"boxed": {"heldItem": {"cardName": "x"}}}',
+])
+def test_a_pydantic_dataclass_in_a_standard_one_keeps_its_aliases(kind, body):
+    adapter = kind()
+    built   = adapter.decode(body, HoldsAliases)
+    held    = built.held or built.boxed.held_item
+    assert type(held) is SentByAlias
+    assert held.card_name == "x"
+    assert adapter.encode(built) == body
+
+
+@dataclass
+class Priced:
+    in_cents: int = field(metadata={"alias": "inCents"})
+
+
+def test_a_generic_pydantic_dataclass_still_says_what_fills_it():
+    body  = b'{"boxed": {"heldItem": {"cardName": "x"}}}'
+    built = StdlibAdapter().decode(body, HoldsAliases)
+    assert type_argument(built.boxed, AliasedBox) is SentByAlias
+
+
+@pydantic.dataclasses.dataclass
+class CustomPrice:
+    item: Any
+
+    @pydantic.field_serializer("item")
+    def send(self, value: Priced) -> dict[str, int]:
+        return {"in_cents": value.in_cents}
+
+
+def test_a_custom_serializer_controls_its_own_keys() -> None:
+    body = StdlibAdapter().encode(Holder(CustomPrice(Priced(5))))
+    assert json.loads(body) == {"held": {"item": {"in_cents": 5}}}
+
+
+@dataclass
+class Reference[T]:
+    url: str
+
+
+@pydantic.dataclasses.dataclass
+class WithReference:
+    ref: Reference[Priced]
+
+
+@dataclass
+class HasReference:
+    item: WithReference
+
+
+@each_standard_walk
+def test_a_standard_generic_in_a_pydantic_dataclass_keeps_its_type(
+    kind: type,
+) -> None:
+    built = kind().decode(b'{"item": {"ref": {"url": "x"}}}', HasReference)
+    assert type_argument(built.item.ref, Reference) is Priced
+
+
+class Referring(TypedDict):
+    ref: Reference[Priced]
+
+
+@pydantic.dataclasses.dataclass
+class RefersToAny(Generic[Held]):  # noqa: UP046  # Pydantic 2.4.2 needs Generic.
+    ref: Reference[Held]
+
+
+@dataclass
+class Links(Generic[Held]):             # noqa: UP046  # As above.
+    ref: Reference[Held]
+
+
+@pydantic.dataclasses.dataclass
+class ManyReferences:
+    maybe:   Reference[Priced] | None           = None
+    several: list[Reference[Priced]]            = field(default_factory=list)
+    mapped:  dict[str, Reference[Priced]]       = field(default_factory=dict)
+    paired:  tuple[int, Reference[Priced]]      = (0, Reference("unset"))
+    record:  Referring | None                   = None
+    deeper:  WithReference | None               = None
+    filled:  RefersToAny[Priced] | None         = None
+    linked:  Links[Priced] | None               = None
+    dated:   date | list[Reference[Priced]] | None = None
+    flagged: Access | Reference[Priced] | None = None
+
+
+@dataclass
+class HasReferences:
+    item: ManyReferences
+
+
+LINK = {"url": "x"}
+
+
+@each_standard_walk
+@pytest.mark.parametrize("name, value, read", [
+    ("maybe", LINK, lambda held: held),
+    ("several", [LINK], lambda held: held[0]),
+    ("mapped", {"a": LINK}, lambda held: held["a"]),
+    ("paired", [1, LINK], lambda held: held[1]),
+    ("record", {"ref": LINK}, lambda held: held["ref"]),
+    ("deeper", {"ref": LINK}, lambda held: held.ref),
+    ("filled", {"ref": LINK}, lambda held: held.ref),
+    ("linked", {"ref": LINK}, lambda held: held.ref),
+    ("dated", [LINK], lambda held: held[0]),
+    ("flagged", LINK, lambda held: held),
+])
+def test_a_standard_generic_keeps_its_type_wherever_pydantic_built_it(
+    kind, name, value, read,
+):
+    built = kind().convert({"item": {name: value}}, HasReferences)
+    held  = getattr(built.item, name)
+    assert type_argument(read(held), Reference) is Priced
+
+
+@dataclass
+class Weighed:
+    grams: int
+
+
+@dataclass
+class Bin(Generic[Held]):               # noqa: UP046  # As above.
+    item: Held
+
+
+@pydantic.dataclasses.dataclass
+class EitherBin:
+    bin: Bin[Priced] | Bin[Weighed]
+
+
+def test_a_generic_in_a_union_is_named_for_what_it_holds():
+    adapter = StdlibAdapter()
+    for item, expected in (({"grams": 1}, Weighed), ({"inCents": 1}, Priced)):
+        [built] = adapter.convert([{"bin": {"item": item}}], list[EitherBin])
+        assert type(built.bin.item) is expected
+        assert type_argument(built.bin, Bin) is expected
+
+
+@pydantic.dataclasses.dataclass
+class Branch:
+    ref:    Reference[Priced]
+    twigs:  "list[Branch]"  = field(default_factory=list)
+    parent: "Branch | None" = field(default=None, repr=False)
+
+    def __post_init__(self):
+        for twig in self.twigs:
+            twig.parent = self
+
+
+def test_a_child_that_names_its_parent_is_read_once():
+    value   = {"ref": LINK, "twigs": [{"ref": LINK}]}
+    [built] = StdlibAdapter().convert([value], list[Branch])
+    assert built.twigs[0].parent is built
+    assert type_argument(built.twigs[0].ref, Reference) is Priced
+
+
+@dataclass
+class Noted:
+    note_text: str        = field(metadata={"alias": "noteText"})
+    more:      str | None = None
+
+
+class Tagged(TypedDict):
+    type: str
+    note: Noted
+
+
+@pydantic.dataclasses.dataclass
+class Untyped:
+    anything: Any           = None
+    thing:    object        = None
+    bare:     list          = field(default_factory=list)
+    typed:    Noted | None  = None
+    tagged:   Tagged | None = None
+
+
+@pytest.mark.parametrize("kind", [StdlibAdapter, AdapterRegistry, PydanticAdapter])
+def test_pydantic_writes_all_that_its_own_dataclass_holds(kind):
+    note = Noted("x")
+    held = Untyped(note, note, [note], note, {"type": "a", "note": note})
+    body = kind().encode(Holder([held, AliasedBox[Noted](heldItem=note)]))
+
+    # Only a declared type tells Pydantic of a standard dataclass's alias.
+    plain = {"note_text": "x", "more": None}
+    assert json.loads(body) == {"held": [
+        {
+            "anything": plain,
+            "thing":    plain,
+            "bare":     [plain],
+            "typed":    {"noteText": "x"},
+            "tagged":   {"type": "a", "note": {"noteText": "x"}},
+        },
+        {"heldItem": plain},
+    ]}
+
+
+ENDLESS = """
+import warnings
+warnings.simplefilter("ignore")
+
+from endpoint import (
+    AdapterRegistry, PydanticAdapter, RequestEncodingError, StdlibAdapter,
+)
+from library import AWAITED, BLOCKING
+from test_adapters import Holder, Chained
+
+bodies = []
+for name, wrap in (
+    ("item", lambda link: link),
+    ("item", lambda link: {"a": link}),
+    ("item", lambda link: Holder(link)),
+    ("items", lambda link: [link]),
+):
+    around = Chained()
+    setattr(around, name, wrap(around))
+    deep = Chained()
+    for _ in range(2_000):
+        deep = Chained(**{name: wrap(deep)})
+    bodies += [around, deep]
+
+for adapter in (StdlibAdapter, AdapterRegistry, PydanticAdapter):
+    for mode in (BLOCKING, AWAITED):
+        api = mode.library(mode.mock(), ADAPTER=adapter)
+        for body in bodies:
+            try:
+                mode.run(lambda: api.books.add(Holder(body)))
+            except RequestEncodingError:
+                print("refused")
+"""
+
+
+@pydantic.dataclasses.dataclass
+class Chained:
+    item:  Any  = None
+    items: list = field(default_factory=list)
+
+
+def test_a_pydantic_dataclass_without_an_end_is_an_encoding_error():
+    # In a process of its own, as one that overflows the stack ends it.
+    done = subprocess.run(
+        [sys.executable, "-c", ENDLESS],
+        env            = {**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)},
+        capture_output = True,
+        text           = True,
+    )
+    assert (done.returncode, done.stderr) == (0, "")
+    assert done.stdout.split() == ["refused"] * 48
+
+
+@pydantic.dataclasses.dataclass(config=pydantic.ConfigDict(defer_build=True))
+class PutOff:
+    card_name: str                = pydantic.Field(alias="cardName")
+    after:     "ReadAfter | None" = None
+
+
+@pydantic.dataclasses.dataclass
+class ReadAfter:
+    note: str = pydantic.Field("", alias="theNote")
+
+
+@dataclass
+class HoldsPutOff:
+    held: PutOff
+
+
+@each_standard_walk
+def test_a_held_pydantic_dataclass_may_be_finished_late(kind):
+    body    = b'{"held": {"cardName": "x", "after": {"theNote": "y"}}}'
+    adapter = kind()
+    assert adapter.encode(adapter.decode(body, HoldsPutOff)) == body
+
+
+@pydantic.dataclasses.dataclass
+class Unresolved:
+    held: "NeverDefined"  # noqa: F821 -- the missing name is the test
+
+
+@dataclass
+class HoldsUnresolved:
+    item: Unresolved
+
+
+@each_standard_walk
+def test_a_held_pydantic_dataclass_that_cannot_be_built_is_named(kind):
+    with pytest.raises(DefinitionError, match="Unresolved"):
+        kind().convert({"item": {"held": 1}}, HoldsUnresolved)
+
+
+def test_a_pydantic_dataclass_is_sent_with_its_own_settings():
+    @pydantic.dataclasses.dataclass(
+        config=pydantic.ConfigDict(ser_json_timedelta="float"),
+    )
+    class Timed:
+        typed: timedelta
+        other: Any
+
+    value = Holder(Timed(timedelta(seconds=2), timedelta(seconds=3)))
+    body  = StdlibAdapter().encode(value)
+    assert json.loads(body) == {"held": {"typed": 2.0, "other": 3.0}}
+
+
+@dataclass
+class PricedInFull(Priced):
+    tax: int = 0
+
+
+@pydantic.dataclasses.dataclass
+class Tare:
+    grams: int
+
+
+@pydantic.dataclasses.dataclass
+class TareInFull(Tare):
+    ounces: int
+
+
+@each_standard_walk
+@pytest.mark.parametrize("boxed, expected", [
+    (AliasedBox[Priced](heldItem=PricedInFull(5, 2)), {"in_cents": 5, "tax": 2}),
+    (AliasedBox[Tare](heldItem=TareInFull(1, 2)), {"grams": 1, "ounces": 2}),
+])
+def test_a_generic_pydantic_dataclass_sends_all_of_what_it_holds(
+    kind, boxed, expected,
+):
+    body = kind().encode(Holder(boxed))
+    assert json.loads(body) == {"held": {"heldItem": expected}}
+
+
+@dataclass
+class ByNumber:
+    id: int
+
+
+@pydantic.dataclasses.dataclass
+class ByName:
+    name: str = ""
+    code: int = 0
+
+
+@pydantic.dataclasses.dataclass
+class ByChoice:
+    title: str = pydantic.Field("", validation_alias=pydantic.AliasChoices(
+        "caption", pydantic.AliasPath("titles", 0),
+    ))
+    kind:  Literal["choice"] = pydantic.Field("choice", alias="type")
+
+
+@pydantic.dataclasses.dataclass(
+    config=pydantic.ConfigDict(alias_generator=str.upper),
+)
+class ByGenerator:
+    colour: str = ""
+
+
+@pydantic.dataclasses.dataclass(
+    config=pydantic.ConfigDict(populate_by_name=True),
+)
+class ByEither:
+    shade: str = pydantic.Field("", alias="Shade")
+
+
+@pytest.mark.parametrize("value, expected", [
+    ({"name": "x"}, ByName("x")),
+    ({"caption": "x"}, ByChoice(caption="x")),
+    ({"titles": ["x"]}, ByChoice(caption="x")),
+    ({"caption": "x", "kind": "other"}, ByChoice(caption="x")),
+    ({"COLOUR": "x"}, ByGenerator(COLOUR="x")),
+    ({"Shade": "x"}, ByEither(Shade="x")),
+    ({"shade": "x"}, ByEither(Shade="x")),
+    ({"id": 1, "title": "x"}, ByNumber(1)),
+], ids=str)
+def test_a_union_ranks_a_pydantic_dataclass_by_its_aliases(value, expected):
+    union = ByName | ByChoice | ByGenerator | ByEither | ByNumber
+    assert StdlibAdapter().convert({"a": value}, dict[str, union]) == {"a": expected}
+
+
+@pydantic.dataclasses.dataclass(config=pydantic.ConfigDict(strict=True))
+class Exact:
+    on:    date
+    sizes: tuple[int, ...] = ()
+
+
+@pytest.mark.parametrize("on", ["2026-01-02", date(2026, 1, 2)])
+def test_a_strict_pydantic_dataclass_still_takes_a_date(on):
+    built = StdlibAdapter().convert([{"on": on, "sizes": [1]}], list[Exact])
+    assert built == [Exact(date(2026, 1, 2), (1,))]
+
+
+def test_a_value_a_held_pydantic_dataclass_refuses_says_where():
+    with pytest.raises(ResponseValidationError, match=r"\$\.held: SentByAlias"):
+        StdlibAdapter().convert({"held": {"cardName": 5}}, HoldsAliases)
+    with pytest.raises(ResponseValidationError, match=r"\$\.held: expected an object"):
+        StdlibAdapter().convert({"held": 5}, HoldsAliases)
+
+
+@each_standard_walk
+def test_a_held_pydantic_dataclass_whose_code_fails_is_an_encoding_error(kind):
+    with pytest.raises(RequestEncodingError) as told:
+        kind().encode(Holder(LabelledData()))
+    assert isinstance(told.value.__cause__.__cause__, NameError)
 
 
 def test_a_registry_finds_a_generic_pydantic_dataclass():
