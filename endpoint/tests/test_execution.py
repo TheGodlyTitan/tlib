@@ -474,6 +474,27 @@ def test_a_redirect_off_the_origin_drops_every_credential(call, target):
     assert transport.last.headers["X-Plain"] == "kept"
 
 
+@pytest.mark.parametrize("target, kept", [
+    ("/new", True), ("https://api.test:443/new", True),
+    ("https://cdn.test/new", False), ("http://api.test/new", False),
+    ("https://api.test:8443/new", False),
+])
+@pytest.mark.parametrize("name", ["Host", "host"])
+def test_a_redirect_off_the_origin_drops_the_host_header(
+    call, target, kept, name,
+):
+    _, transport = call(
+        Following,
+        [moved(target)],
+        get_one,
+        routes  = [Route.json("GET", "/new", {})],
+        headers = {name: "site.test", "X-Plain": "kept"},
+    )
+    assert transport.calls[0].headers[name] == "site.test"
+    assert (name in transport.last.headers) is kept
+    assert transport.last.headers["X-Plain"] == "kept"
+
+
 def test_another_origin_gets_no_default_query_or_client_credential():
     transport = MockTransport([Route.json("GET", "/y", {})])
     api       = Client(
@@ -560,6 +581,120 @@ def test_a_303_drops_the_query_and_the_upload(mode):
         (("q", "1"),), False,
     )
     assert (transport.calls[1].query, transport.calls[1].files) == ((), None)
+
+
+def redirected_headers(mode, method, status, headers):
+    """Return the headers sent after a redirect answered a `method`."""
+    transport = mode.mock(
+        Route(method, "/x", status, headers={"Location": "/y"}),
+        routes=[Route.json("GET", "/y", {})],
+    )
+    library = mode.library(transport, MAX_REDIRECTS=1)
+    mode.run(lambda: library.request(
+        method, "/x", dict, headers=headers, body=b"12345",
+        media_type="text/plain",
+    ))
+    return dict(transport.last.headers)
+
+
+def test_a_303_drops_the_length_of_the_body_it_drops(mode):
+    sent = redirected_headers(mode, "POST", 303, {
+        "Content-Length":    "5",
+        "transfer-encoding": "chunked",
+        "Content-MD5":       "gnzLDuqKcGxMNKFokfhOew==",
+        "Content-Digest":    "sha-256=:x:",
+        "X-Team":            "a",
+        "Content-Team":      "b",
+    })
+    assert sent == {"X-Team": "a", "Content-Team": "b"}
+
+
+@pytest.mark.parametrize("name", [
+    "Content-Encoding", "Content-Language", "content-location",
+])
+def test_a_303_drops_what_describes_the_body_it_drops(mode, name):
+    sent = redirected_headers(mode, "POST", 303, {name: "x", "X-Team": "a"})
+    assert sent == {"X-Team": "a"}
+    kept = redirected_headers(mode, "GET", 303, {name: "x"})
+    assert kept == {"Content-Type": "text/plain", name: "x"}
+
+
+@pytest.mark.parametrize("status", [302, 303])
+def test_a_redirected_get_keeps_its_body_and_the_headers_about_it(mode, status):
+    headers = {"Content-Length": "5", "Content-Encoding": "identity"}
+    sent    = redirected_headers(mode, "GET", status, headers)
+    assert sent == {"Content-Type": "text/plain", **headers}
+
+
+class ReadOnce:
+    """A reader with no `seek`, as a wrapper around a download may be."""
+
+    def __init__(self):
+        self.read = io.BytesIO(b"DATA").read
+
+
+class Unseekable(io.BytesIO):
+    """A reader whose `seek` cannot be used, as a socket's file is."""
+
+    def seekable(self):
+        return False
+
+
+class Rewindable(ReadOnce):
+    """A reader that has `seek` and does not say whether it works."""
+
+    def seek(self, offset):
+        self.__init__()
+
+
+@pytest.mark.parametrize("file, followed", [
+    (ReadOnce, False),
+    (Unseekable, False),
+    (lambda: ("a.txt", ReadOnce(), "text/plain"), False),
+    (lambda: [b"x", ReadOnce()], False),
+    (Rewindable, True),
+    (lambda: io.BytesIO(b"DATA"), True),
+    (lambda: ("a.txt", io.BytesIO(b"DATA")), True),
+    (lambda: b"DATA", True),
+    (lambda: "text", True),
+])
+@pytest.mark.parametrize("method", ["GET", "HEAD"])
+def test_an_upload_that_reads_once_is_not_sent_to_a_redirect(
+    mode, method, file, followed,
+):
+    transport = mode.mock(
+        Route(method, "/x", 302, headers={"Location": "/y"}),
+        routes=[Route(method, "/y")],
+    )
+    library = mode.library(transport, MAX_REDIRECTS=1)
+
+    def send():
+        return library.request(
+            method, "/x", Response, body={"file": file()},
+            media_type="multipart/form-data",
+        )
+
+    if followed:
+        assert mode.run(send).status_code == 200
+        assert transport.paths() == ["/x", "/y"]
+    else:
+        with pytest.raises(HTTPStatusError) as caught:
+            mode.run(send)
+        assert caught.value.status_code == 302
+        assert transport.paths() == ["/x"]
+
+
+def test_a_303_is_followed_after_an_upload_that_reads_once(mode):
+    """The GET it becomes carries no body, so nothing is read again."""
+    transport = mode.mock(
+        Route("POST", "/x", 303, headers={"Location": "/y"}),
+        routes=[Route.json("GET", "/y", {})],
+    )
+    library = mode.library(transport, MAX_REDIRECTS=1)
+    assert mode.run(lambda: library.request(
+        "POST", "/x", dict, body={"file": ReadOnce()},
+        media_type="multipart/form-data",
+    )) == {}
 
 
 def test_a_head_follows_a_307(mode):

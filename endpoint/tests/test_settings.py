@@ -221,7 +221,10 @@ def test_none_turns_a_client_default_off_for_one_call(mode):
 
 
 def test_infinity_is_no_limit_at_all():
-    assert send_kwargs(Request("GET", HOST, timeout=inf))["timeout"] is None
+    for limit in (inf, 1e9, 10**400, 2_147_484):
+        sent = send_kwargs(Request("GET", HOST, timeout=limit))
+        assert sent["timeout"] is None
+    assert send_kwargs(Request("GET", HOST, timeout=2e6))["timeout"] == 2e6
     assert send_kwargs(Request("GET", HOST, timeout=3.0))["timeout"] == 3.0
     assert "timeout" not in send_kwargs(Request("GET", HOST))
 

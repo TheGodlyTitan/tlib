@@ -1,5 +1,6 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
+from urllib.parse import urlsplit
 import re
 
 from endpoint.errors import (
@@ -20,12 +21,34 @@ if TYPE_CHECKING:
 __all__ = (
     "fill_address",
     "is_complete",
+    "is_sendable",
 )
 
 
 def is_complete(url: str) -> bool:
     """Return whether `url` names its own scheme and host."""
     return url.lower().startswith(("http://", "https://"))
+
+
+def is_sendable(host: str) -> bool:
+    """Return whether a request could be sent to `host`.
+
+    False unless it is an ``http`` or ``https`` URL with a host name. Also
+    where its port is not a number up to 65535, it has a space in its host
+    name or at an end, or it has a control character.
+    """
+    try:
+        split = urlsplit(host)
+        split.port  # Raises where it is not a number up to 65535.
+    except ValueError:
+        return False
+    # `urlsplit` drops a tab or a newline, so the text is read as given.
+    if host != host.strip() or any(
+        char.isascii() and not char.isprintable() for char in host
+    ):
+        return False
+    name = split.hostname or ""
+    return is_complete(host) and bool(name) and " " not in name
 
 
 def fill_address(

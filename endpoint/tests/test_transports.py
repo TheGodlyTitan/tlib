@@ -238,6 +238,46 @@ def test_a_redirect_to_a_malformed_url_does_not_show_it(mode):
     assert caught.value.__cause__ is None
 
 
+def wire_of(mode, answer, **options):
+    """Return a transport of `mode` whose server is `answer`."""
+    kind = HTTPXTransport if mode is BLOCKING else AsyncHTTPXTransport
+    return kind(transport=httpx2.MockTransport(answer), **options)
+
+
+@pytest.mark.parametrize("streamed", [False, True], ids=["whole", "stream"])
+@pytest.mark.parametrize("method", ["GET", "POST"])
+def test_a_redirect_to_an_address_with_no_origin_is_endpoints_error(
+    mode, method, streamed,
+):
+    """httpx2 2.0 returns the 302, which is an error of its own."""
+    wire    = wire_of(mode, lambda request: httpx2.Response(
+        302, headers={"Location": ":a:SECRET@h.test/x"},
+    ))
+    library = mode.library(wire)
+    kind    = mode.stream if streamed else dict
+    with pytest.raises((TransportError, HTTPStatusError)) as caught:
+        mode.run(lambda: library.request(method, "/x", kind))
+    assert "SECRET" not in str(caught.value)
+
+
+@pytest.mark.parametrize("streamed", [False, True], ids=["whole", "stream"])
+def test_an_event_hooks_own_error_is_left_alone(mode, streamed):
+    def refuse(request):
+        raise ValueError("mine")
+
+    async def refuse_later(request):
+        refuse(request)
+
+    hook = refuse if mode is BLOCKING else refuse_later
+    wire = wire_of(
+        mode, lambda request: httpx2.Response(200),
+        event_hooks={"request": [hook]},
+    )
+    send = wire.stream if streamed else wire.send
+    with pytest.raises(ValueError, match="^mine$"):
+        mode.run(lambda: send(Request("GET", "https://library.test/")))
+
+
 def test_a_slow_answer_times_out_and_is_repeated(send, server):
     server.requests.clear()
     with pytest.raises(EndpointTimeoutError) as caught:
@@ -252,6 +292,19 @@ def test_a_slow_answer_times_out_and_is_repeated(send, server):
     while len(server.requests) < 2 and time.monotonic() < limit:
         time.sleep(0.01)
     assert len(server.requests) == 2
+
+
+@pytest.mark.parametrize("limits", [
+    {"timeout": 1e10}, {"timeout": 10**400}, {"timeout": 2_147_484},
+    {"deadline": 1e10, "timeout": None}, {"deadline": 1e10, "timeout": 1e10},
+])
+@pytest.mark.parametrize("per_call", [True, False], ids=["call", "client"])
+def test_a_limit_longer_than_a_socket_holds_is_none(send, limits, per_call):
+    given = (
+        {"options": RequestOptions(**limits)} if per_call
+        else {"settings": limits}
+    )
+    assert send("GET", "/get", **given)["method"] == "GET"
 
 
 def test_a_deadline_ends_a_call_the_timeout_would_allow(send):
@@ -270,6 +323,14 @@ def test_redirects_are_followed_to_the_limit(send):
     with pytest.raises(HTTPStatusError) as caught:
         send("GET", "/redirect/4", attributes=FOLLOWING)
     assert caught.value.status_code == 302
+
+
+def test_a_303_is_followed_after_a_post_with_its_own_length(send):
+    echo = send(
+        "POST", "/see-other", body=b"12345", media_type="text/plain",
+        headers={"Content-Length": "5"}, attributes=FOLLOWING,
+    )
+    assert (echo["method"], echo["data"]) == ("GET", "")
 
 
 @pytest.mark.parametrize("auth", [

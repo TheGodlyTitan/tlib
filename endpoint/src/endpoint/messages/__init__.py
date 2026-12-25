@@ -21,6 +21,7 @@ from .query import (
     encode_query,
     query_scalar,
     name_text,
+    key_text,
     read_iterators,
     QueryStyle,
 )
@@ -36,6 +37,7 @@ from .template import (
 from .addresses import (
     fill_address,
     is_complete,
+    is_sendable,
 )
 from .origins import (
     CREDENTIAL_HEADERS,
@@ -84,6 +86,7 @@ __all__ = (
     "LATE_PASSWORD",
     "decode_text",
     "is_complete",
+    "is_sendable",
     "name_text",
     "same_origin",
     "JSON_MEDIA",
@@ -92,6 +95,7 @@ __all__ = (
     "ROOT_PATH",
     "OpMethod",
     "Response",
+    "key_text",
     "Headers",
     "Request",
     "Result",

@@ -4,7 +4,6 @@ from typing import TYPE_CHECKING
 from urllib.parse import urlencode, quote
 from contextlib import contextmanager
 from base64 import b64encode
-from math import isinf
 
 from endpoint.errors import (
     ConfigurationError,
@@ -22,6 +21,7 @@ if TYPE_CHECKING:
 
 
 __all__ = (
+    "LONGEST_TIMEOUT",
     "translate_errors",
     "build_response",
     "adds_credential",
@@ -33,6 +33,10 @@ __all__ = (
     "build_head",
     "check_open",
 )
+
+
+LONGEST_TIMEOUT = 2_147_483
+"""Seconds, almost 25 days. A Windows socket holds 2**31 milliseconds."""
 
 
 def check_open(client: httpx2.Client | httpx2.AsyncClient) -> None:
@@ -157,6 +161,15 @@ def translate_errors(request: Request) -> Iterator[None]:
             f"{request} is not sendable: a header may hold ASCII only, and a "
             f"query text that UTF-8 can write",
         ) from None
+    except ValueError as exc:
+        # HTTPX prepares the request a redirect asks for even when told not
+        # to follow it, and raises this where the address has no host.
+        if "to have an origin" not in str(exc):
+            raise
+        raise TransportError(
+            f"{request} failed: it was redirected to an address that is not "
+            f"valid",
+        ) from None
     except (httpx2.HTTPError, httpx2.StreamError) as exc:
         # A URL with no scheme has its username quoted as one.
         if isinstance(exc, httpx2.UnsupportedProtocol) and "@" in request.url:
@@ -214,7 +227,8 @@ def send_kwargs(request: Request) -> dict[str, Any]:
         kwargs["files"] = list(request.files)
     if request.timeout is not None:
         # HTTPX writes no limit as `None`, and a socket refuses infinity.
-        kwargs["timeout"] = None if isinf(request.timeout) else request.timeout
+        is_endless        = request.timeout > LONGEST_TIMEOUT
+        kwargs["timeout"] = None if is_endless else request.timeout
 
     return kwargs
 
