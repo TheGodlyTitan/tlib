@@ -112,10 +112,12 @@ def read_seconds(value: Any) -> float:
     if not (hasattr(kind, "__float__") or hasattr(kind, "__index__")):
         return math.nan
     try:
-        seconds = float(value)
-    except OverflowError:
-        return math.inf if value > 0 else -math.inf
+        try:
+            seconds = float(value)
+        except OverflowError:
+            return math.inf if value > 0 else -math.inf
     except (TypeError, ValueError):
+        # Also a value too large that `>` cannot compare with zero.
         return math.nan
     return value if isinstance(value, (int, float)) else seconds
 

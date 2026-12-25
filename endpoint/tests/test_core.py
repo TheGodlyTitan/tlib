@@ -809,3 +809,26 @@ def test_a_refused_time_limit_is_shown_short(value):
     with pytest.raises(ConfigurationError, match="timeout=") as caught:
         Client(HOST, timeout=value)
     assert len(str(caught.value)) < 200
+
+
+class HugeIndex:
+    """An index no `float` holds, of a type with no order."""
+
+    def __index__(self) -> int:
+        return 10**400
+
+
+class NoFloat:
+    """A number that refuses to become a `float`, of a type with no order."""
+
+    def __float__(self) -> float:
+        raise OverflowError("mine")
+
+
+@pytest.mark.parametrize("name", ["timeout", "deadline"])
+@pytest.mark.parametrize("value", [HugeIndex(), NoFloat()])
+def test_a_time_limit_with_no_sign_to_read_is_refused(name, value):
+    with pytest.raises(RequestValidationError, match=f"{name}="):
+        RequestOptions(**{name: value})
+    with pytest.raises(ConfigurationError, match=f"{name}="):
+        Client(HOST, **{name: value})
