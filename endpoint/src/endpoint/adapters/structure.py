@@ -120,7 +120,7 @@ def build_value(value: Any, target: Any, at: str = "$") -> Any:
     # A list is already an ``Iterable``, so would pass with nothing built.
     listed = issubclass(kind, Collection) or kind is Iterable
     if listed and not issubclass(kind, (str, bytes)):
-        return build_items(value, kind, get_args(target), at)
+        return build_items(value, target, kind, at)
     return build_scalar(value, kind, at)
 
 
@@ -282,12 +282,7 @@ def wrong_tag(value: Any, member: Any, at: str) -> str | None:
     return None
 
 
-def build_items(
-    value:   Any,
-    kind:    type,
-    members: tuple[Any, ...],
-    at:      str,
-) -> Any:
+def build_items(value: Any, target: Any, kind: type, at: str) -> Any:
     """Return a collection of the declared kind with every item built.
 
     Raises
@@ -305,7 +300,10 @@ def build_items(
     if not isinstance(value, (list, tuple)):
         raise Mismatch(f"{at}: expected a list, got {type(value).__name__}")
 
-    if kind is tuple and members and members[-1] is not Ellipsis:
+    members = get_args(target)
+    # Tells ``tuple[()]`` from a bare `tuple`: `get_args` is empty for both.
+    written = getattr(target, "__args__", None) is not None
+    if kind is tuple and written and members[-1:] != (Ellipsis,):
         members = spread_members(members, len(value))
         if len(members) != len(value):
             raise Mismatch(

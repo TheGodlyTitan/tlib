@@ -24,6 +24,7 @@ from typing import (
     Unpack,
     runtime_checkable,
 )
+import typing
 import json
 import sys
 import re
@@ -1868,6 +1869,23 @@ def test_a_collection_is_built_as_its_declared_type(value, target, expected):
     built = StdlibAdapter().convert(value, target)
     assert built == expected
     assert type(built) is type(expected)
+
+
+@pytest.mark.parametrize("target", [tuple[()], typing.Tuple[()]])
+def test_a_tuple_of_no_members_takes_only_an_empty_list(target):
+    adapter = StdlibAdapter()
+    assert adapter.convert([], target) == ()
+    assert adapter.convert([1], target | list[int]) == [1]
+    with pytest.raises(ResponseValidationError, match="expected 0 item"):
+        adapter.convert([1], target)
+
+
+@pytest.mark.parametrize("target", [
+    tuple, typing.Tuple, tuple[int, ...], tuple[*tuple[int, ...]],
+])
+def test_a_tuple_of_no_set_length_takes_any_number_of_items(target):
+    assert StdlibAdapter().convert([1, 2], target) == (1, 2)
+    assert StdlibAdapter().convert([], target) == ()
 
 
 class Point(NamedTuple):
