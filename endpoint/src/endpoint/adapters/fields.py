@@ -17,10 +17,11 @@ from inspect import get_annotations
 from endpoint.errors import DefinitionError
 
 from .generics import (
-    written_arguments,
     fill_parameters,
-    bind_arguments,
     type_arguments,
+    own_parameters,
+    bind_defaults,
+    read_default,
     has_default,
     UNRESOLVED,
 )
@@ -39,6 +40,10 @@ __all__ = (
 )
 
 
+ALIAS_LIMIT = 100
+"""How many aliases in a row are opened before they must be going round."""
+
+
 def member_types(target: Any, kind: type) -> dict[str, Any]:
     """Return a class's field types, its own type parameters filled in.
 
@@ -50,7 +55,7 @@ def member_types(target: Any, kind: type) -> dict[str, Any]:
     parameters = getattr(kind, "__parameters__", ())
     if not parameters and not getattr(kind, "__orig_bases__", None):
         return dict(declared_types(kind))
-    filled = bind_arguments(parameters, get_args(target))
+    filled = bind_defaults(kind, parameters, get_args(target))
     return {
         name: fill_type(hint, filled)
         for name, hint in declared_types(kind).items()
@@ -86,10 +91,13 @@ def declared_types(kind: type) -> Mapping[str, Any]:
         for base in reversed(getattr(kind, "__orig_bases__", ())):
             origin: Any = get_origin(base) or base
             if is_typeddict(origin):
-                args = written_arguments(kind, get_args(base))
-                hints.update(
-                    member_types(origin[args] if args else origin, origin),
+                filled = bind_defaults(
+                    origin, own_parameters(origin), get_args(base), kind,
                 )
+                hints.update({
+                    name: fill_type(hint, filled)
+                    for name, hint in declared_types(origin).items()
+                })
         return hints
 
     for name, hint in hints.items():
@@ -109,9 +117,11 @@ def open_alias(target: Any) -> Any:
     Raises
     ------
     `DefinitionError`
-        If an alias names something not importable at runtime.
+        If an alias names something not importable at runtime, or leads
+        only to other aliases.
     """
-    while True:
+    opened = target
+    for _ in range(ALIAS_LIMIT):
         if isinstance(target, NewType):
             target = target.__supertype__
             continue
@@ -127,9 +137,14 @@ def open_alias(target: Any) -> Any:
                 f"runtime: {exc}",
             ) from exc
         if alias.__type_params__:
-            filled = bind_arguments(alias.__type_params__, get_args(target))
+            args   = get_args(target)
+            filled = bind_defaults(alias, alias.__type_params__, args)
             value  = fill_type(value, filled)
         target = value
+    raise DefinitionError(
+        f"type alias {getattr(opened, '__name__', opened)} only leads to "
+        f"other aliases, so it names no type",
+    )
 
 
 def is_alias(target: Any) -> bool:
@@ -162,14 +177,7 @@ def argument_for(parameter: Any, filled: Mapping[Any, Any]) -> Any:
         return filled[parameter]
     if not has_default(parameter):
         return Any
-    try:
-        default = parameter.__default__
-    except UNRESOLVED as exc:
-        raise DefinitionError(
-            f"the default of {parameter.__name__} cannot be resolved at "
-            f"runtime: {exc}",
-        ) from exc
-    return fill_type(default, filled)
+    return fill_type(read_default(parameter, parameter), filled)
 
 
 def wire_name(spec: Field[Any]) -> str:

@@ -216,6 +216,14 @@ def test_a_path_error_does_not_show_a_fragment_as_a_host():
     assert "SECRET" not in str(error.value)
 
 
+@pytest.mark.parametrize("tail", ["", "?a@b=c", "@a=b/"])
+def test_a_long_run_of_colons_is_hidden_at_once(tail):
+    start = process_time()
+    hide_credentials("http://" + ":" * 50_000 + tail)
+    # A few milliseconds, and over ten seconds if the time is quadratic.
+    assert process_time() - start < 1
+
+
 def test_a_template_built_directly_has_its_placeholders():
     template = PathTemplate("/a/{id}")
     assert template.params == {"id"}

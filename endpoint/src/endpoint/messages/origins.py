@@ -35,7 +35,9 @@ with it. `same_origin` decides when that applies.
 USER_INFORMATION = re.compile(
     # A password with an unencoded "/", "?" or "#", after a scheme or "//":
     # the text after "user:" is not a port, and a host follows the "@".
-    r"^(?:([^/?#@:]*:/+|[^/?#@]*//)"
+    # The "@" is looked for once at the start, not again after each ":".
+    r"^(?:([^/?#@:]*:/+|[^/?#@]*//)(?=[^/?#@\[]*:)"
+    r"(?=[^@]*@[^/?#&=]*(?:[/?#]|$))"
     r"[^/?#@\[]*:(?!\d*(?:[/?#]|$))[^@]*@(?=[^/?#&=]*(?:[/?#]|$))"
     r"(?:[^/?#]*@)?"
     r"|([^/?#@:]*:/+|[^/?#]*//)?[^/?#]*@)",

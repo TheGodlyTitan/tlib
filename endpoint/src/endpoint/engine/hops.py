@@ -82,6 +82,8 @@ def follow_hops(
     cacheable = True
     renewed   = False
     while True:
+        if call.reached is not None:
+            call.reached[:] = (request.url,)
         outgoing = limit_timeout(request, expires)
         if runtime.on_request is not None:
             runtime.on_request(outgoing)

@@ -45,6 +45,9 @@ class Call:
     sent : `list[Request]` | `None`
         Where the engine leaves the request as it was last sent, signed and
         after any redirect. `None` keeps none.
+    reached : `list[str]` | `None`
+        Where the engine leaves the URL it last requested, after any redirect
+        and before signing. `None` keeps none.
     """
 
     request:   Request
@@ -55,6 +58,11 @@ class Call:
     is_stream: bool         = False
     errors:    Mapping[int, ErrorRule] = field(default_factory=dict)
     sent:      list[Request] | None = field(
+        default = None,
+        repr    = False,
+        compare = False,
+    )
+    reached:   list[str] | None = field(
         default = None,
         repr    = False,
         compare = False,

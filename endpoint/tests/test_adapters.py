@@ -7,6 +7,7 @@ from collections.abc import Container, Iterable, MutableSet, Set, Sized
 from collections import UserString, deque
 from array import array
 from enum import Enum
+from threading import Thread
 from typing import (
     Annotated,
     Any,
@@ -38,6 +39,7 @@ from endpoint import (
     RequestEncodingError,
     ConfigurationError,
     AdapterRegistry,
+    AsyncResource,
     DefinitionError,
     MsgspecAdapter,
     PydanticAdapter,
@@ -52,8 +54,15 @@ from endpoint import (
     Client,
     mount,
 )
-from endpoint.testing import MockTransport
-from endpoint.adapters import fields, type_arguments
+from endpoint.testing import MockTransport, Route
+from endpoint.adapters import (
+    fill_parameters,
+    type_arguments,
+    open_alias,
+    fields,
+)
+
+from library import BLOCKING
 
 
 ADAPTERS = (
@@ -936,6 +945,34 @@ def test_a_registry_opens_a_recursive_alias_once(target):
     assert value == ([[1]] if target is Tree else [])
 
 
+type Itself     = Itself
+type Ping       = Pong
+type Pong       = Ping
+type Growing[T] = Growing[list[T]]
+type Same[T]    = T
+
+
+@pytest.mark.parametrize("target", [Itself, Ping, Growing[int]])
+def test_an_alias_that_only_leads_to_aliases_is_a_definition_error(target):
+    raised = []
+
+    def attempt():
+        try:
+            open_alias(target)
+        except DefinitionError as exc:
+            raised.append(str(exc))
+
+    # In a thread, so that opening it for ever fails the test.
+    worker = Thread(target=attempt, daemon=True)
+    worker.start()
+    worker.join(5)
+    assert len(raised) == 1 and "names no type" in raised[0]
+
+
+def test_an_alias_opened_twice_is_not_going_round():
+    assert open_alias(Same[Same[int]]) is int
+
+
 class Paged[T](TypedDict):
     items: list[T]
 
@@ -1317,6 +1354,119 @@ def test_a_default_naming_an_earlier_parameter_is_filled():
     assert built.items == [Dot(1)]
 
 
+Echoed  = typing_extensions.TypeVar("Echoed", default=First)
+Texted  = typing_extensions.TypeVar("Texted", default="Dot")
+Unfound = typing_extensions.TypeVar("Unfound", default="Nowhere")  # noqa: F821
+
+
+@dataclass
+class Wrote(Generic[First, Echoed]):  # noqa: UP046
+    sent: First
+    kept: Echoed
+
+
+@dataclass
+class TextPage(Generic[Texted]):  # noqa: UP046
+    items: list[Texted]
+
+
+@dataclass
+class TextPageOn(TextPage): ...
+
+
+class TextDict(TypedDict, Generic[Texted]):
+    item: Texted
+
+
+class TextDictOn(TextDict):
+    total: int
+
+
+class EchoDict(TypedDict, Generic[First, Echoed]):
+    sent: First
+    kept: Echoed
+
+
+class EchoDictOn(EchoDict[Dot]): ...
+
+
+TextItems = typing_extensions.TypeAliasType(
+    "TextItems", list[Texted], type_params=(Texted,),
+)
+EchoPair  = typing_extensions.TypeAliasType(
+    "EchoPair", tuple[First, Echoed], type_params=(First, Echoed),
+)
+
+
+@pytest.mark.parametrize("value, target, expected", [
+    ({"sent": {"id": 1}, "kept": {"id": 2}}, Wrote[Dot], Wrote(Dot(1), Dot(2))),
+    ({"items": [{"id": 1}]}, TextPage, TextPage([Dot(1)])),
+    ({"items": [{"id": 1}]}, TextPageOn, TextPageOn([Dot(1)])),
+    ({"item": {"id": 1}}, TextDict, {"item": Dot(1)}),
+    ({"item": {"id": 1}, "total": 1}, TextDictOn, {"item": Dot(1), "total": 1}),
+    (
+        {"sent": {"id": 1}, "kept": {"id": 2}}, EchoDictOn,
+        {"sent": Dot(1), "kept": Dot(2)},
+    ),
+    ([{"id": 1}], TextItems, [Dot(1)]),
+    ([{"id": 1}, {"id": 2}], EchoPair[Dot], (Dot(1), Dot(2))),
+])
+def test_a_default_naming_a_type_or_a_parameter_is_built(value, target, expected):
+    assert StdlibAdapter().convert(value, target) == expected
+
+
+@dataclass
+class Spare(Generic[First, Unfound]):  # noqa: UP046
+    item: First
+
+
+@dataclass
+class SpareDot(Spare[Dot]): ...
+
+
+@dataclass
+class Needed(Generic[Unfound]):  # noqa: UP046
+    item: Unfound
+
+
+@dataclass
+class NeededOn(Needed): ...
+
+
+Through = typing_extensions.TypeVar("Through", default=list[Unfound])
+
+
+@dataclass
+class NeededThrough(Generic[Unfound, Through]):  # noqa: UP046
+    item: Through
+
+
+@pytest.mark.parametrize("target", [Spare[Dot], SpareDot])
+def test_a_default_no_field_uses_may_name_nothing(target):
+    built = StdlibAdapter().convert({"item": {"id": 1}}, target)
+    assert built.item == Dot(1)
+
+
+@pytest.mark.parametrize("target", [Needed, NeededOn, NeededThrough])
+def test_a_needed_default_that_names_nothing_is_a_definition_error(target):
+    with pytest.raises(DefinitionError, match="default of Unfound cannot be"):
+        StdlibAdapter().convert({"item": {"id": 1}}, target)
+
+
+def test_a_text_default_naming_a_parameter_is_built(unreadable):
+    names = unreadable | {"Dot": Dot}
+    exec(  # noqa: S102 -- fixed text
+        "@dataclass\n"
+        "class LT[A, B = 'list[A]']:\n    item: B\n"
+        "@dataclass\n"
+        "class LTS(LT[Dot]): ...",
+        names,
+    )
+    for target in (names["LTS"], names["LT"][Dot]):
+        built = StdlibAdapter().convert({"item": [{"id": 1}]}, target)
+        assert built.item == [Dot(1)]
+
+
 @dataclass
 class Trailed[*Ts, T]:
     cells: tuple[*Ts]
@@ -1343,11 +1493,144 @@ def test_a_variadic_base_does_not_shift_the_parameters_after_it(kind):
 
 
 @dataclass
+class Settled[T]:
+    item: Final[T]
+
+
+@dataclass
+class SettledDot(Settled[Dot]): ...
+
+
+@dataclass
+class DatedRow[T]:
+    cells: tuple[date, *tuple[T, ...]]
+
+
+@dataclass
+class DatedRowDot(DatedRow[Dot]): ...
+
+
+@pytest.mark.parametrize("target", [Settled[Dot], SettledDot])
+def test_a_final_field_of_a_generic_model_is_filled(target):
+    built = StdlibAdapter().convert({"item": {"id": 1}}, target)
+    assert built.item == Dot(1)
+
+
+@pytest.mark.parametrize("target", [DatedRow[Dot], DatedRowDot])
+def test_an_open_ended_tuple_of_a_generic_model_is_filled(target):
+    built = StdlibAdapter().convert(
+        {"cells": ["2026-01-02", {"id": 1}, {"id": 2}]}, target,
+    )
+    assert built.cells == (date(2026, 1, 2), Dot(1), Dot(2))
+
+
+def test_a_starred_tuple_keeps_its_star_when_filled():
+    [parameter] = DatedRow.__type_params__
+    filled      = fill_parameters(
+        tuple[date, *tuple[parameter, ...]], {parameter: int},
+    )
+    assert filled == tuple[date, Unpack[tuple[int, ...]]]
+
+
+def mounted_bare(mode, component, *arguments):
+    """Return a client with `component` mounted, given any `arguments`."""
+    def c(self): ...
+
+    named = component[arguments] if arguments else component
+
+    c.__annotations__ = {"return": named}
+
+    transport = mode.mock(routes=[Route.json("GET", "/r/1", {"id": 1})])
+    return mode.library(transport, c=mount()(c))
+
+
+def record_classes(mode, parameter):
+    """Return a component, and a generic subclass, whose model is open."""
+    base = Resource if mode is BLOCKING else AsyncResource
+
+    class Records(base, Generic[parameter]):
+        PATH = "/r"
+
+        def one(self): ...
+
+        one.__annotations__ = {"return": parameter}
+
+        one = operation("GET", "/1")(one)
+
+    class Narrowed(Records[parameter], Generic[parameter]): ...
+
+    return Records, Narrowed
+
+
+@dataclass
+class OtherDot:
+    id: int
+
+
+@pytest.mark.parametrize("parameter", [Kept, Texted])
+def test_a_component_mounted_bare_answers_with_its_default_model(
+    mode, parameter,
+):
+    for component in record_classes(mode, parameter):
+        bare = mounted_bare(mode, component)
+        assert mode.run(lambda: bare.c.one()) == Dot(1)  # noqa: B023
+        named = mounted_bare(mode, component, OtherDot)
+        assert mode.run(lambda: named.c.one()) == OtherDot(1)  # noqa: B023
+
+
+@pytest.mark.parametrize("parameter", [First, Unfound])
+def test_a_component_mounted_bare_with_no_default_to_read_is_refused(
+    mode, parameter,
+):
+    for component in record_classes(mode, parameter):
+        api = mounted_bare(mode, component)
+        with pytest.raises(DefinitionError, match="does not fill"):
+            mode.run(lambda: api.c.one())  # noqa: B023
+
+
+@dataclass
+class PlainLink(Generic[Kept]):  # noqa: UP046
+    url: str = ""
+
+
+@dataclass(slots=True)
+class SlottedLink(Generic[Kept]):  # noqa: UP046
+    url: str = ""
+
+
+@dataclass(frozen=True)
+class FrozenLink(Generic[Kept]):  # noqa: UP046
+    url: str = ""
+
+
+class StructLink(msgspec.Struct, Generic[Kept]):
+    url: str = ""
+
+
+@pytest.mark.parametrize("value", [
+    PlainLink(),
+    SlottedLink[int](),
+    FrozenLink[int](),
+    StructLink[int](),
+    PydanticAdapter().convert({}, PlainLink[int]),
+    MsgspecAdapter().convert({}, PlainLink[int]),
+])
+def test_a_default_does_not_stand_in_for_an_argument_that_was_lost(value):
+    with pytest.raises(DefinitionError, match="does not say what fills"):
+        type_argument(value, type(value))
+
+
+@dataclass
 class TwoCells(Row[int, Dot]): ...
 
 
-def test_a_variadic_base_takes_all_its_arguments():
-    built = StdlibAdapter().convert({"cells": [1, {"id": 1}]}, TwoCells)
+@dataclass
+class TextCells(Row[int, "Dot"]): ...
+
+
+@pytest.mark.parametrize("kind", [TwoCells, TextCells])
+def test_a_variadic_base_takes_all_its_arguments(kind):
+    built = StdlibAdapter().convert({"cells": [1, {"id": 1}]}, kind)
     assert built.cells == (1, Dot(1))
 
 

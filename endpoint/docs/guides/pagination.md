@@ -94,9 +94,9 @@ A page named by a URL is sent with that URL's query. The listing's query
 arguments, the client's `QUERY_PARAMS` and `options.params` are not added to
 it, though a credential that goes in the query still is.
 
-A relative URL that `next_page` returns is resolved against the URL requested
-for that page, not the one a redirect ended at. A URL on another origin than
-the first page's is sent without credentials.
+A relative URL that `next_page` returns is resolved against the URL that
+answered with that page, after any redirect. A URL on another origin than the
+first page's is sent without credentials.
 
 ## Stopping
 

@@ -56,8 +56,8 @@ api.worlds.retrieve("wld_1")            # World
 ```
 
 A base may have several parameters, and a base of its own. One a subclass
-leaves out raises `DefinitionError` on the first call. Name `Any` for a
-record with no model.
+leaves out raises `DefinitionError` on the first call, unless it has a
+default. Name `Any` for a record with no model.
 
 A subclass that would add only a path need not be written. Name the model
 where the base is mounted:

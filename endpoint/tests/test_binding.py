@@ -1,8 +1,9 @@
 """Covers where an argument goes, and which declarations are refused."""
 from __future__ import annotations
+from dataclasses import replace
 from datetime import date
 from http import HTTPStatus
-from itertools import islice
+from itertools import chain, islice
 from typing import Annotated, Any
 import asyncio
 
@@ -864,19 +865,120 @@ def test_an_empty_body_needs_no_media_type():
     assert serve(Items, body=b"", kind="text/html").c.empty() is None
 
 
-def test_every_page_of_a_walk_is_sent_an_iterator_header():
+def walk_pages(mode, pages, *args, **kwargs):
+    """Return every page of one walk, in either mode."""
+    async def walk():
+        return [page async for page in pages(*args, **kwargs)]
+
+    if mode is BLOCKING:
+        return [*pages(*args, **kwargs)]
+    return asyncio.run(walk())
+
+
+def header_walk(mode, verb, header, value, changes=dict, options=None):
+    """Return the header each of three pages is sent, given `value` once.
+
+    `changes` gives what `next_page` changes beside the page number.
+    """
+    base = Resource if mode is BLOCKING else AsyncResource
+
+    def listed(self, value, n=1, options=None): ...
+
+    listed.__annotations__ = {
+        "value":   Annotated[Any, Header(header, encoder=",".join)],
+        "n":       int,
+        "options": RequestOptions | None,
+        "return":  dict,
+    }
+
+    def next_page(page, sent):
+        return {"n": sent["n"] + 1, **changes()} if sent["n"] < 3 else None
+
+    items = type("Items", (base,), {
+        "list": getattr(operation, verb)("/", next_page=next_page)(listed),
+    })
+
+    def c(self): ...
+
+    c.__annotations__ = {"return": items}
+
+    transport = mode.mock(*[Route.json(verb.upper(), "/", {})] * 3)
+    api       = mode.library(
+        transport, IDEMPOTENCY_HEADER="Idempotency-Key", c=mount()(c),
+    )
+    walk_pages(mode, api.c.list.pages, value, options=options)
+    return [sent.headers.get(header) for sent in transport.calls]
+
+
+ONE_SHOT = pytest.mark.parametrize("make", [
+    lambda: (each for each in ["a", "b"]),
+    lambda: map(str, ["a", "b"]),
+    lambda: iter(["a", "b"]),
+    lambda: chain("a", "b"),
+], ids=["generator", "map", "list_iterator", "chain"])
+
+
+@ONE_SHOT
+@pytest.mark.parametrize("changes", [
+    dict,
+    lambda: {"options": RequestOptions(timeout=1)},
+], ids=["same", "new_options"])
+def test_every_page_of_a_walk_is_sent_an_iterator_header(mode, make, changes):
+    sent = header_walk(mode, "get", "X-Fields", make(), changes)
+    assert sent == ["a,b"] * 3
+
+
+def test_a_header_in_new_options_replaces_an_iterator_header(mode):
+    options = RequestOptions(headers={"x-fields": "c"})
+    sent    = header_walk(
+        mode, "get", "X-Fields", iter("ab"), lambda: {"options": options},
+    )
+    assert sent == ["a,b", "c", "c"]
+
+
+@ONE_SHOT
+@pytest.mark.parametrize("changes", [
+    dict,
+    lambda: {"options": RequestOptions(timeout=1)},
+], ids=["same", "new_options"])
+def test_an_idempotency_key_from_an_iterator_covers_the_first_page(
+    mode, make, changes,
+):
+    key, *later = header_walk(mode, "post", "Idempotency-Key", make(), changes)
+    assert key == "a,b"
+    assert all(later) and len({key, *later}) == 3
+
+
+def test_a_key_that_the_options_replace_covers_the_first_page(mode):
+    first, *later = header_walk(
+        mode, "post", "Idempotency-Key", iter("ab"),
+        lambda: {"options": RequestOptions()},
+        RequestOptions(headers={"Idempotency-Key": None}),
+    )
+    assert all(later) and len({first, *later}) == 3
+def test_a_header_encoder_is_given_an_iterator_class_of_your_own_as_it_is():
+    class Fields:
+        def __iter__(self):
+            return self
+
+        def __next__(self):
+            raise StopIteration
+
+        def __str__(self):
+            return "a,b"
+
     class Items(Resource[dict]):
         @operation.get(
             "/", next_page=lambda page, sent: {"n": 2} if sent["n"] == 1 else None,
         )
         def list(
             self,
-            fields: Annotated[Any, Header("X-Fields", encoder=",".join)],
+            fields: Annotated[Any, Header("X-Fields", encoder=str)],
             n:      int = 1,
         ) -> dict: ...
 
     api = serve(Items)
-    assert len([*api.c.list.pages(fields=(x for x in ["a", "b"]))]) == 2
+    assert len([*api.c.list.pages(fields=Fields())]) == 2
     assert [sent.headers["X-Fields"] for sent in api.transport.calls] == [
         "a,b", "a,b",
     ]
@@ -993,6 +1095,67 @@ def test_a_relative_next_link_is_resolved_against_the_page_that_gave_it(mode):
         f"{HOST}/v2/items/p3",
         f"{HOST}/v2/items/p3?cursor=4",
     ]
+
+
+class RegionalAuth(BearerAuth):
+    def apply(self, request):
+        signed = super().apply(request)
+        return replace(
+            signed, url=signed.url.replace("library.test", "eu.library.test"),
+        )
+
+
+@pytest.mark.parametrize("target, options, addresses", [
+    ("/moved/deep/p1", {}, [
+        (f"{HOST}/items",         "Bearer key"),
+        (f"{HOST}/moved/deep/p1", "Bearer key"),
+        (f"{HOST}/moved/deep/p2", "Bearer key"),
+    ]),
+    ("/moved/deep/p1", {"cache": MemoryCache()}, [
+        (f"{HOST}/items",         "Bearer key"),
+        (f"{HOST}/moved/deep/p1", "Bearer key"),
+        (f"{HOST}/moved/deep/p2", "Bearer key"),
+    ]),
+    ("https://cdn.test/moved/deep/p1", {}, [
+        (f"{HOST}/items",                  "Bearer key"),
+        ("https://cdn.test/moved/deep/p1", None),
+        ("https://cdn.test/moved/deep/p2", None),
+    ]),
+    (None, {"auth": RegionalAuth("key")}, [
+        ("https://eu.library.test/items", "Bearer key"),
+        ("https://eu.library.test/p2",    "Bearer key"),
+    ]),
+])
+def test_a_relative_next_link_is_resolved_against_the_url_that_answered(
+    mode, target, options, addresses,
+):
+    def answer(request):
+        if target is not None and request.url.endswith("/items"):
+            return Response(302, {"Location": target}, b"", request)
+        body = b"{}" if request.url.endswith("/p2") else b'{"next": "p2"}'
+        return Response(200, {"Content-Type": "application/json"}, body, request)
+
+    base = Resource if mode is BLOCKING else AsyncResource
+
+    def listed(self): ...
+
+    listed.__annotations__ = {"return": dict}
+
+    listing = operation.get("/", next_page=lambda page, sent: page.get("next"))
+    items   = type("Items", (base,), {"PATH": "/items", "list": listing(listed)})
+
+    def c(self): ...
+
+    c.__annotations__ = {"return": items}
+
+    transport = mode.transport(fallback=answer)
+    options   = {"auth": BearerAuth("key"), **options}
+    api       = mode.library(transport, options, MAX_REDIRECTS=1, c=mount()(c))
+    walk_pages(mode, api.c.list.pages)
+    assert [
+        (sent.url, sent.headers.get("Authorization"))
+        for sent in transport.calls
+    ] == addresses
 
 
 def test_an_items_property_that_fails_keeps_its_error():
