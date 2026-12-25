@@ -5,14 +5,14 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 | Status | Count |
 |---|---:|
 | unverified | 6 |
-| open | 50 |
+| open | 42 |
 | blocked | 1 |
 | deferred | 1 |
-| Total | 58 |
+| Total | 50 |
 
 | Type | Serious | High | Medium | Low | Total |
 |---|---:|---:|---:|---:|---:|
-| bug | 0 | 0 | 0 | 37 | 37 |
+| bug | 0 | 0 | 0 | 29 | 29 |
 | contract | 0 | 0 | 0 | 14 | 14 |
 | security | 0 | 0 | 0 | 1 | 1 |
 | concurrency | 0 | 0 | 0 | 0 | 0 |
@@ -50,13 +50,6 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 | [BUG-0140](reports/BUG-0140.md) | With an operation named `list`, a class or alias in the component's body is replaced by the module's, or refused | bug | low |  |
 | [BUG-0141](reports/BUG-0141.md) | A decorated operation silently uses a class from the decorator's module | bug | low |  |
 | [BUG-0142](reports/BUG-0142.md) | Under `from __future__ import annotations`, an encoder defined in the class body is silently replaced by a builtin or module function of the same name | bug | low |  |
-| [BUG-0143](reports/BUG-0143.md) | Calling the form codec yourself writes an enum key as `Op.GTE` | bug | low | Legitimate: FormCodec is public, and the same key is written two ways depending on its depth. |
-| [BUG-0144](reports/BUG-0144.md) | A component's `HOST` that a client would refuse is accepted, and fails only when called | bug | low |  |
-| [BUG-0145](reports/BUG-0145.md) | A form or job sent with its own `Content-Length` fails when the API answers with a 303 | bug | low |  |
-| [BUG-0146](reports/BUG-0146.md) | A malformed redirect address from the server raises a bare `ValueError` | bug | low | The change is in `transports.httpx_messages`, not `engine.hops`; its findings -01, -02 and -03 chang |
-| [BUG-0147](reports/BUG-0147.md) | A `Host` header you set is sent on to a different server after a redirect | bug | low |  |
-| [BUG-0148](reports/BUG-0148.md) | A redirected GET that uploads from an object that can be read only once sends an empty file the second time | bug | low | Legitimate: data is lost and the call reports success. Failing with the redirect's status is the hon |
-| [BUG-0151](reports/BUG-0151.md) | A very long time limit fails with a raw OverflowError | bug | low |  |
 | [BUG-0157](reports/BUG-0157.md) | The mock accepts a wrong `Content-Length` on a file upload, which the real transport refuses | bug | low |  |
 | [BUG-0158](reports/BUG-0158.md) | The mock accepts a header named twice in different case that the real transport refuses | bug | low |  |
 | [BUG-0163](reports/BUG-0163.md) | Over HTTP/2 a broken response raises a raw `h2` error or blames the request | bug | low |  |
@@ -72,7 +65,6 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 | [BUG-0177](reports/BUG-0177.md) | Deep Pydantic enum input raises RecursionError | bug | low |  |
 | [BUG-0179](reports/BUG-0179.md) | A deeply nested dotted Awaitable survives conversion | bug | low |  |
 | [BUG-0180](reports/BUG-0180.md) | Misleading blank CSV header diagnostic | bug | low |  |
-| [BUG-0181](reports/BUG-0181.md) | A bodiless 303 redirect retains encoding and language | bug | low |  |
 | [CONTRACT-0063](reports/CONTRACT-0063.md) | `MsgspecAdapter` reports some types it cannot build as a raw error or a bad response | contract | low | Check the type only after a failure. Building it first, as first proposed, let a raw `RecursionError |
 | [CONTRACT-0064](reports/CONTRACT-0064.md) | With `PydanticAdapter`, a type that cannot be built can let a raw Python error out | contract | low | Failed its check twice; not merged (09a7cc9 and d1083c5 on endpoint-002/adapters.structure-01). Firs |
 | [CONTRACT-0065](reports/CONTRACT-0065.md) | `StdlibAdapter` lets a raw error out for a number of over 4,300 digits or a signalling NaN | contract | low |  |

@@ -68,6 +68,8 @@ fresh Opus checker takes each batch. A failed check goes to an Opus repair.
 
 Left out: BUG-0170 (deferred) and CONTRACT-0009 (blocked).
 
+Batch 8, `ep17/requests` at 8d473ddaf2628217590ed2945cfcad54f5da2e6c, passed its check and was integrated at 102ac064b9e0dade4c06634094f4456d9d74f16a. BUG-0181 closed with it. 3594 passed on 3.12.10 and 3608 on 3.14.3.
+
 ### Earlier recovery
 
 Recovery from main `52ba9962a60301f71a6c8b20aae68b68b78fdd90` on 2026-12-24.
@@ -109,16 +111,16 @@ Batch ep17/reliability at ef0521e0fbc489b97c8d2eea609b653e0ed8e268. Integrated b
 | CONTRACT-0070 | - | - | not started | confirm and fix |
 | DOCS-0002 | - | - | not started | confirm and fix |
 | CONTRACT-0071 | - | - | not started | confirm and fix |
-| BUG-0143 | - | - | not started | confirm and fix |
-| BUG-0144 | - | - | not started | confirm and fix |
-| BUG-0145 | - | - | not started | confirm and fix |
-| BUG-0146 | - | - | not started | confirm and fix |
+| BUG-0143 | - | - | independently verified and integrated | complete in 2839087399ee9a7490bfb24b037a40a9c3c21b49 |
+| BUG-0144 | - | - | independently verified and integrated | complete in 0d1d747d843717e3460cfead8d63b80c38002e92 |
+| BUG-0145 | - | - | independently verified and integrated | complete in c23c2b779bf72884461138ef7d4e21da1865bafb |
+| BUG-0146 | - | - | independently verified and integrated | complete in 3230fe4708edf930e0bd4e8543bd77791575accd |
 | CONTRACT-0072 | - | - | not started | confirm and fix |
-| BUG-0147 | - | - | not started | confirm and fix |
-| BUG-0148 | - | - | not started | confirm and fix |
+| BUG-0147 | - | - | independently verified and integrated | complete in 3fd0e19bf43f574217c763ba097140c39e3c9745 102ac064b9e0dade4c06634094f4456d9d74f16a |
+| BUG-0148 | - | - | independently verified and integrated | complete in 1e02c7fb5bada9ee1dbe07396ac315202b02bebf 102ac064b9e0dade4c06634094f4456d9d74f16a |
 | SECURITY-0011 | - | - | not started | confirm and fix |
 | CONTRACT-0073 | endpoint-002/transports.log_filter-01 | a691328e34636c49e21f680878723acd439c0fe3 | independently verified and integrated after partial check | complete in ed06f64b14ee4145a788eb851d49fdf8ff2172eb |
-| BUG-0151 | - | - | not started | confirm and fix |
+| BUG-0151 | - | - | independently verified and integrated | complete in 8d473ddaf2628217590ed2945cfcad54f5da2e6c |
 | CONTRACT-0074 | - | - | not started | confirm and fix |
 | CONTRACT-0076 | - | - | not started | confirm and fix |
 | DOCS-0005 | endpoint-002/transports.log_filter-01 | 93790b3873b87b394440b6cafebfa19d30faa0f9 | independently verified and integrated after partial check | complete in ef0521e0fbc489b97c8d2eea609b653e0ed8e268 |
