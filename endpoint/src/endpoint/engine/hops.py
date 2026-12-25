@@ -70,9 +70,9 @@ def follow_hops(
 
     Credentials go to the origin the call was addressed to. The first
     hop off it drops them for the rest of the chain, a later hop back
-    included, since by then another host has chosen the URL. The reply is
-    cacheable only if every hop's was. A redirect the call accepts as its
-    success is returned.
+    included, since by then another host has chosen the URL. A ``Host``
+    header is dropped with them. The reply is cacheable only if every hop's
+    was. A redirect the call accepts as its success is returned.
 
     A signed request answered with a 401 is sent once more, where the
     credentials can be renewed and the body can be read again. The first was
@@ -151,6 +151,11 @@ def follow_hops(
         if not same_origin(request.url, following.url):
             signed    = False
             following = strip_credentials(following)
+            # It names the first server, not the one asked next.
+            following = replace(following, headers={
+                name: value for name, value in following.headers.items()
+                if name.lower() != "host"
+            })
         request    = following
         remaining -= 1
 

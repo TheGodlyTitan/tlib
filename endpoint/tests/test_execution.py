@@ -474,6 +474,27 @@ def test_a_redirect_off_the_origin_drops_every_credential(call, target):
     assert transport.last.headers["X-Plain"] == "kept"
 
 
+@pytest.mark.parametrize("target, kept", [
+    ("/new", True), ("https://api.test:443/new", True),
+    ("https://cdn.test/new", False), ("http://api.test/new", False),
+    ("https://api.test:8443/new", False),
+])
+@pytest.mark.parametrize("name", ["Host", "host"])
+def test_a_redirect_off_the_origin_drops_the_host_header(
+    call, target, kept, name,
+):
+    _, transport = call(
+        Following,
+        [moved(target)],
+        get_one,
+        routes  = [Route.json("GET", "/new", {})],
+        headers = {name: "site.test", "X-Plain": "kept"},
+    )
+    assert transport.calls[0].headers[name] == "site.test"
+    assert (name in transport.last.headers) is kept
+    assert transport.last.headers["X-Plain"] == "kept"
+
+
 def test_another_origin_gets_no_default_query_or_client_credential():
     transport = MockTransport([Route.json("GET", "/y", {})])
     api       = Client(
