@@ -21,7 +21,10 @@ nothing to register or inherit.
 coroutine function. A `Stream` passes its closer and must release the
 connection when that runs. If it adds a cookie or another credential the
 `Request` does not name, return a `Response` with `cacheable=False`, or the
-cache may give one user's page to another.
+cache may give one user's page to another. To change a request before
+passing it on, use `with_headers`, `with_params` or `dataclasses.replace`. A new
+`Request` built by hand loses `is_foreign`, which tells the HTTPX transport to
+keep its own cookies and credentials from another host.
 
 **Adapter.** Raise `ResponseDecodingError` for bytes that do not parse and
 `ResponseValidationError` for values that do not fit. Never read headers.
