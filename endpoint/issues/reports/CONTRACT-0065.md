@@ -3,7 +3,7 @@ id: CONTRACT-0065
 title: "`StdlibAdapter` lets a raw error out for a number of over 4,300 digits or a signalling NaN"
 type: contract
 severity: low
-status: open
+status: fixed
 where: "src/endpoint/adapters/stdlib.py:47"
 symbol: "StdlibAdapter.convert"
 files:
@@ -16,8 +16,9 @@ known_as:
   - "HUNT-002/adapters.stdlib-01"
 question: ""
 answer: ""
-note: "STATE: not started. REFUSALS is imported in stdlib.py once the branch of adapters.registry-01 is merged. Move both cases of test_a_value_that_still_escapes to a test of ResponseValidationError, and add 10 ** 5000 and Decimal(\"sNaN\") to EDGES"
-commits: []
+note: ""
+commits:
+  - "7689c395b33176664565c42d911535bede3f5aa9"
 duplicate_of: ""
 ---
 
@@ -98,3 +99,5 @@ In `endpoint/tests/test_properties.py`, move the two `StdlibAdapter` cases out o
 
 - Ran the script on 3.14.3, on 3.12.10 and with the oldest dependencies on 3.12: the output is as shown.
 - `DefinitionError` derives only from `EndpointError`, so it still passes through. Tried with this area's other fixes in one scratch copy, the eight known faults of `tests/test_properties.py` turned into ordinary tests: the full suite passes on 3.14 (3038 passed) and 3.12 (3030 passed) but for the one test messages.origins-02 changes on purpose. ruff and mypy are clean.
+
+2026-12-25. A fresh Opus checker passed it on Python 3.12, 3.14 and the oldest dependencies, comparing 13,920 type and value pairs with the code before. Both values raise ResponseValidationError, and an unbuildable type is still DefinitionError. The strict expected failures became ordinary tests and property values. Integrated baseline at f8fc98182fefb1b57df69f0ab249991155ee053d: 3869 passed, 22 skipped on 3.12.10; 3890 passed, 1 skipped on 3.14.3; ruff, mypy, pyright and docstrings clean.

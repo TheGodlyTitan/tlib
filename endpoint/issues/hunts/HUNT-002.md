@@ -82,6 +82,8 @@ Batch 5, `ep17/codecs`, passed its check and was integrated at 9da0174057463f598
 
 Batch 6, `ep17/generics`, passed its checks and was integrated at 2099786536831f4ac992154c0813c13598f53e7d. CONTRACT-0069 failed its first check and passed after a correction, with a second fresh checker. Integrated baseline: 3830 passed, 22 skipped, 2 xfailed on 3.12.10; 3851 passed, 1 skipped, 2 xfailed on 3.14.3.
 
+Batch 4, `ep17/structure`, passed its check and was integrated at f8fc98182fefb1b57df69f0ab249991155ee053d. The two expected failures of the baseline are now ordinary tests. Integrated baseline: 3869 passed, 22 skipped on 3.12.10; 3890 passed, 1 skipped on 3.14.3.
+
 ### Earlier recovery
 
 Recovery from main `52ba9962a60301f71a6c8b20aae68b68b78fdd90` on 2026-12-24.
@@ -110,10 +112,10 @@ Batch ep17/reliability at ef0521e0fbc489b97c8d2eea609b653e0ed8e268. Integrated b
 | CONTRACT-0064 | endpoint-002/adapters.structure-01 | 09a7cc9e1b5ad0652e459a43ed2d1197ff7f9496 d1083c54f609cf596b75a0e412f26bad26150cb6 | independently verified and integrated | complete in 9c75bc1e86cde5a9c42ad3075c819110d07c08f7 20fb39f722e703e191902de360fa92e330d86b0c |
 | BUG-0134 | endpoint-002/adapters.registry-01 | 117206da27cf64ba9eed1f72b776badf42bd6eaf | independently verified and integrated | complete in ea38289c5a25d1e87d8a9ba3e23b5b1612041c70 |
 | BUG-0135 | endpoint-002/adapters.registry-01 | be735a1a53170a2ad96cecfff82948de9d817deb | repair 109878d failed | owner chooses the scope, then repair and check |
-| CONTRACT-0065 | - | - | not started | confirm and fix |
-| BUG-0136 | - | - | not started | confirm and fix |
-| CONTRACT-0066 | - | - | not started | confirm and fix |
-| BUG-0137 | - | - | not started | confirm and fix |
+| CONTRACT-0065 | - | - | independently verified and integrated | complete in 7689c395b33176664565c42d911535bede3f5aa9 |
+| BUG-0136 | - | - | independently verified and integrated | complete in acb4e6374f651bb6c82a622b84fee8e32328b756 |
+| CONTRACT-0066 | - | - | independently verified and integrated | complete in 9600086f8c330190361180ee6fd73db5b926a5a4 |
+| BUG-0137 | - | - | independently verified and integrated | complete in 89ab090a6510782627a834b16a8ff3a3b46c8218 |
 | BUG-0139 | endpoint-002/binding.generics-01 | 7cb5f0727dfb08cf4c3b56534d431db6b110e1af | independently verified and integrated | complete in b978034eb185fbbb1a8564ce2f80eeccdbbe236a |
 | CONTRACT-0068 | - | - | independently verified and integrated | complete in d334ff8b2324f14d1442df2a15c12171c752427e |
 | CONTRACT-0069 | - | - | independently verified and integrated | complete in 0588c393bf4a05f8850bd1640d9ff18572ec522a 07e5f67561af1410c7f8e726ceef1186262918c2 |

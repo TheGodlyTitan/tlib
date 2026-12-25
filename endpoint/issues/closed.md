@@ -5,11 +5,11 @@ and `issues.py PROJECT show ID` says how to restore the report.
 
 | Status | Count |
 |---|---:|
-| fixed | 372 |
+| fixed | 377 |
 | stale | 8 |
 | duplicate | 0 |
 | rejected | 7 |
-| Total | 387 |
+| Total | 392 |
 
 ## Closed
 
@@ -149,6 +149,8 @@ and `issues.py PROJECT show ID` says how to restore the report.
 | BUG-0132 | A subclass of a generic model with a `Final` or open-ended tuple field raises a bare `TypeError` | fixed | aa39889433f65f241e6b72ae486ea021b6c3794a | HUNT-002/adapters.generics-03 |
 | BUG-0133 | With `MsgspecAdapter`, a value the model or msgspec refuses can let a raw Python error out | fixed | fba8be5ceb2f57f455995282631b04a7741e57c4 | HUNT-002/adapters.msgspec-01 |
 | BUG-0134 | Sending a Pydantic model whose own code fails, or that could not be built, raises a raw error | fixed | ea38289c5a25d1e87d8a9ba3e23b5b1612041c70 | HUNT-002/adapters.pydantic-03 |
+| [BUG-0136](reports/BUG-0136.md) | `StdlibAdapter` accepts items for a type that says the list is empty | fixed | acb4e6374f651bb6c82a622b84fee8e32328b756 | HUNT-002/adapters.structure-02 |
+| [BUG-0137](reports/BUG-0137.md) | `StdlibAdapter` refuses every valid `Flag` value, and accepts a list in its place | fixed | 89ab090a6510782627a834b16a8ff3a3b46c8218 | HUNT-002/adapters.structure-04 |
 | BUG-0138 | An API key named by an enum member is sent under the wrong query name | fixed | 7f8336537d3245379c5e577b00e84a77fbcba1f3 | HUNT-002/auth.api_key-01 |
 | BUG-0139 | A `type` alias declared in a generic class gives plain dictionaries instead of models | fixed | b978034eb185fbbb1a8564ce2f80eeccdbbe236a | HUNT-002/binding.generics-01 |
 | BUG-0140 | With an operation named `list`, a class or alias in the component's body is replaced by the module's, or refused | fixed | 68862787b97843f13a5213d5a3a910e23ba46a1f | HUNT-002/binding.hints-01 |
@@ -181,6 +183,7 @@ and `issues.py PROJECT show ID` says how to restore the report.
 | BUG-0174 | Unhashable set member raises DefinitionError on old msgspec | fixed | 84ff2d72a7453c4c3b70c081f02c47c00a10631c | HUNT-001/U-21/residual |
 | BUG-0175 | Non-finite Any fields become null | rejected | Documented and tested limit of newer Pydantic | HUNT-001/U-24/residual |
 | BUG-0176 | One-shot Collection parameters disappear | fixed | 42ebb18bd5976783b79d267f8ece7bbbf4d2f90a | HUNT-001/U-39/residual |
+| [BUG-0177](reports/BUG-0177.md) | Deep Pydantic enum input raises RecursionError | fixed | 8f60f7c67b1164fcc1ee38c0ff8129ed86748982 | HUNT-001/U-43/residual |
 | BUG-0178 | A lone surrogate appears in an XML error | rejected | Naming the unreadable character is normal for a decoding error | HUNT-001/U-46/residual |
 | BUG-0180 | Misleading blank CSV header diagnostic | fixed | 4a3b4e16fa1f1f5103aabcbc45008a530e372e3b | HUNT-001/original-100 |
 | BUG-0181 | A bodiless 303 redirect retains encoding and language | fixed | c23c2b779bf72884461138ef7d4e21da1865bafb 05e31049fa51cc4d3e232410d52a89aa8c895b55 | HUNT-001/original-101 |
@@ -251,6 +254,8 @@ and `issues.py PROJECT show ID` says how to restore the report.
 | CONTRACT-0062 | With `MsgspecAdapter`, a typing mistake in a model's annotation raises a raw `SyntaxError` | fixed | 925596b612bbe638dc4fd0cd42c7ac9392d7a628 | HUNT-002/adapters.msgspec-03 |
 | CONTRACT-0063 | `MsgspecAdapter` reports some types it cannot build as a raw error or a bad response | fixed | bcc0e05c62af8244cfb7f892d25e43b891ed47d9 | HUNT-002/adapters.msgspec-05 |
 | CONTRACT-0064 | With `PydanticAdapter`, a type that cannot be built can let a raw Python error out | fixed | 9c75bc1e86cde5a9c42ad3075c819110d07c08f7 20fb39f722e703e191902de360fa92e330d86b0c | HUNT-002/adapters.pydantic-02 |
+| [CONTRACT-0065](reports/CONTRACT-0065.md) | `StdlibAdapter` lets a raw error out for a number of over 4,300 digits or a signalling NaN | fixed | 7689c395b33176664565c42d911535bede3f5aa9 | HUNT-002/adapters.stdlib-01 |
+| [CONTRACT-0066](reports/CONTRACT-0066.md) | `StdlibAdapter` returns a plain `dict` for `Counter`, `OrderedDict` and `defaultdict`, and leaves a `Counter`'s keys as text | fixed | 9600086f8c330190361180ee6fd73db5b926a5a4 | HUNT-002/adapters.structure-03 |
 | CONTRACT-0067 | A timeout while renewing a token is reported as the call's deadline | fixed | 5335c67b1f3ffd4118de30f91a0af4ffaf7e7901 | HUNT-002/auth.renewable-01 |
 | CONTRACT-0068 | `type_argument` returns `Ts` itself instead of raising when nothing filled it | fixed | d334ff8b2324f14d1442df2a15c12171c752427e | HUNT-002/binding.generics-02 |
 | CONTRACT-0069 | A generic class whose default is another of its own parameters is not understood | fixed | 0588c393bf4a05f8850bd1640d9ff18572ec522a 07e5f67561af1410c7f8e726ceef1186262918c2 | HUNT-002/binding.generics-03 |

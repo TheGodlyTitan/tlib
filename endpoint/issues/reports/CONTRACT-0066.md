@@ -3,7 +3,7 @@ id: CONTRACT-0066
 title: "`StdlibAdapter` returns a plain `dict` for `Counter`, `OrderedDict` and `defaultdict`, and leaves a `Counter`'s keys as text"
 type: contract
 severity: low
-status: open
+status: fixed
 where: "src/endpoint/adapters/structure.py:361"
 symbol: "build_mapping"
 files:
@@ -15,8 +15,9 @@ known_as:
   - "HUNT-002/adapters.structure-03"
 question: "Build `Counter`, `OrderedDict` and `defaultdict` as declared? Today each comes back as a plain `dict`, and a `Counter`'s keys stay text. Building them changes the class of a result that works today, and a `defaultdict` then adds a key that is only read; refusing them would make such a model fail; leaving it keeps the wrong keys. Recommended: leave it, since no model here declares one"
 answer: "Fix it: build each class as declared, with its keys built"
-note: "Legitimate: the result is not the declared class, and a Counter's keys have the wrong type with no error. STATE: not started"
-commits: []
+note: "Legitimate: the result is not the declared class, and a Counter's keys have the wrong type with no error."
+commits:
+  - "9600086f8c330190361180ee6fd73db5b926a5a4"
 duplicate_of: ""
 ---
 
@@ -103,3 +104,5 @@ In `endpoint/tests/test_adapters.py`: each class comes back as declared, with it
 - Ran the script on 3.14.3, on 3.12.10 and with the oldest dependencies on 3.12: the output is as shown.
 - Nobody had tried the fix. The sketch failed for a bare `dict`, which has no arguments. Corrected it and tried it: every class of the script comes back as declared, and `dict`, `Mapping`, `MutableMapping` and `ChainMap` are unchanged. Tried with this area's other fixes in one scratch copy, the eight known faults of `tests/test_properties.py` turned into ordinary tests: the full suite passes on 3.14 (3038 passed) and 3.12 (3030 passed) but for the one test messages.origins-02 changes on purpose. ruff and mypy are clean.
 - Changed: the fix, the question, and Files, since `adapters/stdlib.py` needs no change.
+
+2026-12-25. A fresh Opus checker passed it on Python 3.12, 3.14 and the oldest dependencies, comparing 13,920 type and value pairs with the code before. The output equals Pydantic's. Only builtin types are used as a default factory, never a user's class. As with dict, a key that is not text, such as a date, cannot be sent back, and Counter[SomeIntEnum] now refuses text numbers. Integrated baseline at f8fc98182fefb1b57df69f0ab249991155ee053d: 3869 passed, 22 skipped on 3.12.10; 3890 passed, 1 skipped on 3.14.3; ruff, mypy, pyright and docstrings clean.
