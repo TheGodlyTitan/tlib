@@ -335,8 +335,14 @@ class BaseClient:
 
         Raises
         ------
+        `DefinitionError`
+            If `path` has a malformed or repeated placeholder, or is relative
+            and has one in its query or fragment.
         `RequestValidationError`
-            If `values` names no placeholder, or one has no value.
+            If `values` names no placeholder of `path`, a placeholder has no
+            value, or a value cannot be written in a path.
+        `ConfigurationError`
+            If the client has been closed.
         """
         runtime = self.require_runtime()
         root    = PathTemplate.parse("/")

@@ -238,9 +238,16 @@ class BaseComponent:
 
         Raises
         ------
+        `DefinitionError`
+            If `path` has a malformed or repeated placeholder, or one the
+            mount path has too, or is relative and has one in its query or
+            fragment.
         `RequestValidationError`
-            If `values` contradicts one a mount fixed, or names no
-            placeholder.
+            If `values` contradicts one a mount fixed or names no
+            placeholder, a placeholder has no value, or a value cannot be
+            written in a path.
+        `ConfigurationError`
+            If the component is not mounted on a client.
         """
         runtime = self.require_runtime()
         for name in self.fixed & set(values):
