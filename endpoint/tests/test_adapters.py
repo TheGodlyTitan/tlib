@@ -6,7 +6,7 @@ from decimal import Decimal
 from collections.abc import Container, Iterable, MutableSet, Set, Sized
 from collections import UserString, deque
 from array import array
-from enum import Enum, IntEnum
+from enum import Enum, Flag, IntEnum, IntFlag
 from threading import Thread
 from typing import (
     Annotated,
@@ -331,6 +331,58 @@ class Unresolvable:
 def test_an_annotation_that_names_nothing_is_a_definition_error():
     with pytest.raises(DefinitionError, match="Unresolvable"):
         StdlibAdapter().decode(b'{"other": 1}', Unresolvable)
+
+
+class Access(Flag):
+    READ  = 1
+    WRITE = 2
+
+
+class Mode(IntFlag):
+    READ  = 1
+    WRITE = 2
+
+
+@pytest.mark.parametrize("kind", [Access, Mode])
+def test_a_flag_is_read_from_its_number_and_sent_as_it(kind):
+    adapter = StdlibAdapter()
+    both    = kind.READ | kind.WRITE
+    assert adapter.convert(3, kind) is both
+    assert adapter.convert(0, kind) is kind(0)
+    assert adapter.convert(3, kind | int) is both
+    assert adapter.convert([3], kind | list[int]) == [3]
+    assert adapter.encode({"perm": both}) == b'{"perm": 3}'
+    for wrong in ([3], [], "READ", None):
+        with pytest.raises(ResponseValidationError, match="not a valid"):
+            adapter.convert(wrong, kind)
+
+
+class Corner(tuple, Enum):
+    TOP = (0, 1)
+
+
+class Shape(dict, Enum):
+    DOT = {"sides": 0}
+
+
+class Stocked(list, Enum):
+    PAIR = [1, 2]
+
+
+@pytest.mark.parametrize("value, target, expected", [
+    ({"sides": 0}, Shape, Shape.DOT),
+    ([1, 2], Stocked, Stocked.PAIR),
+])
+def test_an_enum_that_is_a_collection_is_read_as_an_enum(value, target, expected):
+    assert StdlibAdapter().convert(value, target) is expected
+
+
+@pytest.mark.parametrize("value, target", [
+    ({"sides": 1}, Shape), ([1], Stocked), ([5, 6], Corner),
+])
+def test_a_collection_that_is_no_member_of_its_enum_is_refused(value, target):
+    with pytest.raises(ResponseValidationError, match="not a valid"):
+        StdlibAdapter().convert(value, target)
 
 
 type Lazy  = list[Missing]  # noqa: F821 -- the missing name is the test

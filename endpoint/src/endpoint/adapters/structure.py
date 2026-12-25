@@ -115,6 +115,9 @@ def build_value(value: Any, target: Any, at: str = "$") -> Any:
         }
     if kind in SCALARS or kind is object:
         return value
+    # Before the containers, since a `Flag` is a ``Collection`` too.
+    if issubclass(kind, Enum):
+        return build_scalar(value, kind, at)
     if issubclass(kind, Mapping):
         return build_mapping(value, get_args(target), at)
     # A list is already an ``Iterable``, so would pass with nothing built.
