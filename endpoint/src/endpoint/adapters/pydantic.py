@@ -136,10 +136,15 @@ class PydanticAdapter:
         """
         if isinstance(value, bytes):
             return value
+
+        from pydantic import PydanticUserError
+
         try:
             content = json.dumps(value, default=self.dump_model, allow_nan=False)
             return content.encode("utf-8")
-        except (TypeError, ValueError, RecursionError) as exc:
+        except (
+            PydanticUserError, NameError, SyntaxError, RecursionError, *REFUSALS,
+        ) as exc:
             raise RequestEncodingError(
                 f"cannot serialise {type(value).__name__} as JSON: {exc}",
             ) from exc

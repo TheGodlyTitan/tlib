@@ -1030,6 +1030,52 @@ def test_pydantic_still_sends_a_null_beside_other_values():
     )
 
 
+class Labelled(pydantic.BaseModel):
+    name: str | None = None
+
+    @pydantic.computed_field
+    @property
+    def label(self) -> str:
+        return self.name.upper()
+
+
+class Money:
+    @classmethod
+    def __get_pydantic_core_schema__(cls, source, handler):
+        return {}["amount"]
+
+
+class Bill(pydantic.BaseModel):
+    model_config = pydantic.ConfigDict(defer_build=True)
+
+    total: Money
+
+
+class Misspelt(pydantic.BaseModel):
+    text: "Txet"  # noqa: F821 -- the missing name is the test
+
+
+@pydantic.dataclasses.dataclass
+class LabelledData:
+    @pydantic.computed_field
+    @property
+    def label(self) -> str:
+        return undefined  # noqa: F821 -- the missing name is the test
+
+
+@pytest.mark.parametrize("body, error", [
+    (Labelled(), AttributeError),
+    ([Labelled()], AttributeError),
+    (Bill.model_construct(total=1), KeyError),
+    (Misspelt.model_construct(text="x"), Exception),
+    (LabelledData(), NameError),
+])
+def test_a_body_whose_pydantic_code_fails_is_an_encoding_error(body, error):
+    with pytest.raises(RequestEncodingError) as told:
+        PydanticAdapter().encode(body)
+    assert isinstance(told.value.__cause__, error)
+
+
 def test_a_body_too_deep_for_pydantic_to_write_is_an_encoding_error():
     deep: list[Any] = []
     for _ in range(100_000):
