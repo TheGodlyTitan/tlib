@@ -4,15 +4,15 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 
 | Status | Count |
 |---|---:|
-| unverified | 19 |
+| unverified | 21 |
 | open | 2 |
 | blocked | 3 |
 | deferred | 1 |
-| Total | 25 |
+| Total | 27 |
 
 | Type | Serious | High | Medium | Low | Total |
 |---|---:|---:|---:|---:|---:|
-| bug | 0 | 0 | 0 | 16 | 16 |
+| bug | 0 | 0 | 0 | 18 | 18 |
 | contract | 0 | 0 | 0 | 7 | 7 |
 | security | 0 | 0 | 0 | 1 | 1 |
 | concurrency | 0 | 0 | 0 | 0 | 0 |
@@ -42,6 +42,8 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 | [BUG-0191](reports/BUG-0191.md) | Over HTTP/2 threads sharing a client get a raw `KeyError`, or a valid request blamed | bug | low | Found by the checker of batch 9; the code before it does this too |
 | [BUG-0192](reports/BUG-0192.md) | A one-shot Collection query argument is sent on the first page only | bug | low | Found while fixing BUG-0176 |
 | [BUG-0193](reports/BUG-0193.md) | `StdlibAdapter` accepts items for a `*Ts` model named with no types, `Row[()]` | bug | low | Found while fixing BUG-0136, whose report lists it as not run. It needs files that report does not n |
+| [BUG-0194](reports/BUG-0194.md) | A class body that calls your own `anext` or `aiter` method is converted to call the builtin | bug | low | Found while fixing BUG-0169 on ep17/converter. Present before it, since BUG-0166. |
+| [BUG-0195](reports/BUG-0195.md) | `typing . Awaitable[int]` with a space after the dot becomes `typing . int` | bug | low | Found while fixing BUG-0179. Older than that fix. |
 | [CONTRACT-0081](reports/CONTRACT-0081.md) | With `PydanticAdapter` or `MsgspecAdapter`, a standard `Reference[Species]` forgets what it leads to | contract | low | Found while checking BUG-0135. Base 52ba996 does the same. BUG-0135 at 037555d brings it to `StdlibA |
 | [CONTRACT-0082](reports/CONTRACT-0082.md) | A transport takes `inf`, NaN or a negative timeout, and the blocking one then fails with a raw error | contract | low |  |
 | [CONTRACT-0083](reports/CONTRACT-0083.md) | Python 3.12 fails with a raw `AttributeError` for an operation or mount on a builtin | contract | low | Found while fixing CONTRACT-0070, whose files do not include hints.py |
