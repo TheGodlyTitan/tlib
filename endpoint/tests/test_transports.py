@@ -318,6 +318,8 @@ def test_no_log_shows_a_query_or_a_password(send, server, caplog, path):
     ("http://a.test:80/x?e=SECRET@b",        "http://a.test/x"),
     ("https://a.test:8080/pkg?key=SECRET", "https://a.test:8080/pkg"),
     ("https://a.test/pkg@1.2",               "https://a.test/pkg@1.2"),
+    ("https://a.test/x#access_token=SECRET", "https://a.test/x"),
+    ("http://user:12#SECRET@h.test/x",       "http://user:12"),
 ])
 @pytest.mark.parametrize("streamed", [False, True], ids=["whole", "stream"])
 def test_httpxs_log_hides_what_an_error_hides(mode, caplog, url, shown, streamed):
