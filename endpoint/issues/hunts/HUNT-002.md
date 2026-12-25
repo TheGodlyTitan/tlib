@@ -74,6 +74,8 @@ Batch 3, `ep17/twins`: DOCS-0006, DOCS-0008, BUG-0165, BUG-0166 and BUG-0167 pas
 
 Batch 11, `ep17/sessions`, passed its check and was integrated at db1bc8d34bf5c0b04dd4404df0e9185ac3bf2530. Integrated baseline: 3641 passed, 15 skipped, 2 xfailed on 3.12.10; 3655 passed, 1 skipped, 2 xfailed on 3.14.3.
 
+Batch 2, `ep17/binding` at 953c91e, passed its checks and was integrated at 23d888e4fd1f76e11a092905752aba64bb04d361. BUG-0142 needed three repairs; only the last, 8e92b44 with tests in 953c91e, passed. Integrated baseline: 3707 passed, 22 skipped, 2 xfailed on 3.12.10; 3728 passed, 1 skipped, 2 xfailed on 3.14.3.
+
 ### Earlier recovery
 
 Recovery from main `52ba9962a60301f71a6c8b20aae68b68b78fdd90` on 2026-12-24.
@@ -106,12 +108,12 @@ Batch ep17/reliability at ef0521e0fbc489b97c8d2eea609b653e0ed8e268. Integrated b
 | BUG-0136 | - | - | not started | confirm and fix |
 | CONTRACT-0066 | - | - | not started | confirm and fix |
 | BUG-0137 | - | - | not started | confirm and fix |
-| BUG-0139 | endpoint-002/binding.generics-01 | 7cb5f0727dfb08cf4c3b56534d431db6b110e1af | unchecked | check existing candidate |
+| BUG-0139 | endpoint-002/binding.generics-01 | 7cb5f0727dfb08cf4c3b56534d431db6b110e1af | independently verified and integrated | complete in b978034eb185fbbb1a8564ce2f80eeccdbbe236a |
 | CONTRACT-0068 | - | - | not started | confirm and fix |
 | CONTRACT-0069 | - | - | not started | confirm and fix |
-| BUG-0140 | endpoint-002/transports.log_filter-01 | 702dca5936f436599ce630d5763dca51b8e2b0d5 | partial check | finish independent check |
-| BUG-0141 | endpoint-002/transports.log_filter-01 | 18ea1da01bfed9b7b9225464fdf35f2dd26ccb50 b60a18b86cfcbb7414d0a5444ad85a26b6d5d961 | partial check | finish independent check |
-| BUG-0142 | endpoint-002/transports.log_filter-01 | e606be59cf3f7cbcc796056d261831f8fd4804d5 | first check failed | repair and recheck |
+| BUG-0140 | endpoint-002/transports.log_filter-01 | 702dca5936f436599ce630d5763dca51b8e2b0d5 | independently verified and integrated | complete in 68862787b97843f13a5213d5a3a910e23ba46a1f |
+| BUG-0141 | endpoint-002/transports.log_filter-01 | 18ea1da01bfed9b7b9225464fdf35f2dd26ccb50 b60a18b86cfcbb7414d0a5444ad85a26b6d5d961 | independently verified and integrated | complete in 0f101e57876df9004c8c92110127e3545b3a2d88 |
+| BUG-0142 | endpoint-002/transports.log_filter-01 | e606be59cf3f7cbcc796056d261831f8fd4804d5 | independently verified and integrated | complete in c324de08e9bb6174fd4a1acf9c4baef82695cf48 a3b00e5cb25fe8779a20810a6d608ed2cdf44956 8e92b44f68124a9d018d87e968a5cadce4b5708d 953c91e8b8790741928deb3ccfe117520e629594 |
 | CONTRACT-0070 | - | - | not started | confirm and fix |
 | DOCS-0002 | - | - | not started | confirm and fix |
 | CONTRACT-0071 | - | - | not started | confirm and fix |
