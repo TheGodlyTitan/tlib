@@ -222,9 +222,11 @@ def translate_errors(request: Request) -> Iterator[None]:
 
 def is_answer_fault(exc: Exception) -> bool:
     """Return whether h2 refused what the server sent, not the request."""
-    # HTTPX raises from HTTPCore's error, and HTTPCore while handling h2's.
-    source = exc.__cause__ and exc.__cause__.__context__
-    if source is None or type(source).__module__.partition(".")[0] != "h2":
+    # HTTPX raises from HTTPCore's error, which holds h2's. Its context may
+    # be an older error, which the caller was handling.
+    cause  = exc.__cause__
+    source = cause.args[0] if cause and cause.args else None
+    if type(source).__module__.partition(".")[0] != "h2":
         return False
     # h2 has one class for both faults and may quote a header in its text,
     # but reads all a server sends in its `receive_data`.

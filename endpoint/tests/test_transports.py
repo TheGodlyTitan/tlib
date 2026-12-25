@@ -318,6 +318,22 @@ def test_a_request_header_h2_refuses_is_the_requests_fault(mode, value):
         mode.run(lambda: wire.send(Request("GET", "https://library.test/")))
 
 
+def test_an_older_h2_error_does_not_blame_the_server(mode):
+    """A call made while handling one has it as the context of its own."""
+    def refuse(request):
+        try:
+            raise ValueError("Missing mandatory Host: header")
+        except ValueError as wrapped:
+            raise httpx2.LocalProtocolError(str(wrapped)) from wrapped
+
+    wire = wire_of(mode, refuse)
+    try:
+        receive_data("cannot receive data before headers")
+    except H2Error:
+        with pytest.raises(RequestValidationError, match="not sendable"):
+            mode.run(lambda: wire.send(Request("GET", "https://library.test/")))
+
+
 def test_a_request_queued_on_a_connection_h2_closed_is_not_at_fault(mode):
     """An answer h2 refuses closes the connection others wait to use."""
     wire = wire_of(mode, h2_refusal(
