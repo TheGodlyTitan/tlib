@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path, PureWindowsPath
 import json
@@ -49,6 +48,16 @@ class Report:
     def ident(self) -> str:
         """Return the permanent issue ID."""
         return self.fields["id"]
+
+    @property
+    def number(self) -> int:
+        """Return the ID's number, which sorts past four digits."""
+        return int(self.ident.partition("-")[2])
+
+    @property
+    def is_pruned(self) -> bool:
+        """Return whether only the row in closed.md is left."""
+        return not self.parts
 
     def check(self, name: str) -> None:
         """Check a report before publication."""
@@ -155,36 +164,3 @@ def load(path: Path) -> Report:
         return report
     except ValueError as error:
         raise ValueError(f"{path}: {error}") from error
-
-
-def index(reports: list[Report]) -> str:
-    """Build the project index from the reports alone."""
-    lines  = ["# Issues", "", "Generated from reports. Open severity counts.", ""]
-    totals = Counter(item.fields["status"] for item in reports)
-    lines.extend(["| Status | Count |", "|---|---:|"])
-    lines.extend(f"| {key} | {totals[key]} |" for key in STATUSES)
-    lines.extend([f"| Total | {len(reports)} |", "",
-                  "| Type | Serious | High | Medium | Low | Total |",
-                  "|---|---:|---:|---:|---:|---:|"])
-    for kind in TYPES:
-        group  = [item.fields for item in reports if item.fields["type"] == kind]
-        counts = Counter(row["severity"] for row in group if row["status"] == "open")
-        values = " | ".join(str(counts[key]) for key in SEVERITIES)
-        lines.append(f"| {kind} | {values} | {len(group)} |")
-    ordered = sorted(reports, key=lambda r: (
-        SEVERITIES.index(r.fields["severity"]), r.fields["type"],
-        int(r.ident.split("-")[1]),
-    ))
-    for status in STATUSES:
-        lines.extend(["", "## " + status.title(), "",
-                      "| ID | Finding | Type | Severity | Note |",
-                      "|---|---|---|---|---|"])
-        for item in ordered:
-            row = item.fields
-            if row["status"] == status:
-                link  = f"[{item.ident}](reports/{item.ident}.md)"
-                cells = [link, row["title"], row["type"], row["severity"],
-                         row["note"].split("STATE:")[0][:100]]
-                escaped = [cell.replace("|", r"\|") for cell in cells]
-                lines.append("| " + " | ".join(escaped) + " |")
-    return "\n".join(lines) + "\n"

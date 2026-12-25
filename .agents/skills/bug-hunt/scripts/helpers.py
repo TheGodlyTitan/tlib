@@ -32,10 +32,9 @@ TYPES = (
     "other",
 )
 
-STATUSES = (
-    "unverified", "open", "blocked", "deferred",
-    "fixed", "stale", "duplicate", "rejected",
-)
+# Still needs action. Every other status is closed.
+ACTIVE   = ("unverified", "open", "blocked", "deferred")
+STATUSES = (*ACTIVE, "fixed", "stale", "duplicate", "rejected")
 
 PARTS = (
     "Problem",

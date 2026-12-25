@@ -1,7 +1,8 @@
-"""Manage one project's reports, derived index and fix plan."""
+"""Manage one project's reports, issue lists and fix plan."""
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 import argparse
@@ -10,6 +11,7 @@ import re
 import sys
 
 from helpers import (
+    ACTIVE,
     HANDOFF,
     SEVERITIES,
     STATUSES,
@@ -21,13 +23,17 @@ from helpers import (
     words_in,
 )
 from lanes import Entry, make_lanes, select
-from report import Report, index, load, parse
+from report import Report, load, parse
+from views import CLOSED, OPEN, closed_view, open_view, read_pruned
 
 
 EDITABLE = (
     "severity", "title", "note", "question", "answer", "duplicate_of",
     "where", "symbol",
 )
+
+
+REPORT_LINK = re.compile(r"\.\./reports/([A-Z]+-\d+)\.md")
 
 
 MOVES = {
@@ -67,7 +73,8 @@ def validate(records: dict[str, Report], repo: Path) -> None:
     aliases: dict[str, str] = {}
     graph: dict[str, set[str]] = {}
     for key, item in records.items():
-        item.check(key)
+        if not item.is_pruned:
+            item.check(key)
         for alias in item.lists["known_as"]:
             if not alias or aliases.setdefault(alias, key) != key:
                 raise ValueError(f"{key}: ambiguous alias {alias}")
@@ -92,17 +99,74 @@ def validate(records: dict[str, Report], repo: Path) -> None:
 
 
 def registry(root: Path, repo: Path) -> dict[str, Report]:
-    """Read the reports directly, even when the index is stale."""
+    """Read every issue, taking a report over its row in closed.md."""
     for folder in (root, root / "reports", root / "hunts"):
         if folder.resolve() != folder.absolute():
             raise ValueError(f"unexpected redirected registry path {folder}")
-    records = {}
+    records = read_pruned(root)
     for path in sorted((root / "reports").glob("*.md")):
         if path.is_symlink():
             raise ValueError(f"redirected report {path}")
         records[path.stem] = load(path)
     validate(records, repo)
     return records
+
+
+def publish_views(root: Path, records: dict[str, Report]) -> None:
+    """Write closed.md first, because open.md vouches that it exists."""
+    items = list(records.values())
+    publish(root / CLOSED, closed_view(items))
+    publish(root / OPEN, open_view(items))
+
+
+def restore_hint(root: Path, ident: str) -> str:
+    """Say how to bring back a pruned report from its last commit."""
+    path   = f"reports/{ident}.md"
+    commit = git("-C", str(root), "log", "-1", "--format=%H",
+                 "--diff-filter=AM", "--", path)
+    if not commit:
+        return "its report is not in this branch's history"
+    folder = root.as_posix()
+    return f'git -C "{folder}" restore --source={commit} -- {path}'
+
+
+def prune(root: Path, records: dict[str, Report]) -> None:
+    """Move committed closed reports into closed.md and delete their files."""
+    closed = {key for key, item in records.items()
+              if not item.is_pruned and item.fields["status"] not in ACTIVE}
+    scope  = ("--", "reports")
+    listed = git("-C", str(root), "ls-tree", "-r", "--name-only", "HEAD", *scope)
+    changed = git("-C", str(root), "diff", "--name-only", "--no-renames",
+                  "HEAD", *scope)
+    saved  = {Path(name).stem for name in listed.splitlines()}
+    saved -= {Path(name).stem for name in changed.splitlines()}
+    ready = closed & saved
+    after = dict(records)
+    for key in ready:
+        after[key] = replace(records[key], parts={})
+    # The rows and links replace the files, so they land before any deletion.
+    publish_views(root, after)
+    kept = read_pruned(root)
+    for key in ready:
+        before, now = records[key], kept[key]
+        same = (before.fields["title"].strip() == now.fields["title"]
+                and before.lists["known_as"] == now.lists["known_as"]
+                and before.lists["commits"] == now.lists["commits"])
+        if not same:
+            publish_views(root, records)
+            raise ValueError(f"{key}: does not survive as a row in {CLOSED}")
+    for hunt in sorted((root / "hunts").glob("HUNT-*.md")):
+        old = hunt.read_text(encoding="utf-8")
+        new = REPORT_LINK.sub(
+            lambda found: f"../{CLOSED}" if found[1] in ready else found[0], old,
+        )
+        if new != old:
+            publish(hunt, new)
+    for key in ready:
+        (root / "reports" / f"{key}.md").unlink()
+    print(f"pruned {len(ready)} reports")
+    if waiting := sorted(closed - ready):
+        print("Commit these first, then prune again: " + ", ".join(waiting))
 
 
 def handoffs(root: Path) -> dict[str, list[str]]:
@@ -208,10 +272,9 @@ def change(item: Report, args: argparse.Namespace) -> None:
 
 
 def execute(root: Path, args: argparse.Namespace) -> None:
-    """Validate all changes before publishing the report and derived view."""
+    """Validate all changes before publishing the report and lists."""
     records = registry(root, args.project)
     action  = args.command
-    target  = root / "index.md"
     if action == "plan":
         print(plan(root, records, args.only, args.hunt), end="")
         return
@@ -220,14 +283,28 @@ def execute(root: Path, args: argparse.Namespace) -> None:
             raise ValueError("unknown issue in Lanes")
         for path in (root / "hunts").glob("HUNT-*.md"):
             plan(root, records, hunt=path.stem)
-        if target.read_text(encoding="utf-8") != index(list(records.values())):
-            raise ValueError(f"{target}: stale index")
-        print(f"ok: {len(records)} reports")
+        items = list(records.values())
+        for name, text in ((OPEN, open_view(items)), (CLOSED, closed_view(items))):
+            if (root / name).read_text(encoding="utf-8") != text:
+                raise ValueError(f"{root / name}: stale index")
+        pruned = sum(item.is_pruned for item in items)
+        print(f"ok: {len(items) - pruned} reports, {pruned} pruned")
+        return
+    if action == "prune":
+        prune(root, records)
         return
     if action in ("show", "set"):
         if args.id not in records:
             raise ValueError(f"unknown id {args.id}")
         item = records[args.id]
+        if item.is_pruned:
+            how  = restore_hint(root, args.id)
+            hint = f"{args.id}: closed and pruned. Restore: {how}"
+            if action == "set":
+                raise ValueError(hint)
+            print(closed_view([item]).splitlines()[-1])
+            print(hint)
+            return
         if action == "show":
             print(item.render(), end="")
             print(f"Revision: {revision(item)}")
@@ -241,6 +318,8 @@ def execute(root: Path, args: argparse.Namespace) -> None:
         prior = next((r for r in records.values()
                       if token in r.lists["known_as"]), None)
         if prior:
+            if prior.is_pruned:
+                raise ValueError(f"submission token belongs to pruned {prior.ident}")
             if (prior.parts["Evidence"] != draft.parts["Evidence"]
                     or prior.fields["type"] != draft.fields["type"]):
                 raise ValueError("submission token already used with other evidence")
@@ -257,7 +336,7 @@ def execute(root: Path, args: argparse.Namespace) -> None:
             raise ValueError("report does not round trip")
         publish(root / "reports" / f"{item.ident}.md", text)
         print(item.ident, revision(item))
-    publish(target, index(list(records.values())))
+    publish_views(root, records)
 
 
 def main() -> None:
@@ -265,7 +344,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("project", type=Path)
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("index", "check"):
+    for name in ("index", "check", "prune"):
         commands.add_parser(name)
     commands.add_parser("show").add_argument("id")
     add = commands.add_parser("add")
@@ -295,7 +374,7 @@ def main() -> None:
 
         source = args.source.resolve(strict=True)
         migrate(args.project, source, args.output.resolve(), args.results)
-    elif args.command in ("add", "set", "index"):
+    elif args.command in ("add", "set", "index", "prune"):
         if root.is_symlink():
             raise ValueError("redirected issues directory")
         root.mkdir(exist_ok=True)

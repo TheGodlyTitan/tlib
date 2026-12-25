@@ -4,14 +4,14 @@
 
 Use references/registry.md and references/standards.md for evidence and
 severity. Apply the project paths, role boundaries and lifecycle here.
-The coordinator owns the project reports, index and hunt file. Hunters and
+The coordinator owns the project reports, lists and hunt file. Hunters and
 verifiers work independently in isolated copies. Keep source and tests
 untouched. Leave fixes for an owner-requested fix run.
 
 ## Run
 
 1. Find the project root. For a new run copy assets/hunt.md into issues/hunts
-   using the next HUNT-NNN.md name. Initialize a missing index with
+   using the next HUNT-NNN.md name. Initialize missing lists with
    `index`. Pin the clean source revision and scope.
    Reuse a matching in-progress hunt on resume. Check the existing reports
    and reconstruct a missing scratch snapshot from the recorded revision.
@@ -33,7 +33,8 @@ untouched. Leave fixes for an owner-requested fix run.
    callers, severity, compatibility and fix in a fresh copy. Record its
    result through set. Hand new findings to another verifier. Preserve
    deep-area clean checks. Mark coverage verified as it finishes.
-5. Compare causes, callers and patches across existing project reports.
+5. Compare causes, callers and patches across existing project reports
+   and the rows in closed.md.
    Preserve both independent submissions. Link repeats to the canonical
    issue and retain unique evidence. Set hard and soft order across areas.
    Put owner questions on the report and link them from Questions.
