@@ -3,7 +3,7 @@ id: CONTRACT-0069
 title: "A generic class whose default is another of its own parameters is not understood"
 type: contract
 severity: low
-status: open
+status: fixed
 where: "src/endpoint/binding/generics.py:83"
 symbol: "type_argument"
 files:
@@ -18,8 +18,10 @@ known_as:
   - "HUNT-002/binding.generics-03"
 question: "Today `type_argument` and `@mount` raise `DefinitionError` for `Two[int]`. Fill the default (a), which changes only what raised now, or leave it (b), where the user writes both arguments? Recommended: (b), nobody has such a class and the error is clear"
 answer: "Fix it: (a), fill the default, in type_argument and in the mount"
-note: "Legitimate: a default naming an earlier parameter is valid typing, and Endpoint refuses it. STATE: not started. Untried advice: use bind_defaults and not the report's fill_defaults, only when arguments were recorded (test_a_default_does_not_stand_in_for_an_argument_that_was_lost guards it). In the mount do not call fill_parameters(target, given): with an old-style TypeVar shared by two classes it fills an open outer one. Rebuild the target from bind_defaults instead, and test that case"
-commits: []
+note: "Legitimate: a default naming an earlier parameter is valid typing, and Endpoint refuses it."
+commits:
+  - "0588c393bf4a05f8850bd1640d9ff18572ec522a"
+  - "07e5f67561af1410c7f8e726ceef1186262918c2"
 duplicate_of: ""
 ---
 
@@ -105,3 +107,5 @@ In `endpoint/tests/test_generics.py`: `Two[int]` and a chain of three give `int`
 ## Verified
 
 Ran the script on 3.12, 3.14 and the oldest dependencies: the output is as shown. Added the mount, which the hunter missed, with its fix and test; corrected **Callers**; rewrote the question. After adapters.generics-01, its `bind_defaults` may replace `fill_defaults`; nobody has tried that. Low stands: it fails visibly.
+
+2026-12-25. A fresh Opus checker passed it on Python 3.12, 3.14 and the oldest dependencies. The first commit failed: it ran a component's own __class_getitem__ twice and could lose its model. With the correction no mount that worked before differs, over 3,189 cases. type_argument now gives NoneType for a default of None. A component whose own [] refuses a tuple, with a default naming another parameter, still raises its own error; it never worked. Integrated baseline at 2099786536831f4ac992154c0813c13598f53e7d: 3830 passed, 22 skipped, 2 xfailed on 3.12.10; 3851 passed, 1 skipped, 2 xfailed on 3.14.3; ruff, mypy, pyright and docstrings clean.

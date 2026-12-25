@@ -3,7 +3,7 @@ id: CONTRACT-0076
 title: "A mount that fixes a value to `None` over one already set raises the wrong kind of error"
 type: contract
 severity: low
-status: open
+status: fixed
 where: "src/endpoint/mounts/declared.py:218"
 symbol: "Mount.__get__"
 files:
@@ -15,8 +15,9 @@ known_as:
   - "HUNT-002/mounts.declared-01"
 question: ""
 answer: ""
-note: "STATE: not started"
-commits: []
+note: ""
+commits:
+  - "278f50dccfb25191f990716301b2396a74531ff1"
 duplicate_of: ""
 ---
 
@@ -106,3 +107,5 @@ In `endpoint/tests/test_layers.py`: the second mount of the script raises `Defin
 ## Verified
 
 Ran the script on 3.12, 3.14 and the oldest dependencies: the output is as shown. Also `""`, `".."` and a bound `None`: each raised `RequestValidationError` and raises `DefinitionError` with the fix, while equal values are still accepted. Added the missing import and the `bind` route. The full suite passes with the fix.
+
+2026-12-25. A fresh Opus checker passed it on Python 3.12, 3.14 and the oldest dependencies. With the source undone 24 cases fail. Over 37 by 37 values, bound or mounted, in both modes, every pair accepted before still is. Integrated baseline at 2099786536831f4ac992154c0813c13598f53e7d: 3830 passed, 22 skipped, 2 xfailed on 3.12.10; 3851 passed, 1 skipped, 2 xfailed on 3.14.3; ruff, mypy, pyright and docstrings clean.

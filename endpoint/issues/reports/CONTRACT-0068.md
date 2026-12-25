@@ -3,7 +3,7 @@ id: CONTRACT-0068
 title: "`type_argument` returns `Ts` itself instead of raising when nothing filled it"
 type: contract
 severity: low
-status: open
+status: fixed
 where: "src/endpoint/binding/generics.py:87"
 symbol: "type_argument"
 files:
@@ -15,8 +15,9 @@ known_as:
   - "HUNT-002/binding.generics-02"
 question: ""
 answer: ""
-note: "STATE: not started. The report's code looks right as written: in the TypeVarTuple branch of type_argument"
-commits: []
+note: ""
+commits:
+  - "d334ff8b2324f14d1442df2a15c12171c752427e"
 duplicate_of: ""
 ---
 
@@ -100,3 +101,5 @@ In `endpoint/tests/test_adapters.py`, beside the `type_argument` cases: the firs
 - Reproduced on 3.12 and 3.14, and with the fix the first four values raise and `Row[int]()` gives `int`.
 - Worth fixing although nobody was found to meet it: the returned `Ts`, passed on as a model, decodes to the plain dictionary with no error (`StdlibAdapter().convert({"id": 1}, type_argument(Row(), Row))` gives `{'id': 1}`), the docstring promises a raise, and the fix only moves an existing check out by one level.
 - Applied together with binding.generics-01 and the adapter findings: full suite, ruff, mypy, pyright clean on both Pythons. The fix needs `Unpack` added to the `typing` import of `binding/generics.py`.
+
+2026-12-25. A fresh Opus checker passed it on Python 3.12, 3.14 and the oldest dependencies. With the source undone its 6 cases fail. Over about 2,500 comparisons the only new refusals are unfilled parameters and unpacked tuples. Row[*tuple[int]] is separate, in CONTRACT-0086. Integrated baseline at 2099786536831f4ac992154c0813c13598f53e7d: 3830 passed, 22 skipped, 2 xfailed on 3.12.10; 3851 passed, 1 skipped, 2 xfailed on 3.14.3; ruff, mypy, pyright and docstrings clean.

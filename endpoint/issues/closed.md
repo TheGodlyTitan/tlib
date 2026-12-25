@@ -5,11 +5,11 @@ and `issues.py PROJECT show ID` says how to restore the report.
 
 | Status | Count |
 |---|---:|
-| fixed | 368 |
+| fixed | 372 |
 | stale | 8 |
 | duplicate | 0 |
 | rejected | 7 |
-| Total | 383 |
+| Total | 387 |
 
 ## Closed
 
@@ -252,8 +252,12 @@ and `issues.py PROJECT show ID` says how to restore the report.
 | CONTRACT-0063 | `MsgspecAdapter` reports some types it cannot build as a raw error or a bad response | fixed | bcc0e05c62af8244cfb7f892d25e43b891ed47d9 | HUNT-002/adapters.msgspec-05 |
 | CONTRACT-0064 | With `PydanticAdapter`, a type that cannot be built can let a raw Python error out | fixed | 9c75bc1e86cde5a9c42ad3075c819110d07c08f7 20fb39f722e703e191902de360fa92e330d86b0c | HUNT-002/adapters.pydantic-02 |
 | CONTRACT-0067 | A timeout while renewing a token is reported as the call's deadline | fixed | 5335c67b1f3ffd4118de30f91a0af4ffaf7e7901 | HUNT-002/auth.renewable-01 |
+| [CONTRACT-0068](reports/CONTRACT-0068.md) | `type_argument` returns `Ts` itself instead of raising when nothing filled it | fixed | d334ff8b2324f14d1442df2a15c12171c752427e | HUNT-002/binding.generics-02 |
+| [CONTRACT-0069](reports/CONTRACT-0069.md) | A generic class whose default is another of its own parameters is not understood | fixed | 0588c393bf4a05f8850bd1640d9ff18572ec522a 07e5f67561af1410c7f8e726ceef1186262918c2 | HUNT-002/binding.generics-03 |
+| [CONTRACT-0070](reports/CONTRACT-0070.md) | Declaring an operation from a `functools.partial` fails with an unclear `AttributeError` | fixed | d468624687a790b7457b9d1b387ddf1bcf8f538a | HUNT-002/binding.plan-01 |
 | CONTRACT-0073 | A QUERY call is not retried, though its standard says it is safe to repeat | fixed | ed06f64b14ee4145a788eb851d49fdf8ff2172eb | HUNT-002/messages.method-01 |
 | CONTRACT-0075 | A number of over 4,300 digits in a query, path or form raises a raw `ValueError` | fixed | 03ed7c49be34748938df5dfe83e21be8cce180a9 8424de8f10d06789ed0f226746b03a1fa30f562c d50ec471efbb2fa9de0577a44bdc3ffacebf36e2 | HUNT-002/messages.query-02 |
+| [CONTRACT-0076](reports/CONTRACT-0076.md) | A mount that fixes a value to `None` over one already set raises the wrong kind of error | fixed | 278f50dccfb25191f990716301b2396a74531ff1 | HUNT-002/mounts.declared-01 |
 | CONTRACT-0077 | The `paginate` docstring promises a stop that does not always come | fixed | e1d360c33bfc5b33e1f4166215b5c77d1c400021 | HUNT-002/pagination.walk-01 |
 | CONTRACT-0078 | A retry setting with an enormous number fails with a raw Python error | fixed | 6bcf514f6369ad055aaab0debd03f750de1aab05 | HUNT-002/retry.policy-02 |
 | CONTRACT-0079 | A `Decimal` or `Fraction` timeout works for one call but crashes when given to the transport | fixed | 7849258fc76cf9dd24604dfd3a1271e0cf909744 | HUNT-002/transports.httpx-03 |

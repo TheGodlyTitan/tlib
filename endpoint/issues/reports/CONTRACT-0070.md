@@ -3,7 +3,7 @@ id: CONTRACT-0070
 title: "Declaring an operation from a `functools.partial` fails with an unclear `AttributeError`"
 type: contract
 severity: low
-status: open
+status: fixed
 where: "src/endpoint/operations/base.py:112"
 symbol: "Operation.__init__"
 files:
@@ -16,8 +16,9 @@ known_as:
   - "HUNT-002/binding.plan-01"
 question: "Today the class statement raises `AttributeError` about `__name__`. Raise `DefinitionError` instead (a), which changes only that error's class and words, or leave it (b)? Recommended: (b), nobody does this, and it fails at import on the right line"
 answer: "Fix it: (a), raise DefinitionError from both decorators"
-note: "Legitimate: a wrong declaration should raise Endpoint's own error and say what is needed. STATE: not started"
-commits: []
+note: "Legitimate: a wrong declaration should raise Endpoint's own error and say what is needed."
+commits:
+  - "d468624687a790b7457b9d1b387ddf1bcf8f538a"
 duplicate_of: ""
 ---
 
@@ -93,3 +94,5 @@ In `endpoint/tests/test_declarations.py`: a `partial` raises `DefinitionError` f
 ## Verified
 
 Ran the script on 3.12, 3.14 and the oldest dependencies: the output is as shown. Added the mount's file and fix, which **Files** and the test missed, and tried both.
+
+2026-12-25. A fresh Opus checker passed it on Python 3.12, 3.14 and the oldest dependencies. With the source undone 14 cases fail. Over 61 kinds of object none that worked before changed. A mount on an operation or property is separate, in CONTRACT-0085. Integrated baseline at 2099786536831f4ac992154c0813c13598f53e7d: 3830 passed, 22 skipped, 2 xfailed on 3.12.10; 3851 passed, 1 skipped, 2 xfailed on 3.14.3; ruff, mypy, pyright and docstrings clean.
