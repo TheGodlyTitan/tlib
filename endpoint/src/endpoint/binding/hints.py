@@ -8,6 +8,7 @@ from typing import (
     get_args,
 )
 from contextlib import suppress
+from itertools import product
 from inspect import signature, unwrap
 from types import CellType, FunctionType
 import builtins
@@ -70,8 +71,12 @@ def type_hints(
             *getattr(fn, "__type_params__", ()),
         )
     }
+    inner = unwrap(fn)
+    body  = marker_names(owner, getattr(inner, "__globals__", {}))
     try:
-        hints = get_type_hints(fn, localns=scope or None, include_extras=True)
+        hints = get_type_hints(
+            fn, localns={**body, **scope} or None, include_extras=True,
+        )
     except UNRESOLVED:
         pass
     else:
@@ -83,12 +88,12 @@ def type_hints(
     # the type. The text is then read in the module's, which for a decorated
     # function is that of the function itself. A class or alias declared in the
     # owner's body fills a name that none of these has, and an operation does
-    # not, so it hides nothing. A builtin's name is not one that none has.
+    # not, so it hides nothing. A builtin's name is not one that none has. What
+    # a marker may name in the body comes first, unless that gives no type.
     nested   = {
         name: value for name, value in getattr(owner, "__dict__", {}).items()
         if not hasattr(type(value), "__get__") and not hasattr(builtins, name)
     }
-    inner    = unwrap(fn)
     known    = {
         **nested,
         **getattr(inner, "__globals__", {}),
@@ -104,16 +109,18 @@ def type_hints(
         if name == receiver:
             continue
         # A decorator may add one that Python keeps no text for.
-        text  = texts.get(name, annotation)
-        names = known
+        text   = texts.get(name, annotation)
+        scopes = [{**known, **body, **scope}, known]
         # What a decorator wrote itself is read in its module as well.
         if open_names(annotation) != open_names(theirs.get(name)):
-            names = {**getattr(fn, "__globals__", {}), **known}
-        for written in (annotation, text):
+            scopes = [{**getattr(fn, "__globals__", {}), **known}]
+        for written, names in product((annotation, text), scopes):
             try:
                 hint = get_type_hints(
                     NamedAnnotation(written),
                     globalns       = names,
+                    # Separate locals force 3.12 to reread cached ForwardRefs.
+                    localns        = {},
                     include_extras = True,
                 )["annotation"]
             except UNRESOLVED:
@@ -131,6 +138,26 @@ def type_hints(
                     f"something of that name",
                 )
     return resolved
+
+
+def marker_names(
+    owner:  type | None,
+    module: Mapping[str, Any],
+) -> dict[str, Any]:
+    """Return class functions available to a marker in a text annotation.
+
+    Plain functions take precedence unless they hide a builtin type.
+    A static method fills only a name missing outside the class.
+    """
+    found: dict[str, Any] = {}
+    for name, value in getattr(owner, "__dict__", {}).items():
+        if isinstance(value, FunctionType):
+            if not isinstance(getattr(builtins, name, None), type):
+                found[name] = value
+        elif isinstance(value, staticmethod):
+            if name not in module and not hasattr(builtins, name):
+                found[name] = value
+    return found
 
 
 def names_member(hint: Any) -> bool:

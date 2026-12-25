@@ -30,6 +30,7 @@ from endpoint import (
     mount,
     operation,
     PydanticAdapter,
+    QueryStyle,
     Result,
     StdlibAdapter,
 )
@@ -757,6 +758,117 @@ def test_an_alias_in_the_body_is_read():
     )
     books = source.Books
     assert type_hints(books.go, books) == {"k": books.Kind, "i": list[int]}
+
+
+@pytest.mark.parametrize("returned", ["int", "Missing"])
+def test_a_marker_is_read_in_the_class_body(returned):
+    """Whether or not another annotation can be resolved."""
+    source = ModuleType("body_marker")
+    exec(
+        "from __future__ import annotations\n"
+        "from datetime import date\n"
+        "from typing import Annotated\n"
+        "from endpoint import Query, QueryStyle\n"
+        "def shout(value): ...\n"
+        "class Books:\n"
+        "    STYLE = QueryStyle.COMMA\n"
+        "    def format(value): ...\n"
+        "    def shout(value): ...\n"
+        "    @staticmethod\n"
+        "    def quiet(value): ...\n"
+        "    def date(self): ...\n"
+        "    def list(self): ...\n"
+        "    def go(\n"
+        "        self,\n"
+        "        a: Annotated[str, Query(encoder=format)],\n"
+        "        b: Annotated[str, Query(encoder=shout)],\n"
+        "        c: Annotated[str, Query(encoder=quiet, style=STYLE)],\n"
+        "        d: date | None,\n"
+        "        e: list[int],\n"
+        f"    ) -> {returned}: ...\n",
+        source.__dict__,
+    )
+    books = source.Books
+    body  = vars(books)
+    hints = type_hints(books.go, books)
+    marks = [hints[name].__metadata__[0] for name in "abc"]
+    assert [mark.encoder for mark in marks] == [
+        body["format"], body["shout"], body["quiet"],
+    ]
+    assert marks[2].style is QueryStyle.COMMA
+    assert (hints["d"], hints["e"]) == (source.date | None, list[int])
+
+
+def test_only_plain_functions_take_priority_over_module_names() -> None:
+    source = ModuleType("body_priority")
+    exec(
+        "from __future__ import annotations\n"
+        "from typing import Annotated\n"
+        "from endpoint import Query, QueryStyle\n"
+        "STYLE = QueryStyle.REPEAT\n"
+        "def quiet(value): ...\n"
+        "class Books:\n"
+        "    STYLE = QueryStyle.COMMA\n"
+        "    @staticmethod\n"
+        "    def quiet(value): ...\n"
+        "    def go(self, q: Annotated[str, Query(encoder=quiet, style=STYLE)]): ...\n",
+        source.__dict__,
+    )
+    books = source.Books
+    hints = type_hints(books.go, books)
+    mark  = hints["q"].__metadata__[0]
+    assert mark.encoder is source.quiet
+    assert mark.style is QueryStyle.REPEAT
+
+
+def test_a_method_does_not_replace_a_cached_forward_reference() -> None:
+    source = ModuleType("body_forward")
+    exec(
+        "from __future__ import annotations\n"
+        "from datetime import date\n"
+        "from typing import Optional\n"
+        "class Books:\n"
+        "    def date(self): ...\n"
+        "    def go(self, day: Optional['date']): ...\n",
+        source.__dict__,
+    )
+    books = source.Books
+    assert type_hints(books.go, books) == {"day": source.date | None}
+
+
+@pytest.mark.parametrize("kind", ["NewType('N', int)", "TypeVar('N')", "Self"])
+def test_a_constant_does_not_hide_a_typing_object(kind: str) -> None:
+    source = ModuleType("body_typing")
+    exec(
+        "from __future__ import annotations\n"
+        "from typing import NewType, Self, TypeVar\n"
+        f"N = {kind}\n"
+        "class Books:\n"
+        "    N = 7\n"
+        "    def go(self, value: N): ...\n",
+        source.__dict__,
+    )
+    books = source.Books
+    assert type_hints(books.go, books) == {"value": source.N}
+
+
+def test_a_constant_of_the_body_does_not_hide_a_type():
+    source = ModuleType("body_constant")
+    exec(
+        "from __future__ import annotations\n"
+        "class Kind: pass\n"
+        "Ids = list[str]\n"
+        "class Books:\n"
+        "    Kind = 'kind'\n"
+        "    int  = 3\n"
+        "    Ids  = list[int]\n"
+        "    def go(self, k: Kind, i: Ids, n: int): ...\n",
+        source.__dict__,
+    )
+    books = source.Books
+    assert type_hints(books.go, books) == {
+        "k": source.Kind, "i": list[str], "n": int,
+    }
 
 
 @pytest.mark.parametrize("name, annotation", [
