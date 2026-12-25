@@ -5,7 +5,6 @@ from urllib.parse import urlencode
 import re
 
 from endpoint.errors import RequestValidationError
-from endpoint.messages import Headers
 
 if TYPE_CHECKING:
     from endpoint.messages import Request
@@ -70,21 +69,43 @@ def check_sendable(request: Request) -> None:
 
 def length_fits(request: Request) -> bool:
     """Return whether a ``Content-Length`` given by hand can be sent."""
-    headers = Headers(request.headers)
-    length  = headers.get("content-length")
-    if length is None:
+    given: list[str]      = []
+    other: dict[str, str] = {}
+    for name, value in request.headers.items():
+        if name.lower() == "content-length":
+            given.append(value)
+        else:
+            other[name] = value
+    if not given:
         return True
-    # One length may be repeated, separated by commas.
-    values = {part.strip(" \t") for part in length.split(",")}
+    # One length may be repeated, by commas or by another spelling.
+    values = {part.strip(" \t") for part in ",".join(given).split(",")}
     value  = values.pop()
     if values or not CONTENT_LENGTH.fullmatch(value):
         return False
-    # Only a body of known size can disagree, and a chunked one is not counted.
+    # A chunked body is not counted.
+    if any(name.lower() == "transfer-encoding" for name in other):
+        return True
+    # HTTPX sends `content` where there is both.
     content = request.content
-    if (
-        request.files is not None
-        or "transfer-encoding" in headers
-        or not isinstance(content, (bytes, type(None)))
-    ):
+    if content is None and request.files:
+        size = multipart_length(request, other)
+        return size is None or int(value) == int(size)
+    # Only a body of known size can disagree.
+    if not isinstance(content, (bytes, type(None))):
         return True
     return int(value) == len(content or b"")
+
+
+def multipart_length(request: Request, headers: dict[str, str]) -> str | None:
+    """Return the length HTTPX gives the multipart body, if it can."""
+    import httpx2
+
+    # HTTPX seeks to measure a file, so nothing is read.
+    built = httpx2.Request(
+        request.method,
+        "http://h",
+        files   = list(request.files or ()),
+        headers = headers,
+    )
+    return built.headers.get("content-length")
