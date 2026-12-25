@@ -92,6 +92,8 @@ Batch 7, `ep17/converter`, passed its checks and was integrated at 4c0bdc844042c
 
 BUG-0168, `ep17/builtins`, was rebuilt by the owner's option (a), passed its checks and was integrated at 7b9c8846958c87cf9b513a7452502a61be680780. The older candidates on `ep17/twins` stay unmerged. Integrated baseline: 4107 passed, 22 skipped on 3.12.10; 4128 passed, 1 skipped on 3.14.3.
 
+BUG-0135, `ep17/dataclasses`, was rebuilt by the owner's option (a), passed its checks and was integrated at ae3c89698409699f378c43caaf8c78bf4989d317. All 50 selected issues are now closed. The older candidates on `ep17/adapters` stay unmerged. Integrated baseline: 4202 passed, 22 skipped on 3.12.10; 4223 passed, 1 skipped on 3.14.3.
+
 ### Earlier recovery
 
 Recovery from main `52ba9962a60301f71a6c8b20aae68b68b78fdd90` on 2026-12-24.
@@ -119,7 +121,7 @@ Batch ep17/reliability at ef0521e0fbc489b97c8d2eea609b653e0ed8e268. Integrated b
 | CONTRACT-0063 | endpoint-002/adapters.registry-01 | 402abae8e6616d0e6d967f5f990c2ad9a836bb7e | independently verified and integrated | complete in bcc0e05c62af8244cfb7f892d25e43b891ed47d9 |
 | CONTRACT-0064 | endpoint-002/adapters.structure-01 | 09a7cc9e1b5ad0652e459a43ed2d1197ff7f9496 d1083c54f609cf596b75a0e412f26bad26150cb6 | independently verified and integrated | complete in 9c75bc1e86cde5a9c42ad3075c819110d07c08f7 20fb39f722e703e191902de360fa92e330d86b0c |
 | BUG-0134 | endpoint-002/adapters.registry-01 | 117206da27cf64ba9eed1f72b776badf42bd6eaf | independently verified and integrated | complete in ea38289c5a25d1e87d8a9ba3e23b5b1612041c70 |
-| BUG-0135 | endpoint-002/adapters.registry-01 | be735a1a53170a2ad96cecfff82948de9d817deb | repair 109878d failed | owner chooses the scope, then repair and check |
+| BUG-0135 | endpoint-002/adapters.registry-01 | be735a1a53170a2ad96cecfff82948de9d817deb | independently verified and integrated | complete in bd7ecc017fcc4259a7732d055247a1c82a24fba0 c7bb660d7e4b5c136ac4c3c362d3dbc6f5f441bd 4cc864a2374e448c2b8d12a5e905df65fbbb3a83 |
 | CONTRACT-0065 | - | - | independently verified and integrated | complete in 7689c395b33176664565c42d911535bede3f5aa9 |
 | BUG-0136 | - | - | independently verified and integrated | complete in acb4e6374f651bb6c82a622b84fee8e32328b756 |
 | CONTRACT-0066 | - | - | independently verified and integrated | complete in 9600086f8c330190361180ee6fd73db5b926a5a4 |
