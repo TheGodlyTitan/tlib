@@ -6,10 +6,11 @@ A home for my personal projects: Python API tooling, data checking, and a Discor
 
 | Project | What it is |
 | --- | --- |
-| [Endpoint] | Infrastructure for hand-written Python API clients |
-| [Scrydex.py][Scrydex] | Unofficial async Python SDK for the Scrydex API |
-| [Integrity] | Data checker for the Scrydex API |
-| [iCollect] | Pokémon TCG collecting game for Discord |
+| [Endpoint] | A foundation for building Python API clients by hand |
+| [Scrydex.py (v1)][Scrydex] | An unofficial async Python SDK for the Scrydex API |
+| [Scrydex.py (v2)][Scrydex-Rewrite] | A rewrite of Scrydex.py, built on Endpoint |
+| [Integrity] | A tool that uses Scrydex.py to check Scrydex API data for inconsistencies |
+| [iCollect] | A Discord game for collecting Pokémon cards, powered by Scrydex.py |
 
 ### Endpoint
 
@@ -48,5 +49,6 @@ endorsed by Scrydex, Nintendo, or The Pokémon Company.
 
 [Endpoint]: endpoint/README.md
 [Scrydex]: scrydex/README.md
+[Scrydex-Rewrite]: scrydex-rewrite/README.md
 [Integrity]: integrity/README.md
 [iCollect]: icollect/README.md

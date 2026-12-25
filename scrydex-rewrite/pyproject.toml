@@ -1,0 +1,87 @@
+[project]
+name = "scrydex-rewrite"
+version = "0.1.0"
+description = "Private rewrite of the Scrydex SDK on Endpoint"
+readme = "README.md"
+authors = [
+  {name = "DevTommy"},
+]
+license = "MIT"
+requires-python = ">=3.12"
+classifiers = [
+  "Private :: Do Not Upload",
+  "Development Status :: 2 - Pre-Alpha",
+  "Programming Language :: Python :: 3 :: Only",
+  "Framework :: AsyncIO",
+  "Framework :: Pydantic :: 2",
+  "Typing :: Typed",
+]
+dependencies = [
+  "endpoint",
+  "pydantic>=2.4.2",
+  "aiosqlite>=0.21",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest",
+  "pytest-asyncio",
+  "pytest-cov",
+  "ruff",
+  "mypy",
+]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+scrydex = ["py.typed", "storage/schema/*.sql"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# "src" so the suite runs from a clone with nothing installed, "tests" so
+# `from support.payloads import ...` resolves.
+pythonpath = ["src", "tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "--strict-markers --strict-config --import-mode=importlib -ra"
+filterwarnings = ["error"]
+xfail_strict = true
+
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W505"]
+# These reject deliberate column alignment.
+ignore = ["E221", "E251", "E272"]
+
+[tool.ruff.lint.pycodestyle]
+max-doc-length = 79
+
+[tool.ruff.lint.per-file-ignores]
+# Facades are re-exports and nothing else, so the star import is the design.
+"src/scrydex/**/__init__.py" = ["F403", "F405"]
+
+[tool.coverage.run]
+source = ["src/scrydex"]
+branch = true
+
+[tool.coverage.report]
+exclude_also = ['if TYPE_CHECKING:']
+
+[tool.mypy]
+files = ["src/scrydex"]
+python_version = "3.12"
+strict = true
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["scrydex.api.*"]
+# An Endpoint declaration has no body: the decorator reads its signature.
+disable_error_code = ["empty-body"]

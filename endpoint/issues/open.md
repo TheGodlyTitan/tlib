@@ -4,20 +4,20 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 
 | Status | Count |
 |---|---:|
-| unverified | 24 |
-| open | 0 |
+| unverified | 26 |
+| open | 12 |
 | blocked | 1 |
 | deferred | 1 |
-| Total | 26 |
+| Total | 40 |
 
 | Type | Serious | High | Medium | Low | Total |
 |---|---:|---:|---:|---:|---:|
-| bug | 0 | 0 | 0 | 17 | 17 |
+| bug | 0 | 0 | 0 | 19 | 19 |
 | contract | 0 | 0 | 0 | 7 | 7 |
 | security | 0 | 0 | 0 | 1 | 1 |
 | concurrency | 0 | 0 | 0 | 0 | 0 |
 | resource | 0 | 0 | 0 | 0 | 0 |
-| performance | 0 | 0 | 0 | 0 | 0 |
+| performance | 0 | 0 | 0 | 12 | 12 |
 | compatibility | 0 | 0 | 0 | 0 | 0 |
 | typing | 0 | 0 | 0 | 0 | 0 |
 | test | 0 | 0 | 0 | 1 | 1 |
@@ -47,6 +47,8 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 | [BUG-0196](reports/BUG-0196.md) | A method made global by its class body is not counted as the module's own `next` or `anext` | bug | low | Found while checking BUG-0169 on ep17/converter at 9ae19d8. The aiter half is older, since BUG-0166. |
 | [BUG-0197](reports/BUG-0197.md) | The converter writes invalid Python where a name and its `_async` form meet a `global` statement | bug | low | Found by generated modules while fixing BUG-0168. Older than that fix: base 913e693 does the same. |
 | [BUG-0198](reports/BUG-0198.md) | The converter merges a variable with its `_async` form, and the copy returns another value | bug | low | Found by generated modules while checking BUG-0168. Older than that fix: base 913e693 does the same. |
+| [BUG-0199](reports/BUG-0199.md) | A complete response whose body does not decompress is a lost connection, and is retried | bug | low | Found while building a client for an API that charges for each request. |
+| [BUG-0200](reports/BUG-0200.md) | A CSV header with two unnamed columns silently loses values | bug | low | Found while refactoring CSVCodec.decode. |
 | [CONTRACT-0081](reports/CONTRACT-0081.md) | With `PydanticAdapter` or `MsgspecAdapter`, a standard `Reference[Species]` forgets what it leads to | contract | low | Found while checking BUG-0135. Base 52ba996 does the same. BUG-0135 at 037555d brings it to `StdlibA |
 | [CONTRACT-0082](reports/CONTRACT-0082.md) | A transport takes `inf`, NaN or a negative timeout, and the blocking one then fails with a raw error | contract | low |  |
 | [CONTRACT-0083](reports/CONTRACT-0083.md) | Python 3.12 fails with a raw `AttributeError` for an operation or mount on a builtin | contract | low | Found while fixing CONTRACT-0070, whose files do not include hints.py |
@@ -60,6 +62,18 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 
 | ID | Finding | Type | Severity | Note |
 |---|---|---|---|---|
+| [PERFORMANCE-0007](reports/PERFORMANCE-0007.md) | Every cached GET parses JSON and decodes Base64 for the entire stored body | performance | low |  |
+| [PERFORMANCE-0008](reports/PERFORMANCE-0008.md) | RequestOptions walks every string parameter as a possible nested iterator | performance | low |  |
+| [PERFORMANCE-0009](reports/PERFORMANCE-0009.md) | PathTemplate.parse scans the full placeholder list for every name | performance | low |  |
+| [PERFORMANCE-0010](reports/PERFORMANCE-0010.md) | StdlibAdapter walks every item even when the response needs only a shallow copy | performance | low |  |
+| [PERFORMANCE-0011](reports/PERFORMANCE-0011.md) | Client.url_for reparses the fixed root path on every imperative request | performance | low |  |
+| [PERFORMANCE-0012](reports/PERFORMANCE-0012.md) | Reading streamed lines builds temporary lists even when a chunk completes no line | performance | low |  |
+| [PERFORMANCE-0013](reports/PERFORMANCE-0013.md) | Request construction rebuilds headers for empty overrides and looks up multipart metadata on GET | performance | low |  |
+| [PERFORMANCE-0014](reports/PERFORMANCE-0014.md) | AdapterRegistry repeats model library detection for every object of the same class | performance | low |  |
+| [PERFORMANCE-0015](reports/PERFORMANCE-0015.md) | Binding wide operations scans every accepted name for each keyword | performance | low |  |
+| [PERFORMANCE-0016](reports/PERFORMANCE-0016.md) | CSV encoding sends every plain string cell through scalar conversion | performance | low |  |
+| [PERFORMANCE-0017](reports/PERFORMANCE-0017.md) | StdlibAdapter resolves the same dataclass and field types for every row in a list | performance | low |  |
+| [PERFORMANCE-0018](reports/PERFORMANCE-0018.md) | A literal request path is parsed and rendered as a template on each call | performance | low |  |
 
 ## Blocked
 

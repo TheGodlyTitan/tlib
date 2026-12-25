@@ -1,0 +1,57 @@
+{
+  "id": "EB05-s1",
+  "name": "Heroines Edition Vol.2 Booster Box",
+  "type": "Booster Box",
+  "description": "A sealed display of 12 booster packs.",
+  "images": [
+    {
+      "type": "front",
+      "small": "https://images.scrydex.com/onepiece/EB05-s1/small",
+      "medium": "https://images.scrydex.com/onepiece/EB05-s1/medium",
+      "large": "https://images.scrydex.com/onepiece/EB05-s1/large"
+    }
+  ],
+  "expansion": {
+    "id": "EB05",
+    "name": "Heroines Edition Vol.2",
+    "type": "Extra Booster",
+    "code": "EB05",
+    "total": 65,
+    "printed_total": null,
+    "total_unique_variants": 100,
+    "release_date": "2026/10/30",
+    "logo": null,
+    "language": null,
+    "language_code": null
+  },
+  "language": "Japanese",
+  "language_code": "JA",
+  "expansion_sort_order": 1,
+  "variants": [
+    {
+      "name": "normal",
+      "prices": [
+        {
+          "condition": "U",
+          "is_perfect": false,
+          "is_signed": false,
+          "is_error": false,
+          "type": "raw",
+          "low": 71.5,
+          "market": 68.24,
+          "currency": "USD",
+          "trends": {
+            "days_1": {
+              "price_change": 0.25,
+              "percent_change": 3.63
+            },
+            "days_7": {
+              "price_change": -0.76,
+              "percent_change": -9.63
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

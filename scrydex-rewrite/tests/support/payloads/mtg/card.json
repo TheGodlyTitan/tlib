@@ -1,0 +1,97 @@
+{
+  "id": "KTK-214",
+  "name": "Zurgo Helmsmasher",
+  "supertypes": [
+    "Legendary"
+  ],
+  "subtypes": [
+    "Orc",
+    "Warrior"
+  ],
+  "types": [
+    "Creature"
+  ],
+  "type": "Legendary Creature — Orc Warrior",
+  "number": "214",
+  "color_identity": [
+    "B",
+    "R",
+    "W"
+  ],
+  "colors": [
+    "B",
+    "R",
+    "W"
+  ],
+  "mana_cost": "{2}{R}{W}{B}",
+  "mana_value": 5,
+  "power": "7",
+  "toughness": "2",
+  "rules": [
+    "Haste",
+    "Zurgo attacks each combat if able.",
+    "During your turn, Zurgo has indestructible.",
+    "Whenever a creature dealt damage by Zurgo this turn dies, put a +1/+1 counter on Zurgo."
+  ],
+  "rarity": "Mythic",
+  "artist": "Aleksi Briclot",
+  "keywords": [
+    "Haste"
+  ],
+  "layout": "normal",
+  "faces": [],
+  "images": [
+    {
+      "type": "front",
+      "small": "https://images.scrydex.com/magicthegathering/KTK-214/small",
+      "medium": "https://images.scrydex.com/magicthegathering/KTK-214/medium",
+      "large": "https://images.scrydex.com/magicthegathering/KTK-214/large"
+    }
+  ],
+  "variants": [
+    {
+      "name": "normal",
+      "images": [],
+      "border_color": "black"
+    },
+    {
+      "name": "foil",
+      "images": [],
+      "border_color": "black"
+    }
+  ],
+  "rulings": [
+    {
+      "date": "2014/09/20",
+      "text": "Each time a creature dies, check whether Zurgo had dealt any damage to it at any time during that turn. If so, Zurgo's ability will trigger. It doesn't matter who controlled the creature or whose graveyard it went to."
+    },
+    {
+      "date": "2014/09/20",
+      "text": "If Zurgo enters the battlefield before the combat phase, it will attack that turn if able. If it enters the battlefield after combat, it won't attack that turn and will usually be available to block on the following turn."
+    },
+    {
+      "date": "2014/09/20",
+      "text": "If, during your declare attackers step, Zurgo is tapped or is affected by a spell or ability that says it can't attack, then it doesn't attack. If there's a cost associated with having Zurgo attack, you aren't forced to pay that cost, so it doesn't have to attack in that case either."
+    },
+    {
+      "date": "2014/09/20",
+      "text": "You still choose which player or planeswalker Zurgo Helmsmasher attacks."
+    }
+  ],
+  "expansion": {
+    "id": "KTK",
+    "name": "Khans of Tarkir",
+    "code": "KTK",
+    "type": "expansion",
+    "block": "Khans of Tarkir",
+    "total": 306,
+    "release_date": "2014/09/26",
+    "is_foil_only": false,
+    "is_online_only": false,
+    "logo": "https://images.scrydex.com/magicthegathering/KTK-logo/logo",
+    "symbol": "https://images.scrydex.com/magicthegathering/KTK-symbol/symbol"
+  },
+  "language": "English",
+  "language_code": "EN",
+  "expansion_sort_order": 235
+}

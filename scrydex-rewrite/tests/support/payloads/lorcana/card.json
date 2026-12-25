@@ -1,0 +1,180 @@
+{
+  "id": "HYPC-1",
+  "name": "Fru Fru",
+  "version": "VIP Guest",
+  "number": "1",
+  "printed_number": "1/204",
+  "ink_types": [
+    "Amber"
+  ],
+  "supertype": "Character",
+  "subtypes": [
+    "Storyborn",
+    "Ally"
+  ],
+  "rarity": "Common",
+  "cost": "1",
+  "strength": "1",
+  "willpower": "3",
+  "lore_value": "1",
+  "inkwell": true,
+  "keywords": [],
+  "abilities": [],
+  "rules": [],
+  "source": "Zootopia",
+  "flavor_text": "Gazelle's soaring voice and epic performances\nmade Fru Fru feel ten feet tall.",
+  "artists": [
+    "Hana Augustine"
+  ],
+  "legalities": [
+    {
+      "format": "Core",
+      "status": "Legal"
+    },
+    {
+      "format": "Infinity",
+      "status": "Legal"
+    }
+  ],
+  "release_date": "2026/10/16",
+  "images": [
+    {
+      "type": "front",
+      "small": "https://images.scrydex.com/lorcana/HYPC-1/small",
+      "medium": "https://images.scrydex.com/lorcana/HYPC-1/medium",
+      "large": "https://images.scrydex.com/lorcana/HYPC-1/large"
+    }
+  ],
+  "expansion": {
+    "id": "HYPC",
+    "name": "Hyperia City",
+    "type": "Main",
+    "code": "14",
+    "total": 242,
+    "printed_total": 204,
+    "release_date": "2026/10/23",
+    "language": "English",
+    "language_code": "EN",
+    "logo": "https://images.scrydex.com/lorcana/HYPC-logo/logo"
+  },
+  "language": "English",
+  "language_code": "EN",
+  "expansion_sort_order": 1,
+  "variants": [
+    {
+      "name": "coldFoil",
+      "images": [],
+      "marketplaces": [
+        {
+          "name": "tcgplayer",
+          "product_id": "722351",
+          "purchase_url": "https://scrydex.com/lorcana/cards/HYPC-1/purchase?type=tcgplayer&variant=coldFoil"
+        }
+      ],
+      "pop_reports": [],
+      "prices": [
+        {
+          "condition": "NM",
+          "grade": null,
+          "company": null,
+          "is_perfect": false,
+          "is_signed": false,
+          "is_error": false,
+          "type": "raw",
+          "low": 0.02,
+          "mid": null,
+          "high": 1.1,
+          "market": 0.15,
+          "currency": "USD",
+          "source_currency": "USD",
+          "trends": {
+            "days_1": {
+              "price_change": 0,
+              "percent_change": 0
+            },
+            "days_7": {
+              "price_change": -0.04,
+              "percent_change": -21.05
+            },
+            "days_14": {
+              "price_change": -0.03,
+              "percent_change": -16.67
+            }
+          }
+        },
+        {
+          "condition": "LP",
+          "grade": null,
+          "company": null,
+          "is_perfect": false,
+          "is_signed": false,
+          "is_error": false,
+          "type": "raw",
+          "low": 0.15,
+          "mid": null,
+          "high": 2.47,
+          "market": 1.31,
+          "currency": "USD",
+          "source_currency": "USD",
+          "trends": {
+            "days_1": {
+              "price_change": 0,
+              "percent_change": 0
+            },
+            "days_7": {
+              "price_change": 0,
+              "percent_change": 0
+            },
+            "days_14": {
+              "price_change": 0,
+              "percent_change": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "normal",
+      "images": [],
+      "marketplaces": [
+        {
+          "name": "tcgplayer",
+          "product_id": "722351",
+          "purchase_url": "https://scrydex.com/lorcana/cards/HYPC-1/purchase?type=tcgplayer&variant=normal"
+        }
+      ],
+      "pop_reports": [],
+      "prices": [
+        {
+          "condition": "NM",
+          "grade": null,
+          "company": null,
+          "is_perfect": false,
+          "is_signed": false,
+          "is_error": false,
+          "type": "raw",
+          "low": 0.01,
+          "mid": null,
+          "high": 0.25,
+          "market": 0.05,
+          "currency": "USD",
+          "source_currency": "USD",
+          "trends": {
+            "days_1": {
+              "price_change": 0,
+              "percent_change": 0
+            },
+            "days_7": {
+              "price_change": 0.01,
+              "percent_change": 25
+            },
+            "days_14": {
+              "price_change": 0.01,
+              "percent_change": 25
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

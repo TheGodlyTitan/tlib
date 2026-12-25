@@ -1,0 +1,152 @@
+{
+  "id": "RAD-R01",
+  "name": "Fury Rune",
+  "number": "R01",
+  "printed_number": "R01",
+  "energy": null,
+  "might": null,
+  "power": null,
+  "might_bonus": null,
+  "domain": "Fury",
+  "domains": [
+    "Fury"
+  ],
+  "supertypes": [
+    "Basic"
+  ],
+  "type": "Rune",
+  "subtypes": [],
+  "artist": "Greg Ghielmetti & Leah Chen",
+  "rarity": "Common",
+  "rules": [],
+  "effect": null,
+  "flavor_text": null,
+  "release_date": "2026/10/23",
+  "origin": null,
+  "images": [
+    {
+      "type": "front",
+      "small": "https://images.scrydex.com/riftbound/RAD-R01/small",
+      "medium": "https://images.scrydex.com/riftbound/RAD-R01/medium",
+      "large": "https://images.scrydex.com/riftbound/RAD-R01/large"
+    }
+  ],
+  "expansion": {
+    "id": "RAD",
+    "name": "Radiance",
+    "type": "Main",
+    "code": "RAD",
+    "total": 0,
+    "printed_total": null,
+    "release_date": "2026/10/23",
+    "logo": null,
+    "language": "English",
+    "language_code": "EN"
+  },
+  "language": "English",
+  "language_name": "English",
+  "language_code": "EN",
+  "expansion_sort_order": 2,
+  "variants": [
+    {
+      "name": "normal",
+      "images": [
+        {
+          "type": "front",
+          "small": "https://images.scrydex.com/riftbound/RAD-R01/small",
+          "medium": "https://images.scrydex.com/riftbound/RAD-R01/medium",
+          "large": "https://images.scrydex.com/riftbound/RAD-R01/large"
+        }
+      ],
+      "marketplaces": [
+        {
+          "name": "tcgplayer",
+          "product_id": "722878",
+          "purchase_url": "https://scrydex.com/riftbound/cards/RAD-R01/purchase?type=tcgplayer&variant=normal"
+        }
+      ],
+      "pop_reports": [],
+      "prices": [
+        {
+          "condition": "NM",
+          "grade": null,
+          "company": null,
+          "is_perfect": false,
+          "is_signed": false,
+          "is_error": false,
+          "type": "raw",
+          "low": 0.06,
+          "mid": null,
+          "high": 0.2,
+          "market": 0.09,
+          "currency": "USD",
+          "source_currency": "USD",
+          "trends": {
+            "days_1": {
+              "price_change": 0.01,
+              "percent_change": 12.5
+            },
+            "days_7": {
+              "price_change": 0.01,
+              "percent_change": 12.5
+            },
+            "days_14": {
+              "price_change": 0.01,
+              "percent_change": 12.5
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "foil",
+      "images": [
+        {
+          "type": "front",
+          "small": "https://images.scrydex.com/riftbound/RAD-R01/small",
+          "medium": "https://images.scrydex.com/riftbound/RAD-R01/medium",
+          "large": "https://images.scrydex.com/riftbound/RAD-R01/large"
+        }
+      ],
+      "marketplaces": [
+        {
+          "name": "tcgplayer",
+          "product_id": "722878",
+          "purchase_url": "https://scrydex.com/riftbound/cards/RAD-R01/purchase?type=tcgplayer&variant=foil"
+        }
+      ],
+      "pop_reports": [],
+      "prices": [
+        {
+          "condition": "NM",
+          "grade": null,
+          "company": null,
+          "is_perfect": false,
+          "is_signed": false,
+          "is_error": false,
+          "type": "raw",
+          "low": 1.24,
+          "mid": null,
+          "high": 1.24,
+          "market": 1.24,
+          "currency": "USD",
+          "source_currency": "USD",
+          "trends": {
+            "days_1": {
+              "price_change": 0,
+              "percent_change": 0
+            },
+            "days_7": {
+              "price_change": 0,
+              "percent_change": 0
+            },
+            "days_14": {
+              "price_change": 0.57,
+              "percent_change": 85.07
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

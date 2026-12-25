@@ -1,0 +1,135 @@
+{
+  "id": "EB05-002",
+  "name": "Doll",
+  "number": "2",
+  "printed_number": "EB05-002",
+  "cost": "1",
+  "power": "2000",
+  "life": null,
+  "counter": "+1000",
+  "attribute": "Strike",
+  "type": "Character",
+  "colors": [
+    "Red"
+  ],
+  "subtypes": [
+    "Navy"
+  ],
+  "printings": [
+    "EB05"
+  ],
+  "tags": [],
+  "rarity": "Rare",
+  "rarity_code": "R",
+  "rules": [
+    "[On Play] Look at 5 cards from the top of your deck; reveal up to 2 {Navy} type cards with a cost of 2 or more and add them to your hand, then place the rest at the bottom of your deck in any order. Then, trash 1 card from your hand."
+  ],
+  "images": [
+    {
+      "type": "front",
+      "small": "https://images.scrydex.com/onepiece/EB05-002/small",
+      "medium": "https://images.scrydex.com/onepiece/EB05-002/medium",
+      "large": "https://images.scrydex.com/onepiece/EB05-002/large"
+    }
+  ],
+  "expansion": {
+    "id": "EB05",
+    "name": "Heroines Edition Vol.2",
+    "type": "Extra Booster",
+    "code": "EB05",
+    "total": 65,
+    "printed_total": null,
+    "total_unique_variants": 100,
+    "release_date": "2026/10/30",
+    "logo": null,
+    "language": null,
+    "language_code": null
+  },
+  "language": "English",
+  "language_code": "EN",
+  "expansion_sort_order": 2,
+  "variants": [
+    {
+      "name": "foil",
+      "printings": [
+        "EB05"
+      ],
+      "images": [
+        {
+          "type": "front",
+          "small": "https://images.scrydex.com/onepiece/EB05-002/small",
+          "medium": "https://images.scrydex.com/onepiece/EB05-002/medium",
+          "large": "https://images.scrydex.com/onepiece/EB05-002/large"
+        }
+      ],
+      "marketplaces": [
+        {
+          "name": "tcgplayer",
+          "product_id": "715970",
+          "purchase_url": "https://scrydex.com/onepiece/cards/EB05-002/purchase?type=tcgplayer&variant=foil"
+        }
+      ],
+      "pop_reports": [],
+      "prices": [
+        {
+          "condition": "NM",
+          "grade": null,
+          "company": null,
+          "is_perfect": false,
+          "is_signed": false,
+          "is_error": false,
+          "type": "raw",
+          "low": 0.05,
+          "mid": null,
+          "high": 0.34,
+          "market": 0.13,
+          "currency": "USD",
+          "source_currency": "USD",
+          "trends": {
+            "days_1": {
+              "price_change": -0.01,
+              "percent_change": -7.14
+            },
+            "days_7": {
+              "price_change": -0.06,
+              "percent_change": -31.58
+            },
+            "days_14": {
+              "price_change": -0.17,
+              "percent_change": -56.67
+            }
+          }
+        },
+        {
+          "condition": "LP",
+          "grade": null,
+          "company": null,
+          "is_perfect": false,
+          "is_signed": false,
+          "is_error": false,
+          "type": "raw",
+          "low": 0.1,
+          "mid": null,
+          "high": 1.25,
+          "market": 0.33,
+          "currency": "USD",
+          "source_currency": "USD",
+          "trends": {
+            "days_1": {
+              "price_change": 0.01,
+              "percent_change": 3.13
+            },
+            "days_7": {
+              "price_change": -0.35,
+              "percent_change": -51.47
+            },
+            "days_14": {
+              "price_change": -0.92,
+              "percent_change": -73.6
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
