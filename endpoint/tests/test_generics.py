@@ -9,7 +9,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
-from typing import Annotated, Any, Generic, Literal, TypeVar
+from typing import Annotated, Any, Generic, Literal, TypedDict, TypeVar
 import sys
 
 import msgspec
@@ -393,6 +393,165 @@ def test_a_generic_alias_keeps_its_arguments():
     assert type(found) is Plain
     built = StdlibAdapter().convert({"a": [ONE]}, Keyed[Plain, str])
     assert type(built["a"][0]) is Plain
+
+
+class Aliased[T](Resource[T]):
+    PATH = "/records"
+
+    type Items  = list[T]
+    type More   = Items
+    type One    = T
+    type Tree   = T | list[Tree]
+    type Either = PlainPage[T] | ModelPage[T]
+
+    @operation("GET", "/")
+    def items(self) -> Items: ...
+
+    @operation("GET", "/")
+    def more(self) -> More: ...
+
+    @operation("GET", "/")
+    def maybe(self) -> Items | None: ...
+
+    @operation("GET", "/1")
+    def one(self) -> One: ...
+
+    @operation("GET", "/1")
+    def tree(self) -> Tree: ...
+
+    @operation("GET", "/nested")
+    def nested(self) -> list[Items]: ...
+
+    @operation("GET", "/nested")
+    def nested_tree(self) -> Tree: ...
+
+    @operation("GET", "/page")
+    def either(self) -> Either: ...
+
+
+class AliasedPlains(Aliased[Plain]):
+    pass
+
+
+class AliasedBeneath[T](Resource[T]):
+    type Items = list[T]
+
+    @mount()
+    def beneath(self) -> Listing[Items]: ...
+
+
+class Aliases(Client):
+    HOST = "https://api.test"
+
+    @mount()
+    def named(self) -> Aliased[Plain]: ...
+
+    @mount()
+    def subclassed(self) -> AliasedPlains: ...
+
+    @mount()
+    def structs(self) -> Aliased[Struct]: ...
+
+    @mount()
+    def unfilled(self) -> Aliased: ...
+
+    @mount()
+    def passing(self) -> AliasedBeneath[Plain]: ...
+
+
+NESTED = Route.json("GET", "/records/nested", [[ONE]])
+
+
+@pytest.mark.parametrize("name", ["named", "subclassed"])
+def test_an_alias_in_a_generic_component_names_its_parameter(name):
+    api     = Aliases(transport=MockTransport([*ROUTES, NESTED]))
+    records = getattr(api, name)
+    for operated in (records.items, records.more, records.maybe):
+        assert operated() == [Plain(1)]
+    assert records.one() == records.tree() == Plain(1)
+    assert records.nested() == [[Plain(1)]]
+
+
+@pytest.mark.parametrize("name, adapter", [
+    ("named", StdlibAdapter),
+    pytest.param("structs", MsgspecAdapter, marks=pytest.mark.skipif(
+        msgspec.__version__.startswith("0.18"),
+        reason="msgspec 0.18 does not read a type alias",
+    )),
+])
+def test_a_recursive_alias_still_answers_below_its_first_level(name, adapter):
+    api = Aliases(transport=MockTransport([NESTED]), adapter=adapter())
+    assert getattr(api, name).nested_tree() == [[ONE]]
+
+
+@pytest.mark.skipif(
+    sys.version_info < (3, 13), reason="Python 3.13 added parameter defaults",
+)
+def test_a_recursive_alias_is_not_opened_again_for_a_default():
+    Default = TypeVar("Default", default=int)
+
+    class Open(Aliased[Plain], Generic[Default]):
+        pass
+
+    class Api(Client):
+        HOST = "https://api.test"
+
+        @mount()
+        def open(self) -> Open: ...
+
+    assert Api(transport=MockTransport(ROUTES)).open.tree() == Plain(1)
+
+
+def test_a_mount_whose_alias_leaves_an_argument_open_is_refused():
+    api = Aliases(transport=MockTransport(ROUTES))
+    with pytest.raises(DefinitionError, match="Listing with T left open"):
+        api.passing.beneath
+
+
+@pytest.mark.parametrize("name", [
+    "items", "more", "maybe", "one", "tree", "nested", "nested_tree", "either",
+])
+def test_an_alias_naming_an_unfilled_parameter_is_refused(name):
+    api = Aliases(transport=MockTransport([*ROUTES, NESTED]))
+    with pytest.raises(DefinitionError, match="returns T, which Aliased"):
+        getattr(api.unfilled, name)()
+    assert not api.transport.calls
+
+
+@dataclass
+class AliasedPage[T]:
+    type Rows = list[T]
+    type Tree = T | list[Tree]
+    rows: Rows
+    tree: Tree
+
+
+class AliasedDict[T](TypedDict):
+    type Rows = list[T]
+    type Tree = T | list[Tree]
+    rows: Rows
+    tree: Tree
+
+
+class PlainAliasedPage(AliasedPage[Plain]): ...
+
+
+class PlainAliasedDict(AliasedDict[Plain]): ...
+
+
+@pytest.mark.parametrize("model", [
+    AliasedPage[Plain], PlainAliasedPage, AliasedDict[Plain], PlainAliasedDict,
+])
+def test_an_aliased_field_names_its_classs_parameter(model):
+    built = StdlibAdapter().convert({"rows": [ONE], "tree": ONE}, model)
+    read  = dict.get if isinstance(built, dict) else getattr
+    found = {name: read(built, name) for name in ("rows", "tree")}
+    assert found == {"rows": [Plain(1)], "tree": Plain(1)}
+
+
+def test_an_aliased_field_nothing_fills_is_untyped():
+    built = StdlibAdapter().convert({"rows": [ONE], "tree": [ONE]}, AliasedPage)
+    assert built == AliasedPage(rows=[ONE], tree=[ONE])
 
 
 def test_the_registry_reads_a_library_through_a_generic_alias():

@@ -29,6 +29,8 @@ __all__ = (
     "bind_defaults",
     "fill_parameters",
     "own_parameters",
+    "names_parameter",
+    "is_alias",
 )
 
 
@@ -221,7 +223,8 @@ def resolve_names(args: tuple[Any, ...], kind: Any) -> tuple[Any, ...]:
 def fill_parameters(annotation: Any, filled: Mapping[Any, Any]) -> Any:
     """Return `annotation` with each parameter in `filled` replaced.
 
-    One naming no such parameter is returned unchanged.
+    One naming no such parameter is returned unchanged, but for a ``type``
+    alias that names one of its class, which is opened.
     """
     # What fills a ``*Ts``.
     if isinstance(annotation, tuple):
@@ -230,6 +233,8 @@ def fill_parameters(annotation: Any, filled: Mapping[Any, Any]) -> Any:
         )
     if isinstance(annotation, TypeVar):
         return filled.get(annotation, annotation)
+    if is_alias(annotation):
+        return fill_alias(annotation, filled)
 
     origin = get_origin(annotation)
     if origin is None:
@@ -252,6 +257,54 @@ def fill_parameters(annotation: Any, filled: Mapping[Any, Any]) -> Any:
         return Unpack[origin[args]]
     made = args[0] if len(args) == 1 else args
     return (Union if origin is UnionType else origin)[made]
+
+
+def fill_alias(alias: Any, filled: Mapping[Any, Any]) -> Any:
+    """Return what an alias naming its class's parameters stands for, filled.
+
+    ``type Items = list[T]`` in a generic class hides `T` from `typing`. Any
+    other alias is returned unchanged.
+    """
+    if alias in filled:
+        return filled[alias]
+    if not names_parameter(alias):
+        return alias
+    # A recursive alias keeps its inner levels as they are: msgspec cannot
+    # read one that names a model.
+    return fill_parameters(alias.__value__, {**filled, alias: alias})
+
+
+def names_parameter(
+    annotation: Any, seen: frozenset[Any] = frozenset(),
+) -> bool:
+    """Return whether a type parameter is in `annotation` or its aliases.
+
+    A generic alias named without arguments has only parameters of its own.
+
+    Parameters
+    ----------
+    seen
+        The aliases already being read, which a recursive one names again.
+    """
+    if isinstance(annotation, (TypeVar, TypeVarTuple)):
+        return True
+    if is_alias(annotation):
+        if annotation in seen or annotation.__type_params__:
+            return False
+        try:
+            value = annotation.__value__
+        except UNRESOLVED:
+            return False  # `open_alias` reports it.
+        return names_parameter(value, seen | {annotation})
+    if isinstance(annotation, type) and own_parameters(annotation):
+        return True
+    return any(names_parameter(each, seen) for each in get_args(annotation))
+
+
+def is_alias(target: Any) -> bool:
+    """Return whether this is a ``type`` alias, without reading it."""
+    # By name, since `typing_extensions` has a class of its own.
+    return type(target).__name__ == "TypeAliasType"
 
 
 def fill_item(item: Any, filled: Mapping[Any, Any]) -> tuple[Any, ...]:
