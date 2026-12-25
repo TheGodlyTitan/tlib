@@ -225,6 +225,12 @@ Not published. Changes since the first pre-alpha state:
   `dict`, a key that is not text, such as the date of a `Counter[date]`, cannot
   be sent back. A missing key of a `defaultdict` makes an empty builtin value,
   and is a `KeyError` where the value type is any other.
+- `MockTransport` and `AsyncMockTransport` refuse what the real transports do: a
+  `Content-Length` that does not match a body with files, `Host` or
+  `Transfer-Encoding` named twice, and a `Transfer-Encoding` that is not
+  `chunked`. They accepted these, so a test could pass where the call fails.
+- A client takes the same `timeout` and `deadline` values as a call, such as a
+  `Fraction` or `Decimal`. A limit too large for a `float` means no limit.
 
 ### Added
 
@@ -436,3 +442,11 @@ Not published. Changes since the first pre-alpha state:
   to write, a signalling NaN, and any other ordinary error a value causes.
 - `PydanticAdapter.convert` raises `ResponseValidationError` for a list nested
   too deeply for an enum. It let the `RecursionError` out.
+- A response that HTTP/2 does not allow raises `TransportError`, and is retried
+  where the policy allows. It was blamed on the request.
+- A `Transfer-Encoding` that is not `chunked` raises `RequestValidationError` at
+  once. It was retried as a `TransportError`.
+- A time limit that is wrong and cannot be written out raises Endpoint's error.
+  It raised Python's.
+- A redirect to an IP address that cannot exist is not followed, and raises
+  `HTTPStatusError`. It let a raw error out.
