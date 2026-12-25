@@ -990,6 +990,44 @@ def test_a_name_an_expression_binds_is_not_the_class_bodys():
     assert {hint.__origin__ for hint in hints.values()} == {str}
 
 
+def test_quoted_text_without_the_future_import_is_read_in_the_module():
+    source = ModuleType("body_quoted")
+    exec(
+        compile(
+            "from typing import Annotated\n"
+            "from endpoint import Query\n"
+            "def pad(value): ...\n"
+            "class Books:\n"
+            "    def pad(value): ...\n"
+            "    def go(self, q: 'Annotated[str, Query(encoder=pad)]'): ...\n",
+            "body_quoted",
+            "exec",
+            dont_inherit=True,
+        ),
+        source.__dict__,
+    )
+    books = source.Books
+    hints = type_hints(books.go, books)
+    assert hints["q"].__metadata__[0].encoder is source.pad
+
+
+def test_an_operations_own_type_parameter_wins_over_the_class_body():
+    source = ModuleType("body_parameter")
+    exec(
+        "from __future__ import annotations\n"
+        "from typing import Annotated\n"
+        "from endpoint import Query\n"
+        "class Books:\n"
+        "    def pad(value): ...\n"
+        "    def go[pad](self, q: Annotated[str, Query(encoder=pad)]): ...\n",
+        source.__dict__,
+    )
+    books       = source.Books
+    [parameter] = books.go.__type_params__
+    hints       = type_hints(books.go, books)
+    assert hints["q"].__metadata__[0].encoder is parameter
+
+
 def test_a_decorators_own_marker_names_its_own_function():
     source = ModuleType("body_decorated")
     exec(
