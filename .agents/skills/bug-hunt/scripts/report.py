@@ -1,19 +1,16 @@
 """Read, validate and render project issue reports."""
 
-import json
-import re
+from __future__ import annotations
+
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path, PureWindowsPath
+import json
+import re
 
-from constants import PARTS, SEVERITIES, TYPES
-from document import prose_lines
+from helpers import PARTS, SEVERITIES, STATUSES, TYPES, prose_lines
 
 
-STATUSES = (
-    "unverified", "open", "blocked", "deferred",
-    "fixed", "stale", "duplicate", "rejected",
-)
 LISTS = ("files", "depends", "after", "known_as", "commits")
 WORDS = ("id", "severity", "type", "status")
 FIELDS   = (

@@ -7,7 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from constants import ASSETS
+from helpers import ASSETS
 from issues import revision
 from report import load, parse
 

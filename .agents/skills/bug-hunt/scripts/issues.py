@@ -1,18 +1,28 @@
 """Manage one project's reports, derived index and fix plan."""
 
+from __future__ import annotations
+
+from pathlib import Path
+from tempfile import NamedTemporaryFile
 import argparse
 import hashlib
 import re
 import sys
-from pathlib import Path
-from tempfile import NamedTemporaryFile
 
-from constants import SEVERITIES
-from document import read, section, table, words_in
-from entry import Entry
-from lanes import make_lanes, select
-from repo import git
-from report import STATUSES, Report, index, load, parse
+from helpers import (
+    HANDOFF,
+    SEVERITIES,
+    STATUSES,
+    allocate,
+    git,
+    read,
+    section,
+    table,
+    words_in,
+)
+from lanes import Entry, make_lanes, select
+from report import Report, index, load, parse
+
 
 EDITABLE = (
     "severity", "title", "note", "question", "answer", "duplicate_of",
@@ -30,7 +40,6 @@ MOVES = {
     "stale":      {"open"},
     "rejected":   {"open"},
 }
-HANDOFF = ("ID", "Branch", "Candidates", "Last check", "Next action")
 
 
 def publish(path: Path, text: str) -> None:
@@ -94,13 +103,6 @@ def registry(root: Path, repo: Path) -> dict[str, Report]:
         records[path.stem] = load(path)
     validate(records, repo)
     return records
-
-
-def allocate(records: dict[str, Report], kind: str) -> str:
-    """Allocate from the highest published number for this type."""
-    numbers = [int(key.split("-")[1]) for key in records
-               if key.startswith(kind.upper() + "-")]
-    return f"{kind.upper()}-{max(numbers, default=0) + 1:04d}"
 
 
 def handoffs(root: Path) -> dict[str, list[str]]:

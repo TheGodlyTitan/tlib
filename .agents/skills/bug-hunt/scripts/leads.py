@@ -1,11 +1,11 @@
 """Evidence-based crosswalk for Endpoint's legacy follow-ups."""
 
-import re
-from pathlib import Path
+from __future__ import annotations
 
-from document import read
-from issues import allocate
-from repo import git
+from pathlib import Path
+import re
+
+from helpers import allocate, git, read
 from report import Report
 
 

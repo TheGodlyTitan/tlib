@@ -84,11 +84,10 @@ provenance. Do not copy a historical status over a later report update.
 
 ## Maintaining the commands
 
-- For incorrect order or lane membership inspect `scripts/lanes.py`
-  and `scripts/entry.py`. For shared vocabulary, Markdown or Git input
-  see `scripts/constants.py`, `scripts/document.py` and `scripts/repo.py`.
-- For historical diagnostics, `scripts/collect.py` and `scripts/checks.py`
-  compare `scripts/tracker.py` rows with `scripts/finding.py` blocks.
-  `scripts/areas.py` maps archived coverage to `scripts/area.py` records.
+- `scripts/helpers.py` holds shared constants, ID allocation, Markdown
+  readers and Git queries. `scripts/lanes.py` owns the planning entries,
+  dependency order and batch grouping.
+- `scripts/findings.py` parses and checks archived module reports, area
+  coverage and tracker rows. The importer reuses its report parser.
 - Run `python -I .agents/skills/bug-hunt/scripts/test_findings.py` for
   the legacy reader, shared planner and project command tests.

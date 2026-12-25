@@ -8,11 +8,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import findings as cli
-from checks import check_report
-from constants import FIELDS, MODULE_TEMPLATE, PARTS
-from entry import Entry
-from finding import parse_findings
-from lanes import is_test, make_lanes, select
+from findings import check_report, parse_findings
+from helpers import LEGACY_FIELDS, MODULE_TEMPLATE, PARTS
+from lanes import Entry, is_test, make_lanes, select
 
 
 def finding(ident: str, verdict: str = "confirmed", **fields: str) -> str:
@@ -56,7 +54,7 @@ def test_template() -> None:
     """The report template and the parser agree on the format."""
     text     = MODULE_TEMPLATE.read_text(encoding="utf-8")
     [parsed] = parse_findings(text.replace("<module>-", "x.y-").splitlines())
-    assert tuple(parsed.fields) == FIELDS
+    assert tuple(parsed.fields) == LEGACY_FIELDS
     assert tuple(parsed.parts) == PARTS
 
 

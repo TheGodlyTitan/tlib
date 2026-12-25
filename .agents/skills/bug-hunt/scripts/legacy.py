@@ -1,18 +1,32 @@
 """Stage the two Endpoint hunt formats without writing to either source."""
 
-import ast
-import csv
-import re
+from __future__ import annotations
+
 from collections import Counter
 from itertools import groupby
 from pathlib import Path
 from xml.etree import ElementTree
+import ast
+import csv
+import re
 
-from constants import FINDING_COLUMNS, HEADING, PARTS, QUESTION_COLUMNS
-from document import header, read, section, table, words_in
-from finding import parse_findings
-from issues import HANDOFF, allocate, plan, registry, validate
-from repo import git, is_on_branch
+from findings import parse_findings
+from helpers import (
+    FINDING_COLUMNS,
+    HANDOFF,
+    PARTS,
+    QUESTION_COLUMNS,
+    allocate,
+    git,
+    header,
+    is_on_branch,
+    read,
+    section,
+    table,
+    words_in,
+)
+from issues import plan, registry, validate
+from leads import reconcile
 from report import Report, index
 
 
@@ -211,8 +225,6 @@ def migrate(
     results: Path | None,
 ) -> None:
     """Build a review package from a clean Endpoint integration snapshot."""
-    from leads import reconcile
-
     repo = Path(git("-C", str(project), "rev-parse", "--show-toplevel")).resolve()
     if output.is_relative_to(repo) or output.is_relative_to(source) or output.exists():
         raise ValueError("use a fresh scratch directory outside the repository")
