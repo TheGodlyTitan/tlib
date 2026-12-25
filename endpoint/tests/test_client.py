@@ -429,3 +429,17 @@ def test_an_unsigned_components_own_request_carries_no_credential(client, mode):
     api       = client(transport=transport, auth=BearerAuth("s3cr3t"))
     mode.run(lambda: api.status.request("GET", "/books/1", Book))
     assert transport.last.headers == {}
+
+
+@pytest.mark.parametrize("name", ["timeout", "deadline"])
+@pytest.mark.parametrize("per_call", [True, False], ids=["call", "client"])
+def test_a_limit_no_float_holds_is_no_limit(mode, name, per_call):
+    transport = mode.mock(ONE)
+    limits    = {name: 10**400}
+    settings  = {} if per_call else limits
+    given     = {"options": RequestOptions(**limits)} if per_call else {}
+    library   = mode.client(host=HOST, transport=transport, **settings)
+    mode.run(lambda: library.request("GET", "/books/1", dict, **given))
+    held = transport.last.timeout
+    # The transport writes an infinite one as no limit.
+    assert held == float("inf")

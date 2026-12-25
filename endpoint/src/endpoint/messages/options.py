@@ -5,6 +5,7 @@ from dataclasses import (
     field,
 )
 from collections.abc import Mapping
+import reprlib
 import math
 
 from endpoint.errors import RequestValidationError
@@ -18,6 +19,7 @@ if TYPE_CHECKING:
 __all__ = (
     "RequestOptions",
     "read_seconds",
+    "show_seconds",
 )
 
 
@@ -88,7 +90,8 @@ class RequestOptions:
             )
             if not is_usable:
                 raise RequestValidationError(
-                    f"{name}= must be {needed} of seconds, got {given!r}",
+                    f"{name}= must be {needed} of seconds, got "
+                    f"{show_seconds(given, seconds)}",
                 )
             object.__setattr__(self, name, seconds)
 
@@ -99,15 +102,30 @@ class RequestOptions:
 
 
 def read_seconds(value: Any) -> float:
-    """Return a time limit as an `int` or `float`, NaN where it is none."""
-    if isinstance(value, (int, float)):
-        return value
+    """Return a time limit as an `int` or `float`, NaN where it is none.
+
+    A number no `float` holds is read as infinity, with its sign.
+    """
     # A socket refuses a `Fraction` or a numpy scalar, which convert. Text
     # converts too, but has neither method.
     kind = type(value)
-    if hasattr(kind, "__float__") or hasattr(kind, "__index__"):
-        try:
-            return float(value)
-        except (TypeError, ValueError, OverflowError):
-            pass
-    return math.nan
+    if not (hasattr(kind, "__float__") or hasattr(kind, "__index__")):
+        return math.nan
+    try:
+        seconds = float(value)
+    except OverflowError:
+        return math.inf if value > 0 else -math.inf
+    except (TypeError, ValueError):
+        return math.nan
+    return value if isinstance(value, (int, float)) else seconds
+
+
+def show_seconds(given: object, seconds: float) -> str:
+    """Return a refused time limit as a message shows it, a long one cut."""
+    if math.isinf(seconds):
+        return repr(seconds)
+    try:
+        return reprlib.repr(given)
+    except ValueError:
+        # Python 3.12 writes no `int` of over 4,300 digits, held or not.
+        return f"a {type(given).__name__}"

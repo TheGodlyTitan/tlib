@@ -33,6 +33,7 @@ from endpoint import (
     StdlibAdapter,
     BasicAuth,
     QueryStyle,
+    RequestOptions,
     Resource,
     Header,
     OpMethod,
@@ -789,3 +790,22 @@ def test_an_unresolvable_annotation_is_refused_by_name():
 
     with pytest.raises(DefinitionError, match="'nope' as 'NeverDefined'"):
         plan_for(scope["op"], "/servers/{server_id}")
+
+
+# ── Time Limits ──────────────────────────────────────────────────────────────
+
+DEEP: list = []
+for _ in range(100_000):
+    DEEP = [DEEP]
+
+
+@pytest.mark.parametrize("value", [
+    -10**5000, DEEP, [10**5000], "x" * 10_000,
+], ids=["huge", "deep", "huge inside", "long"])
+def test_a_refused_time_limit_is_shown_short(value):
+    with pytest.raises(RequestValidationError, match="timeout=") as caught:
+        RequestOptions(timeout=value)
+    assert len(str(caught.value)) < 200
+    with pytest.raises(ConfigurationError, match="timeout=") as caught:
+        Client(HOST, timeout=value)
+    assert len(str(caught.value)) < 200

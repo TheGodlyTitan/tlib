@@ -7,6 +7,7 @@ from endpoint.messages import (
     check_late_password,
     hide_credentials,
     read_seconds,
+    show_seconds,
     is_sendable,
 )
 
@@ -151,6 +152,7 @@ def check_seconds(name: str, value: object) -> float | None:
     seconds = read_seconds(value)
     if not seconds > 0:
         raise ConfigurationError(
-            f"{name}= must be a positive number of seconds, got {value!r}",
+            f"{name}= must be a positive number of seconds, got "
+            f"{show_seconds(value, seconds)}",
         )
     return seconds

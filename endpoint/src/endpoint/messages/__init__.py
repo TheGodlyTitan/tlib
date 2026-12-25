@@ -54,6 +54,7 @@ from .request import Request
 from .options import (
     RequestOptions,
     read_seconds,
+    show_seconds,
 )
 from .response import (
     read_http_date,
@@ -72,6 +73,7 @@ __all__ = (
     "hide_credentials",
     "RequestOptions",
     "read_seconds",
+    "show_seconds",
     "encode_segment",
     "is_collection",
     "flatten_pairs",
