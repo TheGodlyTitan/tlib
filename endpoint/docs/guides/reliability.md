@@ -87,6 +87,10 @@ redirect. Other methods follow only a 303, which becomes a `GET`, so a
 mutation is never sent twice. An operation declaring `status=302` is given that
 response, not what it leads to.
 
+A `GET` or `HEAD` that uploads from a reader that can be read only once is not
+sent again, so it fails with the redirect's status. A redirect to another
+origin leaves out a `Host` header you set.
+
 This setting alone decides. An `httpx2` client you pass in keeps its own
 `follow_redirects` for your other uses, but Endpoint's requests ignore it.
 

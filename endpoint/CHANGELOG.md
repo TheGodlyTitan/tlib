@@ -185,6 +185,14 @@ Not published. Changes since the first pre-alpha state:
 - `endpoint.twin` refuses a string, parameter or field it would rename,
   `asyncio` imported under another name, and `aclosing`.
 - `status_error` takes no `overrides`. Nothing in Endpoint passed any.
+- A component's `HOST` that a client would refuse, such as one with a bad port,
+  a space or no host name, raises `ConfigurationError` when the class is
+  defined. It failed on each call, or reached another port.
+- `FormCodec` writes a top-level key as it writes a nested one, so an enum gives
+  its value, and a `None`, `bytes` or tuple key is refused.
+- A `GET` or `HEAD` that uploads from a reader that can be read only once is not
+  redirected. The second request carried an empty file.
+- A redirect to another origin leaves out a `Host` header the caller set.
 
 ### Added
 
@@ -367,3 +375,9 @@ Not published. Changes since the first pre-alpha state:
 - The signature of an operation read from an instance no longer shows `self`.
 - `endpoint.twin` rewrites the awaited names of the standard library, such as
   `asynccontextmanager` and `anext`, and reads a source with a byte order mark.
+- The `GET` after a 303 no longer carries headers that describe the dropped body,
+  such as `Content-Length`, which made it fail.
+- A redirect to an address HTTPX cannot read raises `TransportError`. It raised
+  `ValueError`.
+- A time limit longer than a Windows socket can hold, about 24 days, is no
+  limit. It raised `OverflowError`.
