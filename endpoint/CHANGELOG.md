@@ -169,7 +169,8 @@ Not published. Changes since the first pre-alpha state:
 - `RequestOptions` checks `timeout` and `deadline`, and reads iterators in
   `params`, when it is made.
 - A `Content-Length` that does not match the body raises
-  `RequestValidationError`, in the transports and in the mocks.
+  `RequestValidationError`, in the mocks and over HTTP/1.1. HTTP/2 leaves it to
+  the server, whose refusal is a `TransportError`.
 - A relative next link is resolved against the page that gave it, not the first
   page.
 - An enum used as a parameter name is sent as its value, and a `Flag` as one
@@ -231,6 +232,8 @@ Not published. Changes since the first pre-alpha state:
   `chunked`. They accepted these, so a test could pass where the call fails.
 - A client takes the same `timeout` and `deadline` values as a call, such as a
   `Fraction` or `Decimal`. A limit too large for a `float` means no limit.
+- A value filled into the port of a complete URL raises `RequestValidationError`
+  if it holds an `@`. It sent the request to the host named after the `@`.
 
 ### Added
 

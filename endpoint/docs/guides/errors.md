@@ -6,8 +6,8 @@ Every exception derives from `EndpointError`.
 |---|---|
 | `DefinitionError` | A declaration is wrong |
 | `ConfigurationError` | A client cannot serve requests as configured |
-| `RequestValidationError`, `RequestEncodingError` | The arguments or body are wrong; found before sending, except a `Content-Length` that does not match the body |
-| `TransportError`, `EndpointTimeoutError` | No usable response arrived |
+| `RequestValidationError`, `RequestEncodingError` | The arguments or body are wrong; found before sending, except, over HTTP/1.1, a `Content-Length` that does not match the body |
+| `TransportError`, `EndpointTimeoutError` | No usable response arrived. Over HTTP/2 that includes a `Content-Length` that does not match the body, where the server refuses it |
 | `DeadlineExceededError` | The whole call ran out of time |
 | `HTTPStatusError` and its subclasses | The status was not accepted |
 | `ResponseDecodingError` | The body is not valid in its format, or is the wrong format |
