@@ -5,8 +5,8 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 | Status | Count |
 |---|---:|
 | unverified | 7 |
-| open | 37 |
-| blocked | 1 |
+| open | 36 |
+| blocked | 2 |
 | deferred | 1 |
 | Total | 46 |
 
@@ -55,7 +55,6 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 | [BUG-0158](reports/BUG-0158.md) | The mock accepts a header named twice in different case that the real transport refuses | bug | low |  |
 | [BUG-0163](reports/BUG-0163.md) | Over HTTP/2 a broken response raises a raw `h2` error or blames the request | bug | low |  |
 | [BUG-0164](reports/BUG-0164.md) | A `Transfer-Encoding` that can never be sent is retried, and the mock accepts it | bug | low |  |
-| [BUG-0168](reports/BUG-0168.md) | The converter leaves `builtins.anext(...)` in the blocking copy, which then fails when it runs | bug | low | Legitimate: write_twin promises to refuse what still awaits, and writes a broken copy. The report co |
 | [BUG-0169](reports/BUG-0169.md) | A module's own `next` or `iter` captures the call the converter writes for `anext` or `aiter` | bug | low |  |
 | [BUG-0173](reports/BUG-0173.md) | Struct and string subclass fail together | bug | low |  |
 | [BUG-0174](reports/BUG-0174.md) | Unhashable set member raises DefinitionError on old msgspec | bug | low |  |
@@ -85,6 +84,7 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 
 | ID | Finding | Type | Severity | Note |
 |---|---|---|---|---|
+| [BUG-0168](reports/BUG-0168.md) | The converter leaves `builtins.anext(...)` in the blocking copy, which then fails when it runs | bug | low | Blocked on the owner: see question. Candidates 9b23b10 and 62334aa on ep17/twins failed their checks |
 | [CONTRACT-0009](reports/CONTRACT-0009.md) | A class's own parameter defaults are ignored | contract | low | Failed twice and was reverted. Structs, slots and frozen dataclasses, and dataclasses decoded by Pyd |
 
 ## Deferred
