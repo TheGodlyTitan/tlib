@@ -1991,6 +1991,22 @@ def test_a_variadic_given_several_types_has_no_one_argument(value):
         type_argument(value, Linked)
 
 
+class LinkedRest[U, *Us](Linked[*Us]): ...
+
+
+@pytest.mark.parametrize("value", [
+    Linked(),
+    Linked[()](),
+    LinkedOn(),
+    LinkedRest(),
+    Linked[*tuple[int, ...]](),
+    Linked[Unpack[tuple[int, ...]]](),
+])
+def test_a_variadic_given_no_one_type_is_refused(value):
+    with pytest.raises(DefinitionError, match="does not say what fills"):
+        type_argument(value, Linked)
+
+
 @runtime_checkable
 class HasName(Protocol):
     name: str

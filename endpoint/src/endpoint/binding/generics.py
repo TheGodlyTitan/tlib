@@ -15,6 +15,7 @@ from typing import (
     get_args,
     Literal,
     TypeVar,
+    Unpack,
 )
 import sys
 
@@ -24,6 +25,7 @@ from endpoint.adapters import (
     type_arguments,
     bind_arguments,
     own_parameters,
+    bind_defaults,
 )
 
 from .hints import (
@@ -80,7 +82,11 @@ def type_argument(value: object, generic: type) -> Any:
     [parameter]  = own_parameters(generic)
     origin, args = named_arguments(value, generic)
 
-    given = bind_arguments(own_parameters(origin), args)
+    parameters = own_parameters(origin)
+    given      = bind_arguments(parameters, args)
+    # Without arguments they were lost, and a default would be a guess.
+    if args:
+        given |= bind_defaults(origin, parameters, args)
     found = type_arguments(origin, generic).get(parameter, parameter)
     found = fill_parameters(found, given)
     if isinstance(parameter, TypeVarTuple):
@@ -89,8 +95,12 @@ def type_argument(value: object, generic: type) -> Any:
         # One type is the argument. Several, or none, are no type to build.
         if isinstance(found, tuple):
             found = found[0] if len(found) == 1 else parameter
-            if found is parameter:
-                raise unfilled(kind, generic, parameter)
+        if (
+            found is parameter
+            or get_origin(found) is Unpack
+            or getattr(found, "__unpacked__", False)
+        ):
+            raise unfilled(kind, generic, parameter)
     # Pydantic keeps ``Page["Card"]`` as the text itself.
     if isinstance(found, ForwardRef | str):
         scope = vars(sys.modules[kind.__module__])

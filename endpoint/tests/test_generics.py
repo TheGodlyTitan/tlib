@@ -16,6 +16,7 @@ import sys
 import msgspec
 import pydantic
 import pytest
+import typing_extensions
 
 from endpoint import (
     AdapterRegistry,
@@ -33,6 +34,7 @@ from endpoint import (
     QueryStyle,
     Result,
     StdlibAdapter,
+    type_argument,
 )
 from endpoint.binding import type_hints
 from endpoint.testing import AsyncMockTransport, MockTransport, Route
@@ -383,6 +385,206 @@ def test_a_mounted_type_that_is_no_component_is_still_refused():
 
     with pytest.raises(DefinitionError, match="not a Resource or AsyncResource"):
         Wrong(transport=MockTransport()).wrong
+
+
+# ── Defaults Naming A Parameter ──────────────────────────────────────────────
+
+# From typing_extensions, since Python 3.12 cannot write ``[B = A]``.
+EchoT  = typing_extensions.TypeVar("EchoT", default=ItemT)
+AgainT = typing_extensions.TypeVar("AgainT", default=EchoT)
+ManyT  = typing_extensions.TypeVar("ManyT", default=list[EchoT])
+LostT  = typing_extensions.TypeVar("LostT", default="Nowhere")  # noqa: F821
+SetT   = typing_extensions.TypeVar("SetT", default=int)
+
+
+class Held(Generic[ItemT]): ...
+
+
+class Echo(Held[EchoT], Generic[ItemT, EchoT]): ...
+
+
+class Again(Held[AgainT], Generic[ItemT, EchoT, AgainT]): ...
+
+
+class Many(Held[ManyT], Generic[ItemT, EchoT, ManyT]): ...
+
+
+class Lost(Held[LostT], Generic[ItemT, LostT]): ...
+
+
+@pytest.mark.parametrize("value, filled", [
+    (Echo[int](), int),
+    (Echo[int, str](), str),
+    (Again[int](), int),
+    (Again[int, str](), str),
+    (Many[int](), list[int]),
+    (Many[int, str](), list[str]),
+])
+def test_a_default_naming_a_parameter_fills_a_type_argument(value, filled):
+    assert type_argument(value, Held) == filled
+
+
+@pytest.mark.parametrize("value", [
+    Echo(), Again(), Many(), Echo[KeyT](), Again[int, KeyT](),
+])
+def test_a_default_naming_what_nothing_fills_is_no_type_argument(value):
+    with pytest.raises(DefinitionError, match="does not say what fills"):
+        type_argument(value, Held)
+
+
+def test_a_default_that_names_nothing_is_said_to():
+    with pytest.raises(DefinitionError, match="Nowhere"):
+        type_argument(Lost[int](), Held)
+
+
+class Echoes(Resource[Any], Generic[ItemT, EchoT, AgainT]):
+    PATH = "/records"
+
+    @operation("GET", "/1")
+    def first(self) -> ItemT: ...
+
+    @operation("GET", "/1")
+    def second(self) -> EchoT: ...
+
+    @operation("GET", "/1")
+    def third(self) -> AgainT: ...
+
+
+class AsyncEchoes(AsyncResource[Any], Generic[ItemT, EchoT]):
+    PATH = "/records"
+
+    @operation("GET", "/1")
+    async def second(self) -> EchoT: ...
+
+
+class Spread[PageT, *Ts](Resource[Any]):
+    PATH = "/records"
+
+    @operation("GET", "/1")
+    def first(self) -> PageT: ...
+
+
+class Unread(Resource[Any], Generic[ItemT, LostT]):
+    PATH = "/records"
+
+    @operation("GET", "/1")
+    def first(self) -> ItemT: ...
+
+
+class Between(Resource[Any], Generic[ItemT, LostT, SetT]):
+    PATH = "/records"
+
+    @operation("GET", "/1")
+    def first(self) -> ItemT: ...
+
+
+class EchoUnread(Resource[Any], Generic[ItemT, EchoT, LostT]):
+    PATH = "/records"
+
+    @operation("GET", "/1")
+    def second(self) -> EchoT: ...
+
+
+def mounting(component: Any) -> Client:
+    """Return a client whose `kept` mounts `component`."""
+    def held(self): ...
+
+    held.__annotations__ = {"return": component}
+
+    class Own(Client):
+        HOST = "https://api.test"
+        kept = mount()(held)
+
+    return Own(transport=MockTransport(ROUTES))
+
+
+@pytest.mark.parametrize("component, kinds", [
+    (Echoes[Plain],              (Plain, Plain, Plain)),
+    (Echoes[Plain, dict],        (Plain, dict, dict)),
+    (Echoes[Plain, dict, Plain], (Plain, dict, Plain)),
+])
+def test_a_mount_fills_a_default_naming_a_parameter(component, kinds):
+    kept  = mounting(component).kept
+    found = (kept.first(), kept.second(), kept.third())
+    assert tuple(map(type, found)) == kinds
+
+
+def test_an_awaited_mount_fills_a_default_naming_a_parameter():
+    class Own(AsyncClient):
+        HOST = "https://api.test"
+
+        @mount()
+        def kept(self) -> AsyncEchoes[Plain]: ...
+
+    api = Own(transport=AsyncMockTransport(ROUTES))
+    assert type(asyncio.run(api.kept.second())) is Plain
+
+
+@pytest.mark.parametrize("component", [
+    Spread[Plain],
+    Spread[Plain, int, str],
+    Unread[Plain],
+    Between[Plain],
+])
+def test_a_mount_keeps_the_arguments_no_default_fills(component):
+    kept = mounting(component).kept
+    assert type(kept).__orig_bases__ == (component,)
+    assert type(kept.first()) is Plain
+
+
+def test_a_default_no_operation_uses_may_name_nothing():
+    kept = mounting(EchoUnread[Plain]).kept
+    assert type(kept.second()) is Plain
+
+
+@pytest.mark.parametrize("component, left", [
+    (Older[Plain, ItemT],         "ItemT"),
+    (Echoes[Plain, list[ItemT]],  "ItemT"),
+    (Echoes[KeyT],                "KeyT"),
+])
+def test_a_variable_two_classes_share_is_still_left_open(component, left):
+    """An outer class's open `ItemT` is not the mounted class's own."""
+    with pytest.raises(DefinitionError, match=f"with {left} left open"):
+        mounting(component).kept
+
+
+class Paired[ItemT, PageT](Resource[Any]):
+    PATH = "/records"
+
+    def __class_getitem__(cls, item):
+        return super().__class_getitem__((item, dict))
+
+    @operation("GET", "/1")
+    def first(self) -> ItemT: ...
+
+    @operation("GET", "/1")
+    def second(self) -> PageT: ...
+
+
+class AsyncPaired[ItemT, PageT](AsyncResource[Any]):
+    PATH = "/records"
+
+    def __class_getitem__(cls, item):
+        return super().__class_getitem__((item, dict))
+
+    @operation("GET", "/1")
+    async def first(self) -> ItemT: ...
+
+
+def test_a_component_that_fills_its_own_arguments_is_asked_once():
+    kept = mounting(Paired[Plain]).kept
+    assert (type(kept.first()), type(kept.second())) == (Plain, dict)
+
+
+def test_an_awaited_component_that_fills_its_own_arguments_is_asked_once():
+    class Own(AsyncClient):
+        HOST = "https://api.test"
+
+        @mount()
+        def kept(self) -> AsyncPaired[Plain]: ...
+
+    api = Own(transport=AsyncMockTransport(ROUTES))
+    assert type(asyncio.run(api.kept.first())) is Plain
 
 
 # ── Generic Aliases ──────────────────────────────────────────────────────────
