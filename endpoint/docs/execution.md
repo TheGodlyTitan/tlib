@@ -143,6 +143,11 @@ them.
 `AsyncClient` never creates, closes or otherwise touches an event loop,
 and makes no blocking call of its own. Whoever owns the loop keeps owning it.
 
+Use an `AsyncClient` in one event loop only. Its open connections and its
+renewal lock belong to the loop that first used them, so a second
+`asyncio.run` with the same client can raise `RuntimeError`. Make the client
+inside the function you give to `asyncio.run`.
+
 What you pass in may block. `SQLiteCache` does: each read and write runs on
 the loop, so a slow disk or a locked file holds up other tasks. Wrap it in an
 `AsyncCache` that calls it through `asyncio.to_thread` where that matters.

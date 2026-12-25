@@ -2,6 +2,7 @@
 from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
 from threading import Thread
+import json
 import sqlite3
 
 import pytest
@@ -15,6 +16,7 @@ from endpoint import (
 )
 from endpoint.cache import memory, request_key, sqlite
 from endpoint.engine.entries import read_entry, write_entry
+from endpoint.testing import Route
 
 
 class Clock:
@@ -123,6 +125,69 @@ def test_two_threads_may_expire_the_same_entry(monkeypatch):
     store.store["a"] = (b"1", 5.0)
     monkeypatch.setattr(memory, "time", Racing)
     assert store.get("a") is None
+
+
+def test_a_memory_entry_stored_as_the_old_one_expires_is_kept(monkeypatch):
+    """The other thread stores between the read and the check."""
+    store = MemoryCache()
+
+    class Racing:
+        @staticmethod
+        def monotonic():
+            monkeypatch.setattr(memory, "time", Clock)
+            store.set("a", b"new")
+            return Clock.now
+
+    store.store["a"] = (b"old", 5.0)
+    monkeypatch.setattr(memory, "time", Racing)
+    assert store.get("a") is None
+    assert store.get("a") == b"new"
+
+
+def test_a_memory_entry_cannot_be_stored_between_check_and_removal():
+    store = MemoryCache()
+    rival = Thread(target=store.set, args=("a", b"new"))
+
+    class Racing(dict):
+        reads = 0
+
+        def get(self, key):
+            found = super().get(key)
+            self.reads += 1
+            if self.reads == 2:  # the check before the removal
+                rival.start()
+                rival.join(0.2)  # a lock holds it back until the removal
+            return found
+
+    store.store = Racing(a=(b"old", 0.0))
+    assert store.get("a") is None
+    rival.join()
+    assert store.get("a") == b"new"
+
+
+def test_a_sqlite_entry_stored_as_the_old_one_expires_is_kept(ticking):
+    store = SQLiteCache(":memory:", default_ttl=1)
+    store.set("a", b"old")
+    ticking.now += 2
+
+    class Racing:
+        """Stores a fresh entry once the old one has been read."""
+
+        def __init__(self, lock):
+            self.lock = lock
+
+        def __enter__(self):
+            self.lock.acquire()
+
+        def __exit__(self, *error):
+            self.lock.release()
+            store._lock = self.lock
+            store.set("a", b"new")
+
+    store._lock = Racing(store._lock)
+    assert store.get("a") is None
+    assert store.get("a") == b"new"
+    store.close()
 
 
 @pytest.mark.parametrize("build_shared", [
@@ -279,6 +344,30 @@ def test_an_entry_gives_back_the_response_without_its_cookies():
 ])
 def test_an_entry_that_cannot_be_used_reads_as_absent(stored):
     assert read_entry(stored) is None
+
+
+def test_an_entry_of_the_previous_format_is_fetched_anew(mode):
+    """It may hold another user's page, stored under this user's key."""
+    held = {}
+
+    class Store(MemoryCache):
+        def set(self, key, value, ttl=None):
+            held[key] = value
+            super().set(key, value, ttl)
+
+    cache     = Store()
+    route     = Route.json("GET", "/me", {"id": 1}, headers={"ETag": '"1"'})
+    transport = mode.mock(route, route, route)
+    library   = mode.library(transport, {"cache": cache})
+
+    def ask():
+        mode.run(lambda: library.request("GET", "/me", dict))
+        return "If-None-Match" in transport.last.headers
+
+    assert [ask(), ask()] == [False, True]
+    [(key, value)] = held.items()
+    cache.set(key, json.dumps({**json.loads(value), "format": 2}).encode())
+    assert ask() is False
 
 
 def test_the_body_of_a_get_is_part_of_its_key():

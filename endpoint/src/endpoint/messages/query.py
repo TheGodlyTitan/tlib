@@ -26,6 +26,9 @@ __all__ = (
 )
 
 
+TOO_DEEP = "a value is nested too deeply, or holds itself"
+
+
 class QueryStyle(StrEnum):
     """How a collection-valued query parameter is serialised.
 
@@ -114,7 +117,8 @@ def flatten_pairs(
     Raises
     ------
     `RequestValidationError`
-        If something in `value` has no text form.
+        If something in `value` has no text form, or `value` is nested
+        too deeply or holds itself.
     """
     if isinstance(value, Mapping):
         children = [
@@ -128,10 +132,13 @@ def flatten_pairs(
     else:
         return [(name, render_named(name, value, render or query_scalar))]
 
-    return [
-        pair for key, item in children
-        for pair in flatten_pairs(key, item, render)
-    ]
+    try:
+        return [
+            pair for key, item in children
+            for pair in flatten_pairs(key, item, render)
+        ]
+    except RecursionError as exc:
+        raise RequestValidationError(TOO_DEEP) from exc
 
 
 def encode_collection(
@@ -167,10 +174,23 @@ def read_iterators(value: object) -> object:
 
     Mappings and collections are searched. One holding no iterator is
     returned as it is, not copied.
+
+    Raises
+    ------
+    `RequestValidationError`
+        If `value` is nested too deeply, or holds itself.
     """
+    try:
+        return replace_iterators(value)
+    except RecursionError as exc:
+        raise RequestValidationError(TOO_DEEP) from exc
+
+
+def replace_iterators(value: object) -> object:
+    """Return `value` as `read_iterators` does, one level at a time."""
     if isinstance(value, Mapping):
         entries = [
-            (key, item, read_iterators(item)) for key, item in value.items()
+            (key, item, replace_iterators(item)) for key, item in value.items()
         ]
         if all(item is read for _, item, read in entries):
             return value
@@ -179,7 +199,7 @@ def read_iterators(value: object) -> object:
     if not is_collection(value):
         return value
     items = list(value)
-    read  = [read_iterators(item) for item in items]
+    read  = [replace_iterators(item) for item in items]
     if not isinstance(value, Iterator) and all(map(is_, items, read)):
         return value
     return read
@@ -246,8 +266,9 @@ def query_scalar(value: object) -> str:
     Raises
     ------
     `RequestValidationError`
-        If the value is `None`, bytes, or iterable and not text, or its
-        class defines no ``__str__``.
+        If the value is `None`, bytes, or iterable and not text, its
+        class defines no ``__str__``, or writing it raises `ValueError`,
+        as a number of over 4,300 digits does.
     """
     if isinstance(value, Enum):
         value = value.value
@@ -257,14 +278,18 @@ def query_scalar(value: object) -> str:
         return "false"
     if isinstance(value, (date, time)):
         return value.isoformat()
-    if isinstance(value, (str, int, float)):
-        return str(value)
 
     kind = type(value)
-    if (isinstance(value, (bytes, bytearray, memoryview))
+    if not isinstance(value, (str, int, float)) and (
+            isinstance(value, (bytes, bytearray, memoryview))
             or hasattr(kind, "__iter__") or kind.__str__ is object.__str__):
         raise RequestValidationError(
             f"a value of type {kind.__name__} has no text form; pass text, "
             f"or set encoder= on its marker",
         )
-    return str(value)
+    try:
+        return str(value)
+    except ValueError as exc:  # Python writes at most 4,300 digits.
+        raise RequestValidationError(
+            f"a value of type {kind.__name__} has no text form: {exc}",
+        ) from exc

@@ -39,7 +39,9 @@ from .addresses import (
 )
 from .origins import (
     CREDENTIAL_HEADERS,
+    check_late_password,
     hide_credentials,
+    LATE_PASSWORD,
     same_origin,
 )
 from .headers import (
@@ -60,6 +62,7 @@ from .async_stream import AsyncStream
 __all__ = (
     "CREDENTIAL_HEADERS",
     "read_http_date",
+    "check_late_password",
     "IDEMPOTENT_METHODS",
     "hide_credentials",
     "RequestOptions",
@@ -78,6 +81,7 @@ __all__ = (
     "same_segment",
     "AsyncStream",
     "check_fixed",
+    "LATE_PASSWORD",
     "decode_text",
     "is_complete",
     "name_text",

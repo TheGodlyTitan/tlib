@@ -58,12 +58,12 @@ def exchange(
     -----
     A response is stored, or a stored body used, only where the request it
     answers is the one the key was made from. After a redirect or renewed
-    credentials it is not, and a 304 then has the request made again
-    without the validator.
+    credentials, or where a signature covers the validator, it is not, and a
+    304 then has the request made again without the validator.
 
-    A response that is not `cacheable` depends on a cookie the key leaves
-    out. It is never stored, and a 304 like that may mean another user's
-    body, so the request is made again without the validator.
+    A response that is not `cacheable` depends on a credential the key
+    leaves out. It is never stored, and a 304 like that may mean another
+    user's body, so the request is made again without the validator.
     """
     request = call.request
     cache   = runtime.cache
@@ -95,8 +95,7 @@ def exchange(
     head  = head_of(reply)
 
     if saved is not None and head.status_code == 304:
-        if not (head.cacheable
-                and answers_key(runtime, call, request, key, sent[0])):
+        if not (head.cacheable and answers_key(key, sent[0])):
             fresh = replace(call, request=request)
             return (yield from open_attempts(runtime, fresh, sleep, started))
         updated = {
@@ -110,7 +109,7 @@ def exchange(
             elapsed = head.elapsed,
         )
     if (head.status_code == 200 and head.etag and head.cacheable
-            and answers_key(runtime, call, request, key, sent[0])):
+            and answers_key(key, sent[0])):
         try:
             yield partial(cache.set, key, write_entry(head))
         except Exception as exc:
@@ -118,29 +117,16 @@ def exchange(
     return reply
 
 
-def answers_key(
-    runtime: Runtime,
-    call:    Call,
-    request: Request,
-    key:     str,
-    sent:    Request,
-) -> bool:
+def answers_key(key: str, sent: Request) -> bool:
     """Return whether `sent` is the request `key` was made from.
 
-    A redirect leads to another resource, and renewed credentials may be
-    another caller's. The validator `call` adds to `request` does not count.
+    A redirect leads to another resource, and other credentials may be
+    another caller's. A validator added to `sent` does not count.
     """
     # Not `merge_headers`, which would also join other names differing in case.
     headers = {
         name: value for name, value in sent.headers.items()
         if name.lower() != "if-none-match"
     }
-    if request_key(replace(sent, headers=headers)) == key:
-        return True
-    if call.request is request or not call.signed or runtime.auth is None:
-        return False
-    # A signature may cover the validator, so both requests are signed again.
-    return (
-        request_key(runtime.auth.apply(call.request)) == request_key(sent)
-        and request_key(runtime.auth.apply(request)) == key
-    )
+    # Signing again would prove nothing: an auth may pick another key.
+    return request_key(replace(sent, headers=headers)) == key

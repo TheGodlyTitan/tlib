@@ -5,6 +5,7 @@ from datetime import date, datetime
 from dataclasses import dataclass
 from string import ascii_letters
 from typing import Any, Literal
+from fractions import Fraction
 from decimal import Decimal
 from random import Random
 from enum import Enum
@@ -17,7 +18,9 @@ from hypothesis import example, given, settings, strategies as st
 import pytest
 
 from endpoint import (
+    ResponseValidationError,
     RequestValidationError,
+    RequestEncodingError,
     AdapterRegistry,
     PydanticAdapter,
     MsgspecAdapter,
@@ -33,11 +36,17 @@ from endpoint import (
     XMLCodec,
     Request,
     CSVCodec,
+    Client,
 )
 from endpoint.messages import hide_credentials, merge_headers, same_origin
 from endpoint.messages.query import encode_query
+from endpoint.testing import MockTransport
 from endpoint.transports.httpx_messages import complete_url
 
+
+# A busy machine can pause one example past Hypothesis's limit of 200 ms.
+settings.register_profile("steady", deadline=None)
+settings.load_profile("steady")
 
 TEXT = st.text(st.characters(exclude_categories=["Cs"]))
 NAME = st.text(ascii_letters, min_size=1, max_size=8)
@@ -50,10 +59,15 @@ HOST = "https://library.test"
 @example("..")
 @example("a/../b")
 @example("a/b?c#d%2F")
+@example("..\\a")
+@example("..;")
+@example(".. ")
 def test_any_text_is_one_segment_that_reads_back_or_is_refused(value):
     """Checked on the URL HTTPX would send, which it normalises itself."""
     template = PathTemplate.parse("/books/{id}/text")
-    if {"", ".", ".."} & set(value.split("/")):
+    # What some server may take a part for, once it has cut it short.
+    read = {re.split("[;?#]", part)[0].rstrip() for part in re.split(r"[/\\]", value)}
+    if "" in value.split("/") or read & {".", ".."}:
         with pytest.raises(RequestValidationError):
             template.render({"id": value})
         return
@@ -266,7 +280,7 @@ def refuse(call, *args):
         pass
 
 
-@settings(deadline=None, max_examples=300)
+@settings(max_examples=300)
 @pytest.mark.parametrize("adapter", ADAPTERS, ids=lambda a: type(a).__name__)
 @given(value=ODD, body=BODY, kind=KINDS)
 def test_an_adapter_raises_only_our_own_errors(adapter, value, body, kind):
@@ -275,7 +289,7 @@ def test_an_adapter_raises_only_our_own_errors(adapter, value, body, kind):
     refuse(adapter.decode, body, kind)
 
 
-@settings(deadline=None, max_examples=300)
+@settings(max_examples=300)
 @pytest.mark.parametrize("codec", CODECS, ids=lambda c: type(c).__name__)
 @given(value=ODD, body=BODY)
 def test_a_codec_raises_only_our_own_errors(codec, value, body):
@@ -292,17 +306,38 @@ def test_options_raise_only_our_own_errors(value):
     refuse(lambda: RequestOptions(deadline=value))
 
 
+@pytest.mark.parametrize("call", [
+    lambda: PydanticAdapter().convert(Decimal("sNaN"), Rank),
+    lambda: MsgspecAdapter().convert(Decimal("sNaN"), float),
+    lambda: MsgspecAdapter().convert(10 ** 5000, Rank),
+    lambda: MsgspecAdapter().convert("\ud800", int),
+])
+def test_a_value_a_library_fails_on_is_a_validation_error(call):
+    with pytest.raises(ResponseValidationError):
+        call()
+
+
 @pytest.mark.xfail(strict=True, raises=(ValueError, ArithmeticError))
 @pytest.mark.parametrize("call", [
     lambda: StdlibAdapter().convert(10 ** 5000, date),
-    lambda: MsgspecAdapter().convert(10 ** 5000, Rank),
-    lambda: FormCodec().encode({"a": 10 ** 5000}),
-    lambda: PathTemplate.parse("/{a}").render({"a": 10 ** 5000}),
     lambda: StdlibAdapter().convert(Decimal("sNaN"), Literal["a", 1]),
-    lambda: PydanticAdapter().convert(Decimal("sNaN"), Rank),
-    lambda: MsgspecAdapter().convert(Decimal("sNaN"), float),
-    lambda: MsgspecAdapter().convert("\ud800", int),
 ])
 def test_a_value_that_still_escapes(call):
     """Known faults. Once one is fixed, delete it and let ``ODD`` make it."""
     refuse(call)
+
+
+@pytest.mark.parametrize(
+    "number", [10 ** 5000, Fraction(10 ** 5000, 3)], ids=["int", "fraction"],
+)
+def test_a_number_too_long_to_write_is_refused(number):
+    with pytest.raises(RequestEncodingError, match="no text form"):
+        FormCodec().encode({"a": number})
+    with pytest.raises(RequestValidationError, match="no text form"):
+        PathTemplate.parse("/{a}").render({"a": number})
+    client = Client(HOST, transport=MockTransport())
+    with pytest.raises(RequestEncodingError, match="'a'.*4300 digits"):
+        client.request(
+            "POST", "/x", None, body={"a": number},
+            media_type="multipart/form-data",
+        )

@@ -1,9 +1,12 @@
 """Covers the page walk an operation declares, in both execution modes."""
 from __future__ import annotations
+from collections.abc import AsyncIterator, Iterator
 from pathlib import Path
 from types import MappingProxyType, ModuleType, SimpleNamespace
+from typing import TYPE_CHECKING, Any, get_type_hints
 import asyncio
 import inspect
+import pydoc
 
 import pytest
 
@@ -25,6 +28,9 @@ from endpoint.testing import AsyncMockTransport, MockTransport, Route
 from endpoint.twin import write_twin
 
 import listings as awaited
+
+if TYPE_CHECKING:
+    from decimal import Decimal
 
 
 blocking = ModuleType("blocking_listings")
@@ -296,6 +302,82 @@ def test_a_bound_call_reports_its_name_and_signature_without_self():
         get = client.items.get
         assert get.__name__ == "get"
         assert list(inspect.signature(get).parameters) == ["item_id"]
+
+
+class Shelf(Resource):
+    @operation.get("/")
+    def find(self, limit: int = 20) -> list[int]: ...
+
+    @operation.get("/unread")
+    def unread(self, price: Decimal): ...
+
+
+class AsyncShelf(AsyncResource):
+    @operation.get("/")
+    async def find(self, limit: int = 20) -> list[int]: ...
+
+    @operation.get("/unread")
+    async def unread(self, price: Decimal): ...
+
+
+class ShelfApi(Client):
+    HOST = "https://api.test"
+
+    @mount()
+    def shelf(self) -> Shelf: ...
+
+
+class AsyncShelfApi(AsyncClient):
+    HOST = "https://api.test"
+
+    @mount()
+    def shelf(self) -> AsyncShelf: ...
+
+
+SHELVES = pytest.mark.parametrize("make, kind", [
+    (lambda: ShelfApi(transport=MockTransport()), Iterator),
+    (lambda: AsyncShelfApi(transport=AsyncMockTransport()), AsyncIterator),
+], ids=["blocking", "awaited"])
+
+
+@SHELVES
+def test_a_walk_reports_the_parameters_of_its_operation(make, kind):
+    find   = make().shelf.find
+    listed = inspect.signature(find)
+    for walk, page in ((find.pages, list[int]), (find.items, Any)):
+        assert inspect.signature(walk).parameters == listed.parameters
+        assert inspect.signature(walk).return_annotation.__origin__ is kind
+        assert get_type_hints(walk) == {"limit": int, "return": kind[page]}
+
+
+@SHELVES
+def test_a_walk_is_described_only_when_asked(make, kind):
+    unread = make().shelf.unread
+    walked = inspect.signature(unread.pages)
+    assert list(walked.parameters) == ["price"]
+    assert walked.return_annotation == kind[Any]
+    with pytest.raises(NameError, match="Decimal"):
+        get_type_hints(unread.pages)
+
+
+@SHELVES
+def test_help_on_a_walk_shows_the_parameters_of_its_operation(make, kind):
+    find = make().shelf.find
+    for walk, name in ((find.pages, "walk"), (find.items, "walk_items")):
+        shown = pydoc.render_doc(walk, renderer=pydoc.plaintext)
+        assert f"{name}(limit: " in shown
+        assert f"-> collections.abc.{kind.__name__}[" in shown
+
+
+@SHELVES
+def test_a_walk_names_the_method_it_calls(make, kind):
+    find = make().shelf.find
+    for walk, name in ((find.pages, "walk"), (find.items, "walk_items")):
+        assert inspect.isroutine(walk)
+        assert walk.__name__ == name
+        assert walk.__qualname__.endswith(f"Caller.{name}")
+        assert walk.__module__.startswith("endpoint.operations.")
+        assert "described" not in walk.__module__
 
 
 def signed_fetch(self, item_id: int) -> None: ...

@@ -2,6 +2,8 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Concatenate, Self
 from collections.abc import Iterator, Mapping
 from copy import copy
+from dataclasses import replace
+from inspect import getgeneratorstate, GEN_CLOSED
 from urllib.parse import urljoin
 
 from endpoint.errors import (
@@ -27,6 +29,7 @@ from endpoint.binding import (
     open_parameters,
     type_arguments,
     own_parameters,
+    bind_defaults,
     plan_binding,
     Declaration,
     check_name,
@@ -49,6 +52,7 @@ from .pages import (
     page_token,
     renew_key,
     url_call,
+    tracked,
 )
 
 if TYPE_CHECKING:
@@ -183,6 +187,8 @@ class BaseOperation[OwnerT: BaseComponent, **P, T](Declaration):
     def fill_response(self, model: Any, component: type[Any]) -> Any:
         """Return `model` with the parameters `component` fills replaced.
 
+        One it leaves open is replaced by its default.
+
         Raises
         ------
         `DefinitionError`
@@ -192,6 +198,10 @@ class BaseOperation[OwnerT: BaseComponent, **P, T](Declaration):
         if self.owner is None:
             return model
         model = fill_parameters(model, type_arguments(component, self.owner))
+        # One mounted as it is has nothing but its own defaults.
+        own = bind_defaults(component, own_parameters(component), ())
+        if own:
+            model = fill_parameters(model, own)
         names = open_parameters(model, own_parameters(self.owner))
         if names:
             listed = ", ".join(dict.fromkeys(names))
@@ -354,25 +364,35 @@ class BaseOperation[OwnerT: BaseComponent, **P, T](Declaration):
                 sent[spec.name] = [*value]
         # A header's encoder is handed a generator itself, so one it reads to
         # the end for the first page has nothing left for the next.
+        for spec in binding.headers:
+            if spec.marker.encoder is not None:
+                sent[spec.name] = tracked(sent[spec.name])
         unread  = open_generators(binding.headers, sent)
         options = sent.get(binding.options or "")
         plan, runtime, first = self.prepare(component, (), sent)
         used    = used_headers(first, unread)
 
         header = runtime.idempotency_header
+        # A key covers the first page, so a spent one is not sent again.
+        for spec, value in unread:
+            if (header is not None and spec.wire.lower() == header.lower()
+                    and getgeneratorstate(value) == GEN_CLOSED):
+                sent[spec.name] = None
+
         guard  = PageGuard(self.page_limit)
         guard.start(page_token(first.request, header))
-        page = yield plan, runtime, first
-        call = first
+        call = replace(first, reached=[])
+        page = yield plan, runtime, call
         while page is not None:
             following = self.read_next(page, sent)
             if following is None or following == "":
                 return
             if isinstance(following, str):
+                assert call.reached
                 try:
-                    # Relative to the URL requested for the page that gave
-                    # it, not to the one a redirect ended at.
-                    target = urljoin(call.request.url, following)
+                    # Relative to the URL that answered, which a redirect may
+                    # have changed.
+                    target = urljoin(call.reached[0], following)
                     call   = url_call(first, target, header)
                 except ValueError:
                     raise PaginationError(
@@ -382,11 +402,12 @@ class BaseOperation[OwnerT: BaseComponent, **P, T](Declaration):
             else:
                 sent = {**sent, **following}
                 call = self.prepare(component, (), sent)[2]
-                # Other options may set the header themselves.
-                if sent.get(binding.options or "") is options:
-                    call = restore_headers(call, used, sent)
-                call = renew_key(call, first, header)
+                # Either page's options may set the header themselves.
+                given = (options, sent.get(binding.options or ""))
+                call  = restore_headers(call, used, sent, given)
+                call  = renew_key(call, first, header)
             guard.admit(page_token(call.request, header))
+            call = replace(call, reached=[])
             page = yield plan, runtime, call
 
     def read_next(

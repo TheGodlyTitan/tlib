@@ -11,6 +11,7 @@ from threading import Event, Lock, Thread
 import pytest
 
 from endpoint import (
+    RequestValidationError,
     DeadlineExceededError,
     EndpointTimeoutError,
     InternalServerError,
@@ -287,6 +288,29 @@ def test_a_success_earns_and_a_failure_does_not(mode, clock):
     with pytest.raises(InternalServerError):
         mode.run(lambda: library.books.get(1))
     assert budget.tokens == 0.5
+
+
+KEPT = Route("GET", "/books/1", 200, b'{"id": 1}', {"etag": '"a"'})
+SAME = Route("GET", "/books/1", 304, b"", {"etag": '"a"'})
+
+
+def test_an_answer_of_not_modified_refills_the_budget(mode, clock):
+    budget  = RetryBudget(capacity=10, refill=1)
+    options = {"retry": RetryPolicy(budget=budget), "cache": MemoryCache()}
+    library = mode.library(mode.mock(KEPT, *[SAME] * 4), options)
+    budget.tokens = 0
+    for _ in range(5):
+        assert mode.run(lambda: library.books.get(1)) == Book(1)
+    assert budget.tokens == 5
+
+
+def test_a_policy_that_names_not_modified_still_repeats_it(mode, clock):
+    policy    = RetryPolicy(base_delay=0.0, statuses={304})
+    transport = mode.mock(KEPT, SAME, KEPT)
+    library   = mode.library(transport, {"retry": policy, "cache": MemoryCache()})
+    for _ in range(2):
+        assert mode.run(lambda: library.books.get(1)) == Book(1)
+    assert len(transport.calls) == 3
 
 
 # ── Deadlines ────────────────────────────────────────────────────────────────
@@ -570,6 +594,36 @@ def test_a_callers_own_idempotency_key_is_kept(mode, clock, call, attributes):
         for made in transport.calls
     ]
     assert sent == [["k"], ["k"]]
+
+
+@pytest.mark.parametrize("call, attributes", [
+    (lambda api: api.request("POST", "/pay", dict, options=RequestOptions(
+        idempotency_key="",
+    )), {}),
+    (lambda api: api.request("POST", "/pay", dict, options=RequestOptions(
+        headers={"idempotency-key": ""},
+    )), {}),
+    (lambda api: api.request(
+        "POST", "/pay", dict, headers={"Idempotency-Key": ""},
+    ), {}),
+    (lambda api: api.payments.pay(), {"HEADERS": {"idempotency-key": ""}}),
+    (lambda api: api.request("GET", "/pay", dict, options=RequestOptions(
+        idempotency_key="",
+    )), {}),
+])
+def test_an_empty_idempotency_key_is_refused(mode, call, attributes):
+    transport = mode.mock()
+    library   = mode.library(
+        transport,
+        IDEMPOTENCY_HEADER = "Idempotency-Key",
+        payments           = mounted_as(
+            Payments if mode is BLOCKING else AsyncPayments,
+        ),
+        **attributes,
+    )
+    with pytest.raises(RequestValidationError, match="Idempotency-Key is empty"):
+        mode.run(lambda: call(library))
+    assert transport.calls == []
 
 
 # ── Revalidation ─────────────────────────────────────────────────────────────

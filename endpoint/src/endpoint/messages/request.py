@@ -55,7 +55,8 @@ class Request:
     is_foreign : `bool`
         Whether it leaves the origin the call was addressed to, so its
         credential headers were removed. An HTTPX transport that made its
-        own client also sends no cookie of that client's with it.
+        own client also sends none of that client's cookies, ``auth``,
+        params or credential headers with it.
 
     Raises
     ------

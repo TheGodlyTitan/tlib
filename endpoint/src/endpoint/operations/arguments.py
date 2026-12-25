@@ -1,6 +1,5 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
-from json import JSONDecodeError
 
 from endpoint.errors import RequestValidationError
 from endpoint.messages import (
@@ -165,7 +164,7 @@ def encode_argument(
 
     try:
         fields = to_builtins(runtime, value)
-    except (JSONDecodeError, UnicodeDecodeError):
+    except (ValueError, RecursionError):
         # Bytes are read as JSON. The parser's error holds all of them, so it
         # is dropped here and is not even the context of the one raised.
         fields = None

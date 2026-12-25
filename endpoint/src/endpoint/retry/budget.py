@@ -27,12 +27,20 @@ class RetryBudget:
     Raises
     ------
     `ConfigurationError`
-        If either is negative, infinite or NaN.
+        If either is negative, infinite, NaN, or a number no `float` can
+        hold.
     """
 
     def __init__(self, capacity: float = 10.0, refill: float = 0.1) -> None:
         for name, value in (("capacity", capacity), ("refill", refill)):
-            if not (isfinite(value) and value >= 0):
+            try:
+                is_usable = isfinite(value) and value >= 0
+            except (OverflowError, ValueError):
+                # Python may refuse to write out a number this long.
+                raise ConfigurationError(
+                    f"RetryBudget {name} is not a number a float can hold",
+                ) from None
+            if not is_usable:
                 raise ConfigurationError(
                     f"RetryBudget {name} must be a finite number of at "
                     f"least 0, got {value!r}",

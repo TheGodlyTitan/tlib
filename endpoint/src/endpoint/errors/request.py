@@ -21,8 +21,9 @@ class RequestError(EndpointError):
 class RequestValidationError(RequestError):
     """Supplied arguments do not satisfy an operation's declaration.
 
-    Raised before any network call, so a request that fails this way
-    never leaves the process and never costs quota.
+    Arguments are checked before anything is sent. A transport finds a
+    ``Content-Length`` that does not match the body only while sending,
+    when the server may already have the request, or part of it.
     """
 
 

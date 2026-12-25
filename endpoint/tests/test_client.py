@@ -153,6 +153,9 @@ def test_an_api_key_that_cannot_be_sent_is_refused(options):
     "https://a.test:abc", "https://a.test:99999", "https://a .test",
     "https://a.test ", "https://a.test\n", "https://a.test/v1 ",
     "https://a.test/v\t1", "https://u:SEC/RET@a.test",
+    "https://user:/SEC@h.test", "https://user:12/SEC@h.test",
+    "https://u:p@ss/SEC@h.test", "user:SEC/x@h.test", "user:SEC//x@h.test",
+    "https:///SEC/x@h.test", "https://user:/SEC?x@h.test",
 ])
 def test_a_host_that_cannot_be_reached_is_refused(mode, host):
     with pytest.raises(ConfigurationError, match="not a URL") as error:
@@ -163,6 +166,7 @@ def test_a_host_that_cannot_be_reached_is_refused(mode, host):
 @pytest.mark.parametrize("host", [
     "https://a.test:", "https://a b:pw@a.test", "https://a.test/a b",
     "https://a.test/\u00a0x", "https://\u200c.test",
+    "https://a.test/pkg@1.2", "https://a.test:80/%40me",
 ])
 def test_a_host_that_can_be_sent_stays_accepted(mode, host):
     mode.library(mode.mock(), {"host": host})

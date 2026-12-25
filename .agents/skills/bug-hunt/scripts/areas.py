@@ -2,7 +2,7 @@
 
 from area import Area
 from constants import AREA_COLUMNS, CROSS, DEPTHS, MODELS, ROLES, SKIPPED_COLUMNS
-from document import header, is_none, paths_in, table, with_table
+from document import header, is_none, paths_in, table
 from repo import scope_modules
 
 
@@ -14,26 +14,6 @@ def load_areas(lines: list[str]) -> list[Area]:
     ]
 
 
-def store_areas(lines: list[str], areas: list[Area]) -> list[str]:
-    """Return the document with the Areas table rebuilt."""
-    return with_table(
-        lines,
-        "Areas",
-        [
-            [
-                area.number,
-                area.name,
-                ", ".join(f"`{name}`" for name in area.names),
-                area.depth,
-                area.hunter,
-                area.verifier,
-                area.fixer,
-            ]
-            for area in areas
-        ],
-    )
-
-
 def row_problems(area: Area, place: int) -> list[str]:
     """Return what is wrong with one row, before looking at its modules."""
     problems: list[str] = []
@@ -43,7 +23,7 @@ def row_problems(area: Area, place: int) -> list[str]:
         problems.append(f"Depth must be one of {", ".join(DEPTHS)}")
     for role in ROLES:
         value = getattr(area, role)
-        # bug-fix names the fixer, so a hunt leaves it empty.
+        # Legacy hunts could leave the fixer empty.
         if value not in MODELS and not (role == "fixer" and is_none(value)):
             problems.append(f"{role.title()} must be one of {", ".join(MODELS)}")
     return problems
@@ -83,9 +63,3 @@ def assigned(lines: list[str]) -> tuple[list[Area], list[str]]:
             by_name[owner[found]].files[module] = path
     problems += [f"{name}: no such module" for name in owner if name not in used]
     return areas, problems
-
-
-def fixer_of(areas: list[Area], modules: set[str]) -> str:
-    """Return the strongest fixer among the areas of some modules."""
-    named = {area.fixer for area in areas if modules & set(area.modules)}
-    return next((model for model in MODELS if model in named), "")

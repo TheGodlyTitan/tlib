@@ -76,7 +76,8 @@ class BaseClient:
         The scheme and host every request goes to, optionally with a
         path prefix. A subclass sets it, or the caller passes `host`.
     QUERY_PARAMS : `ClassVar[Mapping[str, str]]`
-        Query parameters added to every request this client sends.
+        Query parameters added to every request Endpoint addresses. A URL
+        an API gave, such as a next link, is sent as written.
     HEADERS : `ClassVar[Mapping[str, str]]`
         Headers added to every request this client sends.
     ERRORS : `ClassVar[Mapping[int, ErrorRule]]`

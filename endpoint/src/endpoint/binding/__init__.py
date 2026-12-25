@@ -20,6 +20,7 @@ from endpoint.adapters import (
     fill_parameters,
     type_arguments,
     own_parameters,
+    bind_defaults,
 )
 
 from .declaration import (
@@ -51,6 +52,7 @@ __all__ = (
     "open_parameters",
     "type_arguments",
     "own_parameters",
+    "bind_defaults",
     "type_argument",
     "ArgumentSpec",
     "plan_binding",

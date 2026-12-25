@@ -1,7 +1,7 @@
 # Checking a batch
 
 You did not write these fixes. Try to show they are wrong. Read the findings
-with `findings.py show <findings.md> <ID>...`. Work in a scratch copy of the
+with `issues.py PROJECT show ID` for each issue. Work in a scratch copy of the
 batch branch and change nothing else.
 
 Other agents share this computer and repository. Do not load the CPU on purpose,
@@ -9,9 +9,10 @@ open thousands of sockets or event loops, or use `git stash`.
 
 For each finding:
 
-1. Read its commit. Does its message name the hunt and the ID? Does it fix the
+1. Read its commit. Does its message name the project and the ID? Does it fix the
    cause, and only that? Does it follow the owner's `answer`?
-2. Undo only the source change. Its test must fail.
+2. Undo only the source change in scratch. See the regression test fail or
+   repeat the equivalent proof. Restore the change before continuing.
 3. Run the finding's evidence. The problem must be gone.
 4. Compare old and new code on unusual input, in both the blocking and async
    forms. Fail any difference the finding does not ask for. Look for other

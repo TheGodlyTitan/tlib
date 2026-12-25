@@ -6,15 +6,12 @@ from pathlib import Path
 
 # ── Hunt ─────────────────────────────────────────────────────────────────────
 
-HUNT_STATUSES = ("prepared", "in progress", "complete")
-PREPARED, IN_PROGRESS, COMPLETE = HUNT_STATUSES
-
 STAGES = ("todo", "hunted", "verified")
 TODO, HUNTED, VERIFIED = STAGES
 
 DEPTHS = ("light", "standard", "deep")
 
-# Strongest first, because a batch takes the strongest model its areas name.
+# Model names recorded in archived areas.
 MODELS = ("opus", "sonnet", "haiku")
 ROLES  = ("hunter", "verifier", "fixer")
 
@@ -44,22 +41,12 @@ TYPES = (
     "other",
 )
 
-# What a verifier writes, and the status it gives the finding.
-VERDICTS = {"confirmed": "open", "rejected": "rejected"}
-
-# Each status, and the ones `set` may move it to. A verdict moves `unverified`.
-MOVES = {
-    "unverified": (),
-    "open":       ("fixed", "declined", "deferred", "blocked", "stale", "duplicate"),
-    "deferred":   ("open",),
-    "blocked":    ("open",),
-    "fixed":      (),
-    "stale":      (),
-    "declined":   ("open",),
-    "duplicate":  ("open",),
-    "rejected":   (),
-}
-STATUSES = tuple(MOVES)
+# Historical spellings used only when checking the old trackers.
+VERDICTS = ("confirmed", "rejected")
+STATUSES = (
+    "unverified", "open", "fixed", "declined", "deferred",
+    "blocked", "stale", "duplicate", "rejected",
+)
 
 # Nothing to fix, so these sort last.
 CLOSED = ("declined", "duplicate", "rejected")
@@ -71,14 +58,11 @@ UNEXPLAINED = ("unverified", "open", "fixed")
 
 # ── Files ────────────────────────────────────────────────────────────────────
 
-ASSETS            = Path(__file__).resolve().parent.parent / "assets"
-FINDINGS_TEMPLATE = ASSETS / "findings-template.md"
-MODULE_TEMPLATE   = ASSETS / "module-template.md"
-BRIEF_TEMPLATE    = ASSETS / "brief-template.md"
+ASSETS          = Path(__file__).resolve().parent.parent / "assets"
+MODULE_TEMPLATE = ASSETS / "module-template.md"
 
 TRACKER = "findings.md"
 REPORTS = "modules"
-BRIEFS  = "briefs"
 
 
 # ── Module report ────────────────────────────────────────────────────────────
@@ -118,7 +102,6 @@ FINDING_COLUMNS = (
     "Note",
 )
 QUESTION_COLUMNS = ("ID", "Question", "Answer")
-BASELINE_COLUMNS = ("Check", "Command", "Result")
 SKIPPED_COLUMNS  = ("Modules", "Reason")
 AREA_COLUMNS     = (
     "#",
@@ -130,8 +113,8 @@ AREA_COLUMNS     = (
     "Fixer",
 )
 
-# The fields `set` can change.
-EDITABLE = (
+# Fields shown from the historical tracker.
+TRACKED_FIELDS = (
     "severity",
     "status",
     "depends",
@@ -152,7 +135,6 @@ FENCE   = re.compile(r"^\s*(`{3,}|~{3,})(.*)$")
 TICKED  = re.compile(r"`([^`]+)`")
 LINK    = re.compile(r"^\[([^\]]+)\]\(([^)]+)\)$")
 CELL    = re.compile(r"(?<!\\)\|")
-RUN     = re.compile(r"\d{3}")
 COMMAS  = re.compile(r"[,\s]+")
 
 

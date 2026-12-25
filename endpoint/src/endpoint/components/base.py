@@ -11,6 +11,7 @@ from endpoint.errors import (
     check_errors,
 )
 from endpoint.messages import (
+    check_late_password,
     hide_credentials,
     same_segment,
     fill_address,
@@ -71,9 +72,10 @@ class BaseComponent:
         When a subclass is defined, if its `ERRORS` is keyed by anything
         but integers or names something that cannot be called. A value of
         `None` restores the framework's own class for that status. Also if
-        its `HOST` has no ``http`` or ``https`` scheme, or has a query or a
-        fragment. Less is checked than for a client's host: ``https://``
-        alone is accepted here.
+        its `HOST` has no ``http`` or ``https`` scheme, has a query or a
+        fragment, or may hold a password with an unencoded ``/``. Less is
+        checked than for a client's host: ``https://`` alone is accepted
+        here.
     """
 
     PATH:   ClassVar[str]                     = "/"
@@ -90,6 +92,8 @@ class BaseComponent:
             for status, rule in cls.error_map().items()
         })
         host = cls.HOST
+        if host is not None:
+            check_late_password(f"{cls.__name__}.HOST", host)
         if host is not None and (
             not is_complete(host) or "?" in host or "#" in host
         ):

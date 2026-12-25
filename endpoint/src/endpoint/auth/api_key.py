@@ -4,6 +4,7 @@ from dataclasses import dataclass, replace
 from urllib.parse import parse_qsl, urlsplit
 
 from endpoint.errors import ConfigurationError
+from endpoint.messages import name_text
 
 from .base import check_credential
 
@@ -47,6 +48,8 @@ class ApiKeyAuth:
                 f"ApiKeyAuth location must be 'header' or 'query', got "
                 f"{self.location!r}",
             )
+        # `urlencode` would write an enum member as ``Class.MEMBER``.
+        object.__setattr__(self, "name", name_text(self.name))
 
     def apply(self, request: Request) -> Request:
         """Return `request` carrying the key where `location` names.

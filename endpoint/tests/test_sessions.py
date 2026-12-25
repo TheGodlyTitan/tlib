@@ -283,6 +283,75 @@ def test_a_foreign_request_keeps_only_a_cookie_it_names(mode, wire, site, given)
     assert site.cookies() == [given.get("Cookie")]
 
 
+@pytest.fixture(params=["send", "stream"])
+def seen(request, mode):
+    """Return a function giving what one transport puts on the wire."""
+    def ask(transport, asked, sent):
+        call = getattr(transport, request.param)
+        mode.run(lambda: call(asked))
+        return sent[-1]
+
+    return ask
+
+
+SHOWN = ("authorization", "proxy-authorization", "x-api-key", "cookie")
+FIXED = {
+    "headers": {**dict.fromkeys(SHOWN, "S"), "X-App": "a", "User-Agent": "u"},
+    "auth":    ("me", "S"),
+    "params":  {"key": "S"},
+}
+
+
+def shown(sent):
+    """Return the credential headers and the query of a sent request."""
+    names = {name for name in SHOWN if name in sent.headers}
+    return names, sent.url.raw_path.partition(b"?")[2]
+
+
+@pytest.mark.parametrize("names, own", [
+    (["headers"], (set(SHOWN), b"")),
+    (["auth"], ({"authorization"}, b"")),
+    (["params"], (set(), b"key=S")),
+    (["headers", "auth", "params"], (set(SHOWN), b"key=S")),
+])
+def test_no_credential_of_endpoints_transport_leaves_the_clients_origin(
+    mode, carrying, seen, names, own,
+):
+    """A client passed in sends its own wherever it would by itself."""
+    sent      = []
+    options   = {name: FIXED[name] for name in names}
+    transport = carrying(numbered(sent), **options)
+    assert shown(seen(transport, Request("GET", HOST), sent)) == own
+
+    away = seen(transport, Request("GET", HOST, is_foreign=True), sent)
+    assert shown(away) == ((set(), b"") if transport.owns_client else own)
+    if "headers" in names:
+        assert (away.headers["x-app"], away.headers["user-agent"]) == ("a", "u")
+
+
+def test_a_foreign_request_keeps_the_credentials_it_names(mode, wire, seen):
+    sent      = []
+    transport = wire(transport=numbered(sent), **FIXED)
+    given     = dict.fromkeys(SHOWN, "own")
+    asked     = Request("GET", f"{HOST}/?key=own&", headers=given, is_foreign=True)
+    found     = seen(transport, asked, sent)
+    assert {name: found.headers[name] for name in SHOWN} == given
+    assert shown(found)[1] == b"key=own&"
+
+    login = Request("GET", "https://ada:pw@a.test/", is_foreign=True)
+    found = seen(transport, login, sent)
+    assert found.headers["authorization"] == "Basic YWRhOnB3"
+
+
+@pytest.mark.parametrize("query", ["", "?", "?a=1&&b", "?a=%2f+x"])
+def test_a_foreign_urls_query_is_sent_as_given(mode, wire, seen, query):
+    sent      = []
+    transport = wire(transport=numbered(sent), params={"key": "S"})
+    asked     = Request("GET", f"https://cdn.test/f{query}", is_foreign=True)
+    found     = seen(transport, asked, sent)
+    assert found.url.raw_path.decode() == f"/f{query}"
+
+
 @pytest.mark.parametrize("copied", [
     copy.copy, copy.deepcopy, lambda request: pickle.loads(pickle.dumps(request)),
     lambda request: request.with_headers({"X": "1"}),
@@ -316,6 +385,81 @@ def test_asking_again_stays_within_the_deadline(mode, wire, site, session, clock
 
     with pytest.raises(DeadlineExceededError):
         mode.run(lambda: library(2.0).request("GET", "/me", dict))
+
+
+def numbered(sent):
+    """Return the ``MockTransport`` of an API whose every page is ``"1"``.
+
+    A page names the credential it was asked with. Each request is added to
+    `sent`.
+    """
+    def answer(request):
+        sent.append(request)
+        if "if-none-match" in request.headers:
+            return httpx2.Response(304)
+        shown = request.headers.get("authorization")
+        name  = shown or request.headers.get("x-api-key", "nobody")
+        return httpx2.Response(200, json={"name": name}, headers={"ETag": '"1"'})
+
+    return httpx2.MockTransport(answer)
+
+
+@pytest.fixture(params=["lent", "made"])
+def carrying(request, mode, wire):
+    """Return a maker of transports whose HTTPX client has given options."""
+    kind = httpx2.Client if mode is BLOCKING else httpx2.AsyncClient
+
+    def build(answers, **options):
+        if request.param == "made":
+            return wire(transport=answers, **options)
+        return wire(kind(transport=answers, **options))
+
+    return build
+
+
+@pytest.mark.parametrize("options", [
+    lambda user: {"headers": {"Authorization": user}},
+    lambda user: {"headers": {"X-Api-Key": user}},
+    lambda user: {"auth": (user, "")},
+])
+def test_two_credentials_of_httpx_clients_never_share_a_stored_body(
+    mode, carrying, name, options,
+):
+    cache = MemoryCache()
+    seen  = []
+    for user in ("ada", "bob"):
+        transport = carrying(numbered([]), **options(user))
+        library   = mode.library(transport, {"cache": cache})
+        seen += [name(library), name(library)]
+    assert seen[0] == seen[1] != seen[2] == seen[3]
+    assert len(cache) == 0
+
+
+@pytest.mark.parametrize("host, options, reused", [
+    (HOST,                          {},                         True),
+    (HOST,                          {"headers": {"X-App": "a"}}, True),
+    ("https://ada:p%40s@api.test",  {},                         True),
+    ("https://ada@api.test",        {},                         True),
+    ("https://ada:p%40s@api.test",  {"auth": ("bob", "")},      False),
+])
+def test_only_a_credential_httpx_added_keeps_a_page_out_of_the_store(
+    mode, carrying, name, host, options, reused,
+):
+    """HTTPX signs with a login in the URL, which the key already holds."""
+    sent    = []
+    library = mode.library(
+        carrying(numbered(sent), **options),
+        {"cache": MemoryCache(), "host": host},
+    )
+    assert name(library) == name(library)
+    assert ["if-none-match" in one.headers for one in sent] == [False, reused]
+
+
+def test_a_credential_the_request_names_twice_is_its_own():
+    """HTTPX joins two spellings of one name, and the key holds both."""
+    own = {"X-Api-Key": "a", "x-api-key": "b"}
+    raw = httpx2.Response(200, request=httpx2.Request("GET", HOST, headers=own))
+    assert build_response(raw, Request("GET", HOST, headers=own)).cacheable
 
 
 def test_a_response_says_whether_a_cookie_of_the_clients_own_was_sent():

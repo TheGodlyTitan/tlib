@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone, UTC
 from decimal import Decimal
 from enum import Enum
+from time import process_time
 
 import pytest
 
@@ -165,13 +166,19 @@ def test_path_errors_hide_the_password():
     "https://user:SEC?RET@api.test", "https:/user:SECRET@api.test",
     "https:///user:SECRET@api.test", "user:SECRET@h.test:/x",
     "/a#token=SECRET", "https//user:SECRET@api.test",
+    "http://user:/SECRET@h.test/x", "http://user:12/SECRET@h.test/x",
+    "http:///SECRET/x@h.test/x", "http://u:p@ss/SECRET@h.test/x",
 ])
 def test_a_credential_in_a_malformed_url_is_hidden(url):
     assert "SEC" not in hide_credentials(url)
 
 
 @pytest.mark.parametrize("url, shown", [
-    ("https://a.test:/x@y", "https://a.test:/x@y"),
+    ("https://a.test:/x@y", "https://..."),
+    ("https://a.test/@me", "https://a.test/@me"),
+    ("https://a.test:80/x?e=a@b", "https://a.test:80/x"),
+    ("https://me:pw@a.test:80/x", "https://a.test:80/x"),
+    ("/@me", "/@me"),
     ("items:search?email=a@b.test&key=k", "items:search"),
     ("https://a.test:{port}?email=a@b.test&key=k", "https://a.test:{port}"),
 ])
@@ -207,6 +214,14 @@ def test_a_path_error_does_not_show_a_fragment_as_a_host():
     with pytest.raises(RequestValidationError) as error:
         fill_address(ROOT_PATH, url, {}, {"id": 1})
     assert "SECRET" not in str(error.value)
+
+
+@pytest.mark.parametrize("tail", ["", "?a@b=c", "@a=b/"])
+def test_a_long_run_of_colons_is_hidden_at_once(tail):
+    start = process_time()
+    hide_credentials("http://" + ":" * 50_000 + tail)
+    # A few milliseconds, and over ten seconds if the time is quadratic.
+    assert process_time() - start < 1
 
 
 def test_a_template_built_directly_has_its_placeholders():
@@ -259,7 +274,10 @@ def test_links_follow_the_header_grammar(header, links):
 
 
 def test_a_link_header_of_unclosed_urls_is_read_at_once():
-    assert Response(200, {"Link": "<" * 100_000}).links == {}
+    start = process_time()
+    assert Response(200, {"Link": "<" * 30_000}).links == {}
+    # Under a millisecond, and over three seconds if the time is quadratic.
+    assert process_time() - start < 1
 
 
 @pytest.mark.parametrize("value", [
@@ -281,6 +299,9 @@ def test_an_empty_content_type_is_unlabelled(header):
     ("undefined", b"x"),
     ("punycode", b"YWI=\n"),
     ("a\0b", b"x"),
+    # Host name codecs, too slow for a body though they can read these.
+    ("Punycode", b"abc-"),
+    ("IDNA", b"abc."),
 ])
 def test_a_codec_that_fails_outright_is_a_decoding_error(charset, content):
     with pytest.raises(ResponseDecodingError):

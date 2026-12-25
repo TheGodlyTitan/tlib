@@ -82,10 +82,13 @@ def open_attempts(
 
         head  = None if reply is None else head_of(reply)
         delay = None
-        if head is not None and call.accepts(head.status_code):
-            if policy is not None and policy.budget is not None:
-                policy.budget.earn()
-        elif policy is not None and may_repeat(call) and (
+        accepted = head is not None and call.accepts(head.status_code)
+        if policy is not None and policy.budget is not None and (
+            # A cache holds the body of a 304, so it is a success too.
+            accepted or head is not None and head.status_code == 304
+        ):
+            policy.budget.earn()
+        if not accepted and policy is not None and may_repeat(call) and (
             head is None or policy.should_retry_error(
                 head,
                 error_class(

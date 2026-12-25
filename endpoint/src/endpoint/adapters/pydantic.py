@@ -13,6 +13,7 @@ from endpoint.errors import (
 
 from .libraries import require_library
 from .dumping import plain_value
+from .structure import REFUSALS
 from .parsing import parse_json
 
 if TYPE_CHECKING:
@@ -76,9 +77,14 @@ class PydanticAdapter:
             content = content[3:]
 
         try:
-            return self.adapter_for(target).validate_json(content)
+            adapter = self.adapter_for(target)
         except (PydanticUserError, PydanticUndefinedAnnotation) as exc:
             raise unbuildable(target, exc) from exc
+
+        try:
+            return adapter.validate_json(content)
+        except (PydanticUserError, PydanticUndefinedAnnotation) as exc:
+            raise unbuildable(target, exc) from exc     # A type built late.
         except ValidationError as exc:
             # A located one is a `Json` field: the body itself did parse.
             # A top-level `Json` is unlocated too, but reads text.
@@ -93,20 +99,25 @@ class PydanticAdapter:
             raise ResponseValidationError(
                 f"response does not satisfy {target!r}: {exc}",
             ) from exc
+        except REFUSALS as exc:
+            raise ResponseValidationError(
+                f"response does not satisfy {target!r}: {exc}",
+            ) from exc
 
     def convert(self, value: Any, target: Any) -> Any:
         """Return plain values validated against `target`."""
-        from pydantic import (
-            PydanticUndefinedAnnotation,
-            PydanticUserError,
-            ValidationError,
-        )
+        from pydantic import PydanticUndefinedAnnotation, PydanticUserError
 
         try:
-            return self.adapter_for(target).validate_python(value)
+            adapter = self.adapter_for(target)
         except (PydanticUserError, PydanticUndefinedAnnotation) as exc:
             raise unbuildable(target, exc) from exc
-        except ValidationError as exc:
+
+        try:
+            return adapter.validate_python(value)
+        except (PydanticUserError, PydanticUndefinedAnnotation) as exc:
+            raise unbuildable(target, exc) from exc     # A type built late.
+        except REFUSALS as exc:                         # ValidationError too.
             raise ResponseValidationError(
                 f"response does not satisfy {target!r}: {exc}",
             ) from exc

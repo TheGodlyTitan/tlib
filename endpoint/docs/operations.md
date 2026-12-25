@@ -122,8 +122,10 @@ belongs raises `RequestValidationError` naming the argument.
 
 In a multipart body, `bytes`, files open in binary mode and
 `(name, content)` tuples are files. Scalars are plain fields, `None` is left
-out, and a list repeats its name. A body no codec writes must be passed as
-`bytes`.
+out, and a list repeats its name. The `Content-Type` is written for you, with
+the boundary between the parts; one you set is used only if it is
+`multipart/form-data` and names a boundary. A body no codec writes must be
+passed as `bytes`.
 
 A model in a multipart body is read as its adapter writes it to JSON, so its
 `bytes` fields are not files. Pass a mapping to upload one.
@@ -251,7 +253,7 @@ mis-encoded one costs more.
 |---|---|
 | `DefinitionError` | At class definition: a malformed path, a mode mismatch, a `Path` marker naming no placeholder, two bodies, `*args`. Also an operation on a client, or a name Endpoint uses itself, such as `bind` or `host` |
 | `DefinitionError` | At first use: an annotation that cannot be resolved, two parameters with one wire name, a mount fixing a value already bound to another |
-| `RequestValidationError` | At call time, before sending: a missing required argument, an unknown keyword, one argument supplied twice, an unfilled placeholder, a path value that is empty, `.` or `..` |
+| `RequestValidationError` | At call time, before sending: a missing required argument, an unknown keyword, one argument supplied twice, an unfilled placeholder, a path value that is empty, `.` or `..`, or has such a part next to a slash or backslash, or before a trailing space, `;`, `?` or `#` |
 
 ```python
 await client.servers.worlds.retrieve("srv_001")

@@ -81,6 +81,10 @@ def test_a_recorded_header_is_found_in_any_case():
     assert "Other" not in headers and list(headers) == ["x-Key"]
     assert headers == sent and json.loads(json.dumps(headers)) == sent
     assert asdict(transport.last)["headers"] == sent
+    assert "X-KEY" in headers.keys() and ("X-KEY", "k") in headers.items()
+    assert ("X-KEY", "other") not in headers.items()
+    assert "X-KEY" in headers.copy()
+    assert headers.pop("X-KEY") == "k" and headers.pop("X-KEY", None) is None
 
 
 def test_a_scripted_answer_comes_before_a_hosts_plain_route():
@@ -212,6 +216,8 @@ def test_a_manifests_fixtures_sit_beside_it_by_default(tmp_path):
     ("application/problem+json", "application/problem+json"),
     (None,                       "application/json"),
     ("",                         "application/json"),
+    ("   ",                      "application/json"),
+    (";charset=utf-8",           "application/json"),
     (["text/csv"],               "application/json"),
 ])
 def test_a_manifests_content_type_is_served(tmp_path, declared, served):
@@ -236,6 +242,27 @@ def test_the_mock_records_and_matches_as_documented():
 def test_a_refused_url_keeps_its_password():
     with pytest.raises(ConfigurationError) as error:
         MockTransport().send(Request("GET", "ftp://u:hunter2@h.test/x"))
+    assert "hunter2" not in str(error.value)
+
+
+@pytest.mark.parametrize("url, path", [
+    ("http://a[b:pw@h.test/x",      "/x"),
+    ("http://u:p]w@h.test/x",       "/x"),
+    ("http://u:p\uff0f@h.test/x",   "/x"),
+    ("http://h.test//u@v/x",        "//u@v/x"),
+    ("http://u[@h.test//u@v/x?@=1", "//u@v/x"),
+])
+def test_a_urls_password_does_not_stop_the_mock(mode, url, path):
+    transport = mode.transport([Route("GET", path, 201, host="http://h.test")])
+    answer    = mode.run(lambda: transport.send(Request("GET", url)))
+    assert answer.status_code == 201
+    assert (transport.last.url, transport.last.path) == (url, path)
+
+
+def test_a_host_the_mock_cannot_split_is_refused(mode):
+    transport = mode.transport(fallback=lambda request: Response(200))
+    with pytest.raises(RequestValidationError, match="not valid") as error:
+        mode.run(lambda: transport.send(Request("GET", "http://u:hunter2@a[b]/x")))
     assert "hunter2" not in str(error.value)
 
 

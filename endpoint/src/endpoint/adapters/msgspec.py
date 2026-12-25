@@ -11,6 +11,7 @@ from endpoint.errors import (
 )
 
 from .libraries import require_library
+from .structure import REFUSALS
 from .parsing import parse_json
 
 if TYPE_CHECKING:
@@ -52,7 +53,7 @@ class MsgspecAdapter:
 
         try:
             return msgspec.json.decode(content, type=target)
-        except (TypeError, NameError) as exc:
+        except (TypeError, NameError, SyntaxError) as exc:
             raise unbuildable(target, exc) from exc
         except msgspec.ValidationError as exc:
             raise ResponseValidationError(
@@ -62,6 +63,10 @@ class MsgspecAdapter:
             raise ResponseDecodingError(
                 f"response body is not valid JSON: {exc}",
             ) from exc
+        except REFUSALS as exc:
+            raise ResponseValidationError(
+                f"response does not satisfy {target!r}: {exc}",
+            ) from exc
 
     def convert(self, value: Any, target: Any) -> Any:
         """Return plain values converted to `target`."""
@@ -69,9 +74,12 @@ class MsgspecAdapter:
 
         try:
             return msgspec.convert(value, type=target, strict=False)
-        except (TypeError, NameError) as exc:
+        except (TypeError, NameError, SyntaxError) as exc:
             raise unbuildable(target, exc) from exc
-        except (msgspec.ValidationError, RecursionError) as exc:
+        except (
+            # msgspec 0.18.4 raises the last for an int too large for a float.
+            msgspec.ValidationError, RecursionError, *REFUSALS, SystemError,
+        ) as exc:
             raise ResponseValidationError(
                 f"response does not satisfy {target!r}: {exc}",
             ) from exc
@@ -92,7 +100,9 @@ class MsgspecAdapter:
                 )
                 json.dumps(plain, allow_nan=False, default=str)
             return content
-        except (TypeError, ValueError, RecursionError) as exc:
+        except (
+            msgspec.MsgspecError, TypeError, ValueError, RecursionError,
+        ) as exc:
             raise RequestEncodingError(
                 f"cannot serialise {type(value).__name__} as JSON: {exc}",
             ) from exc

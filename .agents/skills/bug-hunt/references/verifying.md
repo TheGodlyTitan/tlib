@@ -3,7 +3,7 @@
 You did not write these reports. Try to prove the findings wrong, one report at
 a time. Trust no output until you have produced it yourself.
 
-For each finding without a verdict, stop at the first step that rejects it:
+For each unverified report, check the following.
 
 1. **Is it there?** Open the code at **Where**.
 2. **Does it reproduce?** Run the evidence on each supported Python, and on the
@@ -22,31 +22,13 @@ For each finding without a verdict, stop at the first step that rejects it:
 7. **Could someone fix it from this alone?** **Cause** names the real fault and
    not a symptom, **Context** misses no caller or twin, and **Files** is complete.
 
-Edit the finding in place so that it reads correctly on its own. Under
-**Verified**, say what you ran and what you changed. Then set the verdict, and
-save before the next one:
+Return the ID, revision, observed results, corrections and recommended
+status to the coordinator. Recommend open for a confirmed problem or
+rejected with proof the claim is wrong or intended. An unavailable
+environment or an inconclusive run leaves it unverified. Describe the
+missing check. The coordinator records the result in Verified and applies
+the transition, retaining history.
 
-| Verdict | When | Note |
-|---|---|---|
-| `confirmed` | The problem is real, however small | A warning for the fixer, or `none` |
-| `rejected` | Wrong, intended or not reproducible | The reason |
-
-"Not worth fixing" is not a verdict. Never delete a finding or change an ID. Do
-not judge whether another finding repeats this one: the main agent does that.
-
-**A new problem you meet** is proved and written up at once, as `hunting.md` says,
-with **Verdict** `none`. Leave that report at `Stage: hunted`: another agent will
-check it.
-
-In a report with no findings, read the code as a skeptic and check that what
-**Checked** says holds.
-
-Otherwise set `Stage: verified` on each report as you finish it. Run
-`findings.py check <report>` until it is clean.
-
-Reply with one line per module and nothing else, adding any mistake the hunter
-kept making:
-
-```
-<module> | confirmed <IDs> | rejected <IDs> | new <IDs, or none>
-```
+For a clean deep area, challenge the recorded checks. Give any new problem
+its own scratch draft and another verifier. Report repeated mistakes to
+the coordinator. Leave registry writes and duplicate resolution to them.

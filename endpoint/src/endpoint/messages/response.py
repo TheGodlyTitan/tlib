@@ -69,8 +69,8 @@ class Response:
         timing.
     cacheable : `bool`
         Whether a cache may keep this response. A transport sets False where
-        it sent a cookie the request does not name, since the cache key
-        cannot tell two such callers apart.
+        it sent a cookie or another credential the request does not name,
+        since the cache key cannot tell two such callers apart.
 
     Notes
     -----

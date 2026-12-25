@@ -12,6 +12,7 @@ from typing import (
     Unpack,
     Union,
 )
+from functools import lru_cache
 from types import SimpleNamespace, UnionType
 import sys
 
@@ -25,6 +26,7 @@ if TYPE_CHECKING:
 __all__ = (
     "type_arguments",
     "bind_arguments",
+    "bind_defaults",
     "fill_parameters",
     "own_parameters",
 )
@@ -45,7 +47,8 @@ def type_arguments(owner: type, declaring: type) -> dict[Any, Any]:
     Parameters
     ----------
     owner
-        `declaring` or a class derived from it.
+        `declaring` or a class derived from it. Its own parameters are never
+        filled, so `declaring` itself gives nothing.
 
     Raises
     ------
@@ -65,21 +68,7 @@ def type_arguments(owner: type, declaring: type) -> dict[Any, Any]:
             origin, args = made["origin"], made["args"]
         if not issubclass(origin, declaring):
             continue
-        args  = written_arguments(owner, args)
-        given = bind_arguments(own_parameters(origin), args)
-        for parameter in own_parameters(origin):
-            # A ``*Ts`` default is left open, to take any number of items.
-            if isinstance(parameter, TypeVarTuple) or not has_default(parameter):
-                continue
-            try:
-                default = parameter.__default__
-            except UNRESOLVED:
-                # Only a type checker can read it. Left out, so whatever needs
-                # it finds the parameter unfilled.
-                continue
-            # ``Pair[int]`` writes the default of ``B = list[A]`` as it is.
-            if given.setdefault(parameter, default) == default:
-                given[parameter] = fill_parameters(default, given)
+        given = bind_defaults(origin, own_parameters(origin), args, owner)
         if origin is not declaring:
             given = {
                 parameter: fill_parameters(argument, given)
@@ -106,6 +95,93 @@ def bind_arguments(
     return dict(zip(parameters, args))
 
 
+def bind_defaults(
+    kind:       Any,
+    parameters: tuple[Any, ...],
+    args:       tuple[Any, ...],
+    owner:      type | None = None,
+) -> dict[Any, Any]:
+    """Pair the parameters of `kind` with arguments, or else their defaults.
+
+    A default that cannot be read is left out, so only what needs it fails.
+    A ``*Ts`` default is left out too, to take any number of items.
+
+    Parameters
+    ----------
+    kind
+        The class or alias declaring `parameters`, where a default written
+        as text is read.
+    owner
+        The class that wrote `args` in a base, where those written as text
+        are read. `None` leaves them as they are.
+
+    Raises
+    ------
+    `DefinitionError`
+        If an argument names something not importable at runtime.
+    """
+    given = bind_arguments(parameters, args)
+    # ``Pair[int]`` writes the default of ``B = list[A]`` as it is.
+    unfilled = [each for each in parameters if takes_default(each, given)]
+    for parameter in unfilled:
+        given.pop(parameter, None)
+    if owner is not None:
+        # What fills a ``*Ts`` is a tuple of them.
+        given = {
+            name: written_arguments(owner, each) if isinstance(each, tuple)
+            else written_arguments(owner, (each,))[0]
+            for name, each in given.items()
+        }
+    unread: set[Any] = set()
+    for parameter in unfilled:
+        try:
+            default = read_default(parameter, kind)
+        except DefinitionError:
+            unread.add(parameter)
+            continue
+        # One naming a default that was left out cannot be read either.
+        if unread and unread.intersection(
+            [default] if isinstance(default, TypeVar)
+            else getattr(default, "__parameters__", ()),
+        ):
+            unread.add(parameter)
+            continue
+        given[parameter] = fill_parameters(default, given)
+    return given
+
+
+def takes_default(parameter: Any, given: Mapping[Any, Any]) -> bool:
+    """Return whether a parameter is given its own default, or nothing."""
+    if isinstance(parameter, TypeVarTuple) or not has_default(parameter):
+        return False
+    if parameter not in given:
+        return True
+    try:
+        return bool(given[parameter] == parameter.__default__)
+    except UNRESOLVED:
+        return False
+
+
+# Bounded, since a program may make classes for as long as it runs.
+@lru_cache(maxsize=1024)
+def read_default(parameter: Any, kind: Any) -> Any:
+    """Return a type parameter's default, one written as text resolved.
+
+    Raises
+    ------
+    `DefinitionError`
+        If it names something not importable at runtime.
+    """
+    try:
+        [default] = resolve_names((parameter.__default__,), kind)
+    except UNRESOLVED as exc:
+        raise DefinitionError(
+            f"the default of {parameter.__name__} cannot be resolved at "
+            f"runtime: {exc}",
+        ) from exc
+    return default
+
+
 def written_arguments(
     owner: type,
     args:  tuple[Any, ...],
@@ -117,23 +193,28 @@ def written_arguments(
     `DefinitionError`
         If one names something not importable at runtime.
     """
-    written = {str(place): given for place, given in enumerate(args)}
-    module  = sys.modules.get(owner.__module__)
-    local   = {
-        each.__name__: each for each in getattr(owner, "__type_params__", ())
-    }
     try:
-        found = get_type_hints(
-            SimpleNamespace(__annotations__=written),
-            globalns=getattr(module, "__dict__", {}),
-            localns=local,
-            include_extras=True,
-        )
+        return resolve_names(args, owner)
     except UNRESOLVED as exc:
         raise DefinitionError(
             f"{owner.__qualname__} names a type that cannot be resolved at "
             f"runtime: {exc}",
         ) from exc
+
+
+def resolve_names(args: tuple[Any, ...], kind: Any) -> tuple[Any, ...]:
+    """Return types with those as text read where `kind` is declared."""
+    written = {str(place): given for place, given in enumerate(args)}
+    module  = sys.modules.get(kind.__module__)
+    local   = {
+        each.__name__: each for each in getattr(kind, "__type_params__", ())
+    }
+    found = get_type_hints(
+        SimpleNamespace(__annotations__=written),
+        globalns=getattr(module, "__dict__", {}),
+        localns=local,
+        include_extras=True,
+    )
     return tuple(found[place] for place in written)
 
 
@@ -165,7 +246,12 @@ def fill_parameters(annotation: Any, filled: Mapping[Any, Any]) -> Any:
         args = fill_parameters(given, filled)
     if args == given:
         return annotation
-    return (Union if origin is UnionType else origin)[args]
+    # ``*tuple[T, ...]`` has `tuple` as its origin, and `Unpack` takes one
+    # type and no tuple of them.
+    if getattr(annotation, "__unpacked__", False):
+        return Unpack[origin[args]]
+    made = args[0] if len(args) == 1 else args
+    return (Union if origin is UnionType else origin)[made]
 
 
 def fill_item(item: Any, filled: Mapping[Any, Any]) -> tuple[Any, ...]:

@@ -37,9 +37,10 @@ class RequestOptions:
         out, the client's applies. `None` sets no limit.
     idempotency_key : `str` | `None`
         The key that lets the API recognise a repeated mutation. A client
-        that declares no header for it refuses one. `None` keeps a key
-        already among the headers, else generates one for a method unsafe
-        to repeat, where the client declares the header.
+        that declares no header for it refuses one, and an empty one is
+        refused when the call is made. `None` keeps a key already among the
+        headers, else generates one for a method unsafe to repeat, where the
+        client declares the header.
     headers : `Mapping[str, str | None]`
         Extra headers, winning over every declared one. `None` leaves out
         the declared one of that name.
