@@ -399,3 +399,7 @@ Not published. Changes since the first pre-alpha state:
   `timeout`, as a single call does.
 - On Python 3.14, an operation named `list` no longer makes a class or alias in
   the component's body read as the module's, or be refused.
+- `PydanticAdapter` and `MsgspecAdapter` raise `DefinitionError` for a type that
+  cannot be built. Some let a raw Python error out, or blamed the response.
+- `PydanticAdapter` raises `RequestEncodingError` where a model's own code fails
+  while it is sent, or the model could not be built. It let the error out.
