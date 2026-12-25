@@ -5,23 +5,23 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 | Status | Count |
 |---|---:|
 | unverified | 19 |
-| open | 5 |
+| open | 2 |
 | blocked | 3 |
 | deferred | 1 |
-| Total | 28 |
+| Total | 25 |
 
 | Type | Serious | High | Medium | Low | Total |
 |---|---:|---:|---:|---:|---:|
 | bug | 0 | 0 | 0 | 16 | 16 |
 | contract | 0 | 0 | 0 | 7 | 7 |
-| security | 0 | 0 | 0 | 2 | 2 |
+| security | 0 | 0 | 0 | 1 | 1 |
 | concurrency | 0 | 0 | 0 | 0 | 0 |
 | resource | 0 | 0 | 0 | 0 | 0 |
 | performance | 0 | 0 | 0 | 0 | 0 |
 | compatibility | 0 | 0 | 0 | 0 | 0 |
 | typing | 0 | 0 | 0 | 0 | 0 |
-| test | 0 | 0 | 0 | 2 | 2 |
-| docs | 0 | 0 | 0 | 1 | 1 |
+| test | 0 | 0 | 0 | 1 | 1 |
+| docs | 0 | 0 | 0 | 0 | 0 |
 | simplicity | 0 | 0 | 0 | 0 | 0 |
 | boundary | 0 | 0 | 0 | 0 | 0 |
 | naming | 0 | 0 | 0 | 0 | 0 |
@@ -57,9 +57,6 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 |---|---|---|---|---|
 | [BUG-0169](reports/BUG-0169.md) | A module's own `next` or `iter` captures the call the converter writes for `anext` or `aiter` | bug | low |  |
 | [BUG-0179](reports/BUG-0179.md) | A deeply nested dotted Awaitable survives conversion | bug | low |  |
-| [DOCS-0007](reports/DOCS-0007.md) | Over HTTP/2, a wrong `Content-Length` gives a different error than documented | docs | low |  |
-| [SECURITY-0011](reports/SECURITY-0011.md) | A value filled into the port of an address can send the request to another host | security | low | Legitimate: a value meant for a port can choose the host that receives the request. |
-| [TEST-0111](reports/TEST-0111.md) | No test guards the message for a line break in a header that mentions `Content-Length` | test | low | Keep the condition when fixing transports.httpx_messages-02 and -03, which change the same function. |
 
 ## Blocked
 

@@ -3,7 +3,7 @@ id: SECURITY-0011
 title: "A value filled into the port of an address can send the request to another host"
 type: security
 severity: low
-status: open
+status: fixed
 where: "src/endpoint/messages/addresses.py:73"
 symbol: "_fill_path"
 files:
@@ -15,8 +15,9 @@ known_as:
   - "HUNT-002/messages.addresses-01"
 question: "Refuse an `@` in a value placed in the port of an address? Today it sends the request to the host named after the `@`. Refusing breaks only an address whose placeholder after the `:` holds a password and the host together; leaving it trusts whoever fills in a port. Recommended: leave it, since nobody writes a placeholder in a port"
 answer: "Fix it: refuse an @ in the port"
-note: "Legitimate: a value meant for a port can choose the host that receives the request. STATE: not started"
-commits: []
+note: "Legitimate: a value meant for a port can choose the host that receives the request."
+commits:
+  - "6dba355d3176a400f09a4bb43a6b208453c0a574"
 duplicate_of: ""
 ---
 
@@ -103,3 +104,5 @@ In `endpoint/tests/test_security.py`: the second call of the script raises, and 
 - Ran the script on 3.14.3, on 3.12.10 and with the oldest dependencies on 3.12: the output is as shown.
 - Severity stays `low`: it takes an address nobody writes. Values with `@`, `#`, `/` or a backslash in a placeholder at the start of a host name did not change the host.
 - Nobody had tried the fix, and its sketch used a name that does not exist. Wrote one and tried it: `@evil.test` is refused, also after `:80`. `8080`, a user name or password with `@`, a whole host given as `u:p@h.test`, and `@` in a path all still work. Tried with this area's other fixes in one scratch copy, the eight known faults of `tests/test_properties.py` turned into ordinary tests: the full suite passes on 3.14 (3038 passed) and 3.12 (3030 passed) but for the one test messages.origins-02 changes on purpose. ruff and mypy are clean.
+
+2026-12-25. A fresh Opus checker passed it on Python 3.12, 3.14 and the oldest dependencies. With the source undone 16 tests fail. Over 8,972 address and value pairs and 8 callers no way past the port was found, and no address was refused whose host was the literal one. It also covers addresses with a user name, which the tried fix skipped. A value at the end of a host name is separate, in SECURITY-0012. Integrated baseline at a591f8908b52b757be12e780c4bf91e14e37c29a: 3986 passed, 22 skipped on 3.12.10; 4007 passed, 1 skipped on 3.14.3; ruff, mypy, pyright and docstrings clean.
