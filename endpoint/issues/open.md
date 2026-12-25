@@ -4,15 +4,15 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 
 | Status | Count |
 |---|---:|
-| unverified | 6 |
+| unverified | 7 |
 | open | 42 |
 | blocked | 1 |
 | deferred | 1 |
-| Total | 50 |
+| Total | 51 |
 
 | Type | Serious | High | Medium | Low | Total |
 |---|---:|---:|---:|---:|---:|
-| bug | 0 | 0 | 0 | 29 | 29 |
+| bug | 0 | 0 | 0 | 30 | 30 |
 | contract | 0 | 0 | 0 | 14 | 14 |
 | security | 0 | 0 | 0 | 1 | 1 |
 | concurrency | 0 | 0 | 0 | 0 | 0 |
@@ -36,6 +36,7 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 | [BUG-0185](reports/BUG-0185.md) | A `Host` header given to `HTTPXTransport(headers=)` is still sent to a different server after a redirect | bug | low | Found while fixing BUG-0147, which covers only headers the request itself carries |
 | [BUG-0186](reports/BUG-0186.md) | The converter renames your own `.anext()` method call when a space or line break follows the dot | bug | low | Found while fixing BUG-0168 on ep17/twins |
 | [BUG-0187](reports/BUG-0187.md) | `PydanticAdapter` sends a standard dataclass in an `Any` field by its Python names | bug | low | Found while repairing BUG-0135, which keeps this behavior on purpose. Present at base 52ba996 |
+| [BUG-0188](reports/BUG-0188.md) | A redirected GET upload whose `seek` refuses still sends an empty file, and one whose `seekable()` raises leaks that error | bug | low | Found while checking BUG-0148, whose approved sketch behaves the same |
 | [CONTRACT-0081](reports/CONTRACT-0081.md) | With `PydanticAdapter` or `MsgspecAdapter`, a standard `Reference[Species]` forgets what it leads to | contract | low | Found while checking BUG-0135. Base 52ba996 does the same. BUG-0135 at 037555d brings it to `StdlibA |
 
 ## Open
