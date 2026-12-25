@@ -1116,6 +1116,14 @@ def test_bad_text_in_a_top_level_json_is_not_a_bad_body():
         PydanticAdapter().decode(bytearray(b"{bad"), pydantic.Json)
 
 
+def test_an_enum_given_a_list_nested_too_deeply_is_a_validation_error():
+    deep: list[Any] = []
+    for _ in range(100_000):
+        deep = [deep]
+    with pytest.raises(ResponseValidationError):
+        PydanticAdapter().convert(deep, Size)
+
+
 def test_pydantic_builds_one_validator_per_type():
     adapter = PydanticAdapter()
     assert adapter.adapter_for(list[int]) is adapter.adapter_for(list[int])
