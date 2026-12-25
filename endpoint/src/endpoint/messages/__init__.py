@@ -37,6 +37,7 @@ from .template import (
 from .addresses import (
     fill_address,
     is_complete,
+    is_sendable,
 )
 from .origins import (
     CREDENTIAL_HEADERS,
@@ -85,6 +86,7 @@ __all__ = (
     "LATE_PASSWORD",
     "decode_text",
     "is_complete",
+    "is_sendable",
     "name_text",
     "same_origin",
     "JSON_MEDIA",

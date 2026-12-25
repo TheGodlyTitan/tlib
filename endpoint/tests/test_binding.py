@@ -715,6 +715,9 @@ def test_an_error_map_that_works_stays_accepted(errors):
     "", "files.test", "https://files.test?k=1", "https://files.test#top",
     "https://user:/SEC@h.test", "https://user:12/SEC@h.test",
     "https://u:p@ss/SEC@h.test", "user:SEC/x@h.test", "https:///SEC/x@h.test",
+    "https://", "https://files.test:abc", "https://files.test:99999",
+    "https://a b.test", "https://files.test ", "https://files.test/v1 ",
+    "https://files.test/\n", "https://files.test:{port}", "http://[bad",
 ])
 def test_a_components_host_is_checked(host):
     with pytest.raises(ConfigurationError, match="HOST") as error:
@@ -725,7 +728,8 @@ def test_a_components_host_is_checked(host):
 @pytest.mark.parametrize("host", [
     None, "HTTPS://files.test", "https://files.test/v2/",
     "https://{region}.files.test", "https://files.test/pkg@1.2",
-    "https://files.test:80/%40me",
+    "https://files.test:80/%40me", "https://[::1]:8080", "https://u:p@files.test",
+    "https://files.test/{region}/a b",
 ])
 def test_a_components_host_that_works_stays_accepted(host):
     type("T", (Resource,), {"HOST": host})
