@@ -475,6 +475,15 @@ def test_a_body_mixing_libraries_is_an_encoding_error(body):
         AdapterRegistry().encode(body)
 
 
+def test_a_registry_subclasses_own_refusal_is_not_reported_as_mixing():
+    class Narrow(AdapterRegistry):
+        def pick_adapter(self, found, named):
+            raise DefinitionError("not served here")
+
+    with pytest.raises(DefinitionError, match="not served here"):
+        Narrow().encode({"id": 1})
+
+
 @pytest.mark.parametrize("model", [Card, Coin])
 def test_a_registry_finds_the_model_behind_a_new_type(model):
     named = NewType("Named", model)
