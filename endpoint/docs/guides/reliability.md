@@ -52,7 +52,7 @@ What may be repeated is decided before the policy is asked:
 
 | Request | Repeated? |
 |---|---|
-| `GET`, `HEAD`, `PUT`, `DELETE`, `OPTIONS` | Yes |
+| `GET`, `HEAD`, `PUT`, `DELETE`, `OPTIONS`, `QUERY` | Yes |
 | `POST`, `PATCH` | Only with an idempotency key, or `retry=True` on the operation |
 | Any with `retry=False` on the operation | Not by a policy |
 | Any uploading an open file | Never, since the file is already read |
@@ -60,8 +60,10 @@ What may be repeated is decided before the policy is asked:
 A 401 is separate: see [Renewing a token](authentication.md#renewing-a-token).
 
 Subclass `RetryPolicy` and override `should_retry` to read an API's own
-signal, as `examples/stripe` does. Pass one `RetryBudget` to several
-clients to stop them multiplying traffic during an outage.
+signal, as `examples/stripe` does. While `statuses` holds 429, `False` does
+not stop the repeat of a `RateLimitError` that `ERRORS` reads from another
+status; override `should_retry_error` as well. Pass one `RetryBudget` to
+several clients to stop them multiplying traffic during an outage.
 
 ## Idempotency keys
 

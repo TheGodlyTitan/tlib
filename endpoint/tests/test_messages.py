@@ -93,7 +93,8 @@ def test_every_method_is_its_own_text():
 
 @pytest.mark.parametrize("method, safe", [
     ("GET", True), ("head", True), ("PUT", True), ("DELETE", True),
-    ("OPTIONS", True), ("POST", False), ("PATCH", False), ("REPORT", False),
+    ("OPTIONS", True), ("QUERY", True), ("POST", False), ("PATCH", False),
+    ("REPORT", False),
 ])
 def test_only_some_methods_may_be_repeated(method, safe):
     assert Request(method, "https://a.test").is_idempotent is safe

@@ -1,4 +1,4 @@
-"""Keeps queries and passwords out of HTTPX's own request log."""
+"""Keeps queries, fragments and passwords out of HTTPX's own request log."""
 from __future__ import annotations
 from typing import TYPE_CHECKING
 from contextlib import contextmanager
@@ -28,7 +28,7 @@ SENDING: ContextVar[str | None] = ContextVar("endpoint_sending", default=None)
 
 
 class URLFilter(logging.Filter):
-    """Removes the query and user information from each URL logged.
+    """Removes the query, fragment and user information from each URL logged.
 
     Only the scheme is left of one whose path may hold a password. Only
     records made inside `hide_queries` change, so an application's own use
@@ -59,7 +59,7 @@ def shown_url(url: httpx2.URL, asked: str) -> httpx2.URL | str:
     """
     if LATE_PASSWORD.match(asked) or LATE_PASSWORD.match(str(url)):
         return f"{url.scheme}://..."
-    return url.copy_with(query=None, userinfo=b"")
+    return url.copy_with(query=None, fragment=None, userinfo=b"")
 
 
 FILTER = URLFilter()
@@ -73,7 +73,7 @@ def watch_log() -> None:
 
 @contextmanager
 def hide_queries(request: Request) -> Iterator[None]:
-    """Hide the query and password of every URL HTTPX logs inside the block."""
+    """Hide each logged URL's query, fragment and password inside the block."""
     token = SENDING.set(request.url)
     try:
         yield
