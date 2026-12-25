@@ -1,5 +1,12 @@
 from __future__ import annotations
-from typing import TYPE_CHECKING, get_type_hints, get_origin, Annotated, get_args
+from typing import (
+    TYPE_CHECKING,
+    get_type_hints,
+    get_origin,
+    ForwardRef,
+    Annotated,
+    get_args,
+)
 from contextlib import suppress
 from inspect import signature, unwrap
 from types import CellType, FunctionType
@@ -12,7 +19,6 @@ if sys.version_info >= (3, 14):
     from annotationlib import (
         call_annotate_function,
         get_annotations,
-        ForwardRef,
         Format,
     )
 
@@ -74,23 +80,23 @@ def type_hints(
 
     # One at a time, so that one failure does not lose the others. Python 3.14
     # reads a name in the class's scope, where an operation called `list` hides
-    # the type. The text is then read in the module's. A decorator's module is
-    # read too, and the module of the function it wraps wins. A class or alias
-    # declared in the owner's body fills a name that none of these has, and an
-    # operation does not, so it hides nothing. A builtin's name is not one that
-    # none has.
+    # the type. The text is then read in the module's, which for a decorated
+    # function is that of the function itself. A class or alias declared in the
+    # owner's body fills a name that none of these has, and an operation does
+    # not, so it hides nothing. A builtin's name is not one that none has.
     nested   = {
         name: value for name, value in getattr(owner, "__dict__", {}).items()
         if not hasattr(type(value), "__get__") and not hasattr(builtins, name)
     }
+    inner    = unwrap(fn)
     known    = {
         **nested,
-        **getattr(fn, "__globals__", {}),
-        **getattr(unwrap(fn), "__globals__", {}),
+        **getattr(inner, "__globals__", {}),
         **enclosed_names(fn),
         **scope,
     }
     texts    = written_annotations(fn)
+    theirs   = evaluated_annotations(inner)
     receiver = next(iter(signature_of(fn)), None)
 
     resolved: dict[str, Any] = {}
@@ -98,12 +104,16 @@ def type_hints(
         if name == receiver:
             continue
         # A decorator may add one that Python keeps no text for.
-        text = texts.get(name, annotation)
+        text  = texts.get(name, annotation)
+        names = known
+        # What a decorator wrote itself is read in its module as well.
+        if open_names(annotation) != open_names(theirs.get(name)):
+            names = {**getattr(fn, "__globals__", {}), **known}
         for written in (annotation, text):
             try:
                 hint = get_type_hints(
                     NamedAnnotation(written),
-                    globalns       = known,
+                    globalns       = names,
                     include_extras = True,
                 )["annotation"]
             except UNRESOLVED:
@@ -135,6 +145,15 @@ def names_member(hint: Any) -> bool:
     if get_origin(hint) is Annotated:
         given = given[:1]
     return any(names_member(item) for item in given)
+
+
+def open_names(hint: Any) -> list[str]:
+    """Return each text in an annotation that Python has yet to evaluate."""
+    if isinstance(hint, str):
+        return [hint]
+    if isinstance(hint, ForwardRef):
+        return [hint.__forward_arg__]
+    return [name for item in get_args(hint) for name in open_names(item)]
 
 
 def written_annotations(fn: Callable[..., Any]) -> dict[str, Any]:
@@ -169,7 +188,7 @@ def evaluated_annotations(fn: Callable[..., Any]) -> dict[str, Any]:
             name: found.get(name, value) if names_member(value) else value
             for name, value in given.items()
         }
-    return dict(fn.__annotations__)
+    return dict(getattr(fn, "__annotations__", {}))
 
 
 def hides_a_type(annotate: Any) -> bool:

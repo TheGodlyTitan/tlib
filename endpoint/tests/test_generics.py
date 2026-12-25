@@ -7,6 +7,7 @@ framework in different forms.
 import asyncio
 from collections.abc import Sequence
 from dataclasses import dataclass
+from functools import partial, wraps
 from pathlib import Path
 from types import ModuleType
 from typing import Annotated, Any, Generic, Literal, TypedDict, TypeVar
@@ -624,27 +625,95 @@ def test_a_parameter_nothing_fills_uses_its_default():
     assert type(Api(transport=MockTransport(ROUTES)).settled.one()) is Plain
 
 
-def test_a_wrapped_declaration_is_read_in_its_own_module():
+def wrapped(source: str, future: bool = True) -> tuple[ModuleType, ModuleType]:
+    """Return a decorator's module, and one whose `source` uses it.
+
+    ``wrap`` only wraps, and ``mark`` annotates `g` with its own `Theirs`.
+    """
     wrapper = ModuleType("wrapper")
     exec(
         "import functools\n"
         "class Theirs: pass\n"
+        "class Local: pass\n"
         "def wrap(fn):\n"
         "    @functools.wraps(fn)\n"
         "    def inner(*args): return fn(*args)\n"
-        "    return inner\n",
+        "    return inner\n"
+        "def mark(annotation):\n"
+        "    def marked(fn):\n"
+        "        inner = wrap(fn)\n"
+        "        given = {**inner.__annotations__, 'g': annotation}\n"
+        "        inner.__annotations__ = given\n"
+        "        return inner\n"
+        "    return marked\n",
         wrapper.__dict__,
     )
-    source = ModuleType("wrapped")
-    source.wrap = wrapper.wrap
-    exec(
-        "from __future__ import annotations\n"
-        "class Local: pass\n"
-        "@wrap\n"
-        "def go(self, f: Local, g: Theirs) -> Missing: ...\n",
-        source.__dict__,
+    module = ModuleType("wrapped")
+    vars(module).update(wrap=wrapper.wrap, mark=wrapper.mark)
+    code = compile(
+        "from __future__ import annotations\n" * future + source,
+        "wrapped", "exec", dont_inherit=True,
     )
-    assert type_hints(source.go) == {"f": source.Local, "g": wrapper.Theirs}
+    exec(code, module.__dict__)
+    return wrapper, module
+
+
+@pytest.mark.parametrize("future", [True, False])
+@pytest.mark.parametrize("written, kind", [
+    ("Theirs",       lambda theirs: theirs),
+    (list["Theirs"], lambda theirs: list[theirs]),  # noqa: F821
+], ids=["text", "nested"])
+def test_a_wrapped_declaration_is_read_in_its_own_module(
+    written, kind, future,
+):
+    wrapper, source = wrapped(
+        "class Local: pass\n"
+        "def declare(written):\n"
+        "    @mark(written)\n"
+        "    def go(self, f: Local, g: int) -> 'Missing': ...\n"
+        "    return go\n",
+        future,
+    )
+    assert type_hints(source.declare(written)) == {
+        "f": source.Local, "g": kind(wrapper.Theirs),
+    }
+
+
+@pytest.mark.parametrize("written", ["Theirs", "'Theirs'", "list['Theirs']"])
+@pytest.mark.parametrize("future", [True, False])
+def test_a_decorators_module_gives_a_function_no_name(written, future):
+    if sys.version_info < (3, 14) and not future and written == "Theirs":
+        pytest.skip("evaluated at once")
+    _, source = wrapped(
+        "@wrap\n"
+        f"def takes(self, g: {written}): ...\n"
+        "@wrap\n"
+        f"def gives(self) -> {written}: ...\n",
+        future,
+    )
+    with pytest.raises(DefinitionError, match="annotates 'g'"):
+        type_hints(source.takes)
+    assert type_hints(source.gives) == {}
+
+
+def test_a_decorator_may_wrap_what_has_no_annotations():
+    @wraps(partial(print))
+    def go(self, f: int) -> "Missing": ...  # noqa: F821
+
+    assert type_hints(go) == {"f": int}
+
+
+def test_a_class_in_the_body_wins_over_a_decorators():
+    _, source = wrapped(
+        "class Books:\n"
+        "    class Local: pass\n"
+        "    @wrap\n"
+        "    def go(self, f: Local) -> Local: ...\n",
+    )
+    books = source.Books
+    assert type_hints(books.go, books) == {
+        "f": books.Local, "return": books.Local,
+    }
 
 
 def test_an_operations_own_type_parameter_survives_another_failure():
