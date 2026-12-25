@@ -361,7 +361,7 @@ Every command runs against a copy. `COPY` stands for that copy's root.
 - [BUG-0177](../closed.md) · HUNT-001/U-43/residual
 - [BUG-0178](../closed.md) · HUNT-001/U-46/residual
 - [TEST-0112](../closed.md) · HUNT-001/U-64/residual
-- [BUG-0179](../reports/BUG-0179.md) · HUNT-001/U-80/residual
+- [BUG-0179](../closed.md) · HUNT-001/U-80/residual
 - [BUG-0180](../closed.md) · HUNT-001/original-100
 - [BUG-0181](../closed.md) · HUNT-001/original-101
 - [BUG-0182](../closed.md) · HUNT-001/original-102
@@ -492,7 +492,7 @@ Every command runs against a copy. `COPY` stands for that copy's root.
 - [HUNT-001/U-77](../../../local/endpoint/hunts/001/remaining.md#L337) **U-77**, `twin`: A bytes literal is renamed silently (`x = b"mode_async"` becomes `b"mode"`); the check for strings covers only `str`. From twin-01. [BUG-0167](../closed.md) · Linked by behavior and evidence
 - [HUNT-001/U-78](../../../local/endpoint/hunts/001/remaining.md#L215) **U-78**, `engine.hops`: A redirected GET with a multipart reader that has `read` but no `seek` is sent again with the file empty, and the call succeeds; `redirect_request` keeps `files` and never checks `request.is_replayable`. From engine.parts-01. [BUG-0148](../closed.md) · Linked by behavior and evidence
 - [HUNT-001/U-79](../../../local/endpoint/hunts/001/remaining.md#L339) **U-79**, `twin`: `builtins.anext(...)`, `anext` or `aiter` passed as a value (`f = anext`) and `c.aclosing` under `import contextlib as c` are neither rewritten nor refused; the first two fail when the twin runs. From twin-02. [BUG-0165](../closed.md), [BUG-0168](../reports/BUG-0168.md) · Linked by behavior and evidence
-- [HUNT-001/U-80](../../../local/endpoint/hunts/001/remaining.md#L342) **U-80**, `twin`: A deeply nested dotted `typing.Awaitable[a[b[c[d]]]]` stays in the twin without a refusal, because `awaited_part` matches only the bare name. From twin-04. [BUG-0179](../reports/BUG-0179.md) · Linked by behavior and evidence
+- [HUNT-001/U-80](../../../local/endpoint/hunts/001/remaining.md#L342) **U-80**, `twin`: A deeply nested dotted `typing.Awaitable[a[b[c[d]]]]` stays in the twin without a refusal, because `awaited_part` matches only the bare name. From twin-04. [BUG-0179](../closed.md) · Linked by behavior and evidence
 - [HUNT-001/U-81](../../../local/endpoint/hunts/001/remaining.md#L314) **U-81**, `testing.manifest`: A `content_type` of only spaces is served as it is, so `media_type` is `None`, where the filename guess applied before. From testing.manifest-01. [BUG-0156](../closed.md) · Linked by behavior and evidence
 - [HUNT-001/U-82](../../../local/endpoint/hunts/001/remaining.md#L352) **U-82**, `docs`: `endpoint/docs/guides/extending.md` does not say that the converter refuses strings, parameters and fields it would rename; only the `twin.py` docstring does. From twin-01. [DOCS-0008](../closed.md) · Linked by behavior and evidence
 - [HUNT-001/U-83](../../../local/endpoint/hunts/001/remaining.md#L283) **U-83**, `operations`: `.pages` and `.items` on a bound call report `(*args: P.args, **kwargs: P.kwargs)` instead of the operation's parameters, and `typing.get_type_hints` on them raises `NameError`. From operations.blocking-01. [TYPING-0001](../closed.md) · Linked by behavior and evidence

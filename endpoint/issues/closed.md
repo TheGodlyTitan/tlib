@@ -181,7 +181,7 @@ and `issues.py PROJECT show ID` says how to restore the report.
 | BUG-0165 | The twin is written although it cannot work, when an `asyncio` submodule is imported or `aclosing` is reached through an alias | fixed | 2769eb3966786a2a15e9dfb62c315746375f0af6 | HUNT-002/twin-01 |
 | BUG-0166 | Your own function or parameter named `aiter` or `anext` is silently swapped for the builtin, sometimes giving wrong results | fixed | d335c8dc117b4694100a645b18debeeb625f357f | HUNT-002/twin-02 |
 | BUG-0167 | The converter changes `bytes`, and `async with` or `async for` in a string, without warning | fixed | 54a0a0f8afe5dba119820640b9aff017de9e6653 | HUNT-002/twin-05 |
-| [BUG-0169](reports/BUG-0169.md) | A module's own `next` or `iter` captures the call the converter writes for `anext` or `aiter` | fixed | 1f6b5afa6088b8c73b9f20bae39659c20beae228 31d97ec45d6ed13fb860850dae3ae92049c1fccb | HUNT-002/twin-07 |
+| BUG-0169 | A module's own `next` or `iter` captures the call the converter writes for `anext` or `aiter` | fixed | 1f6b5afa6088b8c73b9f20bae39659c20beae228 31d97ec45d6ed13fb860850dae3ae92049c1fccb | HUNT-002/twin-07 |
 | BUG-0171 | An unparameterized generic base leaves a dictionary unconverted | rejected | Expected Any for bare base per 002 adapters.generics Checked | HUNT-001/U-05 |
 | BUG-0172 | A variadic type parameter default stays unresolved | rejected | A *Ts default is left open on purpose, to take any number of items | HUNT-001/U-16/residual |
 | BUG-0173 | Struct and string subclass fail together | fixed | 796d4872255759cfc461b9274ef056047f49583c | HUNT-001/U-20/residual |
@@ -190,7 +190,7 @@ and `issues.py PROJECT show ID` says how to restore the report.
 | BUG-0176 | One-shot Collection parameters disappear | fixed | 42ebb18bd5976783b79d267f8ece7bbbf4d2f90a | HUNT-001/U-39/residual |
 | BUG-0177 | Deep Pydantic enum input raises RecursionError | fixed | 8f60f7c67b1164fcc1ee38c0ff8129ed86748982 | HUNT-001/U-43/residual |
 | BUG-0178 | A lone surrogate appears in an XML error | rejected | Naming the unreadable character is normal for a decoding error | HUNT-001/U-46/residual |
-| [BUG-0179](reports/BUG-0179.md) | A deeply nested dotted Awaitable survives conversion | fixed | 9ae19d867809ce06c69cd5cc3031871929e9f803 | HUNT-001/U-80/residual |
+| BUG-0179 | A deeply nested dotted Awaitable survives conversion | fixed | 9ae19d867809ce06c69cd5cc3031871929e9f803 | HUNT-001/U-80/residual |
 | BUG-0180 | Misleading blank CSV header diagnostic | fixed | 4a3b4e16fa1f1f5103aabcbc45008a530e372e3b | HUNT-001/original-100 |
 | BUG-0181 | A bodiless 303 redirect retains encoding and language | fixed | c23c2b779bf72884461138ef7d4e21da1865bafb 05e31049fa51cc4d3e232410d52a89aa8c895b55 | HUNT-001/original-101 |
 | BUG-0182 | Assigning the exported chunk size has no effect | rejected | The owner chose to leave it: nothing says the exported constant can be set | HUNT-001/original-102 |
