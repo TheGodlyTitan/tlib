@@ -852,6 +852,119 @@ def test_a_constant_does_not_hide_a_typing_object(kind: str) -> None:
     assert type_hints(books.go, books) == {"value": source.N}
 
 
+def test_a_method_never_becomes_the_argument_of_a_type():
+    """Even in a class Pydantic makes, which hides its arguments."""
+    source = ModuleType("body_argument")
+    exec(
+        "from __future__ import annotations\n"
+        "from datetime import date\n"
+        "from typing import Annotated\n"
+        "from endpoint import Query\n"
+        "from pydantic import BaseModel\n"
+        "class Page[T](BaseModel):\n"
+        "    rows: list[T]\n"
+        "def shout(value): ...\n"
+        "class Books:\n"
+        "    def date(self): ...\n"
+        "    def shout(value): ...\n"
+        "    def go(\n"
+        "        self,\n"
+        "        day: Annotated[date, Query(encoder=shout)],\n"
+        "    ) -> Page[date]: ...\n",
+        source.__dict__,
+    )
+    books = source.Books
+    hints = type_hints(books.go, books)
+    assert hints["return"] is source.Page[source.date]
+    assert hints["day"].__origin__ is source.date
+    assert hints["day"].__metadata__[0].encoder is vars(books)["shout"]
+
+
+@pytest.mark.parametrize("day", ["int", "date | None"])
+@pytest.mark.parametrize("encoder, sent", [
+    ("lambda v: pad(v)",               "module 1.5"),
+    ("lambda v: format(v, '.2f')",     "1.50"),
+    ("lambda v, use=pad: use(v)",      "class 1.5"),
+    ("partial(pad)",                   "class 1.5"),
+    ("[pad for pad in [pad]][0]",      "class 1.5"),
+    ("either(pad, str).__call__",      "class 1.5"),
+    ("partial(join, pad, MARK)",       "class 1.5!"),
+    ("lambda v: call(v, encoder=pad)", "module 1.5"),
+    ("date",                           "date 1.5"),
+    ("json.dumps",                     "1.5"),
+    ("TypeAdapter(Real).dump_python",  1.5),
+    ("partial(convert, kind=Real)",    1.5),
+    ("bound(1)",                       "module 1.5"),
+    ("made(1)",                        "module 1.5"),
+])
+def test_an_encoder_reads_the_names_python_would(encoder, sent, day):
+    """A lambda's body reads the module, and a type stays the module's."""
+    source = ModuleType("body_encoder")
+    exec(
+        "from __future__ import annotations\n"
+        "from datetime import date\n"
+        "from functools import partial\n"
+        "from typing import Annotated\n"
+        "from endpoint import Query\n"
+        "from pydantic import TypeAdapter\n"
+        "import json\n"
+        "Real = float | None\n"
+        "def pad(value): return f'module {value}'\n"
+        "def either(first, second): return first\n"
+        "def convert(value, kind): return TypeAdapter(kind).dump_python(value)\n"
+        "def bound(count): return pad\n"
+        "def made(count): return pad\n"
+        "def join(first, mark, value): return first(value) + mark\n"
+        "def call(value, encoder): return encoder(value)\n"
+        "class Books:\n"
+        "    MARK = '!'\n"
+        "    def pad(value): return f'class {value}'\n"
+        "    def date(value): return f'date {value}'\n"
+        "    def format(self, value): return 'method'\n"
+        "    def json(self): ...\n"
+        "    def Real(self): ...\n"
+        "    def bound(self, count, more): ...\n"
+        "    def made(self): ...\n"
+        "    def go(\n"
+        "        self,\n"
+        f"        q: Annotated[float, Query(encoder={encoder})],\n"
+        f"        day: {day},\n"
+        "    ): ...\n",
+        source.__dict__,
+    )
+    books = source.Books
+    mark  = type_hints(books.go, books)["q"].__metadata__[0]
+    assert mark.encoder(1.5) == sent
+
+
+def test_a_decorators_own_marker_names_its_own_function():
+    source = ModuleType("body_decorated")
+    exec(
+        "from __future__ import annotations\n"
+        "from functools import wraps\n"
+        "from typing import Annotated\n"
+        "from endpoint import Query\n"
+        "def shout(value): ...\n"
+        "def marked(fn):\n"
+        "    @wraps(fn)\n"
+        "    def inner(self, q, r): ...\n"
+        "    inner.__annotations__ = {\n"
+        "        **fn.__annotations__,\n"
+        "        'r': 'Annotated[str, Query(encoder=shout)]',\n"
+        "    }\n"
+        "    return inner\n"
+        "class Books:\n"
+        "    def shout(value): ...\n"
+        "    @marked\n"
+        "    def go(self, q: Annotated[str, Query(encoder=shout)], r): ...\n",
+        source.__dict__,
+    )
+    books = source.Books
+    hints = type_hints(books.go, books)
+    assert hints["q"].__metadata__[0].encoder is vars(books)["shout"]
+    assert hints["r"].__metadata__[0].encoder is source.shout
+
+
 def test_a_constant_of_the_body_does_not_hide_a_type():
     source = ModuleType("body_constant")
     exec(

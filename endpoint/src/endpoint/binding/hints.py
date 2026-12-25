@@ -8,10 +8,10 @@ from typing import (
     get_args,
 )
 from contextlib import suppress
-from itertools import product
-from inspect import signature, unwrap
-from types import CellType, FunctionType
+from inspect import isroutine, signature, unwrap
+from types import CellType, FunctionType, SimpleNamespace
 import builtins
+import ast
 import sys
 
 from endpoint.errors import DefinitionError
@@ -24,7 +24,7 @@ if sys.version_info >= (3, 14):
     )
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping
+    from collections.abc import Callable, Iterator, Mapping
     from inspect import Parameter
     from typing import Any
 
@@ -71,11 +71,19 @@ def type_hints(
             *getattr(fn, "__type_params__", ()),
         )
     }
-    inner = unwrap(fn)
-    body  = marker_names(owner, getattr(inner, "__globals__", {}))
+    inner         = unwrap(fn)
+    marked, named = body_encoders(fn, owner, scope)
+    source: Any   = fn
+    module        = None
+    if marked:
+        scope.update(named)
+        source = SimpleNamespace(
+            __annotations__={**evaluated_annotations(fn), **marked},
+        )
+        module = inner.__globals__
     try:
         hints = get_type_hints(
-            fn, localns={**body, **scope} or None, include_extras=True,
+            source, module, scope or None, include_extras=True,
         )
     except UNRESOLVED:
         pass
@@ -88,8 +96,7 @@ def type_hints(
     # the type. The text is then read in the module's, which for a decorated
     # function is that of the function itself. A class or alias declared in the
     # owner's body fills a name that none of these has, and an operation does
-    # not, so it hides nothing. A builtin's name is not one that none has. What
-    # a marker may name in the body comes first, unless that gives no type.
+    # not, so it hides nothing. A builtin's name is not one that none has.
     nested   = {
         name: value for name, value in getattr(owner, "__dict__", {}).items()
         if not hasattr(type(value), "__get__") and not hasattr(builtins, name)
@@ -109,18 +116,16 @@ def type_hints(
         if name == receiver:
             continue
         # A decorator may add one that Python keeps no text for.
-        text   = texts.get(name, annotation)
-        scopes = [{**known, **body, **scope}, known]
+        text  = texts.get(name, annotation)
+        names = known
         # What a decorator wrote itself is read in its module as well.
         if open_names(annotation) != open_names(theirs.get(name)):
-            scopes = [{**getattr(fn, "__globals__", {}), **known}]
-        for written, names in product((annotation, text), scopes):
+            names = {**getattr(fn, "__globals__", {}), **known}
+        for written in (marked.get(name, annotation), text):
             try:
                 hint = get_type_hints(
                     NamedAnnotation(written),
                     globalns       = names,
-                    # Separate locals force 3.12 to reread cached ForwardRefs.
-                    localns        = {},
                     include_extras = True,
                 )["annotation"]
             except UNRESOLVED:
@@ -140,24 +145,77 @@ def type_hints(
     return resolved
 
 
-def marker_names(
-    owner:  type | None,
-    module: Mapping[str, Any],
-) -> dict[str, Any]:
-    """Return class functions available to a marker in a text annotation.
+def body_encoders(
+    fn:    Callable[..., Any],
+    owner: type | None,
+    scope: Mapping[str, Any],
+) -> tuple[dict[str, str], dict[str, Any]]:
+    """Return the annotations whose ``encoder=`` uses the class body, as text.
 
-    Plain functions take precedence unless they hide a builtin type.
-    A static method fills only a name missing outside the class.
+    ``from __future__ import annotations`` leaves text, which is read
+    without the class body. Each such encoder is evaluated here instead, and
+    the text names the result, which the second dictionary holds. Nothing
+    else in an annotation is read in the body, so a method hides no type.
     """
-    found: dict[str, Any] = {}
-    for name, value in getattr(owner, "__dict__", {}).items():
-        if isinstance(value, FunctionType):
-            if not isinstance(getattr(builtins, name, None), type):
-                found[name] = value
-        elif isinstance(value, staticmethod):
-            if name not in module and not hasattr(builtins, name):
-                found[name] = value
-    return found
+    inner = unwrap(fn)
+    flags = getattr(getattr(inner, "__code__", None), "co_flags", 0)
+    if not flags & annotations.compiler_flag:
+        return {}, {}
+
+    module  = inner.__globals__
+    outside = {**vars(builtins), **module}
+    # Only a plain function comes before a name found outside the class.
+    body    = {
+        name: value for name, value in getattr(owner, "__dict__", {}).items()
+        if isinstance(value, FunctionType) or name not in outside and (
+            isinstance(value, staticmethod)
+            or not hasattr(type(value), "__get__")
+        )
+    }
+    # What an expression names may be a type, as in `partial(convert, date)`.
+    inside  = {
+        name: value for name, value in body.items()
+        if name not in outside or isroutine(outside[name])
+    }
+    theirs  = evaluated_annotations(inner)
+
+    marked: dict[str, str] = {}
+    named:  dict[str, Any] = {}
+    for name, text in evaluated_annotations(fn).items():
+        # What a decorator wrote itself names nothing of the class.
+        if not isinstance(text, str) or text != theirs.get(name):
+            continue
+        try:
+            tree = ast.parse(text, mode="eval")
+        except SyntaxError:
+            continue
+        for given in encoders(tree):
+            names = body if isinstance(given.value, ast.Name) else inside
+            code  = compile(ast.Expression(given.value), "<encoder>", "eval")
+            if not any(
+                isinstance(names.get(used), (FunctionType, staticmethod))
+                for used in code.co_names
+            ):
+                continue
+            # One the body's function does not suit is left to the module.
+            found = None
+            with suppress(Exception):
+                found = eval(code, module, {**names, **scope})
+            if callable(found):
+                key          = f"__encoder_{len(named)}__"
+                named[key]   = found
+                given.value  = ast.Name(key, ast.Load())
+                marked[name] = ast.unparse(tree)
+    return marked, named
+
+
+def encoders(node: ast.AST) -> Iterator[ast.keyword]:
+    """Yield each ``encoder=`` that is evaluated with the annotation."""
+    if isinstance(node, ast.keyword) and node.arg == "encoder":
+        yield node
+    elif not isinstance(node, ast.Lambda):
+        for item in ast.iter_child_nodes(node):
+            yield from encoders(item)
 
 
 def names_member(hint: Any) -> bool:
