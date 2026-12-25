@@ -60,10 +60,15 @@ class MsgspecAdapter:
                 f"response does not satisfy {target!r}: {exc}",
             ) from exc
         except (msgspec.DecodeError, UnicodeDecodeError, RecursionError) as exc:
+            check_type(target)
             raise ResponseDecodingError(
                 f"response body is not valid JSON: {exc}",
             ) from exc
+        except NotImplementedError:
+            check_type(target)
+            raise
         except REFUSALS as exc:
+            check_type(target)
             raise ResponseValidationError(
                 f"response does not satisfy {target!r}: {exc}",
             ) from exc
@@ -76,10 +81,14 @@ class MsgspecAdapter:
             return msgspec.convert(value, type=target, strict=False)
         except (TypeError, NameError, SyntaxError) as exc:
             raise unbuildable(target, exc) from exc
+        except NotImplementedError:
+            check_type(target)
+            raise
         except (
             # msgspec 0.18.4 raises the last for an int too large for a float.
             msgspec.ValidationError, RecursionError, *REFUSALS, SystemError,
         ) as exc:
+            check_type(target)
             raise ResponseValidationError(
                 f"response does not satisfy {target!r}: {exc}",
             ) from exc
@@ -106,6 +115,27 @@ class MsgspecAdapter:
             raise RequestEncodingError(
                 f"cannot serialise {type(value).__name__} as JSON: {exc}",
             ) from exc
+
+
+def check_type(target: Any) -> None:
+    """Raise if msgspec cannot build a type.
+
+    Called once a value has failed, since msgspec builds the type and reads
+    the value in one call, and may raise the same error for either.
+
+    Raises
+    ------
+    `DefinitionError`
+        If the type was at fault.
+    """
+    import msgspec
+
+    try:
+        msgspec.json.Decoder(target)
+    except (
+        NameError, SyntaxError, NotImplementedError, RecursionError, *REFUSALS,
+    ) as exc:
+        raise unbuildable(target, exc) from exc
 
 
 def unbuildable(target: Any, exc: Exception) -> DefinitionError:

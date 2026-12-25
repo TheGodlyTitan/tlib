@@ -46,16 +46,18 @@ class PydanticAdapter:
 
     def adapter_for(self, target: Any) -> Any:
         """Return the cached ``TypeAdapter`` for one target type."""
+        # First, as Pydantic 2.4.2 reads a class only on making the adapter.
+        finish_class(target)
         try:
             key    = member_order(target)
             cached = self.cache.get(key)
         except TypeError:
-            return self.type_adapter(target)
+            return finish_adapter(self.type_adapter(target))
 
         if cached is None:
             cached = self.type_adapter(target)
             self.cache[key] = cached
-        return cached
+        return finish_adapter(cached)
 
     def decode(self, content: bytes, target: Any) -> Any:
         """Return `content` validated against `target`.
@@ -78,7 +80,7 @@ class PydanticAdapter:
 
         try:
             adapter = self.adapter_for(target)
-        except (PydanticUserError, PydanticUndefinedAnnotation) as exc:
+        except (PydanticUserError, NameError, SyntaxError, *REFUSALS) as exc:
             raise unbuildable(target, exc) from exc
 
         try:
@@ -110,7 +112,7 @@ class PydanticAdapter:
 
         try:
             adapter = self.adapter_for(target)
-        except (PydanticUserError, PydanticUndefinedAnnotation) as exc:
+        except (PydanticUserError, NameError, SyntaxError, *REFUSALS) as exc:
             raise unbuildable(target, exc) from exc
 
         try:
@@ -134,10 +136,15 @@ class PydanticAdapter:
         """
         if isinstance(value, bytes):
             return value
+
+        from pydantic import PydanticUserError
+
         try:
             content = json.dumps(value, default=self.dump_model, allow_nan=False)
             return content.encode("utf-8")
-        except (TypeError, ValueError, RecursionError) as exc:
+        except (
+            PydanticUserError, NameError, SyntaxError, RecursionError, *REFUSALS,
+        ) as exc:
             raise RequestEncodingError(
                 f"cannot serialise {type(value).__name__} as JSON: {exc}",
             ) from exc
@@ -155,6 +162,31 @@ class PydanticAdapter:
         # A NaN in an `Any` field arrives as `None`, as a null that a
         # serializer chose does, so it is sent.
         return dump(mode="json", by_alias=True, exclude_none=True)
+
+
+def finish_class(target: Any) -> None:
+    """Do any work Pydantic put off when it read a model or dataclass.
+
+    It puts it off until a value arrives where ``defer_build`` is set, or a
+    field names a class defined later.
+    """
+    from pydantic.dataclasses import is_pydantic_dataclass, rebuild_dataclass
+    from pydantic import BaseModel
+
+    if not isinstance(target, type):
+        return
+    if is_pydantic_dataclass(target):
+        rebuild_dataclass(target, raise_errors=False)
+    elif issubclass(target, BaseModel):
+        target.model_rebuild(raise_errors=False)
+
+
+def finish_adapter(adapter: Any) -> Any:
+    """Return a ``TypeAdapter``, having done any work Pydantic put off."""
+    # Pydantic before 2.10 puts none off here, and has no such method.
+    if hasattr(adapter, "rebuild"):
+        adapter.rebuild(raise_errors=False)
+    return adapter
 
 
 def unbuildable(target: Any, exc: Exception) -> DefinitionError:

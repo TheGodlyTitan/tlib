@@ -6,7 +6,7 @@ from decimal import Decimal
 from collections.abc import Container, Iterable, MutableSet, Set, Sized
 from collections import UserString, deque
 from array import array
-from enum import Enum
+from enum import Enum, IntEnum
 from threading import Thread
 from typing import (
     Annotated,
@@ -579,12 +579,44 @@ class Mistyped:
     title: "str["  # noqa: F722 -- the bad text is the test
 
 
-@pytest.mark.parametrize("target", [Coin | Deleted, Broken, Mistyped])
+class Huge(IntEnum):
+    TOP = 2 ** 63
+
+
+class Sized64(msgspec.Struct):
+    size: Huge
+
+
+@dataclass
+class Misnamed:
+    title: "json.Missing"
+
+
+type Branches = dict[str, Branches] | int
+
+
+@pytest.mark.parametrize("target", [
+    Coin | Deleted, Broken, Mistyped, Sized64, Misnamed, Branches,
+])
 def test_a_type_msgspec_cannot_build_is_a_definition_error(target):
     with pytest.raises(DefinitionError, match="cannot build"):
         MsgspecAdapter().decode(b"{}", target)
     with pytest.raises(DefinitionError, match="cannot build"):
         MsgspecAdapter().convert({}, target)
+
+
+class Unfinished(msgspec.Struct):
+    id: int
+
+    def __post_init__(self):
+        raise NotImplementedError("not written yet")
+
+
+def test_a_msgspec_models_own_not_implemented_error_is_left_as_it_is():
+    with pytest.raises(NotImplementedError, match="not written yet"):
+        MsgspecAdapter().decode(b'{"id": 1}', Unfinished)
+    with pytest.raises(NotImplementedError, match="not written yet"):
+        MsgspecAdapter().convert({"id": 1}, Unfinished)
 
 
 class Link(msgspec.Struct):
@@ -758,6 +790,34 @@ def test_a_type_pydantic_cannot_build_is_a_definition_error(target):
         PydanticAdapter().convert({}, target)
 
 
+@dataclass
+class NoSuchName:
+    title: "json.Missing"
+
+
+class BadHook:
+    @classmethod
+    def __get_pydantic_core_schema__(cls, source, handler):
+        return {}["amount"]
+
+
+@pytest.mark.parametrize("target, error", [
+    (NoSuchName, AttributeError),
+    (Mistyped, SyntaxError),
+    (BadHook, KeyError),
+])
+def test_any_error_while_pydantic_builds_a_type_is_a_definition_error(
+    target, error,
+):
+    adapter = PydanticAdapter()
+    with pytest.raises(DefinitionError, match=target.__name__) as told:
+        adapter.decode(b'{"title": "Dune"}', target)
+    assert isinstance(told.value.__cause__, error)
+    with pytest.raises(DefinitionError, match=target.__name__) as told:
+        adapter.convert({"title": "Dune"}, target)
+    assert isinstance(told.value.__cause__, error)
+
+
 class Trimmed(pydantic.BaseModel):
     name: str
 
@@ -796,6 +856,88 @@ def test_an_ordinary_error_from_a_pydantic_models_code_is_a_validation_error(
     with pytest.raises(ResponseValidationError) as told:
         adapter.convert(json.loads(body), target)
     assert isinstance(told.value.__cause__, error)
+
+
+@dataclass
+class WithRebuildField:
+    model_rebuild: int = 0
+
+
+@dataclass
+class WithRebuildMethod:
+    @classmethod
+    def model_rebuild(cls, **kwargs: object) -> None:
+        raise AssertionError("only Pydantic rebuilds its models")
+
+
+@pytest.mark.parametrize("target", [WithRebuildField, WithRebuildMethod])
+def test_pydantic_leaves_unrelated_rebuild_names_alone(target: type) -> None:
+    adapter = PydanticAdapter()
+    assert adapter.decode(b"{}", target) == target()
+    assert adapter.convert({}, target) == target()
+
+
+class Deferred(pydantic.BaseModel):
+    model_config = pydantic.ConfigDict(defer_build=True)
+
+    total: BadHook
+
+
+@pytest.mark.parametrize("target", [Deferred, list[Deferred]])
+def test_an_error_in_a_build_pydantic_put_off_is_a_definition_error(target):
+    adapter = PydanticAdapter()
+    for _ in range(2):
+        with pytest.raises(DefinitionError) as told:
+            adapter.decode(b'{"total": 1}', target)
+        assert isinstance(told.value.__cause__, KeyError)
+        with pytest.raises(DefinitionError) as told:
+            adapter.convert({"total": 1}, target)
+        assert isinstance(told.value.__cause__, KeyError)
+
+
+def test_a_class_defined_after_the_first_response_is_built_then(monkeypatch):
+    class Waiting(pydantic.BaseModel):
+        total: "LateTotal"  # noqa: F821 -- defined below
+
+    class WaitingBadly(pydantic.BaseModel):
+        total: "LateHook"  # noqa: F821 -- defined below
+
+    adapter = PydanticAdapter()
+    for target in (Waiting, WaitingBadly):
+        with pytest.raises(DefinitionError):
+            adapter.decode(b'{"total": 1}', target)
+
+    monkeypatch.setitem(globals(), "LateTotal", int)
+    monkeypatch.setitem(globals(), "LateHook", BadHook)
+    assert adapter.decode(b'{"total": 1}', Waiting).total == 1
+    with pytest.raises(DefinitionError) as told:
+        adapter.decode(b'{"total": 1}', WaitingBadly)
+    assert isinstance(told.value.__cause__, KeyError)
+
+
+class Tallied:
+    BUILT: list[Any] = []
+
+    @classmethod
+    def __get_pydantic_core_schema__(cls, source, handler):
+        cls.BUILT.append(source)
+        return handler(int)
+
+
+class DeferredWell(pydantic.BaseModel):
+    model_config = pydantic.ConfigDict(defer_build=True)
+
+    total: Tallied
+
+
+def test_a_build_pydantic_put_off_is_done_once():
+    adapter = PydanticAdapter()
+    assert adapter.decode(b'{"total": 1}', DeferredWell).total == 1
+    built = len(Tallied.BUILT)
+    assert adapter.convert({"total": 2}, DeferredWell).total == 2
+    with pytest.raises(ResponseValidationError):
+        adapter.decode(b'{"total": "x"}', DeferredWell)
+    assert len(Tallied.BUILT) == built
 
 
 def test_bad_text_in_a_top_level_json_is_not_a_bad_body():
@@ -886,6 +1028,52 @@ def test_pydantic_still_sends_a_null_beside_other_values():
         b'[{"value": 0.0, "other": [null, "null", "NaN", "x", "2026-01-02"]},'
         b" null]"
     )
+
+
+class Labelled(pydantic.BaseModel):
+    name: str | None = None
+
+    @pydantic.computed_field
+    @property
+    def label(self) -> str:
+        return self.name.upper()
+
+
+class Money:
+    @classmethod
+    def __get_pydantic_core_schema__(cls, source, handler):
+        return {}["amount"]
+
+
+class Bill(pydantic.BaseModel):
+    model_config = pydantic.ConfigDict(defer_build=True)
+
+    total: Money
+
+
+class Misspelt(pydantic.BaseModel):
+    text: "Txet"  # noqa: F821 -- the missing name is the test
+
+
+@pydantic.dataclasses.dataclass
+class LabelledData:
+    @pydantic.computed_field
+    @property
+    def label(self) -> str:
+        return undefined  # noqa: F821 -- the missing name is the test
+
+
+@pytest.mark.parametrize("body, error", [
+    (Labelled(), AttributeError),
+    ([Labelled()], AttributeError),
+    (Bill.model_construct(total=1), KeyError),
+    (Misspelt.model_construct(text="x"), Exception),
+    (LabelledData(), NameError),
+])
+def test_a_body_whose_pydantic_code_fails_is_an_encoding_error(body, error):
+    with pytest.raises(RequestEncodingError) as told:
+        PydanticAdapter().encode(body)
+    assert isinstance(told.value.__cause__, error)
 
 
 def test_a_body_too_deep_for_pydantic_to_write_is_an_encoding_error():
