@@ -147,6 +147,10 @@ def translate_errors(request: Request) -> Iterator[None]:
     except httpx2.LocalProtocolError as exc:
         # HTTP/2 also raises this for a connection that ended, which may pass.
         text = str(exc).lower()
+        if is_answer_fault(exc, text):
+            raise TransportError(
+                f"{request} failed: the answer is not valid HTTP/2",
+            ) from None
         # A refused header's value is quoted, and may hold the same words.
         if "content-length" in text and "illegal" not in text:
             raise RequestValidationError(wrong_length) from None
@@ -192,11 +196,25 @@ def translate_errors(request: Request) -> Iterator[None]:
             ) from None
         raise RequestValidationError(f"{request} is not sendable: {exc}") from exc
     except Exception as exc:
-        # HTTPX lets h11's own through while it writes a body. Known by its
-        # module, since httpx2 does not install h11 on every platform.
-        if type(exc).__module__.partition(".")[0] != "h11":
+        # HTTPX lets h11's own through while it writes a body, and h2's while
+        # it reads one. Known by module, since neither is always installed.
+        library = type(exc).__module__.partition(".")[0]
+        if library == "h2":
+            raise TransportError(
+                f"{request} failed: the answer is not valid HTTP/2",
+            ) from None
+        if library != "h11":
             raise
         raise RequestValidationError(wrong_length) from None
+
+
+def is_answer_fault(exc: Exception, text: str) -> bool:
+    """Return whether h2 refused what the server sent, not the request."""
+    # HTTPX raises from HTTPCore's error, and HTTPCore while handling h2's.
+    source = exc.__cause__ and exc.__cause__.__context__
+    return type(source).__module__.partition(".")[0] == "h2" and any(
+        part in text for part in ("content-length", "decoding header block")
+    )
 
 
 def complete_url(request: Request) -> str:

@@ -244,6 +244,63 @@ def wire_of(mode, answer, **options):
     return kind(transport=httpx2.MockTransport(answer), **options)
 
 
+class H2Error(Exception):
+    """Stands in for h2's own, which is known by its module."""
+
+
+H2Error.__module__ = "h2.exceptions"
+
+
+class BrokenStream(httpx2.SyncByteStream, httpx2.AsyncByteStream):
+    """A body h2 refuses while it is read."""
+
+    def __iter__(self):
+        raise H2Error("Expected 9 bytes, received 3")
+        yield
+
+    async def __aiter__(self):
+        raise H2Error("Expected 9 bytes, received 3")
+        yield
+
+
+def h2_refusal(text):
+    """Return a handler raising as HTTPX does where h2 refuses something."""
+    def answer(request):
+        try:
+            try:
+                raise H2Error(text)
+            except H2Error as error:
+                raise ValueError(error)
+        except ValueError as wrapped:
+            raise httpx2.LocalProtocolError(text) from wrapped
+
+    return answer
+
+
+@pytest.mark.parametrize("answer", [
+    lambda request: httpx2.Response(200, stream=BrokenStream()),
+    h2_refusal("Invalid content-length header: b'x9'"),
+    h2_refusal("Error decoding header block: x"),
+], ids=["body", "length", "header block"])
+@pytest.mark.parametrize("streamed", [False, True], ids=["whole", "stream"])
+def test_an_answer_h2_refuses_is_a_transport_error(mode, answer, streamed):
+    library = mode.library(wire_of(mode, answer))
+
+    def ask():
+        if streamed:
+            return mode.read(lambda: library.request("GET", "/x", mode.stream))
+        return mode.run(lambda: library.request("GET", "/x", bytes))
+
+    with pytest.raises(TransportError, match="not valid HTTP/2"):
+        ask()
+
+
+def test_a_request_header_h2_refuses_is_the_requests_fault(mode):
+    wire = wire_of(mode, h2_refusal("Invalid value for TE header: b'gzip'"))
+    with pytest.raises(RequestValidationError, match="not sendable"):
+        mode.run(lambda: wire.send(Request("GET", "https://library.test/")))
+
+
 @pytest.mark.parametrize("streamed", [False, True], ids=["whole", "stream"])
 @pytest.mark.parametrize("method", ["GET", "POST"])
 def test_a_redirect_to_an_address_with_no_origin_is_endpoints_error(
