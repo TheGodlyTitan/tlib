@@ -4,16 +4,16 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 
 | Status | Count |
 |---|---:|
-| unverified | 15 |
+| unverified | 17 |
 | open | 27 |
 | blocked | 3 |
 | deferred | 1 |
-| Total | 46 |
+| Total | 48 |
 
 | Type | Serious | High | Medium | Low | Total |
 |---|---:|---:|---:|---:|---:|
 | bug | 0 | 0 | 0 | 26 | 26 |
-| contract | 0 | 0 | 0 | 14 | 14 |
+| contract | 0 | 0 | 0 | 16 | 16 |
 | security | 0 | 0 | 0 | 1 | 1 |
 | concurrency | 0 | 0 | 0 | 0 | 0 |
 | resource | 0 | 0 | 0 | 0 | 0 |
@@ -45,6 +45,8 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 | [CONTRACT-0082](reports/CONTRACT-0082.md) | A transport takes `inf`, NaN or a negative timeout, and the blocking one then fails with a raw error | contract | low |  |
 | [CONTRACT-0083](reports/CONTRACT-0083.md) | Python 3.12 fails with a raw `AttributeError` for an operation or mount on a builtin | contract | low | Found while fixing CONTRACT-0070, whose files do not include hints.py |
 | [CONTRACT-0084](reports/CONTRACT-0084.md) | `type_argument` returns a type that still names an unfilled `*Ts` | contract | low | Found while fixing CONTRACT-0068, which covers a `*Ts` that is the argument itself and not one insid |
+| [CONTRACT-0085](reports/CONTRACT-0085.md) | A mount on an operation or a property fails with a raw `AttributeError` or `TypeError` | contract | low | Found while checking CONTRACT-0070, which gave the operation a stricter test than the mount |
+| [CONTRACT-0086](reports/CONTRACT-0086.md) | `type_argument` refuses `Row[*tuple[int]]`, which names exactly one type | contract | low | Found while checking CONTRACT-0068. Before it, the answer was `*tuple[int]`, which decodes a list an |
 | [TEST-0115](reports/TEST-0115.md) | Three adapter tests fail on Pydantic 2.7 to 2.13, which the compatibility page supports | test | low | Found while checking ep17/adapters; the same at base 52ba996. Not run on 2.6, 2.8 or 2.9 |
 
 ## Open
