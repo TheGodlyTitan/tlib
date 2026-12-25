@@ -676,6 +676,20 @@ def test_a_class_in_the_body_fills_only_a_name_the_module_lacks():
     }
 
 
+def test_an_alias_in_the_body_is_read():
+    source = ModuleType("nested_alias")
+    exec(
+        "from __future__ import annotations\n"
+        "class Books:\n"
+        "    type Kind = str\n"
+        "    Ids = list[int]\n"
+        "    def go(self, k: Kind, i: Ids) -> Missing: ...\n",
+        source.__dict__,
+    )
+    books = source.Books
+    assert type_hints(books.go, books) == {"k": books.Kind, "i": list[int]}
+
+
 @pytest.mark.parametrize("name, annotation", [
     ("list", "list[int]"),
     ("dict", "dict[str, int]"),
