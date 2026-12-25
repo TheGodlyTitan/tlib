@@ -5,14 +5,14 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 | Status | Count |
 |---|---:|
 | unverified | 22 |
-| open | 2 |
+| open | 0 |
 | blocked | 3 |
 | deferred | 1 |
-| Total | 28 |
+| Total | 26 |
 
 | Type | Serious | High | Medium | Low | Total |
 |---|---:|---:|---:|---:|---:|
-| bug | 0 | 0 | 0 | 19 | 19 |
+| bug | 0 | 0 | 0 | 17 | 17 |
 | contract | 0 | 0 | 0 | 7 | 7 |
 | security | 0 | 0 | 0 | 1 | 1 |
 | concurrency | 0 | 0 | 0 | 0 | 0 |
@@ -58,8 +58,6 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 
 | ID | Finding | Type | Severity | Note |
 |---|---|---|---|---|
-| [BUG-0169](reports/BUG-0169.md) | A module's own `next` or `iter` captures the call the converter writes for `anext` or `aiter` | bug | low |  |
-| [BUG-0179](reports/BUG-0179.md) | A deeply nested dotted Awaitable survives conversion | bug | low |  |
 
 ## Blocked
 

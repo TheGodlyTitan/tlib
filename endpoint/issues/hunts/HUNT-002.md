@@ -88,6 +88,8 @@ Batch 9, `ep17/limits`, passed its checks and was integrated at 23987ad0d6e5d935
 
 Batch 10, `ep17/addresses`, passed its check and was integrated at a591f8908b52b757be12e780c4bf91e14e37c29a. The coordinator then limited the same promise in the errors guide, the changelog and the RequestValidationError docstring, as the checker suggested. Integrated baseline: 3986 passed, 22 skipped on 3.12.10; 4007 passed, 1 skipped on 3.14.3.
 
+Batch 7, `ep17/converter`, passed its checks and was integrated at 4c0bdc844042c4fadfbc625499ee6bf99ebb7047. BUG-0169 failed its first check and passed after a correction, with a second fresh checker. Every batch is now integrated. BUG-0135 and BUG-0168 are blocked on the owner, each with its question in its report; their candidates stay unmerged on `ep17/adapters` and `ep17/twins`. Integrated baseline: 4013 passed, 22 skipped on 3.12.10; 4034 passed, 1 skipped on 3.14.3.
+
 ### Earlier recovery
 
 Recovery from main `52ba9962a60301f71a6c8b20aae68b68b78fdd90` on 2026-12-24.
@@ -155,7 +157,7 @@ Batch ep17/reliability at ef0521e0fbc489b97c8d2eea609b653e0ed8e268. Integrated b
 | DOCS-0008 | endpoint-002/transports.httpx-02 | 9ff0bb97e57781d2bdda1239e99909fa7152eb09 | independently verified and integrated | complete in a744ddae53ece267afe7f4eb5ffbe502c76aca16 |
 | BUG-0167 | endpoint-002/transports.httpx-02 | eca0c668ff13d5e9e4e0106da82a23c575134d47 | independently verified and integrated | complete in 54a0a0f8afe5dba119820640b9aff017de9e6653 |
 | BUG-0168 | endpoint-002/transports.httpx-02 | b74e275c2e2447ca033b1ab5e69a182120823b7c | repair 62334aa failed | owner chooses the rule, then repair and check |
-| BUG-0169 | - | - | independently confirmed | owner answered, fix after BUG-0166 |
+| BUG-0169 | - | - | independently verified and integrated | complete in 1f6b5afa6088b8c73b9f20bae39659c20beae228 31d97ec45d6ed13fb860850dae3ae92049c1fccb |
 | BUG-0170 | - | - | owner decision | hold for owner |
 
 ## Findings
