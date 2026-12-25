@@ -4,15 +4,15 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 
 | Status | Count |
 |---|---:|
-| unverified | 0 |
+| unverified | 1 |
 | open | 50 |
 | blocked | 1 |
 | deferred | 1 |
-| Total | 52 |
+| Total | 53 |
 
 | Type | Serious | High | Medium | Low | Total |
 |---|---:|---:|---:|---:|---:|
-| bug | 0 | 0 | 0 | 32 | 32 |
+| bug | 0 | 0 | 0 | 33 | 33 |
 | contract | 0 | 0 | 0 | 13 | 13 |
 | security | 0 | 0 | 0 | 1 | 1 |
 | concurrency | 0 | 0 | 0 | 0 | 0 |
@@ -31,6 +31,7 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 
 | ID | Finding | Type | Severity | Note |
 |---|---|---|---|---|
+| [BUG-0183](reports/BUG-0183.md) | The `Awaitable[...]` rewrite reaches across literals and silently empties them | bug | low | Found while checking BUG-0167 (54a0a0f). Older than that commit: base 52ba996 does the same. |
 
 ## Open
 
