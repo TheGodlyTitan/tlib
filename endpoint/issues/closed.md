@@ -149,7 +149,7 @@ and `issues.py PROJECT show ID` says how to restore the report.
 | BUG-0132 | A subclass of a generic model with a `Final` or open-ended tuple field raises a bare `TypeError` | fixed | aa39889433f65f241e6b72ae486ea021b6c3794a | HUNT-002/adapters.generics-03 |
 | BUG-0133 | With `MsgspecAdapter`, a value the model or msgspec refuses can let a raw Python error out | fixed | fba8be5ceb2f57f455995282631b04a7741e57c4 | HUNT-002/adapters.msgspec-01 |
 | BUG-0134 | Sending a Pydantic model whose own code fails, or that could not be built, raises a raw error | fixed | ea38289c5a25d1e87d8a9ba3e23b5b1612041c70 | HUNT-002/adapters.pydantic-03 |
-| [BUG-0135](reports/BUG-0135.md) | A Pydantic dataclass inside a standard dataclass silently loses its aliased values | fixed | bd7ecc017fcc4259a7732d055247a1c82a24fba0 c7bb660d7e4b5c136ac4c3c362d3dbc6f5f441bd 4cc864a2374e448c2b8d12a5e905df65fbbb3a83 | HUNT-002/adapters.registry-01 |
+| BUG-0135 | A Pydantic dataclass inside a standard dataclass silently loses its aliased values | fixed | bd7ecc017fcc4259a7732d055247a1c82a24fba0 c7bb660d7e4b5c136ac4c3c362d3dbc6f5f441bd 4cc864a2374e448c2b8d12a5e905df65fbbb3a83 | HUNT-002/adapters.registry-01 |
 | BUG-0136 | `StdlibAdapter` accepts items for a type that says the list is empty | fixed | acb4e6374f651bb6c82a622b84fee8e32328b756 | HUNT-002/adapters.structure-02 |
 | BUG-0137 | `StdlibAdapter` refuses every valid `Flag` value, and accepts a list in its place | fixed | 89ab090a6510782627a834b16a8ff3a3b46c8218 | HUNT-002/adapters.structure-04 |
 | BUG-0138 | An API key named by an enum member is sent under the wrong query name | fixed | 7f8336537d3245379c5e577b00e84a77fbcba1f3 | HUNT-002/auth.api_key-01 |
