@@ -38,6 +38,8 @@ from endpoint import (
 from endpoint.testing import MockTransport, Route
 
 from library import BLOCKING
+
+
 class Color(Enum):
     RED = "red"
 
@@ -289,6 +291,8 @@ def test_what_wraps_a_function_can_be_declared(given):
     api   = Own(transport=MockTransport([found]))
     assert api.kept.get() == {"id": 1}
     assert isinstance(api.kept.leaf, Leaf)
+
+
 class Tree(Resource[dict]):
     PATH = "/{node}"
 

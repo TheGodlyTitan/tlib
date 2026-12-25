@@ -546,6 +546,47 @@ def test_a_variable_two_classes_share_is_still_left_open(component, left):
     """An outer class's open `ItemT` is not the mounted class's own."""
     with pytest.raises(DefinitionError, match=f"with {left} left open"):
         mounting(component).kept
+
+
+class Paired[ItemT, PageT](Resource[Any]):
+    PATH = "/records"
+
+    def __class_getitem__(cls, item):
+        return super().__class_getitem__((item, dict))
+
+    @operation("GET", "/1")
+    def first(self) -> ItemT: ...
+
+    @operation("GET", "/1")
+    def second(self) -> PageT: ...
+
+
+class AsyncPaired[ItemT, PageT](AsyncResource[Any]):
+    PATH = "/records"
+
+    def __class_getitem__(cls, item):
+        return super().__class_getitem__((item, dict))
+
+    @operation("GET", "/1")
+    async def first(self) -> ItemT: ...
+
+
+def test_a_component_that_fills_its_own_arguments_is_asked_once():
+    kept = mounting(Paired[Plain]).kept
+    assert (type(kept.first()), type(kept.second())) == (Plain, dict)
+
+
+def test_an_awaited_component_that_fills_its_own_arguments_is_asked_once():
+    class Own(AsyncClient):
+        HOST = "https://api.test"
+
+        @mount()
+        def kept(self) -> AsyncPaired[Plain]: ...
+
+    api = Own(transport=AsyncMockTransport(ROUTES))
+    assert type(asyncio.run(api.kept.first())) is Plain
+
+
 # ── Generic Aliases ──────────────────────────────────────────────────────────
 
 type Keyed[K, V] = dict[V, list[K]]

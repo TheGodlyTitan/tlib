@@ -161,8 +161,11 @@ class Mount[CompT: BaseComponent](Declaration):
         if origin is not None:
             # An alias in the arguments may name a parameter left open.
             target = fill_parameters(target, {})
-            target = fill_defaults(named, get_args(target))
-            names  = open_parameters(target, ())
+            # Written again only for a default, since a component may give
+            # ``[]`` a meaning of its own.
+            if open_parameters(target, ()):
+                target = fill_defaults(named, get_args(target))
+            names = open_parameters(target, ())
             if names:
                 listed = ", ".join(dict.fromkeys(names))
                 raise DefinitionError(
