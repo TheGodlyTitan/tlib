@@ -124,8 +124,8 @@ def translate_errors(request: Request) -> Iterator[None]:
     `TransportError`
         If the request failed in any other way.
     `RequestValidationError`
-        If the URL or a header cannot be sent at all, or the body does not
-        match a ``Content-Length`` header.
+        If the URL or a header cannot be sent at all, or, over HTTP/1.1, the
+        body does not match a ``Content-Length`` header.
 
     Notes
     -----

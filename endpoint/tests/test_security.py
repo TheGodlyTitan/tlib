@@ -70,6 +70,73 @@ def test_a_url_an_api_supplied_is_not_joined_to_the_host():
     assert not runtime.is_own_origin("https://cdn.test/a")
 
 
+def url_fillers(mode):
+    """Return a transport, and each call that fills an address for it."""
+    answer    = Route("GET", "/x", 200, b"{}")
+    transport = mode.mock(routes=[answer])
+    library   = mode.library(transport)
+    return transport, (
+        library.url_for,
+        library.books.url_for,
+        lambda url, values: mode.run(
+            lambda: library.request("GET", url, dict, values),
+        ),
+        lambda url, values: mode.run(
+            lambda: library.books.request("GET", url, dict, values),
+        ),
+    )
+
+
+@pytest.mark.parametrize("url, values", [
+    ("https://api.test:{port}/x", {"port": "@evil.test"}),
+    ("https://api.test:{port}", {"port": "@evil.test"}),
+    ("https://api.test:{port}?a=1", {"port": "@evil.test"}),
+    ("HTTPS://api.test:{port}/x", {"port": "80@evil.test"}),
+    ("https://api.test:80{port}/x", {"port": "@evil.test"}),
+    ("https://[::1]:{port}/x", {"port": "@evil.test"}),
+    (
+        "https://{user}:{password}@api.test:{port}/x",
+        {"user": "me", "password": SECRET, "port": "@evil.test"},
+    ),
+    (
+        "https://{user}:{password}/x",
+        {"user": "me", "password": f"{SECRET}@evil"},
+    ),
+])
+def test_a_port_value_cannot_name_another_host(mode, url, values):
+    transport, fillers = url_fillers(mode)
+    for fill in fillers:
+        with pytest.raises(RequestValidationError, match="a port cannot") as info:
+            fill(url, values)
+        assert "@evil" not in str(info.value)
+        assert SECRET not in str(info.value)
+        assert info.value.__cause__ is None
+    assert transport.calls == []
+
+
+@pytest.mark.parametrize("url, values, sent", [
+    ("https://api.test:{port}/x", {"port": 8080}, "https://api.test:8080/x"),
+    (
+        "https://{user}:{password}@api.test:{port}/x",
+        {"user": "a@b", "password": "c@d", "port": "8080"},
+        "https://a@b:c@d@api.test:8080/x",
+    ),
+    (
+        "https://{user}:{password}@api.test/x",
+        {"user": "me", "password": "c@d"},
+        "https://me:c@d@api.test/x",
+    ),
+    ("https://{host}/x", {"host": "u:p@h.test"}, "https://u:p@h.test/x"),
+    ("https://api.test:8080/{id}", {"id": "a@b"}, "https://api.test:8080/a@b"),
+    ("https://api.test/a:{id}", {"id": "@b"}, "https://api.test/a:@b"),
+    ("https://api.test:8080/x?to=a@b", {}, "https://api.test:8080/x?to=a@b"),
+])
+def test_an_at_sign_outside_the_port_is_kept(mode, url, values, sent):
+    _, (url_for, component_url_for, *_) = url_fillers(mode)
+    assert url_for(url, values) == sent
+    assert component_url_for(url, values) == sent
+
+
 def test_a_fixed_path_value_may_be_repeated_but_not_changed():
     check_fixed("id", "a/b", "a/b")
     for other in ("a", "z"):
