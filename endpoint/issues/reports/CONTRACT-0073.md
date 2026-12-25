@@ -3,21 +3,22 @@ id: CONTRACT-0073
 title: "A QUERY call is not retried, though its standard says it is safe to repeat"
 type: contract
 severity: low
-status: open
+status: fixed
 where: "src/endpoint/messages/method.py:28"
 symbol: "IDEMPOTENT_METHODS"
 files:
+  - "docs/guides/reliability.md"
   - "src/endpoint/messages/method.py"
   - "tests/test_messages.py"
-  - "docs/guides/reliability.md"
 depends: []
 after: []
 known_as:
   - "HUNT-002/messages.method-01"
 question: "Repeat `QUERY` automatically, as `GET` is? Recommended: Yes. RFC 10008 now defines it as safe and idempotent."
 answer: "recommended"
-note: "STATE: fixed on endpoint-002/transports.log_filter-01 (a691328), not merged, check unfinished, no fault found. Do not fix again: check it. Not done: undoing the source to see the test fail, async, that no idempotency key is made"
-commits: []
+note: ""
+commits:
+  - "ed06f64b14ee4145a788eb851d49fdf8ff2172eb"
 duplicate_of: ""
 ---
 
@@ -97,3 +98,7 @@ Add `("QUERY", True)` to `test_only_some_methods_may_be_repeated` in `endpoint/t
 ## Verified
 
 Reproduced on 3.12 and 3.14. Opened RFC 10008 on rfc-editor.org: "The HTTP QUERY Method", Standards Track, June 2026. The quoted sentence is in its abstract, section 2 calls `QUERY` idempotent, and its method registry entry says safe: yes, idempotent: yes. With the fix `QUERY` is sent three times. Added the third caller and the note on `IDEMPOTENCY_HEADER`.
+
+Prior recovery note preserved from the handoff. STATE: fixed on endpoint-002/transports.log_filter-01 (a691328), not merged, check unfinished, no fault found. Do not fix again: check it. Not done: undoing the source to see the test fail, async, that no idempotency key is made
+
+2026-12-24. Independent recovery check passed. Reverting the method set failed the QUERY case. All nine method tests passed with it restored. Across 24 method and key checks per environment, blocking and async QUERY calls rose from one attempt to three without a generated key. Other methods kept their behavior. Integrated baseline on Python 3.12.10 (3470 passed, 15 skipped, 2 xfailed) and 3.14.3 (3484 passed, 1 skipped, 2 xfailed). Ruff, mypy and Pyright clean. Docstrings had three existing review items.

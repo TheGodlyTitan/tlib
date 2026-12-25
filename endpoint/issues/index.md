@@ -5,10 +5,10 @@ Generated from reports. Open severity counts.
 | Status | Count |
 |---|---:|
 | unverified | 40 |
-| open | 44 |
+| open | 41 |
 | blocked | 1 |
 | deferred | 1 |
-| fixed | 312 |
+| fixed | 315 |
 | stale | 8 |
 | duplicate | 0 |
 | rejected | 3 |
@@ -17,15 +17,15 @@ Generated from reports. Open severity counts.
 | Type | Serious | High | Medium | Low | Total |
 |---|---:|---:|---:|---:|---:|
 | bug | 0 | 0 | 0 | 23 | 182 |
-| contract | 0 | 0 | 0 | 13 | 80 |
-| security | 1 | 0 | 0 | 1 | 11 |
+| contract | 0 | 0 | 0 | 12 | 80 |
+| security | 0 | 0 | 0 | 1 | 11 |
 | concurrency | 0 | 0 | 0 | 0 | 1 |
 | resource | 0 | 0 | 0 | 0 | 0 |
 | performance | 0 | 0 | 0 | 0 | 6 |
 | compatibility | 0 | 0 | 0 | 0 | 2 |
 | typing | 0 | 0 | 0 | 0 | 1 |
 | test | 0 | 0 | 0 | 1 | 114 |
-| docs | 0 | 0 | 0 | 5 | 8 |
+| docs | 0 | 0 | 0 | 4 | 8 |
 | simplicity | 0 | 0 | 0 | 0 | 3 |
 | boundary | 0 | 0 | 0 | 0 | 0 |
 | naming | 0 | 0 | 0 | 0 | 0 |
@@ -80,7 +80,6 @@ Generated from reports. Open severity counts.
 
 | ID | Finding | Type | Severity | Note |
 |---|---|---|---|---|
-| [SECURITY-0008](reports/SECURITY-0008.md) | HTTPX's request log shows a URL's fragment, and a token or password in it | security | serious | Three docstrings in the file name only the query and user information; correct them too, as **Fix**  |
 | [BUG-0134](reports/BUG-0134.md) | Sending a Pydantic model whose own code fails, or that could not be built, raises a raw error | bug | low | Wider than first reported: a computed field on an ordinary, valid model fails the same way. Catch `N |
 | [BUG-0135](reports/BUG-0135.md) | A Pydantic dataclass inside a standard dataclass silently loses its aliased values | bug | low |  |
 | [BUG-0136](reports/BUG-0136.md) | `StdlibAdapter` accepts items for a type that says the list is empty | bug | low | Legitimate: the result breaks the declared type, and the other two adapters refuse it.  |
@@ -113,12 +112,10 @@ Generated from reports. Open severity counts.
 | [CONTRACT-0070](reports/CONTRACT-0070.md) | Declaring an operation from a `functools.partial` fails with an unclear `AttributeError` | contract | low | Legitimate: a wrong declaration should raise Endpoint's own error and say what is needed.  |
 | [CONTRACT-0071](reports/CONTRACT-0071.md) | A client refuses a `Fraction` or `Decimal` time limit that a single call accepts | contract | low |  |
 | [CONTRACT-0072](reports/CONTRACT-0072.md) | A redirect to an address that is not valid is reported as a mistake in the caller's request | contract | low |  |
-| [CONTRACT-0073](reports/CONTRACT-0073.md) | A QUERY call is not retried, though its standard says it is safe to repeat | contract | low |  |
 | [CONTRACT-0074](reports/CONTRACT-0074.md) | A time limit that is an enormous number or a deeply nested list fails with a raw Python error | contract | low | Keep `timeout=10**400` working: the test of messages.options-02 asks for it.  |
 | [CONTRACT-0076](reports/CONTRACT-0076.md) | A mount that fixes a value to `None` over one already set raises the wrong kind of error | contract | low |  |
 | [CONTRACT-0079](reports/CONTRACT-0079.md) | A `Decimal` or `Fraction` timeout works for one call but crashes when given to the transport | contract | low |  |
 | [DOCS-0002](reports/DOCS-0002.md) | `url_for` does not say that it raises for a malformed path or a closed client | docs | low |  |
-| [DOCS-0005](reports/DOCS-0005.md) | The reliability guide does not say a "no" can be overridden for rate limits | docs | low |  |
 | [DOCS-0006](reports/DOCS-0006.md) | The guide does not tell transport authors to keep `is_foreign`, so a wrapper can send cookies to other hosts | docs | low |  |
 | [DOCS-0007](reports/DOCS-0007.md) | Over HTTP/2, a wrong `Content-Length` gives a different error than documented | docs | low |  |
 | [DOCS-0008](reports/DOCS-0008.md) | The guide does not say the converter refuses strings, parameters and fields it would rename | docs | low |  |
@@ -148,6 +145,7 @@ Generated from reports. Open severity counts.
 | [SECURITY-0005](reports/SECURITY-0005.md) | A path value that a server reads as `..` can reach another resource | security | serious |  |
 | [SECURITY-0006](reports/SECURITY-0006.md) | Credentials set on Endpoint's own HTTPX transport are sent to other hosts | security | serious | The change is in `transports.httpx_messages`, called from both transports |
 | [SECURITY-0007](reports/SECURITY-0007.md) | A cookie or token in a malformed response is shown in the error | security | serious |  |
+| [SECURITY-0008](reports/SECURITY-0008.md) | HTTPX's request log shows a URL's fragment, and a token or password in it | security | serious |  |
 | [BUG-0001](reports/BUG-0001.md) | A union does not look behind an alias, `NewType` or `Annotated` | bug | medium |  |
 | [BUG-0002](reports/BUG-0002.md) | `repr` shows an API key that is used as the username | bug | medium |  |
 | [BUG-0003](reports/BUG-0003.md) | `close()` while another thread uses the store crashes Python | bug | medium |  |
@@ -340,11 +338,13 @@ Generated from reports. Open severity counts.
 | [CONTRACT-0061](reports/CONTRACT-0061.md) | A component mounted as it is does not use its own default model | contract | low | Read binding.generics-01 before fixing: whichever lands second needs `if own:` before the second `fi |
 | [CONTRACT-0062](reports/CONTRACT-0062.md) | With `MsgspecAdapter`, a typing mistake in a model's annotation raises a raw `SyntaxError` | contract | low |  |
 | [CONTRACT-0067](reports/CONTRACT-0067.md) | A timeout while renewing a token is reported as the call's deadline | contract | low |  |
+| [CONTRACT-0073](reports/CONTRACT-0073.md) | A QUERY call is not retried, though its standard says it is safe to repeat | contract | low |  |
 | [CONTRACT-0077](reports/CONTRACT-0077.md) | The `paginate` docstring promises a stop that does not always come | contract | low |  |
 | [CONTRACT-0078](reports/CONTRACT-0078.md) | A retry setting with an enormous number fails with a raw Python error | contract | low |  |
 | [DOCS-0001](reports/DOCS-0001.md) | An AsyncClient used in a second `asyncio.run` fails, and no guide says so | docs | low |  |
 | [DOCS-0003](reports/DOCS-0003.md) | The `ConfigurationError` description leaves out an adapter that has no `convert()` | docs | low |  |
 | [DOCS-0004](reports/DOCS-0004.md) | The docs say a `RequestValidationError` never leaves the process, but for a wrong `Content-Length` the server has already had the request | docs | low |  |
+| [DOCS-0005](reports/DOCS-0005.md) | The reliability guide does not say a "no" can be overridden for rate limits | docs | low |  |
 | [OTHER-0001](reports/OTHER-0001.md) | A pause on a busy machine makes the generated-input tests fail at random | other | low |  |
 | [PERFORMANCE-0003](reports/PERFORMANCE-0003.md) | Choosing the library for a body costs ten times as much as writing it | performance | low |  |
 | [PERFORMANCE-0004](reports/PERFORMANCE-0004.md) | Plain scalars go through the whole type dispatch | performance | low |  |

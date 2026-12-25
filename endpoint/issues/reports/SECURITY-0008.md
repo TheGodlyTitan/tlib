@@ -3,7 +3,7 @@ id: SECURITY-0008
 title: "HTTPX's request log shows a URL's fragment, and a token or password in it"
 type: security
 severity: serious
-status: open
+status: fixed
 where: "src/endpoint/transports/log_filter.py:51"
 symbol: "shown_url"
 files:
@@ -16,8 +16,9 @@ known_as:
   - "HUNT-002/transports.log_filter-01"
 question: ""
 answer: ""
-note: "Three docstrings in the file name only the query and user information; correct them too, as **Fix** says. STATE: fixed on endpoint-002/transports.log_filter-01 (258e49b), not merged, check unfinished. Do not fix again: check it. Not done: undoing the source to see the test fail, the redirect over a real server, streams and async. Check this first, it is serious"
-commits: []
+note: ""
+commits:
+  - "1598880b227665c04d48467755c0a3c2275145df"
 duplicate_of: ""
 ---
 
@@ -103,3 +104,7 @@ Add both addresses to `test_httpxs_log_hides_what_an_error_hides`, expecting `ht
 - Compared the log line before and after the fix for 13 other URLs (ports, IPv6, percent-encoding, an international host, `@` in a path, user information, an empty query). Only one ending in a bare `#` changed.
 - The two new cases of **Test** fail 8 times without the fix and pass with it.
 - Added the redirect, which makes the severity stand: the report had said that no known API sends such a link. No question: nothing a caller receives or sends changes.
+
+Prior recovery note preserved from the handoff. Three docstrings in the file name only the query and user information; correct them too, as **Fix** says. STATE: fixed on endpoint-002/transports.log_filter-01 (258e49b), not merged, check unfinished. Do not fix again: check it. Not done: undoing the source to see the test fail, the redirect over a real server, streams and async. Check this first, it is serious
+
+2026-12-24. Independent recovery check passed. Removing fragment redaction caused eight failures. All 46 focused checks passed after restoration. Loopback redirects, direct requests and streams across both clients exposed eight fragments before and zero after in each of the current and oldest dependency environments. Paths and application HTTPX logs stayed unchanged. Integrated baseline on Python 3.12.10 (3470 passed, 15 skipped, 2 xfailed) and 3.14.3 (3484 passed, 1 skipped, 2 xfailed). Ruff, mypy and Pyright clean. Docstrings had three existing review items.

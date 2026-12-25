@@ -67,9 +67,11 @@ Python 3.12.10 passed 3461 tests with 15 skips and Python 3.14.3 passed 3475
 with one skip. Both had two expected failures and caught the isolated source
 failure. Ruff, mypy and Pyright were clean. Docstrings had three review items.
 
+Batch ep17/reliability at ef0521e0fbc489b97c8d2eea609b653e0ed8e268. Integrated baseline on Python 3.12.10 (3470 passed, 15 skipped, 2 xfailed) and 3.14.3 (3484 passed, 1 skipped, 2 xfailed). Ruff, mypy and Pyright clean. Docstrings had three existing review items. This first successful integration satisfies the issue registry upgrade phase 5 exit check.
+
 | ID | Branch | Candidates | Last check | Next action |
 |---|---|---|---|---|
-| SECURITY-0008 | endpoint-002/transports.log_filter-01 | 258e49bff1bbdc84975b2fb024b2754cce075cbc | partial check | finish independent check |
+| SECURITY-0008 | endpoint-002/transports.log_filter-01 | 258e49bff1bbdc84975b2fb024b2754cce075cbc | independently verified and integrated after partial check | complete in 1598880b227665c04d48467755c0a3c2275145df |
 | CONTRACT-0063 | endpoint-002/adapters.registry-01 | 402abae8e6616d0e6d967f5f990c2ad9a836bb7e | unchecked | check existing candidate |
 | CONTRACT-0064 | endpoint-002/adapters.structure-01 | 09a7cc9e1b5ad0652e459a43ed2d1197ff7f9496 d1083c54f609cf596b75a0e412f26bad26150cb6 | failed twice | owner authorized repair and independent check |
 | BUG-0134 | endpoint-002/adapters.registry-01 | 117206da27cf64ba9eed1f72b776badf42bd6eaf | unchecked | check existing candidate |
@@ -95,11 +97,11 @@ failure. Ruff, mypy and Pyright were clean. Docstrings had three review items.
 | BUG-0147 | - | - | not started | confirm and fix |
 | BUG-0148 | - | - | not started | confirm and fix |
 | SECURITY-0011 | - | - | not started | confirm and fix |
-| CONTRACT-0073 | endpoint-002/transports.log_filter-01 | a691328e34636c49e21f680878723acd439c0fe3 | partial check | finish independent check |
+| CONTRACT-0073 | endpoint-002/transports.log_filter-01 | a691328e34636c49e21f680878723acd439c0fe3 | independently verified and integrated after partial check | complete in ed06f64b14ee4145a788eb851d49fdf8ff2172eb |
 | BUG-0151 | - | - | not started | confirm and fix |
 | CONTRACT-0074 | - | - | not started | confirm and fix |
 | CONTRACT-0076 | - | - | not started | confirm and fix |
-| DOCS-0005 | endpoint-002/transports.log_filter-01 | 93790b3873b87b394440b6cafebfa19d30faa0f9 | partial check | finish independent check |
+| DOCS-0005 | endpoint-002/transports.log_filter-01 | 93790b3873b87b394440b6cafebfa19d30faa0f9 | independently verified and integrated after partial check | complete in ef0521e0fbc489b97c8d2eea609b653e0ed8e268 |
 | BUG-0157 | - | - | not started | confirm and fix |
 | BUG-0158 | - | - | not started | confirm and fix |
 | DOCS-0006 | endpoint-002/transports.httpx-02 | 0bc1537be7c2224dfd55a54c7358a208fc1b93d5 | partial check | finish independent check |
