@@ -82,6 +82,9 @@ def test_the_module_runs_from_a_command_line(files, monkeypatch):
     ("import asyncio as aio", "asyncio"),
     ("from contextlib import aclosing", "aclosing"),
     ("with contextlib.aclosing(x): pass", "aclosing"),
+    ("from asyncio.queues import Queue", "asyncio"),
+    ("import asyncio.tasks as t", "asyncio"),
+    ("with c.aclosing(x): pass", "aclosing"),
     ('get("/exports/generate_async")', "rename '/exports/generate_async'"),
     ('q(alias="mode_async")', "rename 'mode_async'"),
     ('x = f"{y}/run_async"', "rename '/run_async'"),
@@ -115,6 +118,9 @@ def test_a_name_is_never_made_a_keyword_and_a_nested_type_is_opened():
     'h = "respond-async"\n',
     'import asyncio\n',
     'import asyncio as asyncio\n',
+    'from .asyncio_tools import x\n',
+    'from .asyncio.queues import x\n',
+    'import contextlib as c\nc.suppress()\n',
 ])
 def test_a_docstring_or_a_keyword_name_is_not_refused(kept):
     assert write_twin(kept, "aio.py").startswith("# Generated from aio.py ")

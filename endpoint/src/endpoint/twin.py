@@ -145,16 +145,17 @@ def awaited_part(node: ast.AST) -> str | None:
     match node:
         case ast.Attribute(value=ast.Name(id="asyncio"), attr=attr):
             return f"asyncio.{attr}"
-        case ast.ImportFrom(module="asyncio"):
-            return "asyncio"
-        case ast.alias(name="asyncio", asname=str(other)) if other != "asyncio":
-            return "asyncio"
-        case ast.Attribute(attr="aclose"):
-            return "aclose"
-        case (
-            ast.alias(name="aclosing")
-            | ast.Attribute(value=ast.Name(id="contextlib"), attr="aclosing")
+        case ast.ImportFrom(module=str(module), level=0) if (
+            module.split(".")[0] == "asyncio"
         ):
+            return "asyncio"
+        case ast.alias(name=str(module), asname=str(other)) if (
+            module.split(".")[0] == "asyncio" and other != module
+        ):
+            return "asyncio"
+        case ast.Attribute(attr="aclose" | "aclosing" as attr):
+            return attr
+        case ast.alias(name="aclosing"):
             return "aclosing"
         case ast.Subscript(value=ast.Name(id="Awaitable")):
             return "Awaitable"
