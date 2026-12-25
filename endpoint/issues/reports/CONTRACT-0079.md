@@ -3,7 +3,7 @@ id: CONTRACT-0079
 title: "A `Decimal` or `Fraction` timeout works for one call but crashes when given to the transport"
 type: contract
 severity: low
-status: open
+status: fixed
 where: "src/endpoint/transports/httpx.py:89"
 symbol: "HTTPXTransport.__init__"
 files:
@@ -17,8 +17,9 @@ known_as:
   - "HUNT-002/transports.httpx-03"
 question: ""
 answer: ""
-note: "STATE: not started"
-commits: []
+note: ""
+commits:
+  - "7849258fc76cf9dd24604dfd3a1271e0cf909744"
 duplicate_of: ""
 ---
 
@@ -114,3 +115,5 @@ In `endpoint/tests/test_sessions.py`, both transports: a `Decimal` reaches the H
 - Ran the script on 3.14.3, on 3.12.10 and with the oldest dependencies on 3.12: the output is as shown.
 - Tried with this area's other fixes in one scratch copy, the eight known faults of `tests/test_properties.py` turned into ordinary tests: the full suite passes on 3.14 (3038 passed) and 3.12 (3030 passed) but for the one test messages.origins-02 changes on purpose. ruff and mypy are clean.
 - Changed: named the one number that now fails earlier.
+
+2026-12-25. A fresh Opus checker passed it on Python 3.12.10, 3.14.3 and the oldest dependencies. With either transport reverted its two cases fail. Over about 45 values only those with __float__ that are not int or float changed. The checker's first full run had three loopback connection failures while its own socket comparison was running; the rerun was clean. Decimal inside a tuple or httpx2.Timeout still raises TypeError, as the report leaves both alone. Integrated baseline at db1bc8d34bf5c0b04dd4404df0e9185ac3bf2530: 3641 passed, 15 skipped, 2 xfailed on 3.12.10; 3655 passed, 1 skipped, 2 xfailed on 3.14.3; ruff, mypy, pyright and docstrings clean.

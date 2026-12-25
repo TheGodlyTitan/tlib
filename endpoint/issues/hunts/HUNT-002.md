@@ -72,6 +72,8 @@ Batch 8, `ep17/requests` at 8d473ddaf2628217590ed2945cfcad54f5da2e6c, passed its
 
 Batch 3, `ep17/twins`: DOCS-0006, DOCS-0008, BUG-0165, BUG-0166 and BUG-0167 passed and were integrated at 32e5844b366cda5590ac95569b32a02d1a2980f1, up to 54a0a0f on that branch. BUG-0168 is held: 9b23b10 and 62334aa stay on the branch, unmerged, until the owner answers its new question. BUG-0169 and BUG-0179 (batch 7) wait for it. Integrated baseline: 3631 passed, 15 skipped, 2 xfailed on 3.12.10; 3645 passed, 1 skipped, 2 xfailed on 3.14.3.
 
+Batch 11, `ep17/sessions`, passed its check and was integrated at db1bc8d34bf5c0b04dd4404df0e9185ac3bf2530. Integrated baseline: 3641 passed, 15 skipped, 2 xfailed on 3.12.10; 3655 passed, 1 skipped, 2 xfailed on 3.14.3.
+
 ### Earlier recovery
 
 Recovery from main `52ba9962a60301f71a6c8b20aae68b68b78fdd90` on 2026-12-24.
@@ -129,7 +131,7 @@ Batch ep17/reliability at ef0521e0fbc489b97c8d2eea609b653e0ed8e268. Integrated b
 | BUG-0157 | - | - | not started | confirm and fix |
 | BUG-0158 | - | - | not started | confirm and fix |
 | DOCS-0006 | endpoint-002/transports.httpx-02 | 0bc1537be7c2224dfd55a54c7358a208fc1b93d5 | independently verified and integrated | complete in d1a5273bcd810b8da47718eadcabda3c91cb3e74 |
-| CONTRACT-0079 | - | - | not started | confirm and fix |
+| CONTRACT-0079 | - | - | independently verified and integrated | complete in 7849258fc76cf9dd24604dfd3a1271e0cf909744 |
 | BUG-0163 | - | - | not started | confirm and fix |
 | BUG-0164 | - | - | not started | confirm and fix |
 | DOCS-0007 | - | - | not started | confirm and fix |
