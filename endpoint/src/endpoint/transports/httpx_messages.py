@@ -226,7 +226,7 @@ def is_answer_fault(exc: Exception) -> bool:
     # be an older error, which the caller was handling.
     cause  = exc.__cause__
     source = cause.args[0] if cause and cause.args else None
-    if type(source).__module__.partition(".")[0] != "h2":
+    if source is None or type(source).__module__.partition(".")[0] != "h2":
         return False
     # h2 has one class for both faults and may quote a header in its text,
     # but reads all a server sends in its `receive_data`.
