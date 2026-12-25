@@ -708,6 +708,22 @@ def test_a_null_beside_finite_floats_is_still_sent():
     assert sent == b'[{"value":1.5,"note":null},null]'
 
 
+class Shouted(str):
+    def __str__(self) -> str:
+        return "another text"
+
+
+@pytest.mark.parametrize("value, sent", [
+    (Shouted("x"), b'"x"'),
+    ({"s": Shouted("x"), "f": Reading(1.5)},
+     b'{"s":"x","f":{"value":1.5,"note":null}}'),
+    ([Shouted("x"), None], b'["x",null]'),
+])
+def test_a_str_subclass_is_sent_as_its_text(value, sent):
+    assert MsgspecAdapter().encode(value) == sent
+    assert AdapterRegistry().encode([value, Reading(1.5)]).startswith(b"[" + sent)
+
+
 def test_a_byte_order_mark_is_read_past_when_a_type_is_declared():
     assert MsgspecAdapter().decode(b"\xef\xbb\xbf[1]", list[int]) == [1]
 
