@@ -273,6 +273,9 @@ def test_a_call_of_your_own_that_would_reach_the_builtin_is_refused(source, line
     ("class C:\n    def iter(self): ...\n    y = aiter(x)\n", 3, "iter"),
     ("class C:\n    next: int = 0\nanext(x)\n", 3, "next"),
     ("class C:\n    def iter(x): ...\n    def f(a=aiter(x)): ...\n", 3, "iter"),
+    ("class C:\n    def iter(x): ...\n    def f() -> aiter(x): ...\n", 3, "iter"),
+    ("class C:\n    def next(x): ...\n    async def f() -> anext(x): ...\n", 3, "next"),
+    ("class C:\n    def iter(x): ...\n    def f[T: aiter(x)](): ...\n", 3, "iter"),
 ])
 def test_a_builtin_call_your_own_name_would_capture_is_refused(source, line, mine):
     said = f"^aio.py:{line}: the twin would call your '{mine}', not the builtin$"

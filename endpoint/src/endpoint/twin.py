@@ -197,8 +197,8 @@ def captured_calls(
     bound
         What `bound_names` found in them.
     """
-    # A class body and its methods' decorators and defaults also see the
-    # names of its methods. A method's body does not.
+    # A class body also sees the names of its methods, as does all of a
+    # method but its body: decorators, defaults, annotations, type parameters.
     in_class: dict[ast.AST, frozenset[str]] = {}
     for node in nodes:
         if isinstance(node, ast.ClassDef):
@@ -206,7 +206,10 @@ def captured_calls(
             for item in node.body:
                 match item:
                     case ast.FunctionDef() | ast.AsyncFunctionDef():
-                        parts = [*item.decorator_list, item.args]
+                        parts = [
+                            part for part in ast.iter_child_nodes(item)
+                            if part not in item.body
+                        ]
                     case _:
                         parts = [item]
                 for part in parts:
