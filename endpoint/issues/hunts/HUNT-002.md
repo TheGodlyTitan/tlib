@@ -191,20 +191,20 @@ Batch ep17/reliability at ef0521e0fbc489b97c8d2eea609b653e0ed8e268. Integrated b
 - [DOCS-0001](../closed.md) · HUNT-002/clients.base-01
 - [DOCS-0002](../reports/DOCS-0002.md) · HUNT-002/clients.base-02
 - [CONTRACT-0071](../reports/CONTRACT-0071.md) · HUNT-002/clients.checks-01
-- [BUG-0143](../reports/BUG-0143.md) · HUNT-002/codecs.form_codec-01
-- [BUG-0144](../reports/BUG-0144.md) · HUNT-002/components.base-01
-- [BUG-0145](../reports/BUG-0145.md) · HUNT-002/engine.hops-01
-- [BUG-0146](../reports/BUG-0146.md) · HUNT-002/engine.hops-02
+- [BUG-0143](../closed.md) · HUNT-002/codecs.form_codec-01
+- [BUG-0144](../closed.md) · HUNT-002/components.base-01
+- [BUG-0145](../closed.md) · HUNT-002/engine.hops-01
+- [BUG-0146](../closed.md) · HUNT-002/engine.hops-02
 - [CONTRACT-0072](../reports/CONTRACT-0072.md) · HUNT-002/engine.hops-03
-- [BUG-0147](../reports/BUG-0147.md) · HUNT-002/engine.hops-04
-- [BUG-0148](../reports/BUG-0148.md) · HUNT-002/engine.hops-05
+- [BUG-0147](../closed.md) · HUNT-002/engine.hops-04
+- [BUG-0148](../closed.md) · HUNT-002/engine.hops-05
 - [BUG-0149](../closed.md) · HUNT-002/engine.parts-01
 - [DOCS-0003](../closed.md) · HUNT-002/errors.configuration-01
 - [DOCS-0004](../closed.md) · HUNT-002/errors.request-01
 - [SECURITY-0011](../reports/SECURITY-0011.md) · HUNT-002/messages.addresses-01
 - [BUG-0150](../closed.md) · HUNT-002/messages.lines-01
 - [CONTRACT-0073](../closed.md) · HUNT-002/messages.method-01
-- [BUG-0151](../reports/BUG-0151.md) · HUNT-002/messages.options-02
+- [BUG-0151](../closed.md) · HUNT-002/messages.options-02
 - [CONTRACT-0074](../reports/CONTRACT-0074.md) · HUNT-002/messages.options-03
 - [BUG-0152](../closed.md) · HUNT-002/messages.query-01
 - [CONTRACT-0075](../closed.md) · HUNT-002/messages.query-02
@@ -266,10 +266,10 @@ Batch ep17/reliability at ef0521e0fbc489b97c8d2eea609b653e0ed8e268. Integrated b
 - [BUG-0142](../reports/BUG-0142.md) · Today, under `from __future__ import annotations`, a marker's function is looked up in the module and builtins only: a namesake there is used silently, and a function only in the class body raises `DefinitionError`. Read the body's plain functions first (a), say in the operations guide that an encoder belongs at module level (b), or both? (a) changes which function is called where a method and a module function or builtin share a name and the module's was meant, although without the `__future__` line the method already wins. (b) leaves the wrong function in use. Recommended: (a), it is what Python does without that line, and an operation called `list` is not a plain function, so it hides nothing
 - [CONTRACT-0070](../reports/CONTRACT-0070.md) · Today the class statement raises `AttributeError` about `__name__`. Raise `DefinitionError` instead (a), which changes only that error's class and words, or leave it (b)? Recommended: (b), nobody does this, and it fails at import on the right line
 - [CONCURRENCY-0001](../closed.md) · Delete an expired entry only if it is still the one that was read? Today a fresh entry stored in that instant is deleted too, which costs one full request and never gives a wrong answer. The fix breaks nothing but a subclass that expects `get` to call its own `delete`. Recommended: leave it, since no unforced run lost an entry and the harm is one request
-- [BUG-0143](../reports/BUG-0143.md) · Write a top-level form key as a nested one is written? Today a direct call to the codec writes Python's own text, such as `Op.GTE`, `True` or `None`. The fix sends another name for an enum, boolean or `datetime` key, and refuses a `None` or tuple key that is accepted today; leaving it affects only direct calls. Recommended: leave it, since no client can meet it
-- [BUG-0144](../reports/BUG-0144.md) · Today a component's `HOST` needs only an `http` or `https` scheme with `//`, and no `?` or `#`, and its docstring says less is checked than for a client's. Check it as a client's host is checked (a), or keep the lighter check (b)? (a) refuses, when the class is defined, some hosts that deliver requests today: a port above 65535, which wraps round to another port; a port written with a space, `+`, `_` or non-ASCII digits; and a space at the end of a path, sent as `%20`. The other hosts it refuses fail on every call with the built-in transport. IPv6 addresses, user names and passwords, `{region}` in a host name or path and spaces inside a path stay accepted; `:{port}` is refused, and fails today with that transport. Recommended: (a). The client refuses the same forms already, and none of them is written on purpose.
-- [BUG-0147](../reports/BUG-0147.md) · Drop a `Host` header the caller set when a redirect leads to another origin? Today it is sent on, so another server is asked for the wrong name. Dropping it breaks a redirect to another port or scheme of the same IP address, where the name is still needed; keeping it can bring the answer of the wrong site. Recommended: drop it, as HTTPX does
-- [BUG-0148](../reports/BUG-0148.md) · Stop at a redirect when a GET uploads from an object that can be read only once? Today the second request carries an empty file and the call succeeds. Stopping makes that call fail with the redirect's status, even where the server does not need the file again; leaving it sends the empty file silently. Recommended: leave it, since nobody was found who uploads a file by GET
+- [BUG-0143](../closed.md) · Write a top-level form key as a nested one is written? Today a direct call to the codec writes Python's own text, such as `Op.GTE`, `True` or `None`. The fix sends another name for an enum, boolean or `datetime` key, and refuses a `None` or tuple key that is accepted today; leaving it affects only direct calls. Recommended: leave it, since no client can meet it
+- [BUG-0144](../closed.md) · Today a component's `HOST` needs only an `http` or `https` scheme with `//`, and no `?` or `#`, and its docstring says less is checked than for a client's. Check it as a client's host is checked (a), or keep the lighter check (b)? (a) refuses, when the class is defined, some hosts that deliver requests today: a port above 65535, which wraps round to another port; a port written with a space, `+`, `_` or non-ASCII digits; and a space at the end of a path, sent as `%20`. The other hosts it refuses fail on every call with the built-in transport. IPv6 addresses, user names and passwords, `{region}` in a host name or path and spaces inside a path stay accepted; `:{port}` is refused, and fails today with that transport. Recommended: (a). The client refuses the same forms already, and none of them is written on purpose.
+- [BUG-0147](../closed.md) · Drop a `Host` header the caller set when a redirect leads to another origin? Today it is sent on, so another server is asked for the wrong name. Dropping it breaks a redirect to another port or scheme of the same IP address, where the name is still needed; keeping it can bring the answer of the wrong site. Recommended: drop it, as HTTPX does
+- [BUG-0148](../closed.md) · Stop at a redirect when a GET uploads from an object that can be read only once? Today the second request carries an empty file and the call succeeds. Stopping makes that call fail with the redirect's status, even where the server does not need the file again; leaving it sends the empty file silently. Recommended: leave it, since nobody was found who uploads a file by GET
 - [SECURITY-0011](../reports/SECURITY-0011.md) · Refuse an `@` in a value placed in the port of an address? Today it sends the request to the host named after the `@`. Refusing breaks only an address whose placeholder after the `:` holds a password and the host together; leaving it trusts whoever fills in a port. Recommended: leave it, since nobody writes a placeholder in a port
 - [BUG-0150](../closed.md) · Refuse a streamed body that is only the first one or two bytes of a byte order mark? Today it reads as no lines, while `text()` refuses it. Refusing makes a stream that ends quietly today raise; leaving it keeps the two ways of reading different. Recommended: refuse it, since the check is two lines and only this broken body is affected
 - [CONTRACT-0073](../closed.md) · Repeat `QUERY` automatically, as `GET` is? Recommended: Yes. RFC 10008 now defines it as safe and idempotent.

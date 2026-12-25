@@ -149,15 +149,15 @@ and `issues.py PROJECT show ID` says how to restore the report.
 | BUG-0132 | A subclass of a generic model with a `Final` or open-ended tuple field raises a bare `TypeError` | fixed | aa39889433f65f241e6b72ae486ea021b6c3794a | HUNT-002/adapters.generics-03 |
 | BUG-0133 | With `MsgspecAdapter`, a value the model or msgspec refuses can let a raw Python error out | fixed | fba8be5ceb2f57f455995282631b04a7741e57c4 | HUNT-002/adapters.msgspec-01 |
 | BUG-0138 | An API key named by an enum member is sent under the wrong query name | fixed | 7f8336537d3245379c5e577b00e84a77fbcba1f3 | HUNT-002/auth.api_key-01 |
-| [BUG-0143](reports/BUG-0143.md) | Calling the form codec yourself writes an enum key as `Op.GTE` | fixed | 2839087399ee9a7490bfb24b037a40a9c3c21b49 | HUNT-002/codecs.form_codec-01 |
-| [BUG-0144](reports/BUG-0144.md) | A component's `HOST` that a client would refuse is accepted, and fails only when called | fixed | 0d1d747d843717e3460cfead8d63b80c38002e92 | HUNT-002/components.base-01 |
-| [BUG-0145](reports/BUG-0145.md) | A form or job sent with its own `Content-Length` fails when the API answers with a 303 | fixed | c23c2b779bf72884461138ef7d4e21da1865bafb | HUNT-002/engine.hops-01 |
-| [BUG-0146](reports/BUG-0146.md) | A malformed redirect address from the server raises a bare `ValueError` | fixed | 3230fe4708edf930e0bd4e8543bd77791575accd | HUNT-002/engine.hops-02 |
-| [BUG-0147](reports/BUG-0147.md) | A `Host` header you set is sent on to a different server after a redirect | fixed | 3fd0e19bf43f574217c763ba097140c39e3c9745 102ac064b9e0dade4c06634094f4456d9d74f16a | HUNT-002/engine.hops-04 |
-| [BUG-0148](reports/BUG-0148.md) | A redirected GET that uploads from an object that can be read only once sends an empty file the second time | fixed | 1e02c7fb5bada9ee1dbe07396ac315202b02bebf 102ac064b9e0dade4c06634094f4456d9d74f16a | HUNT-002/engine.hops-05 |
+| BUG-0143 | Calling the form codec yourself writes an enum key as `Op.GTE` | fixed | 2839087399ee9a7490bfb24b037a40a9c3c21b49 | HUNT-002/codecs.form_codec-01 |
+| BUG-0144 | A component's `HOST` that a client would refuse is accepted, and fails only when called | fixed | 0d1d747d843717e3460cfead8d63b80c38002e92 | HUNT-002/components.base-01 |
+| BUG-0145 | A form or job sent with its own `Content-Length` fails when the API answers with a 303 | fixed | c23c2b779bf72884461138ef7d4e21da1865bafb | HUNT-002/engine.hops-01 |
+| BUG-0146 | A malformed redirect address from the server raises a bare `ValueError` | fixed | 3230fe4708edf930e0bd4e8543bd77791575accd | HUNT-002/engine.hops-02 |
+| BUG-0147 | A `Host` header you set is sent on to a different server after a redirect | fixed | 3fd0e19bf43f574217c763ba097140c39e3c9745 102ac064b9e0dade4c06634094f4456d9d74f16a | HUNT-002/engine.hops-04 |
+| BUG-0148 | A redirected GET that uploads from an object that can be read only once sends an empty file the second time | fixed | 1e02c7fb5bada9ee1dbe07396ac315202b02bebf 102ac064b9e0dade4c06634094f4456d9d74f16a | HUNT-002/engine.hops-05 |
 | BUG-0149 | Uploading a file opened with an async library fails with a raw `TypeError` halfway through the request | fixed | c2e72c454089e42f107f36807f71aa8cfe0ccc9e | HUNT-002/engine.parts-01 |
 | BUG-0150 | A streamed text body of one or two broken bytes reads as empty instead of failing | fixed | 43554f48655226eab4628a7a658b927d433d538f | HUNT-002/messages.lines-01 |
-| [BUG-0151](reports/BUG-0151.md) | A very long time limit fails with a raw OverflowError | fixed | 8d473ddaf2628217590ed2945cfcad54f5da2e6c | HUNT-002/messages.options-02 |
+| BUG-0151 | A very long time limit fails with a raw OverflowError | fixed | 8d473ddaf2628217590ed2945cfcad54f5da2e6c | HUNT-002/messages.options-02 |
 | BUG-0152 | Query parameters or a form body that contain themselves raise a raw `RecursionError` | fixed | ff944af637b069bf1652fabafc35c71f7865e88f | HUNT-002/messages.query-01 |
 | BUG-0153 | Spreading very long or deeply nested bytes raises a raw Python error | fixed | 7f8da02354653c5b45e54f3c98798a88f3d43d5b | HUNT-002/operations.arguments-01 |
 | BUG-0154 | A custom `Param` for the query passes `check_operations`, then every call raises an empty `AssertionError` | fixed | d9cbf287a99326f7e4a8cc32af0a9e26671d29d7 | HUNT-002/params.base-01 |
@@ -171,7 +171,7 @@ and `issues.py PROJECT show ID` says how to restore the report.
 | BUG-0172 | A variadic type parameter default stays unresolved | rejected | A *Ts default is left open on purpose, to take any number of items | HUNT-001/U-16/residual |
 | BUG-0175 | Non-finite Any fields become null | rejected | Documented and tested limit of newer Pydantic | HUNT-001/U-24/residual |
 | BUG-0178 | A lone surrogate appears in an XML error | rejected | Naming the unreadable character is normal for a decoding error | HUNT-001/U-46/residual |
-| [BUG-0181](reports/BUG-0181.md) | A bodiless 303 redirect retains encoding and language | fixed | c23c2b779bf72884461138ef7d4e21da1865bafb 05e31049fa51cc4d3e232410d52a89aa8c895b55 | HUNT-001/original-101 |
+| BUG-0181 | A bodiless 303 redirect retains encoding and language | fixed | c23c2b779bf72884461138ef7d4e21da1865bafb 05e31049fa51cc4d3e232410d52a89aa8c895b55 | HUNT-001/original-101 |
 | BUG-0182 | Assigning the exported chunk size has no effect | rejected | The owner chose to leave it: nothing says the exported constant can be set | HUNT-001/original-102 |
 | COMPATIBILITY-0001 | On the oldest supported msgspec, sending an enum of floats raises a raw `EncodeError` | fixed | a993c1dbcf50d58629eaa236c7f4e103dfb2f164 | HUNT-002/adapters.msgspec-02 |
 | COMPATIBILITY-0002 | On the oldest supported msgspec, a huge whole number for a `float` field raises a raw `SystemError` | fixed | a1dd6161accee5e32da3edab898d06c4cdc40ec0 | HUNT-002/adapters.msgspec-04 |
