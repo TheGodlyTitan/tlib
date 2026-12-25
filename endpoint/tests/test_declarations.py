@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 from enum import Enum
 from functools import partial, partialmethod, update_wrapper, wraps
+import re
 
 import pytest
 
@@ -16,6 +17,7 @@ from endpoint import (
     ForbiddenError,
     HTTPStatusError,
     RateLimitError,
+    AsyncResource,
     StdlibAdapter,
     CSVCodec,
     XMLCodec,
@@ -35,7 +37,7 @@ from endpoint import (
 )
 from endpoint.testing import MockTransport, Route
 
-
+from library import BLOCKING
 class Color(Enum):
     RED = "red"
 
@@ -189,9 +191,50 @@ def test_a_static_naming_nothing_is_rejected():
         Typo(transport=MockTransport()).items
 
 
+NOTHING = object()
+
+
+def shelved(mode, above, fixed):
+    """Return a component bound to `above`, whose `leaf` mount fixes `fixed`.
+
+    Its classes are made here, so that one test covers both modes.
+    """
+    def leaf(self): ...
+    def shelf(self): ...
+
+    base = Resource if mode is BLOCKING else AsyncResource
+
+    leaf.__annotations__ = {"return": type("Leaf", (base,), {})}
+
+    under = {"leaf": mount("/leaf", shelf=fixed)(leaf)}
+
+    shelf.__annotations__ = {"return": type("Shelf", (base,), under)}
+
+    api = mode.library(mode.mock(), shelf=mount("/{shelf}")(shelf))
+    return api.shelf.bind(shelf=above)
+
+
+@pytest.mark.parametrize("above, fixed", [
+    *(("a", value) for value in ("b", None, "", "..", NOTHING, {1})),
+    *((value, "a") for value in (None, "", "..", NOTHING, {1})),
+    (None, ""),
+    ({1}, frozenset({1})),
+])
+def test_a_mount_fixing_another_value_names_itself(mode, above, fixed):
+    expected = f"@mount 'leaf' fixes shelf to {fixed!r}, but {above!r} is"
+    with pytest.raises(DefinitionError, match=re.escape(expected)):
+        shelved(mode, above, fixed).leaf
+
+
+@pytest.mark.parametrize("above, fixed", [
+    ("1", 1), (None, None), ("", ""), ("..", ".."), (NOTHING, NOTHING),
+    ({1}, {1}),
+])
+def test_a_mount_may_fix_the_value_already_bound(mode, above, fixed):
+    assert shelved(mode, above, fixed).leaf.bound == {"shelf": fixed}
+
+
 def read_leaf(self) -> Leaf: ...
-
-
 class Caller:
     def __call__(self, component) -> Leaf: ...
 

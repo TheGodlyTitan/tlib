@@ -9,7 +9,7 @@ from typing import (
 )
 from types import new_class
 
-from endpoint.errors import DefinitionError
+from endpoint.errors import RequestValidationError, DefinitionError
 from endpoint.messages import (
     same_segment,
     PathTemplate,
@@ -236,7 +236,13 @@ class Mount[CompT: BaseComponent](Declaration):
                 f"no path beneath it names",
             )
         for name, value in self.statics.items():
-            if name in bound and not same_segment(bound[name], value):
+            if name not in bound:
+                continue
+            try:
+                same = same_segment(bound[name], value)
+            except RequestValidationError:  # It has no text to compare.
+                same = False
+            if not same:
                 raise DefinitionError(
                     f"@mount {self.name!r} fixes {name} to {value!r}, "
                     f"but {bound[name]!r} is already bound above it",
