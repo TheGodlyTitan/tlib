@@ -14,7 +14,7 @@ from endpoint import (
     AsyncClient,
     Response,
     mount,
-    OpMethod,
+    HTTPMethod,
     Header,
 )
 
@@ -34,7 +34,7 @@ class AsyncParts(AsyncResource[dict]):
     """A listing beneath a bound parent, paged by a cursor."""
 
     @operation(
-        OpMethod.GET,
+        HTTPMethod.GET,
         "/",
         next_page = lambda page, sent: (
             {"cursor": page["next"]} if page["next"] else None
@@ -52,7 +52,7 @@ class AsyncItems(AsyncResource[dict]):
     ERRORS = {404: ItemNotFound}
 
     @operation(
-        OpMethod.GET,
+        HTTPMethod.GET,
         "/",
         next_page = lambda page, sent: (
             {"page": sent["page"] + 1} if page else None
@@ -61,7 +61,7 @@ class AsyncItems(AsyncResource[dict]):
     async def counted(self, kind: str, page: int = 1) -> list[int]: ...
 
     @operation(
-        OpMethod.POST,
+        HTTPMethod.POST,
         "/search",
         next_page = lambda page, sent: (
             {"body": {**sent["body"], "cursor": page["next"]}}
@@ -75,7 +75,7 @@ class AsyncItems(AsyncResource[dict]):
     ) -> dict[str, Any]: ...
 
     @operation(
-        OpMethod.GET, "/linked", next_page=lambda page, sent: following(page),
+        HTTPMethod.GET, "/linked", next_page=lambda page, sent: following(page),
     )
     async def linked(
         self,
@@ -85,19 +85,19 @@ class AsyncItems(AsyncResource[dict]):
     ) -> dict[str, Any]: ...
 
     @operation(
-        OpMethod.POST, "/export", next_page=lambda page, sent: page["next"],
+        HTTPMethod.POST, "/export", next_page=lambda page, sent: page["next"],
     )
     async def export(self, body: dict[str, Any]) -> dict[str, Any]: ...
 
     @operation(
-        OpMethod.GET,
+        HTTPMethod.GET,
         "/endless",
         next_page  = lambda page, sent: {"page": sent["page"] + 1},
         page_limit = 3,
     )
     async def endless(self, page: int = 1) -> dict[str, Any]: ...
 
-    @operation(OpMethod.GET, "/{item_id}")
+    @operation(HTTPMethod.GET, "/{item_id}")
     async def get(self, item_id: int) -> dict[str, Any]: ...
 
     @mount(path="/{item_id}/parts")

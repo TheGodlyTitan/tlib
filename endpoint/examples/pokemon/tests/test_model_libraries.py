@@ -11,7 +11,7 @@ from endpoint import (
     AdapterRegistry,
     operation,
     Resource,
-    OpMethod,
+    HTTPMethod,
     Client,
     mount,
 )
@@ -60,16 +60,16 @@ class DictMove(TypedDict):
 class MixedMoves(Resource[DataMove]):
     PATH = "/move"
 
-    @operation(OpMethod.GET, "/{key}")
+    @operation(HTTPMethod.GET, "/{key}")
     def data(self, key: str) -> DataMove: ...
 
-    @operation(OpMethod.GET, "/{key}")
+    @operation(HTTPMethod.GET, "/{key}")
     def pydantic(self, key: str) -> PydanticMove: ...
 
-    @operation(OpMethod.GET, "/{key}")
+    @operation(HTTPMethod.GET, "/{key}")
     def struct(self, key: str) -> StructMove: ...
 
-    @operation(OpMethod.GET, "/{key}")
+    @operation(HTTPMethod.GET, "/{key}")
     def typed(self, key: str) -> DictMove: ...
 
 

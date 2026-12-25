@@ -155,6 +155,14 @@ class endpoint.Format(Generic)(accept: str, model: type[T], label: str | None = 
     endpoint.Format.accept
     endpoint.Format.label
     endpoint.Format.model
+class endpoint.HTTPMethod(StrEnum)(*values)
+    endpoint.HTTPMethod.DELETE
+    endpoint.HTTPMethod.GET
+    endpoint.HTTPMethod.HEAD
+    endpoint.HTTPMethod.OPTIONS
+    endpoint.HTTPMethod.PATCH
+    endpoint.HTTPMethod.POST
+    endpoint.HTTPMethod.PUT
 class endpoint.HTTPStatusError(EndpointError)(message: str, response: Response) -> None
     endpoint.HTTPStatusError.body
     endpoint.HTTPStatusError.detail
@@ -204,14 +212,6 @@ class endpoint.NotModifiedError(HTTPStatusError)(message: str, response: Respons
     endpoint.NotModifiedError.body
     endpoint.NotModifiedError.detail
     endpoint.NotModifiedError.status_code
-class endpoint.OpMethod(StrEnum)(*values)
-    endpoint.OpMethod.DELETE
-    endpoint.OpMethod.GET
-    endpoint.OpMethod.HEAD
-    endpoint.OpMethod.OPTIONS
-    endpoint.OpMethod.PATCH
-    endpoint.OpMethod.POST
-    endpoint.OpMethod.PUT
 class endpoint.Operation(BaseOperation, Generic)(method: str, path: str, fn: Callable[Concatenate[OwnerT, P], T], response: Any, unwrap: Callable[[Any], Any] | None, status: int | None, errors: Mapping[int, ErrorRule], auth: bool | None, media_type: str | None, headers: Mapping[str, str], retry: bool | None, next_page: NextPage | None, page_limit: int, formats: tuple[Format[Any], ...]) -> None
     endpoint.Operation.call_key(self, prefix: PathTemplate, lineage: tuple[type[BaseComponent], ...]) -> tuple[object, ...]
     endpoint.Operation.fill_response(self, model: Any, component: type[Any]) -> Any
@@ -428,7 +428,7 @@ class endpoint.XMLCodec(object)(lists: Iterable[str] = ()) -> None
     endpoint.XMLCodec.read_element(self, element: ElementTree.Element) -> Any
 def endpoint.integer_header(response: Response, name: str) -> int | None
 def endpoint.mount(path: Any = Ellipsis, /, **statics: Any) -> Callable[[Callable[..., CompT]], Mount[CompT]]
-OperationDecorator endpoint.operation(method: str | OpMethod, path: str = /, response: Any = None, unwrap: Callable[[Any], Any] | None = None, status: int | None = None, errors: Mapping[int, ErrorRule] = {}, auth: bool | None = None, media_type: str | None = None, retry: bool | None = None, headers: Mapping[str, str] = {}, next_page: NextPage | None = None, page_limit: int = 1000, formats: tuple[Format[Any], ...] = ()) -> Declarator
+OperationDecorator endpoint.operation(method: str | HTTPMethod, path: str = /, response: Any = None, unwrap: Callable[[Any], Any] | None = None, status: int | None = None, errors: Mapping[int, ErrorRule] = {}, auth: bool | None = None, media_type: str | None = None, retry: bool | None = None, headers: Mapping[str, str] = {}, next_page: NextPage | None = None, page_limit: int = 1000, formats: tuple[Format[Any], ...] = ()) -> Declarator
 def endpoint.paginate(first: PageT, token: Callable[[PageT], TokenT | None], fetch: Callable[[TokenT], PageT], limit: int = 1000) -> Iterator[PageT]
 def endpoint.paginate_async(first: PageT, token: Callable[[PageT], TokenT | None], fetch: Callable[[TokenT], Awaitable[PageT]], limit: int = 1000) -> AsyncIterator[PageT]
 def endpoint.type_argument(value: object, generic: type) -> Any

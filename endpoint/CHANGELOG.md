@@ -48,6 +48,7 @@ Not published. Changes since the first pre-alpha state:
 - `HTTPXTransport` and `AsyncHTTPXTransport` raise `ConfigurationError` for a
   client that is not `httpx2`'s own. Its log could show a query API key.
 - `Client.follow_request` is removed. Use `follow` or `request`.
+- `OpMethod` is renamed `HTTPMethod`. Its members are unchanged.
 - `@operation` serves both modes and takes its own from the component it is on.
   `async_operation` and `AsyncOperation` are removed: write `operation` and
   `Operation` instead. `AsyncDeclarator` is renamed `Declarator`.

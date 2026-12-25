@@ -28,7 +28,7 @@ from endpoint import (
     mount,
     operation,
     RateLimit,
-    OpMethod,
+    HTTPMethod,
     paginate,
     Response,
     Client,
@@ -54,7 +54,7 @@ class Filters:
 class Leaf(Resource[dict]):
     PATH = "/leaf"
 
-    @operation(OpMethod.GET, "/")
+    @operation(HTTPMethod.GET, "/")
     def get(self) -> dict[str, Any]: ...
 
 
@@ -64,7 +64,7 @@ class Item(Resource[dict]):
     @mount()
     def leaf(self) -> Leaf: ...
 
-    @operation(OpMethod.GET, "/")
+    @operation(HTTPMethod.GET, "/")
     def get(self, group: int, kind: str, number: int) -> dict[str, Any]: ...
 
 
@@ -77,7 +77,7 @@ class Items(Resource[dict]):
     @mount(path="/{group}/{kind}/{number}/leaf")
     def leaf(self) -> Leaf: ...
 
-    @operation(OpMethod.GET, "/")
+    @operation(HTTPMethod.GET, "/")
     def search(
         self,
         filters: Annotated[Filters | None, Query(
@@ -95,10 +95,10 @@ class Items(Resource[dict]):
 
 
 class FixedItems(Resource[dict]):
-    @operation(OpMethod.GET, "/{number}")
+    @operation(HTTPMethod.GET, "/{number}")
     def get(self, number: int) -> dict[str, Any]: ...
 
-    @operation(OpMethod.GET, "/{number}/named")
+    @operation(HTTPMethod.GET, "/{number}/named")
     def named(self, number: int, kind: str = "zz") -> dict[str, Any]: ...
 
 
@@ -410,7 +410,7 @@ class ClientMissing(NotFoundError): ...
 class Child(Resource[dict]):
     PATH = "/child"
 
-    @operation(OpMethod.GET, "/")
+    @operation(HTTPMethod.GET, "/")
     def get(self) -> dict[str, Any]: ...
 
 
@@ -495,7 +495,7 @@ def test_an_error_rule_can_read_the_response():
 
 
 class Unresolved(Resource[dict]):
-    @operation(OpMethod.GET, "/")
+    @operation(HTTPMethod.GET, "/")
     def go(self) -> NeverImported: ...  # noqa: F821
 
 
@@ -518,10 +518,10 @@ def test_an_unresolvable_return_type_is_rejected(transport):
 
 
 class Undeclared(Resource[dict]):
-    @operation(OpMethod.GET, "/")
+    @operation(HTTPMethod.GET, "/")
     def go(self): ...
 
-    @operation(OpMethod.GET, "/")
+    @operation(HTTPMethod.GET, "/")
     def nothing(self) -> None: ...
 
 

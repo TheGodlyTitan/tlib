@@ -30,7 +30,7 @@ from endpoint import (
     Resource,
     XMLCodec,
     CSVCodec,
-    OpMethod,
+    HTTPMethod,
     Client,
     mount,
     Body,
@@ -468,10 +468,10 @@ def test_an_adapter_without_convert_is_named():
 class VersionedNotes(Resource[dict]):
     PATH = "/notes"
 
-    @operation(OpMethod.GET, "/", media_type="application/json; version=1")
+    @operation(HTTPMethod.GET, "/", media_type="application/json; version=1")
     def get(self) -> dict: ...
 
-    @operation(OpMethod.POST, "/")
+    @operation(HTTPMethod.POST, "/")
     def send(
         self,
         body: Annotated[dict, Body(media_type=f"{FORM_MEDIA}; charset=utf-8")],

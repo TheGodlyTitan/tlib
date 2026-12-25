@@ -45,7 +45,7 @@ from endpoint import (
     Resource,
     mount,
     operation,
-    OpMethod,
+    HTTPMethod,
     Response,
     Request,
     Client,
@@ -66,46 +66,46 @@ FAST = RetryPolicy(base_delay=0.0)
 class Items(Resource[dict]):
     PATH = "/items"
 
-    @operation(OpMethod.GET, "/{item_id}")
+    @operation(HTTPMethod.GET, "/{item_id}")
     def get(
         self,
         item_id: int,
         options: RequestOptions | None = None,
     ) -> dict[str, Any]: ...
 
-    @operation(OpMethod.POST, "/")
+    @operation(HTTPMethod.POST, "/")
     def add(
         self,
         body:    dict[str, Any],
         options: RequestOptions | None = None,
     ) -> dict[str, Any]: ...
 
-    @operation(OpMethod.POST, "/safe", retry=True)
+    @operation(HTTPMethod.POST, "/safe", retry=True)
     def add_safely(self, body: dict[str, Any]) -> dict[str, Any]: ...
 
-    @operation(OpMethod.GET, "/once", retry=False)
+    @operation(HTTPMethod.GET, "/once", retry=False)
     def get_once(self) -> dict[str, Any]: ...
 
-    @operation(OpMethod.PUT, "/file")
+    @operation(HTTPMethod.PUT, "/file")
     def upload(
         self,
         body: Annotated[Any, Body(media_type="multipart/form-data")],
     ) -> dict[str, Any]: ...
 
-    @operation(OpMethod.GET, "/raw")
+    @operation(HTTPMethod.GET, "/raw")
     def raw(self) -> Stream: ...
 
-    @operation(OpMethod.GET, "/{item_id}")
+    @operation(HTTPMethod.GET, "/{item_id}")
     def full(self, item_id: int) -> Result[dict[str, Any]]: ...
 
-    @operation(OpMethod.GET, "/zip", media_type="application/zip")
+    @operation(HTTPMethod.GET, "/zip", media_type="application/zip")
     def archive(self) -> bytes: ...
 
-    @operation(OpMethod.GET, "/zip", media_type="application/zip")
+    @operation(HTTPMethod.GET, "/zip", media_type="application/zip")
     def export(self) -> Stream: ...
 
     @operation(
-        OpMethod.GET,
+        HTTPMethod.GET,
         "/beta",
         media_type = "application/json",
         headers    = {"accept": "application/vnd.x+json", "Prefer": "wait"},
@@ -120,24 +120,24 @@ class Items(Resource[dict]):
 class AsyncItems(AsyncResource[dict]):
     PATH = "/items"
 
-    @operation(OpMethod.GET, "/{item_id}")
+    @operation(HTTPMethod.GET, "/{item_id}")
     def get(
         self,
         item_id: int,
         options: RequestOptions | None = None,
     ) -> dict[str, Any]: ...
 
-    @operation(OpMethod.POST, "/")
+    @operation(HTTPMethod.POST, "/")
     def add(self, body: dict[str, Any]) -> dict[str, Any]: ...
 
-    @operation(OpMethod.GET, "/raw")
+    @operation(HTTPMethod.GET, "/raw")
     def raw(self) -> AsyncStream: ...
 
-    @operation(OpMethod.GET, "/zip", media_type="application/zip")
+    @operation(HTTPMethod.GET, "/zip", media_type="application/zip")
     def export(self) -> AsyncStream: ...
 
     @operation(
-        OpMethod.GET,
+        HTTPMethod.GET,
         "/beta",
         media_type = "application/json",
         headers    = {"accept": "application/vnd.x+json", "Prefer": "wait"},
@@ -733,14 +733,14 @@ def test_a_head_follows_a_307(mode):
 class Gate(Resource[dict]):
     PATH = "/gate"
 
-    @operation(OpMethod.GET, "/", status=401)
+    @operation(HTTPMethod.GET, "/", status=401)
     def probe(self) -> Response: ...
 
 
 class AsyncGate(AsyncResource[dict]):
     PATH = "/gate"
 
-    @operation(OpMethod.GET, "/", status=401)
+    @operation(HTTPMethod.GET, "/", status=401)
     def probe(self) -> Response: ...
 
 
@@ -1481,7 +1481,7 @@ def test_a_retried_stream_closes_the_failed_attempt():
 
 
 class WrongMode(Resource[dict]):
-    @operation(OpMethod.GET, "/")
+    @operation(HTTPMethod.GET, "/")
     def go(self) -> AsyncStream: ...
 
 

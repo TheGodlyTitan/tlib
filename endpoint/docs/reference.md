@@ -32,8 +32,8 @@ parameters, errors and examples: `python -m pydoc endpoint.RetryPolicy`.
 |---|---|
 | `Body` | Marks an argument as the request body. |
 | `Header` | Marks an argument as a request header. |
+| `HTTPMethod` | The HTTP method of a request. |
 | `Location` | Where in a request one argument is placed. |
-| `OpMethod` | The HTTP method an operation uses. |
 | `Param` | Base marker describing where one argument goes and under what name. |
 | `Path` | Marks an argument as filling a `{placeholder}` in the path. |
 | `PathTemplate` | One path with zero or more `{name}` placeholders in it. |

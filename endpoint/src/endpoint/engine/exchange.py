@@ -4,7 +4,7 @@ from dataclasses import replace
 from functools import partial
 import time
 
-from endpoint.messages import OpMethod
+from endpoint.messages import HTTPMethod
 from endpoint.cache import request_key
 
 from .log import LOG
@@ -70,7 +70,7 @@ def exchange(
     names   = {name.lower() for name in request.headers}
     started = time.monotonic()
 
-    if (cache is None or call.is_stream or request.method != OpMethod.GET
+    if (cache is None or call.is_stream or request.method != HTTPMethod.GET
             or request.files is not None or "if-none-match" in names):
         return (yield from open_attempts(runtime, call, sleep, started))
 

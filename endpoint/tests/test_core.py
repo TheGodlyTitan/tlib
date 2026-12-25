@@ -36,7 +36,7 @@ from endpoint import (
     RequestOptions,
     Resource,
     Header,
-    OpMethod,
+    HTTPMethod,
     operation,
     mount,
     Response,
@@ -514,7 +514,7 @@ def test_operation_options_match_the_general_form():
 
 def test_an_unmounted_component_refuses_to_send():
     class Thing(Resource[dict]):
-        @operation(OpMethod.GET, "/")
+        @operation(HTTPMethod.GET, "/")
         def go(self) -> dict: ...
 
     with pytest.raises(ConfigurationError, match="not mounted"):

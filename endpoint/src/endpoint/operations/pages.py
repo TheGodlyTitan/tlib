@@ -11,8 +11,8 @@ from endpoint.errors import DefinitionError
 from endpoint.messages import (
     RequestOptions,
     same_origin,
+    HTTPMethod,
     Headers,
-    OpMethod,
     Result,
 )
 
@@ -72,7 +72,7 @@ def url_call(first: Call, url: str, key_header: str | None) -> Call:
     target  = urljoin(request.url, url)
     call    = replace(first, request=replace(
         request,
-        method          = str(OpMethod.GET),
+        method          = str(HTTPMethod.GET),
         url             = target,
         params          = (),
         headers         = headers_without(request, "Content-Type", key_header),

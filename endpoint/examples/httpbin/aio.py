@@ -8,7 +8,7 @@ from endpoint import (
     AsyncClient,
     AsyncStream,
     FORM_MEDIA,
-    OpMethod,
+    HTTPMethod,
     Response,
     Header,
     Result,
@@ -53,7 +53,7 @@ class AsyncInspection(AsyncResource[Echo]):
     @operation.delete("/delete")
     async def delete(self) -> Echo: ...
 
-    @operation(OpMethod.HEAD, "/get")
+    @operation(HTTPMethod.HEAD, "/get")
     async def head(self) -> Response: ...
 
     @operation.post("/post")

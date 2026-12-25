@@ -16,7 +16,7 @@ from endpoint.messages import (
     name_text,
     JSON_MEDIA,
     QueryStyle,
-    OpMethod,
+    HTTPMethod,
     Headers,
     Request,
 )
@@ -265,7 +265,7 @@ def follow_call(runtime: Runtime, url: str, response: Any) -> Call:
     is_own = runtime.is_own_origin(url)
     call   = build_call(
         runtime,
-        OpMethod.GET,
+        HTTPMethod.GET,
         url,
         signed    = is_own,
         is_stream = is_stream(response),

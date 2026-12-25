@@ -14,7 +14,7 @@ from endpoint import (
     RequestValidationError,
     HTTPStatusError,
     PathTemplate,
-    OpMethod,
+    HTTPMethod,
     RequestOptions,
     Response,
     Request,
@@ -124,7 +124,7 @@ def test_an_error_keeps_the_response_it_came_with():
 
 def test_every_method_is_its_own_text():
     methods = {"GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"}
-    assert {str(method) for method in OpMethod} == methods
+    assert {str(method) for method in HTTPMethod} == methods
 
 
 @pytest.mark.parametrize("method, safe", [

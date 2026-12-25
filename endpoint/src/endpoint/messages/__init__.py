@@ -5,7 +5,7 @@ templates belong here too: clients need them, and mounts need clients.
 """
 from .method import (
     IDEMPOTENT_METHODS,
-    OpMethod,
+    HTTPMethod,
 )
 from .media import (
     read_charset,
@@ -98,8 +98,8 @@ __all__ = (
     "JSON_MEDIA",
     "QueryStyle",
     "bare_media",
+    "HTTPMethod",
     "ROOT_PATH",
-    "OpMethod",
     "Response",
     "key_text",
     "Headers",

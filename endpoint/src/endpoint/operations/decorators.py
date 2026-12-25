@@ -2,7 +2,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, cast
 
 from endpoint.binding import check_called
-from endpoint.messages import OpMethod
+from endpoint.messages import HTTPMethod
 from endpoint.pagination import PAGE_CEILING
 
 from .declared import Operation
@@ -25,13 +25,13 @@ __all__ = (
 class OperationDecorator:
     """Declares API calls, by any method or by one of the common five.
 
-    ``operation.get("/")`` is ``operation(OpMethod.GET, "/")``. Any other
+    ``operation.get("/")`` is ``operation(HTTPMethod.GET, "/")``. Any other
     method is named in the general form.
     """
 
     def __call__(
         self,
-        method:     str | OpMethod,
+        method:     str | HTTPMethod,
         path:       str                                     = "/",
         response:   Any                                     = None,
         unwrap:     Callable[[Any], Any] | None             = None,
@@ -56,7 +56,7 @@ class OperationDecorator:
         Parameters
         ----------
         method
-            An `OpMethod`, or any other method as a string.
+            An `HTTPMethod`, or any other method as a string.
         path
             The operation's path relative to its component's. Defaults to
             the component's own path.
@@ -140,31 +140,31 @@ class OperationDecorator:
         self, path: str = "/", **options: Unpack[OperationOptions],
     ) -> Declarator:
         """Declare a ``GET`` call, with the options `operation` takes."""
-        return self(OpMethod.GET, path, **options)
+        return self(HTTPMethod.GET, path, **options)
 
     def post(
         self, path: str = "/", **options: Unpack[OperationOptions],
     ) -> Declarator:
         """Declare a ``POST`` call, with the options `operation` takes."""
-        return self(OpMethod.POST, path, **options)
+        return self(HTTPMethod.POST, path, **options)
 
     def put(
         self, path: str = "/", **options: Unpack[OperationOptions],
     ) -> Declarator:
         """Declare a ``PUT`` call, with the options `operation` takes."""
-        return self(OpMethod.PUT, path, **options)
+        return self(HTTPMethod.PUT, path, **options)
 
     def patch(
         self, path: str = "/", **options: Unpack[OperationOptions],
     ) -> Declarator:
         """Declare a ``PATCH`` call, with the options `operation` takes."""
-        return self(OpMethod.PATCH, path, **options)
+        return self(HTTPMethod.PATCH, path, **options)
 
     def delete(
         self, path: str = "/", **options: Unpack[OperationOptions],
     ) -> Declarator:
         """Declare a ``DELETE`` call, with the options `operation` takes."""
-        return self(OpMethod.DELETE, path, **options)
+        return self(HTTPMethod.DELETE, path, **options)
 
 
 operation = OperationDecorator()

@@ -15,12 +15,12 @@ class Servers(Resource[Server]):
 ## Declaring one
 
 `operation` has a method each for `get`, `post`, `put`, `patch` and
-`delete`. Any other method goes first in the general form, as `OpMethod`
+`delete`. Any other method goes first in the general form, as `HTTPMethod`
 or a plain string:
 
 ```python
 @operation.get("/{server_id}")
-@operation(OpMethod.HEAD, "/{server_id}")
+@operation(HTTPMethod.HEAD, "/{server_id}")
 @operation("PURGE", "/cache")
 ```
 

@@ -9,7 +9,7 @@ from endpoint import (
     Client,
     Stream,
     FORM_MEDIA,
-    OpMethod,
+    HTTPMethod,
     Response,
     Header,
     Result,
@@ -54,7 +54,7 @@ class Inspection(Resource[Echo]):
     @operation.delete("/delete")
     def delete(self) -> Echo: ...
 
-    @operation(OpMethod.HEAD, "/get")
+    @operation(HTTPMethod.HEAD, "/get")
     def head(self) -> Response: ...
 
     @operation.post("/post")

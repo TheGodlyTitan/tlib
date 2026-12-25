@@ -16,7 +16,7 @@ from endpoint.auth import RenewableAuth
 from endpoint.messages import (
     AsyncStream,
     same_origin,
-    OpMethod,
+    HTTPMethod,
     Response,
     Stream,
 )
@@ -198,7 +198,7 @@ def redirect_request(request: Request, response: Response) -> Request | None:
         return None
     if not url.lower().startswith(("http://", "https://")):
         return None
-    if request.method in (OpMethod.GET, OpMethod.HEAD):
+    if request.method in (HTTPMethod.GET, HTTPMethod.HEAD):
         if any(
             reads_once(item)
             for _, part in request.files or ()
@@ -215,7 +215,7 @@ def redirect_request(request: Request, response: Response) -> Request | None:
     }
     return replace(
         request,
-        method  = OpMethod.GET,
+        method  = HTTPMethod.GET,
         url     = url,
         params  = (),
         headers = headers,
