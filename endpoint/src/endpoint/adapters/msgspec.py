@@ -53,7 +53,7 @@ class MsgspecAdapter:
 
         try:
             return msgspec.json.decode(content, type=target)
-        except (TypeError, NameError, SyntaxError) as exc:
+        except (NameError, SyntaxError) as exc:
             raise unbuildable(target, exc) from exc
         except msgspec.ValidationError as exc:
             raise ResponseValidationError(
@@ -79,7 +79,7 @@ class MsgspecAdapter:
 
         try:
             return msgspec.convert(value, type=target, strict=False)
-        except (TypeError, NameError, SyntaxError) as exc:
+        except (NameError, SyntaxError) as exc:
             raise unbuildable(target, exc) from exc
         except NotImplementedError:
             check_type(target)

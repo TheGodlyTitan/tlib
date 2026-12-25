@@ -605,6 +605,24 @@ def test_a_type_msgspec_cannot_build_is_a_definition_error(target):
         MsgspecAdapter().convert({}, target)
 
 
+class Bag(msgspec.Struct):
+    items: set[Any]
+
+
+# msgspec 0.18.4 raises a bare TypeError for a member a set cannot hold.
+@pytest.mark.parametrize("body, target", [
+    (b"[[1]]", set[Any]),
+    (b"[{}]", frozenset[Any]),
+    (b'{"items": [[1]]}', Bag),
+])
+def test_a_set_member_that_cannot_be_hashed_is_a_validation_error(body, target):
+    adapter = MsgspecAdapter()
+    with pytest.raises(ResponseValidationError):
+        adapter.decode(body, target)
+    with pytest.raises(ResponseValidationError):
+        adapter.convert(json.loads(body), target)
+
+
 class Unfinished(msgspec.Struct):
     id: int
 
