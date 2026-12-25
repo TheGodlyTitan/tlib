@@ -16,7 +16,8 @@ RequestOptions(deadline=None, headers={"X-Team": None}, params={"page": None})
 ```
 
 `timeout=None` leaves the limit to the transport, which has 30 seconds by
-default. `timeout=math.inf` sets no limit.
+default. `timeout=math.inf` sets no limit. A number over 25 days counts as no
+limit too, since a Windows socket cannot hold it.
 
 An attempt that ran out of its own `timeout` raises `EndpointTimeoutError`.
 One the deadline cut short raises `DeadlineExceededError`.

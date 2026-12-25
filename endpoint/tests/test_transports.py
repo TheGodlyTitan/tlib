@@ -294,6 +294,19 @@ def test_a_slow_answer_times_out_and_is_repeated(send, server):
     assert len(server.requests) == 2
 
 
+@pytest.mark.parametrize("limits", [
+    {"timeout": 1e10}, {"timeout": 10**400}, {"timeout": 2_147_484},
+    {"deadline": 1e10, "timeout": None}, {"deadline": 1e10, "timeout": 1e10},
+])
+@pytest.mark.parametrize("per_call", [True, False], ids=["call", "client"])
+def test_a_limit_longer_than_a_socket_holds_is_none(send, limits, per_call):
+    given = (
+        {"options": RequestOptions(**limits)} if per_call
+        else {"settings": limits}
+    )
+    assert send("GET", "/get", **given)["method"] == "GET"
+
+
 def test_a_deadline_ends_a_call_the_timeout_would_allow(send):
     with pytest.raises(DeadlineExceededError):
         send("GET", "/delay/9", options=RequestOptions(deadline=0.05))
