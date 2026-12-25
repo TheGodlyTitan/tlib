@@ -5,14 +5,14 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 | Status | Count |
 |---|---:|
 | unverified | 24 |
-| open | 2 |
+| open | 1 |
 | blocked | 1 |
 | deferred | 1 |
-| Total | 28 |
+| Total | 27 |
 
 | Type | Serious | High | Medium | Low | Total |
 |---|---:|---:|---:|---:|---:|
-| bug | 0 | 0 | 0 | 19 | 19 |
+| bug | 0 | 0 | 0 | 18 | 18 |
 | contract | 0 | 0 | 0 | 7 | 7 |
 | security | 0 | 0 | 0 | 1 | 1 |
 | concurrency | 0 | 0 | 0 | 0 | 0 |
@@ -61,7 +61,6 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 | ID | Finding | Type | Severity | Note |
 |---|---|---|---|---|
 | [BUG-0135](reports/BUG-0135.md) | A Pydantic dataclass inside a standard dataclass silently loses its aliased values | bug | low | The owner chose (a) on 2026-12-25. Earlier candidates failed their checks and are not merged; a new |
-| [BUG-0168](reports/BUG-0168.md) | The converter leaves `builtins.anext(...)` in the blocking copy, which then fails when it runs | bug | low | The owner chose (a) on 2026-12-25. Earlier candidates failed their checks and are not merged; a new |
 
 ## Blocked
 

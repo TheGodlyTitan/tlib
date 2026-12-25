@@ -5,11 +5,11 @@ and `issues.py PROJECT show ID` says how to restore the report.
 
 | Status | Count |
 |---|---:|
-| fixed | 390 |
+| fixed | 391 |
 | stale | 8 |
 | duplicate | 0 |
 | rejected | 7 |
-| Total | 405 |
+| Total | 406 |
 
 ## Closed
 
@@ -181,6 +181,7 @@ and `issues.py PROJECT show ID` says how to restore the report.
 | BUG-0165 | The twin is written although it cannot work, when an `asyncio` submodule is imported or `aclosing` is reached through an alias | fixed | 2769eb3966786a2a15e9dfb62c315746375f0af6 | HUNT-002/twin-01 |
 | BUG-0166 | Your own function or parameter named `aiter` or `anext` is silently swapped for the builtin, sometimes giving wrong results | fixed | d335c8dc117b4694100a645b18debeeb625f357f | HUNT-002/twin-02 |
 | BUG-0167 | The converter changes `bytes`, and `async with` or `async for` in a string, without warning | fixed | 54a0a0f8afe5dba119820640b9aff017de9e6653 | HUNT-002/twin-05 |
+| [BUG-0168](reports/BUG-0168.md) | The converter leaves `builtins.anext(...)` in the blocking copy, which then fails when it runs | fixed | 04404a66955b2bde497ca2e3cd26dde4e43af218 dba81b8bab292c3d2722f2f593e82495978a4b4a | HUNT-002/twin-06 |
 | BUG-0169 | A module's own `next` or `iter` captures the call the converter writes for `anext` or `aiter` | fixed | 1f6b5afa6088b8c73b9f20bae39659c20beae228 31d97ec45d6ed13fb860850dae3ae92049c1fccb | HUNT-002/twin-07 |
 | BUG-0171 | An unparameterized generic base leaves a dictionary unconverted | rejected | Expected Any for bare base per 002 adapters.generics Checked | HUNT-001/U-05 |
 | BUG-0172 | A variadic type parameter default stays unresolved | rejected | A *Ts default is left open on purpose, to take any number of items | HUNT-001/U-16/residual |

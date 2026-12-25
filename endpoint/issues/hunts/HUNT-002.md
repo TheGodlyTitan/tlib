@@ -90,6 +90,8 @@ Batch 10, `ep17/addresses`, passed its check and was integrated at a591f8908b52b
 
 Batch 7, `ep17/converter`, passed its checks and was integrated at 4c0bdc844042c4fadfbc625499ee6bf99ebb7047. BUG-0169 failed its first check and passed after a correction, with a second fresh checker. Every batch is now integrated. BUG-0135 and BUG-0168 are blocked on the owner, each with its question in its report; their candidates stay unmerged on `ep17/adapters` and `ep17/twins`. Integrated baseline: 4013 passed, 22 skipped on 3.12.10; 4034 passed, 1 skipped on 3.14.3.
 
+BUG-0168, `ep17/builtins`, was rebuilt by the owner's option (a), passed its checks and was integrated at 7b9c8846958c87cf9b513a7452502a61be680780. The older candidates on `ep17/twins` stay unmerged. Integrated baseline: 4107 passed, 22 skipped on 3.12.10; 4128 passed, 1 skipped on 3.14.3.
+
 ### Earlier recovery
 
 Recovery from main `52ba9962a60301f71a6c8b20aae68b68b78fdd90` on 2026-12-24.
@@ -156,7 +158,7 @@ Batch ep17/reliability at ef0521e0fbc489b97c8d2eea609b653e0ed8e268. Integrated b
 | BUG-0166 | endpoint-002/transports.httpx-02 | 0861d7be42498a78973cda1ff681e4b93ad71c17 | independently verified and integrated | complete in d335c8dc117b4694100a645b18debeeb625f357f |
 | DOCS-0008 | endpoint-002/transports.httpx-02 | 9ff0bb97e57781d2bdda1239e99909fa7152eb09 | independently verified and integrated | complete in a744ddae53ece267afe7f4eb5ffbe502c76aca16 |
 | BUG-0167 | endpoint-002/transports.httpx-02 | eca0c668ff13d5e9e4e0106da82a23c575134d47 | independently verified and integrated | complete in 54a0a0f8afe5dba119820640b9aff017de9e6653 |
-| BUG-0168 | endpoint-002/transports.httpx-02 | b74e275c2e2447ca033b1ab5e69a182120823b7c | repair 62334aa failed | owner chooses the rule, then repair and check |
+| BUG-0168 | endpoint-002/transports.httpx-02 | b74e275c2e2447ca033b1ab5e69a182120823b7c | independently verified and integrated | complete in 04404a66955b2bde497ca2e3cd26dde4e43af218 dba81b8bab292c3d2722f2f593e82495978a4b4a |
 | BUG-0169 | - | - | independently verified and integrated | complete in 1f6b5afa6088b8c73b9f20bae39659c20beae228 31d97ec45d6ed13fb860850dae3ae92049c1fccb |
 | BUG-0170 | - | - | owner decision | hold for owner |
 
