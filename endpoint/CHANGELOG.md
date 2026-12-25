@@ -443,10 +443,11 @@ Not published. Changes since the first pre-alpha state:
 - `PydanticAdapter.convert` raises `ResponseValidationError` for a list nested
   too deeply for an enum. It let the `RecursionError` out.
 - A response that HTTP/2 does not allow raises `TransportError`, and is retried
-  where the policy allows. It was blamed on the request.
+  where the policy allows. It was blamed on the request, or let `h2`'s own
+  error out.
 - A `Transfer-Encoding` that is not `chunked` raises `RequestValidationError` at
   once. It was retried as a `TransportError`.
 - A time limit that is wrong and cannot be written out raises Endpoint's error.
   It raised Python's.
 - A redirect to an IP address that cannot exist is not followed, and raises
-  `HTTPStatusError`. It let a raw error out.
+  `HTTPStatusError`. It raised `RequestValidationError`.
