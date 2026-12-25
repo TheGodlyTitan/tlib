@@ -177,9 +177,9 @@ Batch ep17/reliability at ef0521e0fbc489b97c8d2eea609b653e0ed8e268. Integrated b
 - [COMPATIBILITY-0001](../closed.md) · HUNT-002/adapters.msgspec-02
 - [CONTRACT-0062](../closed.md) · HUNT-002/adapters.msgspec-03
 - [COMPATIBILITY-0002](../closed.md) · HUNT-002/adapters.msgspec-04
-- [CONTRACT-0063](../reports/CONTRACT-0063.md) · HUNT-002/adapters.msgspec-05
-- [CONTRACT-0064](../reports/CONTRACT-0064.md) · HUNT-002/adapters.pydantic-02
-- [BUG-0134](../reports/BUG-0134.md) · HUNT-002/adapters.pydantic-03
+- [CONTRACT-0063](../closed.md) · HUNT-002/adapters.msgspec-05
+- [CONTRACT-0064](../closed.md) · HUNT-002/adapters.pydantic-02
+- [BUG-0134](../closed.md) · HUNT-002/adapters.pydantic-03
 - [BUG-0135](../reports/BUG-0135.md) · HUNT-002/adapters.registry-01
 - [CONTRACT-0065](../reports/CONTRACT-0065.md) · HUNT-002/adapters.stdlib-01
 - [BUG-0136](../reports/BUG-0136.md) · HUNT-002/adapters.structure-02
