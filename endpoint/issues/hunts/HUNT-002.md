@@ -205,13 +205,13 @@ Batch ep17/reliability at ef0521e0fbc489b97c8d2eea609b653e0ed8e268. Integrated b
 - [CONTRACT-0070](../closed.md) · HUNT-002/binding.plan-01
 - [CONCURRENCY-0001](../closed.md) · HUNT-002/cache.sqlite-01
 - [DOCS-0001](../closed.md) · HUNT-002/clients.base-01
-- [DOCS-0002](../reports/DOCS-0002.md) · HUNT-002/clients.base-02
-- [CONTRACT-0071](../reports/CONTRACT-0071.md) · HUNT-002/clients.checks-01
+- [DOCS-0002](../closed.md) · HUNT-002/clients.base-02
+- [CONTRACT-0071](../closed.md) · HUNT-002/clients.checks-01
 - [BUG-0143](../closed.md) · HUNT-002/codecs.form_codec-01
 - [BUG-0144](../closed.md) · HUNT-002/components.base-01
 - [BUG-0145](../closed.md) · HUNT-002/engine.hops-01
 - [BUG-0146](../closed.md) · HUNT-002/engine.hops-02
-- [CONTRACT-0072](../reports/CONTRACT-0072.md) · HUNT-002/engine.hops-03
+- [CONTRACT-0072](../closed.md) · HUNT-002/engine.hops-03
 - [BUG-0147](../closed.md) · HUNT-002/engine.hops-04
 - [BUG-0148](../closed.md) · HUNT-002/engine.hops-05
 - [BUG-0149](../closed.md) · HUNT-002/engine.parts-01
@@ -221,7 +221,7 @@ Batch ep17/reliability at ef0521e0fbc489b97c8d2eea609b653e0ed8e268. Integrated b
 - [BUG-0150](../closed.md) · HUNT-002/messages.lines-01
 - [CONTRACT-0073](../closed.md) · HUNT-002/messages.method-01
 - [BUG-0151](../closed.md) · HUNT-002/messages.options-02
-- [CONTRACT-0074](../reports/CONTRACT-0074.md) · HUNT-002/messages.options-03
+- [CONTRACT-0074](../closed.md) · HUNT-002/messages.options-03
 - [BUG-0152](../closed.md) · HUNT-002/messages.query-01
 - [CONTRACT-0075](../closed.md) · HUNT-002/messages.query-02
 - [TEST-0107](../closed.md) · HUNT-002/messages.response-01
@@ -237,8 +237,8 @@ Batch ep17/reliability at ef0521e0fbc489b97c8d2eea609b653e0ed8e268. Integrated b
 - [CONTRACT-0078](../closed.md) · HUNT-002/retry.policy-02
 - [BUG-0155](../closed.md) · HUNT-002/retry.policy-03
 - [BUG-0156](../closed.md) · HUNT-002/testing.manifest-01
-- [BUG-0157](../reports/BUG-0157.md) · HUNT-002/testing.sendable-01
-- [BUG-0158](../reports/BUG-0158.md) · HUNT-002/testing.sendable-02
+- [BUG-0157](../closed.md) · HUNT-002/testing.sendable-01
+- [BUG-0158](../closed.md) · HUNT-002/testing.sendable-02
 - [BUG-0159](../closed.md) · HUNT-002/testing.sent_headers-01
 - [BUG-0160](../closed.md) · HUNT-002/testing.transport-01
 - [BUG-0161](../closed.md) · HUNT-002/transports.checks-01
@@ -246,8 +246,8 @@ Batch ep17/reliability at ef0521e0fbc489b97c8d2eea609b653e0ed8e268. Integrated b
 - [DOCS-0006](../closed.md) · HUNT-002/transports.httpx-02
 - [CONTRACT-0079](../closed.md) · HUNT-002/transports.httpx-03
 - [TEST-0110](../closed.md) · HUNT-002/transports.httpx-04
-- [BUG-0163](../reports/BUG-0163.md) · HUNT-002/transports.httpx_messages-02
-- [BUG-0164](../reports/BUG-0164.md) · HUNT-002/transports.httpx_messages-03
+- [BUG-0163](../closed.md) · HUNT-002/transports.httpx_messages-02
+- [BUG-0164](../closed.md) · HUNT-002/transports.httpx_messages-03
 - [DOCS-0007](../reports/DOCS-0007.md) · HUNT-002/transports.httpx_messages-04
 - [TEST-0111](../reports/TEST-0111.md) · HUNT-002/transports.httpx_messages-05
 - [BUG-0165](../closed.md) · HUNT-002/twin-01
@@ -312,7 +312,7 @@ Batch ep17/reliability at ef0521e0fbc489b97c8d2eea609b653e0ed8e268. Integrated b
 - [HUNT-002/checked-messages.lines-95](../../../local/endpoint/hunts/002/modules/messages.lines.md#L95) U-68, the first half: `iter_lines` reads a `punycode` body wrongly when it arrives in pieces (`b"bcher-fsa2k"` cut after 3 bytes gives other characters, and after 8 an error). It has one cause and one fix with U-42, so it is in messages.text-01, which changes this file too. [SECURITY-0010](../closed.md) · Historical check. Recheck if the documented limits change
 - [HUNT-002/checked-messages.lines-96](../../../local/endpoint/hunts/002/modules/messages.lines.md#L96) U-68 names `idna` as well. That does not happen: the same text cut in the same two places is read correctly on 3.12 and 3.14. messages.text-01 refuses `idna` all the same, because it is slow. [SECURITY-0010](../closed.md) · Historical check. Recheck if the documented limits change
 - [HUNT-002/checked-mounts.declared-99](../../../local/endpoint/hunts/002/modules/mounts.declared.md#L99) U-75: it is true that no test calls `bind` on a child of a fixed mount and expects a refusal, but the behavior cannot break unnoticed. The child is refused only through the `fixed` set it inherits, and dropping it (`fixed = obj.fixed` to `frozenset()`, or `fixed | statics` to `statics`) fails 4 tests each on 3.12 and 3.14: three `test_binding_a_fixed_value_again_counts_the_same_mount` and the congress `test_no_operation_is_left_uncalled`. The refusal itself is held by `test_a_static_binding_cannot_be_rebound`. Run again while verifying: both mutations fail the same 4 tests on 3.12 and 3.14.  · Historical check. Recheck if the documented limits change
-- [HUNT-002/checked-testing.transport-130](../../../local/endpoint/hunts/002/modules/testing.transport.md#L130) U-32 (and U-56): real. The change is in `testing/sendable.py`, so it is testing.sendable-01. [BUG-0157](../reports/BUG-0157.md) · Historical check. Recheck if the documented limits change
+- [HUNT-002/checked-testing.transport-130](../../../local/endpoint/hunts/002/modules/testing.transport.md#L130) U-32 (and U-56): real. The change is in `testing/sendable.py`, so it is testing.sendable-01. [BUG-0157](../closed.md) · Historical check. Recheck if the documented limits change
 - [HUNT-002/checked-transports.httpx-466](../../../local/endpoint/hunts/002/modules/transports.httpx.md#L466) U-49, the failed connections (`endpoint/tests/test_transports.py`): not a fault of the suite, as far as could be shown. One full run on 3.14 accepts 270 loopback connections and makes 808 socket pairs, one for nearly every event loop. That is about 1,100 connections. This machine has 16,384 temporary ports, so it takes many runs within the minutes a closed port stays reserved, or another program such as hunt 001's comparison scripts, to use them up. Two full runs side by side, with other agents working and 8,133 ports waiting before them, passed on 3.12 and 3.14. The ports were not used up on purpose, since other agents share them.  · Historical check. Recheck if the documented limits change
 - [HUNT-002/checked-transports.httpx_messages-540](../../../local/endpoint/hunts/002/modules/transports.httpx_messages.md#L540) The doubt that HTTP/2 was only tried against a broken response: settled. `endpoint/tests/test_transports.py` was run against an HTTP/2 front of the suite's own server, on 3.14 with httpx2 2.18.1 and on 3.12 with 2.0.0: 102 passed and 20 failed on each. Four failures (`/truncated`) are -02. The other 16 are `test_a_wrong_content_length_is_refused`, in the first line under Minor. [DOCS-0007](../reports/DOCS-0007.md) · Historical check. Recheck if the documented limits change
 - [HUNT-002/checked-transports.sent_cookies-8](../../../local/endpoint/hunts/002/modules/transports.sent_cookies.md#L8) U-84 and U-85 were found while fixing this module. Neither needs a change in it: they are transports.httpx-01 and transports.httpx-02. [SECURITY-0006](../closed.md), [DOCS-0006](../closed.md) · Historical check. Recheck if the documented limits change
