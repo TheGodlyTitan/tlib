@@ -4,15 +4,15 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 
 | Status | Count |
 |---|---:|
-| unverified | 22 |
+| unverified | 23 |
 | open | 2 |
 | blocked | 1 |
 | deferred | 1 |
-| Total | 26 |
+| Total | 27 |
 
 | Type | Serious | High | Medium | Low | Total |
 |---|---:|---:|---:|---:|---:|
-| bug | 0 | 0 | 0 | 17 | 17 |
+| bug | 0 | 0 | 0 | 18 | 18 |
 | contract | 0 | 0 | 0 | 7 | 7 |
 | security | 0 | 0 | 0 | 1 | 1 |
 | concurrency | 0 | 0 | 0 | 0 | 0 |
@@ -45,6 +45,7 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 | [BUG-0194](reports/BUG-0194.md) | A class body that calls your own `anext` or `aiter` method is converted to call the builtin | bug | low | Found while fixing BUG-0169 on ep17/converter. Present before it, since BUG-0166. |
 | [BUG-0195](reports/BUG-0195.md) | `typing . Awaitable[int]` with a space after the dot becomes `typing . int` | bug | low | Found while fixing BUG-0179. Older than that fix. |
 | [BUG-0196](reports/BUG-0196.md) | A method made global by its class body is not counted as the module's own `next` or `anext` | bug | low | Found while checking BUG-0169 on ep17/converter at 9ae19d8. The aiter half is older, since BUG-0166. |
+| [BUG-0197](reports/BUG-0197.md) | The converter writes invalid Python where a name and its `_async` form meet a `global` statement | bug | low | Found by generated modules while fixing BUG-0168. Older than that fix: base 913e693 does the same. |
 | [CONTRACT-0081](reports/CONTRACT-0081.md) | With `PydanticAdapter` or `MsgspecAdapter`, a standard `Reference[Species]` forgets what it leads to | contract | low | Found while checking BUG-0135. Base 52ba996 does the same. BUG-0135 at 037555d brings it to `StdlibA |
 | [CONTRACT-0082](reports/CONTRACT-0082.md) | A transport takes `inf`, NaN or a negative timeout, and the blocking one then fails with a raw error | contract | low |  |
 | [CONTRACT-0083](reports/CONTRACT-0083.md) | Python 3.12 fails with a raw `AttributeError` for an operation or mount on a builtin | contract | low | Found while fixing CONTRACT-0070, whose files do not include hints.py |
