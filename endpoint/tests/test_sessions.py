@@ -5,6 +5,8 @@ is sent. Each test runs in both modes.
 """
 from __future__ import annotations
 from http.cookiejar import CookieJar
+from fractions import Fraction
+from decimal import Decimal
 import pickle
 import copy
 
@@ -545,3 +547,18 @@ def test_a_protocol_error_that_is_not_about_a_header_is_still_repeated(mode, wir
     del tries[:]
     with pytest.raises(TransportError):
         mode.run(lambda: mode.library(transport).request("GET", "/", dict))
+
+
+# ── Timeouts ─────────────────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("seconds", [Decimal("2.5"), Fraction(5, 2)])
+def test_a_number_a_socket_refuses_reaches_httpx_as_a_float(wire, seconds):
+    waits = wire(timeout=seconds).client.timeout
+    assert (type(waits.read), waits.read) == (float, 2.5)
+
+
+@pytest.mark.parametrize("given", [
+    httpx2.Timeout(3, connect=1), (1, 3, 3, 3), 10**400,
+])
+def test_any_other_timeout_reaches_httpx_as_given(wire, given):
+    assert wire(timeout=given).client.timeout == httpx2.Timeout(given)
