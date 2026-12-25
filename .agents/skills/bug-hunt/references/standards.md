@@ -46,13 +46,12 @@ the public API.
 
 ## Prove it now, or leave it out
 
-There is one list. A problem you can prove is a finding, however small. One you
-cannot prove is not written down anywhere: no suspicions, no list of leads, and
-nothing left for a later hunt. Skip what a linter reports, matters of taste, and
-what the docs or a comment say is intended. No findings is a good result.
+File every proved issue, however small. Skip matters of taste and linter
+output alone. Record coverage limits in the hunt. Historical unproven
+leads keep their source and recheck condition until settled.
 
-Never look at what other agents have reported. If two find the same bug, both
-report it, and the main agent merges them.
+Hunt independently. When two hunters find the same bug, the coordinator
+links both reports and preserves the additional evidence.
 
 ## Question
 
@@ -60,7 +59,7 @@ Ask the owner when the fix would change the public API or a design, add a
 dependency, or make input that works today fail or give a different result.
 Give today's behavior, the choices and
 what each one breaks, on one line: `<question> Recommended: <answer, and why>`.
-Otherwise write `none`.
+Otherwise leave question and answer empty.
 
 ## Order
 
@@ -69,16 +68,14 @@ Otherwise write `none`.
 | `Depends` | This fix is wrong or impossible without the other | This one is skipped |
 | `After` | Either works alone, but this one goes second | This one goes ahead |
 
-Name only findings of your own area. Prefer `After`: a wrong `Depends` drops a
-finding when the owner declines the other.
+Describe ordering in the draft. The coordinator resolves references to
+project IDs across areas. Use `after` when the order is only a preference.
 
 ## Files
 
-List every source, test and docs file the fix should change, from the
-repository root, in backticks. Findings that share a file are fixed one after
-another and all others at the same time, so a missing file causes a conflict
-and an extra one costs speed. Test files are the exception: sharing one does not
-hold a fix back. Leave out the changelog.
+List the source, test and docs paths the fix should change, relative to
+the project root. Serialize shared source and docs edits. Additive tests
+can share a file across lanes. Coordinate changes to the same test.
 
 ## Safety
 

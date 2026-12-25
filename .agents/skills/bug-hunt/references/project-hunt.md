@@ -11,14 +11,17 @@ untouched. Leave fixes for an owner-requested fix run.
 ## Run
 
 1. Find the project root. For a new run copy assets/hunt.md into issues/hunts
-   using the next HUNT-NNN.md name. Pin the clean source revision and scope.
+   using the next HUNT-NNN.md name. Initialize a missing index with
+   `index`. Pin the clean source revision and scope.
    Reuse a matching in-progress hunt on resume. Check the existing reports
    and reconstruct a missing scratch snapshot from the recorded revision.
 2. In a detached copy run the package baseline on supported Pythons and
    oldest dependencies. Demonstrate that an intentional failure in the copy
    fails its tests, then restore it. Record commands, results and limits.
    Assign each scoped module once, including clean and skipped modules.
-   Group related modules per area. Give cross-module behavior its own area.
+   Group related modules into areas of roughly 1,000 lines. Use light
+   for simple definitions, deep for complex or sensitive code and standard
+   otherwise. Give cross-module behavior its own area.
    Record skipped reasons, depth, models and concurrency. Stop for the
    owner's approval of the plan before dispatch or after material changes.
 3. Give each hunter its area, baseline and assets/report.md. Prove issues
@@ -35,7 +38,9 @@ untouched. Leave fixes for an owner-requested fix run.
    issue and retain unique evidence. Set hard and soft order across areas.
    Put owner questions on the report and link them from Questions.
 6. Check proposed changes together on scratch, recording the full baseline
-   and decision assumptions. Obtain owner acceptance for reduced coverage.
+   and decision assumptions. Use recommendations only as scratch
+   assumptions. Never record them as answers without owner agreement.
+   Obtain owner acceptance for reduced coverage.
    Close only after checking coverage, skipped reasons, approval, the
    combined result and verification of this run's linked findings. Report
    severity, unresolved decisions and limits. On interruption resume the

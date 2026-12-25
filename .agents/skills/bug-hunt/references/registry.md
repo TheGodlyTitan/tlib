@@ -72,3 +72,23 @@ PROJECT contains issues/. Exit 0 means success, 1 a data or file error,
   Supply tests-3.12.xml and tests-3.14.xml from full pytest --junitxml
   runs there, plus endpoint-tree.txt from git rev-parse HEAD:endpoint.
   Without those results, uncertain changes stay unverified.
+
+## Historical evidence
+
+Use `scripts/findings.py show TRACKER ID` to inspect an archived finding
+and `scripts/findings.py check PATH` for legacy format diagnostics.
+`assets/module-template.md` remains a fixture for those diagnostics only.
+Neither command writes. The active registry uses project IDs, even when
+a request cites a historical alias. Preserve the original tracker for
+provenance. Do not copy a historical status over a later report update.
+
+## Maintaining the commands
+
+- For incorrect order or lane membership inspect `scripts/lanes.py`
+  and `scripts/entry.py`. For shared vocabulary, Markdown or Git input
+  see `scripts/constants.py`, `scripts/document.py` and `scripts/repo.py`.
+- For historical diagnostics, `scripts/collect.py` and `scripts/checks.py`
+  compare `scripts/tracker.py` rows with `scripts/finding.py` blocks.
+  `scripts/areas.py` maps archived coverage to `scripts/area.py` records.
+- Run `python -I .agents/skills/bug-hunt/scripts/test_findings.py` for
+  the legacy reader, shared planner and project command tests.

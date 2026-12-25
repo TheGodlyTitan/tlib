@@ -1,6 +1,5 @@
-"""Markdown files: reading, writing, sections, bullets, fields and tables."""
+"""Markdown files: read sections, fields and tables."""
 
-import os
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -10,13 +9,6 @@ from constants import CELL, COMMAS, FENCE, TICKED
 def read(path: Path) -> list[str]:
     """Return the lines of a text file."""
     return path.read_text(encoding="utf-8").splitlines()
-
-
-def write(path: Path, lines: list[str]) -> None:
-    """Replace a file in one step, so a stopped run leaves no half file."""
-    temporary = path.with_suffix(".tmp")
-    temporary.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
-    os.replace(temporary, path)
 
 
 def is_none(value: str) -> bool:
@@ -80,26 +72,6 @@ def header(lines: list[str], name: str) -> str:
     return values[0].strip().strip("`")
 
 
-def with_header(lines: list[str], name: str, value: str) -> list[str]:
-    """Return the document with one `- Name: value` line replaced."""
-    header(lines, name)
-    prefix = f"- {name}: "
-    place  = next(i for i, line in enumerate(lines) if line.startswith(prefix))
-    return [*lines[:place], prefix + value, *lines[place + 1 :]]
-
-
-def append(lines: list[str], title: str, fresh: list[str]) -> None:
-    """Add bullets at the end of a section, skipping those already there."""
-    fresh  = [line for line in fresh if line not in lines]
-    _, end = required_section(lines, title)
-    while not lines[end - 1].strip():
-        end -= 1
-    # The first bullet needs a blank line after the paragraph.
-    if fresh and not lines[end - 1].startswith(("- ", "  ")):
-        fresh.insert(0, "")
-    lines[end:end] = fresh
-
-
 def table(
     lines:   list[str],
     title:   str,
@@ -117,14 +89,3 @@ def table(
                 )
             rows.append([cell.strip().replace("\\|", "|") for cell in cells])
     return rows[2:]
-
-
-def with_table(lines: list[str], title: str, rows: list[list[str]]) -> list[str]:
-    """Return the document with the rows of one table replaced."""
-    start, end = section(lines, title)
-    old = [i for i in range(start, end) if lines[i].startswith("|")]
-    text = [
-        "| " + " | ".join(cell.replace("|", "\\|") for cell in row) + " |"
-        for row in rows
-    ]
-    return [*lines[: old[0] + 2], *text, *lines[old[-1] + 1 :]]
