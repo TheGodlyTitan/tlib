@@ -119,7 +119,7 @@ class PydanticAdapter:
             return adapter.validate_python(value)
         except (PydanticUserError, PydanticUndefinedAnnotation) as exc:
             raise unbuildable(target, exc) from exc     # A type built late.
-        except REFUSALS as exc:                         # ValidationError too.
+        except (RecursionError, *REFUSALS) as exc:      # ValidationError too.
             raise ResponseValidationError(
                 f"response does not satisfy {target!r}: {exc}",
             ) from exc

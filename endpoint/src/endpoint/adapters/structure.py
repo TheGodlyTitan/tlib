@@ -21,9 +21,19 @@ from typing import (
     Any,
 )
 from dataclasses import is_dataclass, MISSING, fields
-from collections.abc import Collection, Iterable, Mapping, MutableSet, Set
-from collections import deque
+from collections.abc import (
+    MutableSequence,
+    MutableMapping,
+    Collection,
+    MutableSet,
+    Iterable,
+    Sequence,
+    Mapping,
+    Set,
+)
+from collections import Counter, OrderedDict, defaultdict, deque
 from contextlib import suppress
+from functools import partial
 from types import UnionType, NoneType
 from datetime import date, time
 from decimal import Decimal
@@ -61,6 +71,19 @@ SCALARS = (str, int, float, bool)
 
 PARSED = (Decimal, UUID)
 """Types constructed from their text."""
+
+EMPTIES: dict[Any, type] = {
+    **{kind: kind for kind in SCALARS},
+    **{kind: kind for kind in (list, tuple, set, frozenset, deque)},
+    **{kind: kind for kind in (dict, Counter, OrderedDict)},
+    MutableSequence: list,
+    MutableMapping:  dict,
+    MutableSet:      set,
+    Sequence:        list,
+    Mapping:         dict,
+    Set:             set,
+}
+"""What a `defaultdict` calls for a missing value of each type."""
 
 REFUSALS = (ValueError, TypeError, ArithmeticError, AttributeError, LookupError)
 """What a model, enum or collection raises when it cannot take a value."""
@@ -115,12 +138,15 @@ def build_value(value: Any, target: Any, at: str = "$") -> Any:
         }
     if kind in SCALARS or kind is object:
         return value
+    # Before the containers, since a `Flag` is a ``Collection`` too.
+    if issubclass(kind, Enum):
+        return build_scalar(value, kind, at)
     if issubclass(kind, Mapping):
-        return build_mapping(value, get_args(target), at)
+        return build_mapping(value, target, kind, at)
     # A list is already an ``Iterable``, so would pass with nothing built.
     listed = issubclass(kind, Collection) or kind is Iterable
     if listed and not issubclass(kind, (str, bytes)):
-        return build_items(value, kind, get_args(target), at)
+        return build_items(value, target, kind, at)
     return build_scalar(value, kind, at)
 
 
@@ -282,12 +308,7 @@ def wrong_tag(value: Any, member: Any, at: str) -> str | None:
     return None
 
 
-def build_items(
-    value:   Any,
-    kind:    type,
-    members: tuple[Any, ...],
-    at:      str,
-) -> Any:
+def build_items(value: Any, target: Any, kind: type, at: str) -> Any:
     """Return a collection of the declared kind with every item built.
 
     Raises
@@ -305,7 +326,10 @@ def build_items(
     if not isinstance(value, (list, tuple)):
         raise Mismatch(f"{at}: expected a list, got {type(value).__name__}")
 
-    if kind is tuple and members and members[-1] is not Ellipsis:
+    members = get_args(target)
+    # Tells ``tuple[()]`` from a bare `tuple`: `get_args` is empty for both.
+    written = getattr(target, "__args__", None) is not None
+    if kind is tuple and written and members[-1:] != (Ellipsis,):
         members = spread_members(members, len(value))
         if len(members) != len(value):
             raise Mismatch(
@@ -356,15 +380,41 @@ def spread_members(members: tuple[Any, ...], count: int) -> tuple[Any, ...]:
     return members
 
 
-def build_mapping(value: Any, members: tuple[Any, ...], at: str) -> Any:
-    """Return a dictionary with every key and value built."""
-    source        = expect_mapping(value, at)
+def build_mapping(value: Any, target: Any, kind: type, at: str) -> Any:
+    """Return a mapping with every key and value built.
+
+    A `Counter`, `OrderedDict` or `defaultdict` is built as declared, and
+    any other kind as a `dict`.
+    """
+    source  = expect_mapping(value, at)
+    members = get_args(target)
+    if kind is Counter and members:     # It names only its key.
+        members = (*members, int)
     named, member = members if len(members) == 2 else (Any, Any)
-    return {
+    built = {
         build_value(key, named, f"{at}.{key}"):
             build_value(item, member, f"{at}.{key}")
         for key, item in source.items()
     }
+    if kind is defaultdict:
+        return defaultdict(missing_factory(member), built)
+    return kind(built) if kind in (Counter, OrderedDict) else built
+
+
+def missing_factory(member: Any) -> Any:
+    """Return what makes a missing value of a `defaultdict`, or `None`.
+
+    `None` for any type not in `EMPTIES`, so a missing key raises
+    `KeyError` and a class of the user's is never called.
+    """
+    [opened, *others] = open_members([member])
+    kind = get_origin(opened) or opened
+    if others or not isinstance(kind, type):
+        return None
+    if kind is defaultdict:
+        # Built only when asked for, as a recursive alias has no end.
+        return partial(build_value, {}, opened)
+    return EMPTIES.get(kind)
 
 
 def build_scalar(value: Any, kind: type, at: str) -> Any:

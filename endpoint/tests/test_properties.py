@@ -254,10 +254,10 @@ PLAIN    = st.recursive(
     lambda inner: st.lists(inner) | st.dictionaries(KEYS, inner),
     max_leaves=8,
 )
-# Leaves out the values of `test_a_value_that_still_escapes`.
 EDGES    = st.sampled_from([
     float("nan"), float("inf"), 10 ** 400, Decimal("Infinity"), 1j, {1}, int,
     Tint.RED, Card(1), object(), Unready(), [{}], {None: 1}, {(1,): 1},
+    10 ** 5000, Decimal("sNaN"),
 ])
 ODD      = EDGES | st.recursive(
     PLAIN | st.binary() | st.decimals(allow_nan=False) | st.dates(),
@@ -311,20 +311,12 @@ def test_options_raise_only_our_own_errors(value):
     lambda: MsgspecAdapter().convert(Decimal("sNaN"), float),
     lambda: MsgspecAdapter().convert(10 ** 5000, Rank),
     lambda: MsgspecAdapter().convert("\ud800", int),
-])
-def test_a_value_a_library_fails_on_is_a_validation_error(call):
-    with pytest.raises(ResponseValidationError):
-        call()
-
-
-@pytest.mark.xfail(strict=True, raises=(ValueError, ArithmeticError))
-@pytest.mark.parametrize("call", [
     lambda: StdlibAdapter().convert(10 ** 5000, date),
     lambda: StdlibAdapter().convert(Decimal("sNaN"), Literal["a", 1]),
 ])
-def test_a_value_that_still_escapes(call):
-    """Known faults. Once one is fixed, delete it and let ``ODD`` make it."""
-    refuse(call)
+def test_a_value_an_adapter_fails_on_is_a_validation_error(call):
+    with pytest.raises(ResponseValidationError):
+        call()
 
 
 @pytest.mark.parametrize(
