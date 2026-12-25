@@ -6,7 +6,7 @@ from decimal import Decimal
 from collections.abc import Container, Iterable, MutableSet, Set, Sized
 from collections import UserString, deque
 from array import array
-from enum import Enum
+from enum import Enum, IntEnum
 from threading import Thread
 from typing import (
     Annotated,
@@ -579,12 +579,44 @@ class Mistyped:
     title: "str["  # noqa: F722 -- the bad text is the test
 
 
-@pytest.mark.parametrize("target", [Coin | Deleted, Broken, Mistyped])
+class Huge(IntEnum):
+    TOP = 2 ** 63
+
+
+class Sized64(msgspec.Struct):
+    size: Huge
+
+
+@dataclass
+class Misnamed:
+    title: "json.Missing"
+
+
+type Branches = dict[str, Branches] | int
+
+
+@pytest.mark.parametrize("target", [
+    Coin | Deleted, Broken, Mistyped, Sized64, Misnamed, Branches,
+])
 def test_a_type_msgspec_cannot_build_is_a_definition_error(target):
     with pytest.raises(DefinitionError, match="cannot build"):
         MsgspecAdapter().decode(b"{}", target)
     with pytest.raises(DefinitionError, match="cannot build"):
         MsgspecAdapter().convert({}, target)
+
+
+class Unfinished(msgspec.Struct):
+    id: int
+
+    def __post_init__(self):
+        raise NotImplementedError("not written yet")
+
+
+def test_a_msgspec_models_own_not_implemented_error_is_left_as_it_is():
+    with pytest.raises(NotImplementedError, match="not written yet"):
+        MsgspecAdapter().decode(b'{"id": 1}', Unfinished)
+    with pytest.raises(NotImplementedError, match="not written yet"):
+        MsgspecAdapter().convert({"id": 1}, Unfinished)
 
 
 class Link(msgspec.Struct):
