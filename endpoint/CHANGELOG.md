@@ -386,3 +386,5 @@ Not published. Changes since the first pre-alpha state:
   limit. It raised `OverflowError`.
 - `endpoint.twin` refuses an import of an `asyncio` submodule, and `aclosing`
   reached through an alias. It wrote a copy that could not work.
+- `HTTPXTransport` and `AsyncHTTPXTransport` accept a `Decimal` or `Fraction`
+  `timeout`, as a single call does.
