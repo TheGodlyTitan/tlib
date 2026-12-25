@@ -5,15 +5,15 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 | Status | Count |
 |---|---:|
 | unverified | 18 |
-| open | 13 |
+| open | 5 |
 | blocked | 3 |
 | deferred | 1 |
-| Total | 35 |
+| Total | 27 |
 
 | Type | Serious | High | Medium | Low | Total |
 |---|---:|---:|---:|---:|---:|
-| bug | 0 | 0 | 0 | 20 | 20 |
-| contract | 0 | 0 | 0 | 10 | 10 |
+| bug | 0 | 0 | 0 | 16 | 16 |
+| contract | 0 | 0 | 0 | 7 | 7 |
 | security | 0 | 0 | 0 | 1 | 1 |
 | concurrency | 0 | 0 | 0 | 0 | 0 |
 | resource | 0 | 0 | 0 | 0 | 0 |
@@ -21,7 +21,7 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 | compatibility | 0 | 0 | 0 | 0 | 0 |
 | typing | 0 | 0 | 0 | 0 | 0 |
 | test | 0 | 0 | 0 | 2 | 2 |
-| docs | 0 | 0 | 0 | 2 | 2 |
+| docs | 0 | 0 | 0 | 1 | 1 |
 | simplicity | 0 | 0 | 0 | 0 | 0 |
 | boundary | 0 | 0 | 0 | 0 | 0 |
 | naming | 0 | 0 | 0 | 0 | 0 |
@@ -54,16 +54,8 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 
 | ID | Finding | Type | Severity | Note |
 |---|---|---|---|---|
-| [BUG-0157](reports/BUG-0157.md) | The mock accepts a wrong `Content-Length` on a file upload, which the real transport refuses | bug | low |  |
-| [BUG-0158](reports/BUG-0158.md) | The mock accepts a header named twice in different case that the real transport refuses | bug | low |  |
-| [BUG-0163](reports/BUG-0163.md) | Over HTTP/2 a broken response raises a raw `h2` error or blames the request | bug | low |  |
-| [BUG-0164](reports/BUG-0164.md) | A `Transfer-Encoding` that can never be sent is retried, and the mock accepts it | bug | low |  |
 | [BUG-0169](reports/BUG-0169.md) | A module's own `next` or `iter` captures the call the converter writes for `anext` or `aiter` | bug | low |  |
 | [BUG-0179](reports/BUG-0179.md) | A deeply nested dotted Awaitable survives conversion | bug | low |  |
-| [CONTRACT-0071](reports/CONTRACT-0071.md) | A client refuses a `Fraction` or `Decimal` time limit that a single call accepts | contract | low |  |
-| [CONTRACT-0072](reports/CONTRACT-0072.md) | A redirect to an address that is not valid is reported as a mistake in the caller's request | contract | low |  |
-| [CONTRACT-0074](reports/CONTRACT-0074.md) | A time limit that is an enormous number or a deeply nested list fails with a raw Python error | contract | low | Keep `timeout=10**400` working: the test of messages.options-02 asks for it. |
-| [DOCS-0002](reports/DOCS-0002.md) | `url_for` does not say that it raises for a malformed path or a closed client | docs | low |  |
 | [DOCS-0007](reports/DOCS-0007.md) | Over HTTP/2, a wrong `Content-Length` gives a different error than documented | docs | low |  |
 | [SECURITY-0011](reports/SECURITY-0011.md) | A value filled into the port of an address can send the request to another host | security | low | Legitimate: a value meant for a port can choose the host that receives the request. |
 | [TEST-0111](reports/TEST-0111.md) | No test guards the message for a line break in a header that mentions `Content-Length` | test | low | Keep the condition when fixing transports.httpx_messages-02 and -03, which change the same function. |

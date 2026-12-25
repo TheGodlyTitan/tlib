@@ -3,7 +3,7 @@ id: CONTRACT-0071
 title: "A client refuses a `Fraction` or `Decimal` time limit that a single call accepts"
 type: contract
 severity: low
-status: open
+status: fixed
 where: "src/endpoint/clients/checks.py:148-162"
 symbol: "check_seconds"
 files:
@@ -18,8 +18,9 @@ known_as:
   - "HUNT-002/clients.checks-01"
 question: ""
 answer: ""
-note: "STATE: not started. HTTPXTransport(timeout=...) is transports.httpx-03, not this"
-commits: []
+note: ""
+commits:
+  - "54b100977c8b2a441f2415d76b3dbf9f10a94db7"
 duplicate_of: ""
 ---
 
@@ -114,3 +115,5 @@ In `endpoint/tests/test_settings.py`: a client given `Fraction(5, 2)` as `timeou
 - Ran the script on 3.12, 3.14 and httpx2 2.0.0: the output is as shown. With the fix all eight are accepted.
 - Applied before and after messages.options-02 with the same result.
 - Low is right, and the fix is small: one shared reader in place of two rules.
+
+2026-12-25. A fresh Opus checker passed it on Python 3.12, 3.14 and the oldest dependencies. A client's timeout and deadline are read as a call's are. Integrated baseline at 23987ad0d6e5d9353b1373006a40513c0f72a40e: 3954 passed, 22 skipped on 3.12.10; 3975 passed, 1 skipped on 3.14.3; ruff, mypy, pyright and docstrings clean.

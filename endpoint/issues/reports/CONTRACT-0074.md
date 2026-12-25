@@ -3,7 +3,7 @@ id: CONTRACT-0074
 title: "A time limit that is an enormous number or a deeply nested list fails with a raw Python error"
 type: contract
 severity: low
-status: open
+status: fixed
 where: "src/endpoint/messages/options.py:86"
 symbol: "RequestOptions.__post_init__"
 files:
@@ -19,8 +19,10 @@ known_as:
   - "HUNT-002/messages.options-03"
 question: ""
 answer: ""
-note: "Keep `timeout=10**400` working: the test of messages.options-02 asks for it. STATE: not started"
-commits: []
+note: "Keep `timeout=10**400` working: the test of messages.options-02 asks for it."
+commits:
+  - "8ba910b45ccd5a6b8949a61f2d6c9cc60cc77d35"
+  - "eff1bc1b3c7924c8001586f463a6bfa3a85350bc"
 duplicate_of: ""
 ---
 
@@ -122,3 +124,5 @@ In `endpoint/tests/test_core.py` and `test_client.py`: the first three values of
 - The first fix refused a number too large for a `float`. That contradicts messages.options-02, whose fix and test make `timeout=10**400` work as no limit, and it would refuse a timeout the mock transport accepts today. Rewrote it: such a number is now read as infinity, so both findings can be fixed.
 - Tried it together with the fix of messages.options-02: the first three lines give the documented error, `deadline=10**400` works for a client and for one call, and `deadline=-10**400` raises `DeadlineExceededError`. Tried with this area's other fixes in one scratch copy, the eight known faults of `tests/test_properties.py` turned into ordinary tests: the full suite passes on 3.14 (3038 passed) and 3.12 (3030 passed) but for the one test messages.origins-02 changes on purpose. ruff and mypy are clean.
 - Ran the case Context had left open: `RetryBudget(capacity=-10**5000)` and `RetryPolicy(base_delay=10**400)` raise `OverflowError`.
+
+2026-12-25. A fresh Opus checker passed it on Python 3.12, 3.14 and the oldest dependencies. The first commit missed a value whose sign cannot be read. A Fraction too large for a float is no limit, as math.inf is. Integrated baseline at 23987ad0d6e5d9353b1373006a40513c0f72a40e: 3954 passed, 22 skipped on 3.12.10; 3975 passed, 1 skipped on 3.14.3; ruff, mypy, pyright and docstrings clean.
