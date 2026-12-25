@@ -626,6 +626,77 @@ def test_a_redirected_get_keeps_its_body_and_the_headers_about_it(mode, status):
     assert sent == {"Content-Type": "text/plain", **headers}
 
 
+class ReadOnce:
+    """A reader with no `seek`, as a wrapper around a download may be."""
+
+    def __init__(self):
+        self.read = io.BytesIO(b"DATA").read
+
+
+class Unseekable(io.BytesIO):
+    """A reader whose `seek` cannot be used, as a socket's file is."""
+
+    def seekable(self):
+        return False
+
+
+class Rewindable(ReadOnce):
+    """A reader that has `seek` and does not say whether it works."""
+
+    def seek(self, offset):
+        self.__init__()
+
+
+@pytest.mark.parametrize("file, followed", [
+    (ReadOnce, False),
+    (Unseekable, False),
+    (lambda: ("a.txt", ReadOnce(), "text/plain"), False),
+    (lambda: [b"x", ReadOnce()], False),
+    (Rewindable, True),
+    (lambda: io.BytesIO(b"DATA"), True),
+    (lambda: ("a.txt", io.BytesIO(b"DATA")), True),
+    (lambda: b"DATA", True),
+    (lambda: "text", True),
+])
+@pytest.mark.parametrize("method", ["GET", "HEAD"])
+def test_an_upload_that_reads_once_is_not_sent_to_a_redirect(
+    mode, method, file, followed,
+):
+    transport = mode.mock(
+        Route(method, "/x", 302, headers={"Location": "/y"}),
+        routes=[Route(method, "/y")],
+    )
+    library = mode.library(transport, MAX_REDIRECTS=1)
+
+    def send():
+        return library.request(
+            method, "/x", Response, body={"file": file()},
+            media_type="multipart/form-data",
+        )
+
+    if followed:
+        assert mode.run(send).status_code == 200
+        assert transport.paths() == ["/x", "/y"]
+    else:
+        with pytest.raises(HTTPStatusError) as caught:
+            mode.run(send)
+        assert caught.value.status_code == 302
+        assert transport.paths() == ["/x"]
+
+
+def test_a_303_is_followed_after_an_upload_that_reads_once(mode):
+    """The GET it becomes carries no body, so nothing is read again."""
+    transport = mode.mock(
+        Route("POST", "/x", 303, headers={"Location": "/y"}),
+        routes=[Route.json("GET", "/y", {})],
+    )
+    library = mode.library(transport, MAX_REDIRECTS=1)
+    assert mode.run(lambda: library.request(
+        "POST", "/x", dict, body={"file": ReadOnce()},
+        media_type="multipart/form-data",
+    )) == {}
+
+
 def test_a_head_follows_a_307(mode):
     transport = mode.mock(
         Route("HEAD", "/books/1", 307, headers={"Location": "/x"}),

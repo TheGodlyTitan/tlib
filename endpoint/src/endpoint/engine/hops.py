@@ -36,6 +36,7 @@ __all__ = (
     "redirect_request",
     "BODY_HEADERS",
     "limit_timeout",
+    "reads_once",
     "follow_hops",
 )
 
@@ -167,7 +168,8 @@ def redirect_request(request: Request, response: Response) -> Request | None:
     303 alone, as a GET, because the rest would send a mutation to an
     address its caller never named. That GET has neither the body nor any
     of `BODY_HEADERS`. An address that does not parse, or whose port is
-    not a number, is not followed.
+    not a number, is not followed, nor is a GET or HEAD whose body cannot
+    be read again.
     """
     location = response.headers.get("location")
     if location is None or response.status_code not in REDIRECT_STATUSES:
@@ -185,6 +187,12 @@ def redirect_request(request: Request, response: Response) -> Request | None:
     if not url.lower().startswith(("http://", "https://")):
         return None
     if request.method in (OpMethod.GET, OpMethod.HEAD):
+        if any(
+            reads_once(item)
+            for _, part in request.files or ()
+            for item in (part if isinstance(part, tuple) else (part,))
+        ):
+            return None
         return replace(request, url=url, params=())
     if response.status_code != 303:
         return None
@@ -202,6 +210,15 @@ def redirect_request(request: Request, response: Response) -> Request | None:
         content = None,
         files   = None,
     )
+
+
+def reads_once(item: object) -> bool:
+    """Return whether `item` is a reader that cannot be rewound."""
+    if not hasattr(item, "read"):
+        return False
+    # A file object has `seek` even where it cannot be used.
+    seekable = getattr(item, "seekable", None)
+    return not (hasattr(item, "seek") if seekable is None else seekable())
 
 
 def limit_timeout(request: Request, expires: float | None) -> Request:
