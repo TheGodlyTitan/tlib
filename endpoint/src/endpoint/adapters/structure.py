@@ -35,12 +35,12 @@ from collections.abc import (
 from collections import Counter, OrderedDict, defaultdict, deque
 from contextlib import suppress
 from functools import lru_cache, partial
-from inspect import getattr_static
-from types import MemberDescriptorType, UnionType, NoneType
+from types import UnionType, NoneType
 from datetime import date, time
 from decimal import Decimal
 from enum import Enum
 from uuid import UUID
+import json
 
 from endpoint.errors import (
     ResponseValidationError,
@@ -211,17 +211,6 @@ def build_dataclass(value: Any, target: Any, kind: type, at: str) -> Any:
     return remember_type(made, target)
 
 
-def stored_field(value: object, name: str) -> object:
-    """Read a stored field without running a user descriptor again."""
-    held = getattr(value, "__dict__", {})
-    if name in held:
-        return held[name]
-    item = getattr_static(value, name, None)
-    if isinstance(item, MemberDescriptorType):
-        return getattr(value, name, None)
-    return item
-
-
 def generic_parts(
     value:  Any,
     target: Any,
@@ -319,10 +308,11 @@ def built_fields(value: Any, target: Any, kind: type) -> list[tuple[Any, Any]]:
         return []               # Pydantic may read what `typing` cannot.
     pairs: list[tuple[Any, Any]] = []
     for spec in fields(kind):
-        item  = stored_field(value, spec.name)
+        item  = getattr(value, spec.name, None)
         # A default is shared, so what it holds is not this field's to name.
+        # `pydantic.Field` holds the default one step further in.
         given = getattr(spec.default, "default", spec.default)
-        if item is not given and item is not spec.default:
+        if item is not given:
             pairs.append((item, members[spec.name]))
     return pairs
 
@@ -352,14 +342,33 @@ def build_with_pydantic(
     """
     adapter = pydantic_adapter(kind)
     plain   = dict(source)
+    # Only from JSON does Pydantic read the text of a ``date | str`` as a date.
+    # Pydantic 2.4.2 raises `NotImplementedError` there for an unknown class.
+    with suppress(EndpointError, RuntimeError, *REFUSALS):
+        if is_json(plain):
+            return adapter.decode(json.dumps(plain).encode(), target)
     try:
         return adapter.convert(plain, target)
     except (ResponseValidationError, *REFUSALS) as exc:
         reason = exc.__cause__ or exc
-    # A strict class takes an object, or a date as text, from JSON alone.
-    with suppress(EndpointError, *REFUSALS):
+    # A strict class takes an object from JSON alone, even one with a `date`.
+    with suppress(EndpointError, RuntimeError, *REFUSALS):
         return adapter.decode(adapter.encode(plain), target)
     raise Mismatch(f"{at}: {kind.__name__} refused it: {reason}") from reason
+
+
+def is_json(value: Any) -> bool:
+    """Return whether a value is just what reading its JSON would give.
+
+    A tuple, a key that is no text or a `str` subclass would come back as
+    something else.
+    """
+    kind = type(value)
+    if kind is dict:
+        return all(type(key) is str and is_json(value[key]) for key in value)
+    if kind is list:
+        return all(map(is_json, value))
+    return value is None or kind in SCALARS
 
 
 # Bounded, since a program may make classes for as long as it runs. One for

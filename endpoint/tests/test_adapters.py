@@ -8,6 +8,7 @@ from collections import Counter, OrderedDict, UserString, defaultdict, deque
 from array import array
 from enum import Enum, Flag, IntEnum, IntFlag
 from threading import Thread
+from uuid import UUID
 from typing import (
     Annotated,
     Any,
@@ -25,11 +26,13 @@ from typing import (
     runtime_checkable,
 )
 import subprocess
+import weakref
 import typing
 import json
 import sys
 import os
 import re
+import gc
 
 import typing_extensions
 import msgspec
@@ -1344,6 +1347,148 @@ class Exact:
 def test_a_strict_pydantic_dataclass_still_takes_a_date(on):
     built = StdlibAdapter().convert([{"on": on, "sizes": [1]}], list[Exact])
     assert built == [Exact(date(2026, 1, 2), (1,))]
+
+
+@pydantic.dataclasses.dataclass
+class TextOr:
+    on:     date | str               = ""
+    at:     datetime | str           = ""
+    id:     UUID | str               = ""
+    cost:   Decimal | str            = ""
+    listed: list[UUID] | list[str]   = field(default_factory=list)
+    any:    Any                      = None
+
+
+@dataclass
+class HoldsTextOr:
+    held: TextOr
+
+
+NUMBERED = "12345678-1234-5678-1234-567812345678"
+
+
+@each_standard_walk
+@pytest.mark.parametrize("name, text, expected", [
+    ("on", "2026-01-02", date(2026, 1, 2)),
+    ("at", "2026-01-02T03:04:05", datetime(2026, 1, 2, 3, 4, 5)),
+    ("id", NUMBERED, UUID(NUMBERED)),
+    ("cost", "1.50", Decimal("1.50")),
+    ("listed", [NUMBERED], [UUID(NUMBERED)]),
+    ("on", "soon", "soon"),
+])
+def test_a_held_pydantic_dataclass_reads_text_as_the_type_beside_str(
+    kind, name, text, expected,
+):
+    value   = {"held": {name: text}}
+    adapter = kind()
+    for built in (
+        adapter.decode(json.dumps(value).encode(), HoldsTextOr),
+        adapter.convert(value, HoldsTextOr),
+    ):
+        held = getattr(built.held, name)
+        assert (type(held), held) == (type(expected), expected)
+
+
+@each_standard_walk
+@pytest.mark.parametrize("value", [
+    {1: "a", "1": "b"}, (1, 2), [(1,)], Shouted("x"), Counter("a"),
+    date(2026, 1, 2), "\ud800",
+], ids=ascii)
+def test_what_json_would_change_reaches_a_held_pydantic_dataclass_as_it_is(
+    kind, value,
+):
+    held = kind().convert({"held": {"any": value}}, HoldsTextOr).held.any
+    assert (type(held), held) == (type(value), value)
+
+
+@pydantic.dataclasses.dataclass(
+    config=pydantic.ConfigDict(arbitrary_types_allowed=True),
+)
+class Measured:
+    parts: Sized
+
+
+@dataclass
+class HoldsMeasured:
+    held: Measured
+
+
+@each_standard_walk
+def test_a_class_pydantic_cannot_check_from_json_is_still_read(kind):
+    adapter = kind()
+    assert adapter.decode(b'{"held": {"parts": [1]}}', HoldsMeasured).held.parts == [1]
+    with pytest.raises(ResponseValidationError):
+        adapter.decode(b'{"held": {"parts": 5}}', HoldsMeasured)
+
+
+@dataclass(frozen=True)
+class Signpost(Generic[Held]):           # noqa: UP046  # As above.
+    url: str
+
+
+NOWHERE = Signpost("")
+
+
+def point_by_url(value: Any) -> Any:
+    return Reference[Weighed](value["url"])
+
+
+@dataclass
+class Recounted(Generic[Held]):           # noqa: UP046  # As above.
+    total: str
+
+    def __post_init__(self):
+        self.total = int(self.total)
+
+
+@pydantic.dataclasses.dataclass
+class Signposts:
+    first:   Signpost[Priced]         = NOWHERE
+    second:  Signpost[Weighed]        = pydantic.Field(NOWHERE)
+    counted: Recounted[Priced] | None = None
+    chosen:  Annotated[
+        Reference[Priced] | Reference[Weighed], pydantic.PlainValidator(point_by_url),
+    ] | None = None
+
+
+def read_signposts(value):
+    [built] = StdlibAdapter().convert([value], list[Signposts])
+    return built
+
+
+def test_a_default_two_fields_share_is_not_named_for_either():
+    built = read_signposts({})
+    assert built.first is built.second is NOWHERE
+    with pytest.raises(DefinitionError):
+        type_argument(NOWHERE, Signpost)
+
+
+def test_a_generic_a_validator_named_keeps_that_name():
+    held = read_signposts({"chosen": LINK}).chosen
+    assert type_argument(held, Reference) is Weighed
+
+
+def test_a_generic_that_changed_its_own_field_is_still_named():
+    held = read_signposts({"counted": {"total": "3"}}).counted
+    assert held.total == 3
+    assert type_argument(held, Recounted) is Priced
+
+
+def test_a_program_that_keeps_making_pydantic_dataclasses_does_not_keep_them():
+    adapter = StdlibAdapter()
+    made    = []
+    for _ in range(1_100):
+        kind = with_field("a", int)
+        adapter.convert({"a": 1}, kind)
+        made.append(weakref.ref(kind))
+        del kind
+    gc.collect()
+    assert sum(ref() is not None for ref in made) < 1_100
+
+
+def with_field(name, declared):
+    plain = type("Made", (), {"__annotations__": {name: declared}})
+    return pydantic.dataclasses.dataclass(plain)
 
 
 def test_a_value_a_held_pydantic_dataclass_refuses_says_where():
