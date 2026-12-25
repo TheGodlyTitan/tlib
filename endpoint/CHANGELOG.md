@@ -196,6 +196,15 @@ Not published. Changes since the first pre-alpha state:
 - `endpoint.twin` refuses a module that calls its own `aiter` or `anext`, which
   became a call of the builtin, and one with `bytes`, `async with ` or
   `async for ` in text it would change.
+- A `type` alias that names its class's `T`, such as `Listing[T]`, gives models.
+  It gave plain dictionaries. One left with an open `T` raises
+  `DefinitionError`.
+- A name a decorated function wrote is no longer looked up in its decorator's
+  module. One found only there raises `DefinitionError`.
+- Under `from __future__ import annotations`, `encoder=name` in a marker uses the
+  plain function `name` of the class body the operation was written in, as
+  Python does without that line. It used the module's or a builtin. A larger
+  expression, such as `partial(name)`, still reads the module.
 
 ### Added
 
@@ -388,3 +397,5 @@ Not published. Changes since the first pre-alpha state:
   reached through an alias. It wrote a copy that could not work.
 - `HTTPXTransport` and `AsyncHTTPXTransport` accept a `Decimal` or `Fraction`
   `timeout`, as a single call does.
+- On Python 3.14, an operation named `list` no longer makes a class or alias in
+  the component's body read as the module's, or be refused.
