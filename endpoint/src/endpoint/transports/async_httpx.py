@@ -1,5 +1,9 @@
 from __future__ import annotations
-from typing import TYPE_CHECKING
+from typing import (
+    TYPE_CHECKING,
+    cast,
+)
+from contextlib import suppress
 
 from endpoint.errors import ConfigurationError
 from endpoint.messages import AsyncStream
@@ -86,6 +90,12 @@ class AsyncHTTPXTransport:
         if client is None:
             options["cookies"] = fixed_jar(options.get("cookies"))
         watch_log()
+        # A socket refuses a `Fraction` or a `Decimal`, which convert.
+        if not isinstance(timeout, (int, float)) and hasattr(
+            type(timeout), "__float__",
+        ):
+            with suppress(TypeError, ValueError, OverflowError):
+                timeout = float(cast("Any", timeout))
         self.owns_client = client is None
         timeout          = 30.0 if timeout is None else timeout
         self.client      = client or httpx2.AsyncClient(
