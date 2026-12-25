@@ -2,8 +2,10 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from urllib.parse import urljoin, urlsplit
 from dataclasses import replace
+from ipaddress import IPv4Address, IPv6Address
 from functools import partial
 import time
+import re
 
 from endpoint.errors import (
     DeadlineExceededError,
@@ -60,6 +62,9 @@ BODY_HEADERS: frozenset[str] = frozenset({
     "transfer-encoding",
 })
 """Headers that describe a body, so a request without one sends none."""
+
+DOTTED = re.compile(r"[0-9]+(?:\.[0-9]+){3}")
+"""A host HTTPX reads as an IPv4 address."""
 
 
 def follow_hops(
@@ -167,9 +172,9 @@ def redirect_request(request: Request, response: Response) -> Request | None:
     GET and HEAD follow every redirect status. Any other method follows
     303 alone, as a GET, because the rest would send a mutation to an
     address its caller never named. That GET has neither the body nor any
-    of `BODY_HEADERS`. An address that does not parse, or whose port is
-    not a number, is not followed, nor is a GET or HEAD whose body cannot
-    be read again.
+    of `BODY_HEADERS`. An address that does not parse, whose port is not a
+    number or whose IP address cannot exist is not followed, nor is a GET
+    or HEAD whose body cannot be read again.
     """
     location = response.headers.get("location")
     if location is None or response.status_code not in REDIRECT_STATUSES:
@@ -182,6 +187,13 @@ def redirect_request(request: Request, response: Response) -> Request | None:
         if port:
             # As HTTPX reads it, which takes ``+80`` and ``-1`` too.
             int(port)
+        # HTTPX refuses these as the next request is built, where the error
+        # would blame the caller.
+        name = urlsplit(url).hostname or ""
+        if host.startswith("["):
+            IPv6Address(name)
+        elif DOTTED.fullmatch(name):
+            IPv4Address(name)
     except ValueError:
         return None
     if not url.lower().startswith(("http://", "https://")):

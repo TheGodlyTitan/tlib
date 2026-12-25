@@ -155,8 +155,8 @@ class BaseClient:
         check_adapter(adapter)
         check_observer("on_request", on_request)
         check_observer("on_response", on_response)
-        check_seconds("timeout", timeout)
-        check_seconds("deadline", deadline)
+        timeout  = check_seconds("timeout", timeout)
+        deadline = check_seconds("deadline", deadline)
         check_bound(type(self), bound or {})
         if retry is not None:
             check_methods("retry=", retry, "next_delay", "should_retry_error")
@@ -333,10 +333,18 @@ class BaseClient:
     def url_for(self, path: str, values: Mapping[str, object]) -> str:
         """Return the absolute URL of one path, or a complete URL filled in.
 
+        Only what comes before the query or fragment is filled in.
+
         Raises
         ------
+        `DefinitionError`
+            If that part of `path` has a malformed or repeated placeholder.
+            Also if `path` is relative and has one in its query or fragment.
         `RequestValidationError`
-            If `values` names no placeholder, or one has no value.
+            If `values` names no placeholder of that part, a placeholder has
+            no value, or a value cannot be written in a path.
+        `ConfigurationError`
+            If the client has been closed.
         """
         runtime = self.require_runtime()
         root    = PathTemplate.parse("/")

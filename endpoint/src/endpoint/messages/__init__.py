@@ -51,7 +51,11 @@ from .headers import (
     Headers,
 )
 from .request import Request
-from .options import RequestOptions
+from .options import (
+    RequestOptions,
+    read_seconds,
+    show_seconds,
+)
 from .response import (
     read_http_date,
     Response,
@@ -68,6 +72,8 @@ __all__ = (
     "IDEMPOTENT_METHODS",
     "hide_credentials",
     "RequestOptions",
+    "read_seconds",
+    "show_seconds",
     "encode_segment",
     "is_collection",
     "flatten_pairs",

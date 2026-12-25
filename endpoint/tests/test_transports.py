@@ -244,6 +244,107 @@ def wire_of(mode, answer, **options):
     return kind(transport=httpx2.MockTransport(answer), **options)
 
 
+class H2Error(Exception):
+    """Stands in for h2's own, which is known by its module."""
+
+
+H2Error.__module__ = "h2.exceptions"
+
+
+class BrokenStream(httpx2.SyncByteStream, httpx2.AsyncByteStream):
+    """A body h2 refuses while it is read."""
+
+    def __iter__(self):
+        raise H2Error("Expected 9 bytes, received 3")
+        yield
+
+    async def __aiter__(self):
+        raise H2Error("Expected 9 bytes, received 3")
+        yield
+
+
+def receive_data(text):
+    """Refuse an answer from a function of the name h2's own has."""
+    raise H2Error(text)
+
+
+def send_headers(text):
+    """Refuse a request from a function of the name h2's own has."""
+    raise H2Error(text)
+
+
+def h2_refusal(refuse, text):
+    """Return a handler raising as HTTPX does where h2 refuses something."""
+    def answer(request):
+        try:
+            try:
+                refuse(text)
+            except H2Error as error:
+                raise ValueError(error)
+        except ValueError as wrapped:
+            raise httpx2.LocalProtocolError(text) from wrapped
+
+    return answer
+
+
+@pytest.mark.parametrize("answer", [
+    lambda request: httpx2.Response(200, stream=BrokenStream()),
+    h2_refusal(receive_data, "Invalid content-length header: b'x9'"),
+    h2_refusal(receive_data, "Error decoding header block: x"),
+    h2_refusal(receive_data, "cannot receive data before headers"),
+    h2_refusal(receive_data, "Oversized header block: x"),
+    h2_refusal(receive_data, "Trailers must have END_STREAM set"),
+], ids=["body", "length", "header block", "early", "oversized", "trailers"])
+@pytest.mark.parametrize("streamed", [False, True], ids=["whole", "stream"])
+def test_an_answer_h2_refuses_is_a_transport_error(mode, answer, streamed):
+    library = mode.library(wire_of(mode, answer))
+
+    def ask():
+        if streamed:
+            return mode.read(lambda: library.request("GET", "/x", mode.stream))
+        return mode.run(lambda: library.request("GET", "/x", bytes))
+
+    with pytest.raises(TransportError, match="not valid HTTP/2"):
+        ask()
+
+
+@pytest.mark.parametrize("value", [
+    "gzip", "content-length", "decoding header block",
+])
+def test_a_request_header_h2_refuses_is_the_requests_fault(mode, value):
+    text = f"Invalid value for TE header: {value.encode()!r}"
+    wire = wire_of(mode, h2_refusal(send_headers, text))
+    with pytest.raises(RequestValidationError, match="not sendable"):
+        mode.run(lambda: wire.send(Request("GET", "https://library.test/")))
+
+
+def test_an_older_h2_error_does_not_blame_the_server(mode):
+    """A call made while handling one has it as the context of its own."""
+    def refuse(request):
+        try:
+            raise ValueError("Missing mandatory Host: header")
+        except ValueError as wrapped:
+            raise httpx2.LocalProtocolError(str(wrapped)) from wrapped
+
+    wire = wire_of(mode, refuse)
+    try:
+        receive_data("cannot receive data before headers")
+    except H2Error:
+        with pytest.raises(RequestValidationError, match="not sendable"):
+            mode.run(lambda: wire.send(Request("GET", "https://library.test/")))
+
+
+def test_a_request_queued_on_a_connection_h2_closed_is_not_at_fault(mode):
+    """An answer h2 refuses closes the connection others wait to use."""
+    wire = wire_of(mode, h2_refusal(
+        send_headers,
+        "Invalid input ConnectionInputs.SEND_HEADERS in state "
+        "ConnectionState.CLOSED",
+    ))
+    with pytest.raises(TransportError, match="connection had ended"):
+        mode.run(lambda: wire.send(Request("GET", "https://library.test/")))
+
+
 @pytest.mark.parametrize("streamed", [False, True], ids=["whole", "stream"])
 @pytest.mark.parametrize("method", ["GET", "POST"])
 def test_a_redirect_to_an_address_with_no_origin_is_endpoints_error(
@@ -754,6 +855,12 @@ def test_a_wrong_content_length_is_refused(mode, server, length, streamed):
             with HTTPXTransport() as transport:
                 send = transport.stream if streamed else transport.send
                 send(request)
+
+
+@pytest.mark.parametrize("coding", ["gzip", "gzip, chunked", "identity"])
+def test_a_transfer_encoding_that_cannot_be_sent_is_refused(send, coding):
+    with pytest.raises(RequestValidationError, match="Transfer-Encoding"):
+        send("GET", "/get", headers={"Transfer-Encoding": coding})
 
 
 @pytest.mark.parametrize("url", [
