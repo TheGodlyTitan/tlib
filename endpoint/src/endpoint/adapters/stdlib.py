@@ -30,7 +30,7 @@ class StdlibAdapter:
 
     A dataclass field reads its wire name from ``metadata["alias"]``.
     Unknown keys are dropped. When encoding, a field holding `None` is
-    omitted.
+    omitted. A Pydantic dataclass is read and sent by Pydantic's rules.
     """
 
     def decode(self, content: bytes, target: Any) -> Any:
