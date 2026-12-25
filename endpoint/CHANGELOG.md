@@ -234,6 +234,11 @@ Not published. Changes since the first pre-alpha state:
   `Fraction` or `Decimal`. A limit too large for a `float` means no limit.
 - A value filled into the port of a complete URL raises `RequestValidationError`
   if it holds an `@`. It sent the request to the host named after the `@`.
+- `endpoint.twin` refuses a module that binds `next` or `iter` itself, a field
+  included, and calls the builtin `anext` or `aiter`. The blocking copy could
+  call the module's own.
+- `endpoint.twin` refuses a `typing.Awaitable[...]` nested too deeply for it to
+  open. It left the name in the copy.
 
 ### Added
 
