@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, time
 from decimal import Decimal
 from collections.abc import Container, Iterable, MutableSet, Set, Sized
-from collections import UserString, deque
+from collections import Counter, OrderedDict, UserString, defaultdict, deque
 from array import array
 from enum import Enum, Flag, IntEnum, IntFlag
 from threading import Thread
@@ -437,6 +437,86 @@ def test_a_body_nested_deeper_than_its_type_can_follow_is_refused():
 ])
 def test_a_mapping_builds_its_keys(value, target, expected):
     assert StdlibAdapter().convert(value, target) == expected
+
+
+DAY = date(2026, 1, 2)
+
+
+@pytest.mark.parametrize("target, expected", [
+    (Counter[date], Counter({DAY: 3})),
+    (Counter, Counter({"2026-01-02": 3})),
+    (OrderedDict[date, int], OrderedDict({DAY: 3})),
+    (OrderedDict, OrderedDict({"2026-01-02": 3})),
+    (defaultdict[date, int], defaultdict(int, {DAY: 3})),
+    (Counter[date] | dict[str, int], Counter({DAY: 3})),
+    (Counter[Size] | dict[str, int], {"2026-01-02": 3}),
+    (dict, {"2026-01-02": 3}),
+])
+def test_a_mapping_is_built_as_its_declared_class(target, expected):
+    built = StdlibAdapter().convert({"2026-01-02": 3}, target)
+    assert built == expected
+    assert type(built) is type(expected)
+
+
+@dataclass
+class Tallies[K, V]:
+    seen:    Counter[K] = field(default_factory=Counter)
+    grouped: defaultdict[K, V] | None = None
+
+
+def test_a_model_holds_a_counter_and_sends_it_back():
+    adapter = StdlibAdapter()
+    body    = b'{"seen": {"a": 2}, "grouped": {"a": [1]}}'
+    built   = adapter.decode(body, Tallies[str, list[int]])
+    assert (built.seen["a"], built.seen["b"]) == (2, 0)
+    assert (built.grouped["a"], built.grouped["b"]) == ([1], [])
+    del built.grouped["b"]
+    assert adapter.encode(built) == body
+    assert adapter.convert({}, Tallies[str, int]) == Tallies(Counter())
+
+
+type Rooted = defaultdict[str, Rooted]
+
+
+@pytest.mark.parametrize("member, expected", [
+    (list[int], []),
+    (Annotated[int, "count"], 0),
+    (NewType("Count", int), 0),
+    (Set[int], set()),  # typing: ignore[typing-generic] -- abc
+    (Counter[str], Counter()),
+    (defaultdict[str, int], defaultdict(int)),
+    (Rooted, defaultdict()),
+])
+def test_a_missing_key_of_a_defaultdict_makes_an_empty_value(member, expected):
+    built = StdlibAdapter().convert({}, defaultdict[str, member])
+    assert built["new"] == expected
+    assert type(built["new"]) is type(expected)
+
+
+def test_a_nested_defaultdict_makes_its_own_missing_values():
+    built = StdlibAdapter().convert({}, defaultdict[str, defaultdict[str, int]])
+    built["a"]["b"] += 1
+    assert built == {"a": {"b": 1}}
+
+
+class Uncalled:
+    def __init__(self) -> None:
+        raise AssertionError("made for a key that was only read")
+
+
+@pytest.mark.parametrize("target", [
+    defaultdict,
+    defaultdict[str, Any],
+    defaultdict[str, Uncalled],
+    defaultdict[str, Crate],
+    defaultdict[str, date],
+    defaultdict[str, int | None],
+])
+def test_a_defaultdict_with_no_plain_empty_value_makes_none(target):
+    built = StdlibAdapter().convert({}, target)
+    assert type(built) is defaultdict
+    with pytest.raises(KeyError):
+        built["new"]
 
 
 def test_a_key_that_is_not_its_type_is_refused():
@@ -1923,7 +2003,10 @@ def test_a_collection_is_built_as_its_declared_type(value, target, expected):
     assert type(built) is type(expected)
 
 
-@pytest.mark.parametrize("target", [tuple[()], typing.Tuple[()]])
+@pytest.mark.parametrize("target", [
+    tuple[()],
+    typing.Tuple[()],  # typing: ignore[typing-generic] -- another object
+])
 def test_a_tuple_of_no_members_takes_only_an_empty_list(target):
     adapter = StdlibAdapter()
     assert adapter.convert([], target) == ()
