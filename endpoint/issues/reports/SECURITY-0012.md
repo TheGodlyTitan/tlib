@@ -16,7 +16,7 @@ known_as:
   - "submission/ep17-host-name-end"
 question: "Refuse an `@` in a value placed at the end of a host name, as is now done for a port? A host given whole, such as `https://{host}/x` filled with `u:p@h.test`, must keep working. Recommended: refuse it only where literal host text comes before the placeholder and nothing but a port or path follows it."
 answer: ""
-note: "STATE: not started"
+note: "STATE: not started. The checker of SECURITY-0011 repeated the three addresses, and found that https://[::1]{p}/x does it too"
 commits: []
 duplicate_of: ""
 ---
