@@ -8,7 +8,7 @@ from typing import (
     get_args,
 )
 from contextlib import suppress
-from inspect import isroutine, signature, unwrap
+from inspect import signature, unwrap
 from types import CellType, FunctionType, SimpleNamespace
 import builtins
 import ast
@@ -74,16 +74,15 @@ def type_hints(
     inner         = unwrap(fn)
     marked, named = body_encoders(fn, owner, scope)
     source: Any   = fn
-    module        = None
     if marked:
         scope.update(named)
         source = SimpleNamespace(
-            __annotations__={**evaluated_annotations(fn), **marked},
+            __annotations__ = {**evaluated_annotations(fn), **marked},
+            __wrapped__     = fn,
         )
-        module = inner.__globals__
     try:
         hints = get_type_hints(
-            source, module, scope or None, include_extras=True,
+            source, localns=scope or None, include_extras=True,
         )
     except UNRESOLVED:
         pass
@@ -150,70 +149,68 @@ def body_encoders(
     owner: type | None,
     scope: Mapping[str, Any],
 ) -> tuple[dict[str, str], dict[str, Any]]:
-    """Return the annotations whose ``encoder=`` uses the class body, as text.
+    """Return the annotations whose ``encoder=`` names a class body function.
 
     ``from __future__ import annotations`` leaves text, which is read
-    without the class body. Each such encoder is evaluated here instead, and
-    the text names the result, which the second dictionary holds. Nothing
-    else in an annotation is read in the body, so a method hides no type.
+    without the class body. The text returned finds the function in the
+    second dictionary instead. Only a bare name of a plain function is read
+    in the body; any larger expression is read in the module.
     """
     inner = unwrap(fn)
-    flags = getattr(getattr(inner, "__code__", None), "co_flags", 0)
-    if not flags & annotations.compiler_flag:
+    code  = getattr(inner, "__code__", None)
+    if owner is None or not (
+        getattr(code, "co_flags", 0) & annotations.compiler_flag
+    ):
         return {}, {}
 
-    module  = inner.__globals__
-    outside = {**vars(builtins), **module}
-    # Only a plain function comes before a name found outside the class.
-    body    = {
-        name: value for name, value in getattr(owner, "__dict__", {}).items()
-        if isinstance(value, FunctionType) or name not in outside and (
-            isinstance(value, staticmethod)
-            or not hasattr(type(value), "__get__")
-        )
+    # A function written outside the class body does not see its names. The
+    # code keeps where it was written, whatever a decorator renames.
+    module = inner.__globals__
+    place  = inner.__code__.co_qualname.rpartition(".")[0]
+    if (module.get("__name__"), place) != (
+        owner.__module__, owner.__qualname__,
+    ):
+        return {}, {}
+
+    body   = {
+        name: value for name, value in vars(owner).items()
+        if isinstance(value, FunctionType) and name not in scope
     }
-    # What an expression names may be a type, as in `partial(convert, date)`.
-    inside  = {
-        name: value for name, value in body.items()
-        if name not in outside or isroutine(outside[name])
+    # What a decorator wrote itself names nothing of the class.
+    theirs = evaluated_annotations(inner)
+    texts  = {
+        name: text for name, text in evaluated_annotations(fn).items()
+        if isinstance(text, str) and text == theirs.get(name)
     }
-    theirs  = evaluated_annotations(inner)
+    # A name that nothing here has, and that no text holds.
+    taken = (scope, module, vars(builtins), vars(owner), *texts.values())
+    key   = "_"
+    while any(key in names for names in taken):
+        key += "_"
 
     marked: dict[str, str] = {}
-    named:  dict[str, Any] = {}
-    for name, text in evaluated_annotations(fn).items():
-        # What a decorator wrote itself names nothing of the class.
-        if not isinstance(text, str) or text != theirs.get(name):
-            continue
-        try:
+    for name, text in texts.items():
+        with suppress(SyntaxError):
             tree = ast.parse(text, mode="eval")
-        except SyntaxError:
-            continue
-        for given in encoders(tree):
-            names = body if isinstance(given.value, ast.Name) else inside
-            code  = compile(ast.Expression(given.value), "<encoder>", "eval")
-            if not any(
-                isinstance(names.get(used), (FunctionType, staticmethod))
-                for used in code.co_names
-            ):
-                continue
-            # One the body's function does not suit is left to the module.
-            found = None
-            with suppress(Exception):
-                found = eval(code, module, {**names, **scope})
-            if callable(found):
-                key          = f"__encoder_{len(named)}__"
-                named[key]   = found
-                given.value  = ast.Name(key, ast.Load())
-                marked[name] = ast.unparse(tree)
-    return marked, named
+            for given in encoders(tree):
+                used = given.value
+                if isinstance(used, ast.Name) and used.id in body:
+                    index       = ast.Constant(used.id)
+                    given.value = ast.Subscript(ast.Name(key), index)
+                    marked[name] = ast.unparse(tree)
+    return marked, {key: body}
 
 
 def encoders(node: ast.AST) -> Iterator[ast.keyword]:
-    """Yield each ``encoder=`` that is evaluated with the annotation."""
+    """Yield each ``encoder=`` outside a lambda or a comprehension.
+
+    Those have names of their own and do not see the class body.
+    """
     if isinstance(node, ast.keyword) and node.arg == "encoder":
         yield node
-    elif not isinstance(node, ast.Lambda):
+    elif not isinstance(node, (
+        ast.Lambda, ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp,
+    )):
         for item in ast.iter_child_nodes(node):
             yield from encoders(item)
 

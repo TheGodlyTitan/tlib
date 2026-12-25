@@ -774,15 +774,13 @@ def test_a_marker_is_read_in_the_class_body(returned):
         "    STYLE = QueryStyle.COMMA\n"
         "    def format(value): ...\n"
         "    def shout(value): ...\n"
-        "    @staticmethod\n"
-        "    def quiet(value): ...\n"
         "    def date(self): ...\n"
         "    def list(self): ...\n"
         "    def go(\n"
         "        self,\n"
         "        a: Annotated[str, Query(encoder=format)],\n"
         "        b: Annotated[str, Query(encoder=shout)],\n"
-        "        c: Annotated[str, Query(encoder=quiet, style=STYLE)],\n"
+        "        c: Annotated[str, Query(style=STYLE)],\n"
         "        d: date | None,\n"
         "        e: list[int],\n"
         f"    ) -> {returned}: ...\n",
@@ -793,7 +791,7 @@ def test_a_marker_is_read_in_the_class_body(returned):
     hints = type_hints(books.go, books)
     marks = [hints[name].__metadata__[0] for name in "abc"]
     assert [mark.encoder for mark in marks] == [
-        body["format"], body["shout"], body["quiet"],
+        body["format"], body["shout"], None,
     ]
     assert marks[2].style is QueryStyle.COMMA
     assert (hints["d"], hints["e"]) == (source.date | None, list[int])
@@ -884,11 +882,7 @@ def test_a_method_never_becomes_the_argument_of_a_type():
 @pytest.mark.parametrize("encoder, sent", [
     ("lambda v: pad(v)",               "module 1.5"),
     ("lambda v: format(v, '.2f')",     "1.50"),
-    ("lambda v, use=pad: use(v)",      "class 1.5"),
-    ("partial(pad)",                   "class 1.5"),
-    ("[pad for pad in [pad]][0]",      "class 1.5"),
-    ("either(pad, str).__call__",      "class 1.5"),
-    ("partial(join, pad, MARK)",       "class 1.5!"),
+    ("pad",                            "class 1.5"),
     ("lambda v: call(v, encoder=pad)", "module 1.5"),
     ("date",                           "date 1.5"),
     ("json.dumps",                     "1.5"),
@@ -898,7 +892,7 @@ def test_a_method_never_becomes_the_argument_of_a_type():
     ("made(1)",                        "module 1.5"),
 ])
 def test_an_encoder_reads_the_names_python_would(encoder, sent, day):
-    """A lambda's body reads the module, and a type stays the module's."""
+    """Only a bare name is read in the class body."""
     source = ModuleType("body_encoder")
     exec(
         "from __future__ import annotations\n"
@@ -910,14 +904,11 @@ def test_an_encoder_reads_the_names_python_would(encoder, sent, day):
         "import json\n"
         "Real = float | None\n"
         "def pad(value): return f'module {value}'\n"
-        "def either(first, second): return first\n"
         "def convert(value, kind): return TypeAdapter(kind).dump_python(value)\n"
         "def bound(count): return pad\n"
         "def made(count): return pad\n"
-        "def join(first, mark, value): return first(value) + mark\n"
         "def call(value, encoder): return encoder(value)\n"
         "class Books:\n"
-        "    MARK = '!'\n"
         "    def pad(value): return f'class {value}'\n"
         "    def date(value): return f'date {value}'\n"
         "    def format(self, value): return 'method'\n"
@@ -935,6 +926,68 @@ def test_an_encoder_reads_the_names_python_would(encoder, sent, day):
     books = source.Books
     mark  = type_hints(books.go, books)["q"].__metadata__[0]
     assert mark.encoder(1.5) == sent
+
+
+@pytest.mark.parametrize("given", [
+    "operation.get('/price')(price)",
+    "made()",
+    "inside()",
+    "Other.price",
+])
+def test_an_operation_written_elsewhere_does_not_see_the_class_body(given):
+    source = ModuleType("body_elsewhere")
+    exec(
+        "from __future__ import annotations\n"
+        "from typing import Annotated\n"
+        "from endpoint import Query, Resource, operation\n"
+        "def money(value): ...\n"
+        "def price(self, q: Annotated[float, Query(encoder=money)]): ...\n"
+        "def made():\n"
+        "    @operation.get('/price')\n"
+        "    def price(self, q: Annotated[float, Query(encoder=money)]): ...\n"
+        "    return price\n"
+        "class Other(Resource):\n"
+        "    @operation.get('/price')\n"
+        "    def price(self, q: Annotated[float, Query(encoder=money)]): ...\n"
+        "class Shelf(Resource):\n"
+        "    def money(self): ...\n"
+        "    def inside():\n"
+        "        @operation.get('/price')\n"
+        "        def price(\n"
+        "            self, q: Annotated[float, Query(encoder=money)],\n"
+        "        ): ...\n"
+        "        return price\n"
+        f"    price = {given}\n",
+        source.__dict__,
+    )
+    shelf = source.Shelf
+    hints = type_hints(vars(shelf)["price"].fn, shelf)
+    assert hints["q"].__metadata__[0].encoder is source.money
+
+
+def test_a_name_an_expression_binds_is_not_the_class_bodys():
+    source = ModuleType("body_bound")
+    exec(
+        "from __future__ import annotations\n"
+        "from typing import Annotated\n"
+        "from endpoint import Query\n"
+        "_ = __ = str\n"
+        "def pad(value): ...\n"
+        "class Books:\n"
+        "    def pad(value): ...\n"
+        "    def go(\n"
+        "        self,\n"
+        "        a: Annotated[_, [Query(encoder=pad) for pad in [repr]][0]],\n"
+        "        b: Annotated[__, (lambda pad: Query(encoder=pad))(repr)],\n"
+        "        c: Annotated[_, Query(encoder=pad)],\n"
+        "    ): ...\n",
+        source.__dict__,
+    )
+    books = source.Books
+    hints = type_hints(books.go, books)
+    marks = [hints[name].__metadata__[0].encoder for name in "abc"]
+    assert marks == [repr, repr, vars(books)["pad"]]
+    assert {hint.__origin__ for hint in hints.values()} == {str}
 
 
 def test_a_decorators_own_marker_names_its_own_function():
