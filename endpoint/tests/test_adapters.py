@@ -877,6 +877,42 @@ def test_pydantic_leaves_unrelated_rebuild_names_alone(target: type) -> None:
     assert adapter.convert({}, target) == target()
 
 
+class OwnRebuildMethod(pydantic.BaseModel):
+    faces: int
+
+    def model_rebuild(self):
+        raise AssertionError("not Pydantic's own")
+
+
+class OwnRebuildClassMethod(pydantic.BaseModel):
+    faces: int
+
+    @classmethod
+    def model_rebuild(cls):
+        raise AssertionError("not Pydantic's own")
+
+
+class OwnRebuildDeferred(OwnRebuildClassMethod):
+    model_config = pydantic.ConfigDict(defer_build=True)
+
+
+class OwnRebuildValue(pydantic.BaseModel):
+    faces: int
+
+
+# Set here, as Pydantic 2.4.2 refuses the name in the class body.
+OwnRebuildValue.model_rebuild = 3
+
+
+@pytest.mark.parametrize("target", [
+    OwnRebuildMethod, OwnRebuildClassMethod, OwnRebuildDeferred, OwnRebuildValue,
+])
+def test_a_models_own_model_rebuild_is_never_called(target):
+    adapter = PydanticAdapter()
+    assert adapter.decode(b'{"faces": 1}', target).faces == 1
+    assert adapter.convert({"faces": 1}, target).faces == 1
+
+
 class Deferred(pydantic.BaseModel):
     model_config = pydantic.ConfigDict(defer_build=True)
 

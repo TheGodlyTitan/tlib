@@ -173,12 +173,14 @@ def finish_class(target: Any) -> None:
     from pydantic.dataclasses import is_pydantic_dataclass, rebuild_dataclass
     from pydantic import BaseModel
 
+    rebuild: Any = BaseModel.model_rebuild
     if not isinstance(target, type):
         return
     if is_pydantic_dataclass(target):
         rebuild_dataclass(target, raise_errors=False)
     elif issubclass(target, BaseModel):
-        target.model_rebuild(raise_errors=False)
+        # Pydantic's own, since a model may use the name for something else.
+        rebuild.__func__(target, raise_errors=False)
 
 
 def finish_adapter(adapter: Any) -> Any:
