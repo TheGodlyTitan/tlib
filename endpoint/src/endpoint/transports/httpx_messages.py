@@ -157,6 +157,15 @@ def translate_errors(request: Request) -> Iterator[None]:
             f"{request} is not sendable: a header may hold ASCII only, and a "
             f"query text that UTF-8 can write",
         ) from None
+    except ValueError as exc:
+        # HTTPX prepares the request a redirect asks for even when told not
+        # to follow it, and raises this where the address has no host.
+        if "to have an origin" not in str(exc):
+            raise
+        raise TransportError(
+            f"{request} failed: it was redirected to an address that is not "
+            f"valid",
+        ) from None
     except (httpx2.HTTPError, httpx2.StreamError) as exc:
         # A URL with no scheme has its username quoted as one.
         if isinstance(exc, httpx2.UnsupportedProtocol) and "@" in request.url:

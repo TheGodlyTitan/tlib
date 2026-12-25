@@ -238,6 +238,46 @@ def test_a_redirect_to_a_malformed_url_does_not_show_it(mode):
     assert caught.value.__cause__ is None
 
 
+def wire_of(mode, answer, **options):
+    """Return a transport of `mode` whose server is `answer`."""
+    kind = HTTPXTransport if mode is BLOCKING else AsyncHTTPXTransport
+    return kind(transport=httpx2.MockTransport(answer), **options)
+
+
+@pytest.mark.parametrize("streamed", [False, True], ids=["whole", "stream"])
+@pytest.mark.parametrize("method", ["GET", "POST"])
+def test_a_redirect_to_an_address_with_no_origin_is_endpoints_error(
+    mode, method, streamed,
+):
+    """httpx2 2.0 returns the 302, which is an error of its own."""
+    wire    = wire_of(mode, lambda request: httpx2.Response(
+        302, headers={"Location": ":a:SECRET@h.test/x"},
+    ))
+    library = mode.library(wire)
+    kind    = mode.stream if streamed else dict
+    with pytest.raises((TransportError, HTTPStatusError)) as caught:
+        mode.run(lambda: library.request(method, "/x", kind))
+    assert "SECRET" not in str(caught.value)
+
+
+@pytest.mark.parametrize("streamed", [False, True], ids=["whole", "stream"])
+def test_an_event_hooks_own_error_is_left_alone(mode, streamed):
+    def refuse(request):
+        raise ValueError("mine")
+
+    async def refuse_later(request):
+        refuse(request)
+
+    hook = refuse if mode is BLOCKING else refuse_later
+    wire = wire_of(
+        mode, lambda request: httpx2.Response(200),
+        event_hooks={"request": [hook]},
+    )
+    send = wire.stream if streamed else wire.send
+    with pytest.raises(ValueError, match="^mine$"):
+        mode.run(lambda: send(Request("GET", "https://library.test/")))
+
+
 def test_a_slow_answer_times_out_and_is_repeated(send, server):
     server.requests.clear()
     with pytest.raises(EndpointTimeoutError) as caught:
