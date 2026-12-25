@@ -234,18 +234,19 @@ class BaseComponent:
     def url_for(self, path: str, values: Mapping[str, object]) -> str:
         """Return the absolute URL of one path beneath this component.
 
-        A complete URL is filled in and not joined to this component's.
+        A complete URL is filled in and not joined to this component's. Only
+        what comes before the query or fragment is filled in.
 
         Raises
         ------
         `DefinitionError`
-            If `path` has a malformed or repeated placeholder, or one the
-            mount path has too, or is relative and has one in its query or
-            fragment.
+            If that part of `path` has a malformed or repeated placeholder.
+            Also if `path` is relative and has one in its query or fragment,
+            or one the mount path has too.
         `RequestValidationError`
             If `values` contradicts one a mount fixed or names no
-            placeholder, a placeholder has no value, or a value cannot be
-            written in a path.
+            placeholder of the URL's filled part, a placeholder has no
+            value, or a value cannot be written in a path.
         `ConfigurationError`
             If the component is not mounted on a client.
         """

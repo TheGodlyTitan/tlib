@@ -333,14 +333,16 @@ class BaseClient:
     def url_for(self, path: str, values: Mapping[str, object]) -> str:
         """Return the absolute URL of one path, or a complete URL filled in.
 
+        Only what comes before the query or fragment is filled in.
+
         Raises
         ------
         `DefinitionError`
-            If `path` has a malformed or repeated placeholder, or is relative
-            and has one in its query or fragment.
+            If that part of `path` has a malformed or repeated placeholder.
+            Also if `path` is relative and has one in its query or fragment.
         `RequestValidationError`
-            If `values` names no placeholder of `path`, a placeholder has no
-            value, or a value cannot be written in a path.
+            If `values` names no placeholder of that part, a placeholder has
+            no value, or a value cannot be written in a path.
         `ConfigurationError`
             If the client has been closed.
         """
