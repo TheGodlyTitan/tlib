@@ -60,6 +60,13 @@ def check_sendable(request: Request) -> None:
                 f"HTTP; check for a line break, a space at either end or a "
                 f"character outside ASCII",
             )
+    # HTTP/1.1 takes one of each, however its name is written.
+    names = [name.lower() for name in request.headers]
+    for single in ("host", "transfer-encoding"):
+        if names.count(single) > 1:
+            raise RequestValidationError(
+                f"{request} is not sendable: it names {single!r} twice",
+            )
     if not length_fits(request):
         raise RequestValidationError(
             f"{request} is not sendable: its body does not match its "
