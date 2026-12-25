@@ -3,7 +3,7 @@ id: PERFORMANCE-0002
 title: "Every object fills every field's type, even for a class with no parameters"
 type: performance
 severity: low
-status: unverified
+status: fixed
 where: "src/endpoint/adapters/fields.py:40-44"
 symbol: "member_types"
 files:
@@ -16,8 +16,9 @@ known_as:
   - "HUNT-001/adapters.fields-05"
 question: ""
 answer: ""
-note: "Check historical fix. "
-commits: []
+note: ""
+commits:
+  - "afdb6719171ac24742a87c80f896946903afc087"
 duplicate_of: ""
 ---
 
@@ -103,3 +104,7 @@ The hunt named no test file. `endpoint/tests/test_adapters.py` is where tests of
 ## Verified
 
 confirmed -- measured, best of 25, three alternating runs: 343-355 ms before, 302-306 ms after on 3.12 and 3.14; full tests pass
+
+2026-12-24. The report described a real fault: independent check of the recorded fix follows.
+
+2026-12-24. Independent check passed. Decoding 100 plain ten-field objects calls `fill_type` 0 times, against 1000 before. Counted, not timed. Behavior is unchanged, so no test guards it. Snapshot 52ba996 on Python 3.14.3 and 3.12.10 with current dependencies, and 3.12.10 with httpx2 2.0.0, Pydantic 2.4.2 and msgspec 0.18.4. Baseline: 3475 passed, 1 skipped, 2 xfailed on 3.14.3 and 3461 passed, 15 skipped, 2 xfailed on 3.12.10. A deliberate failure in the copy was caught.

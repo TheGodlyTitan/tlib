@@ -3,7 +3,7 @@ id: CONTRACT-0018
 title: "A `TransportError` from `refresh` is retried and need not reach the caller"
 type: contract
 severity: low
-status: unverified
+status: fixed
 where: "src/endpoint/auth/renewable.py:37-50"
 symbol: "RenewableAuth.refresh"
 files:
@@ -14,8 +14,9 @@ known_as:
   - "HUNT-001/auth.renewable-01"
 question: ""
 answer: ""
-note: "Check historical fix. "
-commits: []
+note: ""
+commits:
+  - "61b6ae928b2be380c0ff4311b69547ed0e87ab5f"
 duplicate_of: ""
 ---
 
@@ -83,3 +84,7 @@ See the correction or evidence above for the test, if one was written.
 confirmed -- `refresh` raised, the call was repeated and returned `{}`, on 3.12 and 3.14. No finding in auth.renewable covers it, so this entry owns the docstring change
 
 First reported as engine.renewal-E1, from `engine.renewal`.
+
+2026-12-24. The report described a real fault: independent check of the recorded fix follows.
+
+2026-12-24. Independent check passed. The docstring says a `TransportError` counts as a failed attempt. A first refresh that raised one was repeated and the call succeeded, in both forms. Snapshot 52ba996 on Python 3.14.3 and 3.12.10 with current dependencies, and 3.12.10 with httpx2 2.0.0, Pydantic 2.4.2 and msgspec 0.18.4. Baseline: 3475 passed, 1 skipped, 2 xfailed on 3.14.3 and 3461 passed, 15 skipped, 2 xfailed on 3.12.10. A deliberate failure in the copy was caught.

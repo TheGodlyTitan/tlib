@@ -4,23 +4,23 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 
 | Status | Count |
 |---|---:|
-| unverified | 40 |
-| open | 43 |
+| unverified | 0 |
+| open | 53 |
 | blocked | 2 |
 | deferred | 1 |
-| Total | 86 |
+| Total | 56 |
 
 | Type | Serious | High | Medium | Low | Total |
 |---|---:|---:|---:|---:|---:|
-| bug | 0 | 0 | 1 | 51 | 52 |
-| contract | 0 | 0 | 0 | 21 | 21 |
+| bug | 0 | 0 | 0 | 33 | 33 |
+| contract | 0 | 0 | 0 | 14 | 14 |
 | security | 1 | 0 | 0 | 1 | 2 |
 | concurrency | 0 | 0 | 0 | 0 | 0 |
 | resource | 0 | 0 | 0 | 0 | 0 |
-| performance | 0 | 0 | 0 | 2 | 2 |
+| performance | 0 | 0 | 0 | 0 | 0 |
 | compatibility | 0 | 0 | 0 | 0 | 0 |
-| typing | 0 | 0 | 0 | 1 | 1 |
-| test | 0 | 0 | 0 | 3 | 3 |
+| typing | 0 | 0 | 0 | 0 | 0 |
+| test | 0 | 0 | 0 | 2 | 2 |
 | docs | 0 | 0 | 0 | 5 | 5 |
 | simplicity | 0 | 0 | 0 | 0 | 0 |
 | boundary | 0 | 0 | 0 | 0 | 0 |
@@ -31,46 +31,6 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 
 | ID | Finding | Type | Severity | Note |
 |---|---|---|---|---|
-| [BUG-0122](reports/BUG-0122.md) | With `PydanticAdapter`, a null or odd value in an enum, validator or dataclass can let a raw Python error out | bug | medium | Check historical fix. |
-| [BUG-0025](reports/BUG-0025.md) | A default that names an earlier parameter is not filled | bug | low | Check historical fix. |
-| [BUG-0027](reports/BUG-0027.md) | AdapterRegistry sends a Pydantic dataclass to StdlibAdapter, which silently drops aliased values | bug | low | Check historical fix. |
-| [BUG-0030](reports/BUG-0030.md) | A type msgspec cannot build raises a raw `TypeError` or `NameError` after the request | bug | low | Check historical fix. |
-| [BUG-0035](reports/BUG-0035.md) | A Pydantic dataclass is sent without its aliases | bug | low | Check historical fix. |
-| [BUG-0061](reports/BUG-0061.md) | `check_host` accepts a bad port and stray spaces | bug | low | Check historical fix. |
-| [BUG-0068](reports/BUG-0068.md) | A component's `HOST` is not checked | bug | low | Check historical fix. |
-| [BUG-0094](reports/BUG-0094.md) | `decode_text` lets a raw `UnicodeError` or `ValueError` escape | bug | low | Check historical fix. |
-| [BUG-0098](reports/BUG-0098.md) | Spreading `bytes` lets a raw `JSONDecodeError` escape | bug | low | Check historical fix. |
-| [BUG-0101](reports/BUG-0101.md) | A walk sends an iterator header with the first page only | bug | low | Check historical fix. Partly: fixed for generators only. Other one-shot iterators, and walks whose n |
-| [BUG-0102](reports/BUG-0102.md) | A relative next link is resolved against the first page, not the page that gave it | bug | low | Check historical fix. |
-| [BUG-0109](reports/BUG-0109.md) | A manifest's declared content type is ignored | bug | low | Check historical fix. |
-| [BUG-0110](reports/BUG-0110.md) | Recorded headers are case-sensitive, so a "not sent" assertion passes wrongly | bug | low | Check historical fix. |
-| [BUG-0113](reports/BUG-0113.md) | A transport class passed instead of an instance is accepted | bug | low | Check historical fix. |
-| [BUG-0117](reports/BUG-0117.md) | Strings, parameters and fields ending `_async` are silently renamed | bug | low | Check historical fix. |
-| [BUG-0161](reports/BUG-0161.md) | A transport class with a decorated `send` is accepted, and the first call fails with a raw `TypeError` | bug | low | Check historical fix. |
-| [BUG-0169](reports/BUG-0169.md) | A module's own `next` or `iter` captures the call the converter writes for `anext` or `aiter` | bug | low |  |
-| [BUG-0172](reports/BUG-0172.md) | A variadic type parameter default stays unresolved | bug | low | Check historical proof and scope. |
-| [BUG-0173](reports/BUG-0173.md) | Struct and string subclass fail together | bug | low | Check historical proof and scope. |
-| [BUG-0174](reports/BUG-0174.md) | Unhashable set member raises DefinitionError on old msgspec | bug | low | Check historical proof and scope. |
-| [BUG-0175](reports/BUG-0175.md) | Non-finite Any fields become null | bug | low | Check historical proof and scope. |
-| [BUG-0176](reports/BUG-0176.md) | One-shot Collection parameters disappear | bug | low | Check historical proof and scope. |
-| [BUG-0177](reports/BUG-0177.md) | Deep Pydantic enum input raises RecursionError | bug | low | Check historical proof and scope. |
-| [BUG-0178](reports/BUG-0178.md) | A lone surrogate appears in an XML error | bug | low | Check historical proof and scope. |
-| [BUG-0179](reports/BUG-0179.md) | A deeply nested dotted Awaitable survives conversion | bug | low | Check historical proof and scope. |
-| [BUG-0180](reports/BUG-0180.md) | Misleading blank CSV header diagnostic | bug | low | Check historical proof and scope. |
-| [BUG-0181](reports/BUG-0181.md) | A bodiless 303 redirect retains encoding and language | bug | low | Check historical proof and scope. |
-| [BUG-0182](reports/BUG-0182.md) | Assigning the exported chunk size has no effect | bug | low | Owner intent unknown. No recommendation recorded. |
-| [CONTRACT-0014](reports/CONTRACT-0014.md) | An adapter with no `convert()` raises the wrong error class in the registry | contract | low | Check historical fix. |
-| [CONTRACT-0016](reports/CONTRACT-0016.md) | Construction errors are not documented | contract | low | Check historical fix. |
-| [CONTRACT-0018](reports/CONTRACT-0018.md) | A `TransportError` from `refresh` is retried and need not reach the caller | contract | low | Check historical fix. |
-| [CONTRACT-0036](reports/CONTRACT-0036.md) | `idempotency_key` docstring says `None` always generates a key | contract | low | Check historical fix. |
-| [CONTRACT-0046](reports/CONTRACT-0046.md) | The module docstring says a template is parsed only once | contract | low | Check historical fix. |
-| [CONTRACT-0052](reports/CONTRACT-0052.md) | The docstring does not say that a link back to `first` fetches it again | contract | low | Check historical fix. |
-| [CONTRACT-0075](reports/CONTRACT-0075.md) | A number of over 4,300 digits in a query, path or form raises a raw `ValueError` | contract | low | Check historical fix. |
-| [PERFORMANCE-0002](reports/PERFORMANCE-0002.md) | Every object fills every field's type, even for a class with no parameters | performance | low | Check historical fix. |
-| [PERFORMANCE-0006](reports/PERFORMANCE-0006.md) | A hostile `Link` header makes `links` take seconds | performance | low | Check historical fix. Fixed by messages.response-01; still add its test |
-| [TEST-0019](reports/TEST-0019.md) | No test checks that a text body is quoted, or that a validation error keeps its cause | test | low | Check historical fix. |
-| [TEST-0112](reports/TEST-0112.md) | Registry fallback guard lacks a regression test | test | low | Check historical proof and scope. |
-| [TYPING-0001](reports/TYPING-0001.md) | Asking Python for the parameters of `.pages` or `.items` shows only `*args, **kwargs` | typing | low | Check historical fix. Legitimate: the reported signature is wrong and reading the hints raises. The |
 
 ## Open
 
@@ -100,6 +60,15 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 | [BUG-0166](reports/BUG-0166.md) | Your own function or parameter named `aiter` or `anext` is silently swapped for the builtin, sometimes giving wrong results | bug | low |  |
 | [BUG-0167](reports/BUG-0167.md) | The converter changes `bytes`, and `async with` or `async for` in a string, without warning | bug | low | The line of `SUFFIXED` needs wrapping under 88 columns. The guide's sentence is twin-04's. |
 | [BUG-0168](reports/BUG-0168.md) | The converter leaves `builtins.anext(...)` in the blocking copy, which then fails when it runs | bug | low | Legitimate: write_twin promises to refuse what still awaits, and writes a broken copy. The report co |
+| [BUG-0169](reports/BUG-0169.md) | A module's own `next` or `iter` captures the call the converter writes for `anext` or `aiter` | bug | low |  |
+| [BUG-0173](reports/BUG-0173.md) | Struct and string subclass fail together | bug | low |  |
+| [BUG-0174](reports/BUG-0174.md) | Unhashable set member raises DefinitionError on old msgspec | bug | low |  |
+| [BUG-0176](reports/BUG-0176.md) | One-shot Collection parameters disappear | bug | low |  |
+| [BUG-0177](reports/BUG-0177.md) | Deep Pydantic enum input raises RecursionError | bug | low |  |
+| [BUG-0179](reports/BUG-0179.md) | A deeply nested dotted Awaitable survives conversion | bug | low |  |
+| [BUG-0180](reports/BUG-0180.md) | Misleading blank CSV header diagnostic | bug | low |  |
+| [BUG-0181](reports/BUG-0181.md) | A bodiless 303 redirect retains encoding and language | bug | low |  |
+| [BUG-0182](reports/BUG-0182.md) | Assigning the exported chunk size has no effect | bug | low |  |
 | [CONTRACT-0063](reports/CONTRACT-0063.md) | `MsgspecAdapter` reports some types it cannot build as a raw error or a bad response | contract | low | Check the type only after a failure. Building it first, as first proposed, let a raw `RecursionError |
 | [CONTRACT-0065](reports/CONTRACT-0065.md) | `StdlibAdapter` lets a raw error out for a number of over 4,300 digits or a signalling NaN | contract | low |  |
 | [CONTRACT-0066](reports/CONTRACT-0066.md) | `StdlibAdapter` returns a plain `dict` for `Counter`, `OrderedDict` and `defaultdict`, and leaves a `Counter`'s keys as text | contract | low | Legitimate: the result is not the declared class, and a Counter's keys have the wrong type with no e |
@@ -119,6 +88,7 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 | [DOCS-0008](reports/DOCS-0008.md) | The guide does not say the converter refuses strings, parameters and fields it would rename | docs | low |  |
 | [SECURITY-0011](reports/SECURITY-0011.md) | A value filled into the port of an address can send the request to another host | security | low | Legitimate: a value meant for a port can choose the host that receives the request. |
 | [TEST-0111](reports/TEST-0111.md) | No test guards the message for a line break in a header that mentions `Content-Length` | test | low | Keep the condition when fixing transports.httpx_messages-02 and -03, which change the same function. |
+| [TEST-0112](reports/TEST-0112.md) | Registry fallback guard lacks a regression test | test | low |  |
 
 ## Blocked
 

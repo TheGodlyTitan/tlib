@@ -3,7 +3,7 @@ id: CONTRACT-0016
 title: "Construction errors are not documented"
 type: contract
 severity: low
-status: unverified
+status: fixed
 where: "src/endpoint/auth/api_key.py:19-27"
 symbol: "ApiKeyAuth"
 files:
@@ -15,8 +15,9 @@ known_as:
   - "HUNT-001/auth.api_key-02"
 question: ""
 answer: ""
-note: "Check historical fix. "
-commits: []
+note: ""
+commits:
+  - "6214a2c99b79a1dda977404086e473d82c633db3"
 duplicate_of: ""
 ---
 
@@ -103,3 +104,7 @@ None needed.
 ## Verified
 
 confirmed -- both classes raise when built and neither docstring says so
+
+2026-12-24. The report described a real fault: independent check of the recorded fix follows.
+
+2026-12-24. Independent check passed. Both docstrings have a `Raises` section that matches what an empty key, an empty token and a bad location raise. Snapshot 52ba996 on Python 3.14.3 and 3.12.10 with current dependencies, and 3.12.10 with httpx2 2.0.0, Pydantic 2.4.2 and msgspec 0.18.4. Baseline: 3475 passed, 1 skipped, 2 xfailed on 3.14.3 and 3461 passed, 15 skipped, 2 xfailed on 3.12.10. A deliberate failure in the copy was caught.

@@ -3,7 +3,7 @@ id: CONTRACT-0014
 title: "An adapter with no `convert()` raises the wrong error class in the registry"
 type: contract
 severity: low
-status: unverified
+status: fixed
 where: "src/endpoint/adapters/registry.py:99-103"
 symbol: "AdapterRegistry.convert"
 files:
@@ -15,8 +15,9 @@ known_as:
   - "HUNT-001/adapters.registry-01"
 question: "Raise `ConfigurationError` for an adapter with no `convert`, as the engine does? Recommended: Yes. One existing test changes."
 answer: "recommended"
-note: "Check historical fix. "
-commits: []
+note: ""
+commits:
+  - "8cdf14690b2abf671095a6c6ae96ba7c13ca9cdf"
 duplicate_of: ""
 ---
 
@@ -133,3 +134,7 @@ Code that catches `DefinitionError` for this case stops catching it. Both classe
 ## Verified
 
 confirmed -- both classes reproduced; the fix passes with the changed test
+
+2026-12-24. The report described a real fault: independent check of the recorded fix follows.
+
+2026-12-24. Independent check passed. A bare and a registered adapter both raise `ConfigurationError` in both clients. Restoring the old class failed 1 test. Snapshot 52ba996 on Python 3.14.3 and 3.12.10 with current dependencies, and 3.12.10 with httpx2 2.0.0, Pydantic 2.4.2 and msgspec 0.18.4. Baseline: 3475 passed, 1 skipped, 2 xfailed on 3.14.3 and 3461 passed, 15 skipped, 2 xfailed on 3.12.10. A deliberate failure in the copy was caught.

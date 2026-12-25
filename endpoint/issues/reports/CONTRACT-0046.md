@@ -3,7 +3,7 @@ id: CONTRACT-0046
 title: "The module docstring says a template is parsed only once"
 type: contract
 severity: low
-status: unverified
+status: fixed
 where: "src/endpoint/messages/template.py:3-4"
 symbol: ""
 files:
@@ -14,8 +14,9 @@ known_as:
   - "HUNT-001/messages.template-04"
 question: ""
 answer: ""
-note: "Check historical fix. "
-commits: []
+note: ""
+commits:
+  - "ab6e2e4a9023b6a82b7701993e92ef32eccc36c9"
 duplicate_of: ""
 ---
 
@@ -71,3 +72,7 @@ None possible beyond reading.
 ## Verified
 
 confirmed -- `Mount.template` and `fill_address` call `parse` on each use
+
+2026-12-24. The report described a real fault: independent check of the recorded fix follows.
+
+2026-12-24. Independent check passed. Counted calls to `parse`: an operation and a component path once, for two clients, and a `request` path on each call. The docstring says so. Snapshot 52ba996 on Python 3.14.3 and 3.12.10 with current dependencies, and 3.12.10 with httpx2 2.0.0, Pydantic 2.4.2 and msgspec 0.18.4. Baseline: 3475 passed, 1 skipped, 2 xfailed on 3.14.3 and 3461 passed, 15 skipped, 2 xfailed on 3.12.10. A deliberate failure in the copy was caught.

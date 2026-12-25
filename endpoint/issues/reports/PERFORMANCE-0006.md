@@ -3,7 +3,7 @@ id: PERFORMANCE-0006
 title: "A hostile `Link` header makes `links` take seconds"
 type: performance
 severity: low
-status: unverified
+status: fixed
 where: "src/endpoint/messages/response.py:40"
 symbol: "LINK_PATTERN"
 files:
@@ -16,8 +16,10 @@ known_as:
   - "HUNT-001/messages.response-02"
 question: ""
 answer: ""
-note: "Check historical fix. Fixed by messages.response-01; still add its test"
-commits: []
+note: ""
+commits:
+  - "bd1108ae7c39bbb57060e1ccf030cb6d3ee9529e"
+  - "d98386018a370681d86e64263b5f85f47688455c"
 duplicate_of: ""
 ---
 
@@ -100,3 +102,7 @@ The hunt named no test file. `endpoint/tests/test_messages.py` is where tests of
 ## Verified
 
 revised -- reproduced (0.9 s at 16,000 characters, growing with the square), but it needs no change of its own
+
+2026-12-24. The report described a real fault: independent check of the recorded fix follows.
+
+2026-12-24. Independent check passed. 16,000 `<` characters are read in under 0.1 s; the pre-fix source took longer. The test for it is in tests/test_messages.py. Snapshot 52ba996 on Python 3.14.3 and 3.12.10 with current dependencies, and 3.12.10 with httpx2 2.0.0, Pydantic 2.4.2 and msgspec 0.18.4. Baseline: 3475 passed, 1 skipped, 2 xfailed on 3.14.3 and 3461 passed, 15 skipped, 2 xfailed on 3.12.10. A deliberate failure in the copy was caught.

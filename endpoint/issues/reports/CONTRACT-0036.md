@@ -3,7 +3,7 @@ id: CONTRACT-0036
 title: "`idempotency_key` docstring says `None` always generates a key"
 type: contract
 severity: low
-status: unverified
+status: fixed
 where: "src/endpoint/messages/options.py:30-32"
 symbol: "RequestOptions"
 files:
@@ -14,8 +14,9 @@ known_as:
   - "HUNT-001/messages.options-02"
 question: ""
 answer: ""
-note: "Check historical fix. "
-commits: []
+note: ""
+commits:
+  - "31e21f8f96efddd5f272cbb02e2113233c4c8198"
 duplicate_of: ""
 ---
 
@@ -82,3 +83,7 @@ None needed for text. The behavior is as intended.
 ## Verified
 
 confirmed -- header output rerun; matches `engine/requests.py`
+
+2026-12-24. The report described a real fault: independent check of the recorded fix follows.
+
+2026-12-24. Independent check passed. The docstring matches: no key for GET, PUT and DELETE, one for POST and PATCH, a given header kept, and a key refused without a declared header or when empty. Both clients agree. Snapshot 52ba996 on Python 3.14.3 and 3.12.10 with current dependencies, and 3.12.10 with httpx2 2.0.0, Pydantic 2.4.2 and msgspec 0.18.4. Baseline: 3475 passed, 1 skipped, 2 xfailed on 3.14.3 and 3461 passed, 15 skipped, 2 xfailed on 3.12.10. A deliberate failure in the copy was caught.

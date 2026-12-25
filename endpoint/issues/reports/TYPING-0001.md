@@ -3,7 +3,7 @@ id: TYPING-0001
 title: "Asking Python for the parameters of `.pages` or `.items` shows only `*args, **kwargs`"
 type: typing
 severity: low
-status: unverified
+status: fixed
 where: "src/endpoint/operations/blocking.py:55"
 symbol: "BlockingOperation"
 files:
@@ -17,8 +17,10 @@ known_as:
   - "HUNT-002/operations.blocking-01"
 question: "Today `inspect.signature(find.pages)` is `(*args, **kwargs)` and `get_type_hints` raises `NameError`; calls and type checkers are right. Wrap the two methods (a), after which the parameters are right but the return type reads as one page, not an iterator, and reading an operation takes about 5 microseconds instead of 2, or leave it (b)? Recommended: (b), no tool that needs it is known"
 answer: "Fix it: report the operation's parameters, and an iterator as the return type"
-note: "Check historical fix. Legitimate: the reported signature is wrong and reading the hints raises. The report's fix gives the wrong return type. Instead use a small callable class in described.py whose __signature__ and __annotations__ are properties that read call when asked and wrap the return in Iterator or AsyncIterator. Tried in both modes on 3.12 and 3.14"
-commits: []
+note: ""
+commits:
+  - "c1eb44fcf3a58dc0596e538c0f9129f4e5c05d8f"
+  - "32be95a148e78320a089a2274f412b72bb2d1b3e"
 duplicate_of: ""
 ---
 
@@ -111,3 +113,7 @@ In `endpoint/tests/test_pages.py`, both modes: the parameters of `find.pages` eq
 ## Verified
 
 Ran the script on 3.12, 3.14 and the oldest dependencies: the output is as shown. The hunter's sketch was not tried and would have evaluated annotations on every read. Replaced it with one that was tried, measured its cost, and completed **Files** and the question.
+
+2026-12-24. The report described a real fault: independent check of the recorded fix follows.
+
+2026-12-24. Independent check passed. `.pages` and `.items` report the parameters of the operation, and an iterator of the page or of `Any`, in both forms. `get_type_hints` works. Reversing the commits failed their tests. Snapshot 52ba996 on Python 3.14.3 and 3.12.10 with current dependencies, and 3.12.10 with httpx2 2.0.0, Pydantic 2.4.2 and msgspec 0.18.4. Baseline: 3475 passed, 1 skipped, 2 xfailed on 3.14.3 and 3461 passed, 15 skipped, 2 xfailed on 3.12.10. A deliberate failure in the copy was caught.

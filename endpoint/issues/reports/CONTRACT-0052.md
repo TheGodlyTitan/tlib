@@ -3,7 +3,7 @@ id: CONTRACT-0052
 title: "The docstring does not say that a link back to `first` fetches it again"
 type: contract
 severity: low
-status: unverified
+status: fixed
 where: "src/endpoint/pagination/walk.py:36-39"
 symbol: "paginate"
 files:
@@ -14,8 +14,9 @@ known_as:
   - "HUNT-001/pagination.walk-01"
 question: ""
 answer: ""
-note: "Check historical fix. "
-commits: []
+note: ""
+commits:
+  - "be88314cab6098337c9ca1be574ed28170e84009"
 duplicate_of: ""
 ---
 
@@ -94,3 +95,7 @@ None needed for a docstring.
 ## Verified
 
 confirmed -- `a` is yielded twice on 3.12 and 3.14 and the docstring does not say so; words only
+
+2026-12-24. The report described a real fault: independent check of the recorded fix follows.
+
+2026-12-24. Independent check passed. `first` is still yielded twice, and the docstring now says it can be. Snapshot 52ba996 on Python 3.14.3 and 3.12.10 with current dependencies, and 3.12.10 with httpx2 2.0.0, Pydantic 2.4.2 and msgspec 0.18.4. Baseline: 3475 passed, 1 skipped, 2 xfailed on 3.14.3 and 3461 passed, 15 skipped, 2 xfailed on 3.12.10. A deliberate failure in the copy was caught.

@@ -96,7 +96,7 @@ fills in **Fixer**.
 | DOCS-0008 | endpoint-002/transports.httpx-02 | 9ff0bb97e57781d2bdda1239e99909fa7152eb09 | partial check | finish independent check |
 | BUG-0167 | endpoint-002/transports.httpx-02 | eca0c668ff13d5e9e4e0106da82a23c575134d47 | first check failed | repair and recheck |
 | BUG-0168 | endpoint-002/transports.httpx-02 | b74e275c2e2447ca033b1ab5e69a182120823b7c | first check failed | repair and recheck |
-| BUG-0169 | - | - | unverified | independent check and owner answer |
+| BUG-0169 | - | - | independently confirmed | owner answer, then fix after BUG-0166 |
 | BUG-0170 | - | - | owner decision | hold for owner |
 
 ## Findings
