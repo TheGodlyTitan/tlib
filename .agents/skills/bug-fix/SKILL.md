@@ -3,7 +3,7 @@ name: bug-fix
 description: >
   Fix selected project issues, plan a batch or recover a paused fix run from issue reports, hunt findings or a legacy findings.md. Use for applying, checking or resuming verified fixes. Excludes new bug sweeps, diff review and debugging an isolated failure without an issue record.
 metadata:
-  version: "3.0.0"
+  version: "3.1.0"
 ---
 
 # Bug fix
@@ -37,9 +37,10 @@ integration checkout. Add `--hunt HUNT-NNN` or `--only ID,ID` for a subset.
    reports. File discoveries separately and retain the captured selection.
 4. Merge checked batches one at a time on the integration branch. Require
    the full baseline and confirm each change survives before marking it
-   fixed. Commit the updated reports, hunt handoff and regenerated index
-   together. Run `issues.py PROJECT check` and compare the remaining plan
-   with the handoff after interruption.
+   fixed. Commit the updated reports, hunt handoff and regenerated lists
+   together. Then run `issues.py PROJECT prune` to delete the closed
+   reports and commit that separately. Run `issues.py PROJECT check` and
+   compare the remaining plan with the handoff after interruption.
 5. Report results against baseline, changed scope, discoveries, holds,
    pending decisions and the branch to review. Preserve unfinished work.
    Never push or merge into the owner's branch.

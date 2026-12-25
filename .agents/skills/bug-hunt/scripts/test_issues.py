@@ -49,7 +49,7 @@ def test_registry() -> None:
         add = ("add", str(path), "--submission")
         first, rev = run(*add, "one").split()
         assert first == "BUG-0001"
-        index    = root / "index.md"
+        index    = root / "open.md"
         original = index.read_bytes()
         index.unlink()
         assert run(*add, "one").split()[0] == first
@@ -103,6 +103,52 @@ def test_registry() -> None:
         update(first, *fix, git("rev-parse", "HEAD"))
         assert "Selected: none" in run("plan", "--only", first)
         run("check")
+        # Prune waits for a commit, then keeps the row, ID and references.
+        closed  = root / "closed.md"
+        reports = root / "reports"
+        update(third, "--depends", first)
+        update(first, "--title", r"Sample a | b")
+        assert "Commit these first" in run("prune")
+        assert (reports / f"{first}.md").exists()
+        git("add", "issues")
+        git("commit", "-qm", "close")
+        update(second, "--note", "edited since the commit")
+        assert second in run("prune").split("first, then")[1]
+        assert not (reports / f"{first}.md").exists()
+        assert (reports / f"{second}.md").exists()
+        assert (reports / f"{third}.md").exists()
+        assert first in closed.read_text(encoding="utf-8")
+        assert first not in index.read_text(encoding="utf-8")
+        assert "[BUG-0001](../closed.md)" in (hunts / "HUNT-001.md").read_text("utf-8")
+        run("check")
+        before = closed.read_bytes()
+        run("index")
+        assert before == closed.read_bytes()
+        assert third in run("plan").split("\n")[0]
+        assert "Selected: none" in run("plan", "--hunt", "HUNT-001")
+        run(*add, "one", error="belongs to pruned")
+        run("set", first, "--expected", "x", error="Restore: git")
+        # The last ID is not reused once its report is gone.
+        update(third, "--status", "stale", "--note", "gone", "--check-result", "ran")
+        git("add", "-A")
+        git("commit", "-qm", "close the rest")
+        run("prune")
+        assert not list(reports.glob("*.md"))
+        assert run(*add, "four").split()[0] == "BUG-0004"
+        # Restoring by the printed command makes the report live again.
+        git("add", "-A")
+        git("commit", "-qm", "prune")
+        source = run("show", first).split("--source=")[1].split()[0]
+        git("restore", f"--source={source}", "--", f"issues/reports/{first}.md")
+        update(first, "--status", "open", "--check-result", "came back")
+        assert "Sample a" not in closed.read_text(encoding="utf-8")
+        run("check")
+        # Losing a list or an unpruned report must not free its ID.
+        update(first, "--status", "rejected", "--note", "no", "--check-result", "x")
+        (reports / f"{first}.md").unlink()
+        run("index", error="never pruned")
+        closed.unlink()
+        run("index", error="restore it from git")
         run("import", str(project), str(project / "bad"), error="fresh scratch")
         project = project / "another"
         project.mkdir()

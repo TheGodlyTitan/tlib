@@ -25,9 +25,9 @@ from helpers import (
     table,
     words_in,
 )
-from issues import plan, registry, validate
+from issues import plan, publish_views, registry, validate
 from leads import reconcile
-from report import Report, index
+from report import Report
 
 
 def write(path: Path, content: str) -> None:
@@ -443,7 +443,7 @@ def migrate(
         start    = next(i for i, line in enumerate(lines) if line.startswith("## "))
         original = [line for line in lines[1:start] if not line.startswith("- Count:")]
         content  = [f"# HUNT-{run}", *original]
-        content.extend(["Historical run. See index for current counts.", ""])
+        content.extend(["Historical run. See ../open.md and ../closed.md for current counts.", ""])
         if run == "001":
             content.extend(["Approval and combined check not recorded here.", ""])
         content.extend(["## Baseline", "", segment(lines, "Baseline"), "",
@@ -466,7 +466,7 @@ def migrate(
         content.extend(["", "## Legacy follow-up", "", *leads[run]])
         write(root / "hunts" / f"HUNT-{run}.md", "\n".join(content))
     staged = registry(root, repo)
-    write(root / "index.md", index(list(staged.values())))
+    publish_views(root, staged)
     write(output / "resume.md", plan(root, staged))
     review_header = (
         "# Review before publication\n\n"

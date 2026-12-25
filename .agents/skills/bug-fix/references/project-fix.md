@@ -33,7 +33,8 @@ baseline before fixed. Never push or merge to the owner's branch.
    Return a failed check once for repair and retain the failed attempts.
 4. Integrate checked batches serially and run the baseline after each.
    Record surviving full commit IDs and the independent check with set,
-   regenerate and check the index, then commit the report changes.
+   regenerate and check the lists, then commit the report changes. Prune the
+   closed reports in a second commit, so git keeps each final version.
    Preserve handoff notes about incomplete work. Report the branch, results
    and remaining checks. Stop when the captured selection is accounted for.
 5. When fixing or checking exposes a new issue, prove it, return a separate

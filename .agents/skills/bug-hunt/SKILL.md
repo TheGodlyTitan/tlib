@@ -3,14 +3,14 @@ name: bug-hunt
 description: >
   Plan, run or resume a bug sweep across a project, package or module. Use for a bug hunt, audit for bugs, checking hunt coverage or verifying reported issues in a project registry. Excludes diff reviews, debugging one failure and implementing fixes.
 metadata:
-  version: "3.0.0"
+  version: "3.1.0"
 ---
 
 # Bug hunt
 
 Run or resume `bug-hunt <path> [--focus <topic>] [--agents <n>]`. Default
 to four concurrent agents at most. Resolve the package that owns the
-scope. Its `issues/` holds the reports, derived index and hunt records.
+scope. Its `issues/` holds the reports, `open.md`, `closed.md` and hunt records.
 
 Read `references/project-hunt.md` for the run and `references/registry.md`
 for the shared lifecycle and commands. Use `scripts/issues.py` from the

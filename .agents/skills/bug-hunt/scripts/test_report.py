@@ -7,7 +7,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from helpers import ASSETS
-from report import FIELDS, index, load, parse
+from report import FIELDS, load, parse
+from views import closed_view, open_view
 
 
 def fixtures(root: Path) -> None:
@@ -40,11 +41,12 @@ def fixtures(root: Path) -> None:
         item.check(key)
         assert parse(item.render()) == item
         normalized.append(item)
-    output = index(normalized)
-    for label, count in (("Open", 2), ("Fixed", 1), ("Unverified", 1)):
+    output = open_view(normalized)
+    for label, count in (("Open", 2), ("Unverified", 1)):
         group = output.split("## " + label)[1].split("## ")[0]
         assert group.count("](reports/") == count
-    assert "| Total | 4 |" in output and "[TEST-0001]" in output
+    assert "| Total | 3 |" in output and "[TEST-0001]" in output
+    assert closed_view(normalized).count("](reports/") == 1
 
 
 def test_schema() -> None:
