@@ -70,6 +70,8 @@ Left out: BUG-0170 (deferred) and CONTRACT-0009 (blocked).
 
 Batch 8, `ep17/requests` at 8d473ddaf2628217590ed2945cfcad54f5da2e6c, passed its check and was integrated at 102ac064b9e0dade4c06634094f4456d9d74f16a. BUG-0181 closed with it. 3594 passed on 3.12.10 and 3608 on 3.14.3.
 
+Batch 3, `ep17/twins`: DOCS-0006, DOCS-0008, BUG-0165, BUG-0166 and BUG-0167 passed and were integrated at 32e5844b366cda5590ac95569b32a02d1a2980f1, up to 54a0a0f on that branch. BUG-0168 is held: 9b23b10 and 62334aa stay on the branch, unmerged, until the owner answers its new question. BUG-0169 and BUG-0179 (batch 7) wait for it. Integrated baseline: 3631 passed, 15 skipped, 2 xfailed on 3.12.10; 3645 passed, 1 skipped, 2 xfailed on 3.14.3.
+
 ### Earlier recovery
 
 Recovery from main `52ba9962a60301f71a6c8b20aae68b68b78fdd90` on 2026-12-24.
@@ -126,17 +128,17 @@ Batch ep17/reliability at ef0521e0fbc489b97c8d2eea609b653e0ed8e268. Integrated b
 | DOCS-0005 | endpoint-002/transports.log_filter-01 | 93790b3873b87b394440b6cafebfa19d30faa0f9 | independently verified and integrated after partial check | complete in ef0521e0fbc489b97c8d2eea609b653e0ed8e268 |
 | BUG-0157 | - | - | not started | confirm and fix |
 | BUG-0158 | - | - | not started | confirm and fix |
-| DOCS-0006 | endpoint-002/transports.httpx-02 | 0bc1537be7c2224dfd55a54c7358a208fc1b93d5 | partial check | finish independent check |
+| DOCS-0006 | endpoint-002/transports.httpx-02 | 0bc1537be7c2224dfd55a54c7358a208fc1b93d5 | independently verified and integrated | complete in d1a5273bcd810b8da47718eadcabda3c91cb3e74 |
 | CONTRACT-0079 | - | - | not started | confirm and fix |
 | BUG-0163 | - | - | not started | confirm and fix |
 | BUG-0164 | - | - | not started | confirm and fix |
 | DOCS-0007 | - | - | not started | confirm and fix |
 | TEST-0111 | - | - | not started | confirm and fix |
-| BUG-0165 | endpoint-002/transports.httpx-02 | 25c856d18093968954945aaefffc84cf7325b0e6 | partial check | finish independent check |
-| BUG-0166 | endpoint-002/transports.httpx-02 | 0861d7be42498a78973cda1ff681e4b93ad71c17 | partial check | finish independent check |
-| DOCS-0008 | endpoint-002/transports.httpx-02 | 9ff0bb97e57781d2bdda1239e99909fa7152eb09 | partial check | finish independent check |
-| BUG-0167 | endpoint-002/transports.httpx-02 | eca0c668ff13d5e9e4e0106da82a23c575134d47 | first check failed | repair and recheck |
-| BUG-0168 | endpoint-002/transports.httpx-02 | b74e275c2e2447ca033b1ab5e69a182120823b7c | first check failed | repair and recheck |
+| BUG-0165 | endpoint-002/transports.httpx-02 | 25c856d18093968954945aaefffc84cf7325b0e6 | independently verified and integrated | complete in 2769eb3966786a2a15e9dfb62c315746375f0af6 |
+| BUG-0166 | endpoint-002/transports.httpx-02 | 0861d7be42498a78973cda1ff681e4b93ad71c17 | independently verified and integrated | complete in d335c8dc117b4694100a645b18debeeb625f357f |
+| DOCS-0008 | endpoint-002/transports.httpx-02 | 9ff0bb97e57781d2bdda1239e99909fa7152eb09 | independently verified and integrated | complete in a744ddae53ece267afe7f4eb5ffbe502c76aca16 |
+| BUG-0167 | endpoint-002/transports.httpx-02 | eca0c668ff13d5e9e4e0106da82a23c575134d47 | independently verified and integrated | complete in 54a0a0f8afe5dba119820640b9aff017de9e6653 |
+| BUG-0168 | endpoint-002/transports.httpx-02 | b74e275c2e2447ca033b1ab5e69a182120823b7c | repair 62334aa failed | owner chooses the rule, then repair and check |
 | BUG-0169 | - | - | independently confirmed | owner answered, fix after BUG-0166 |
 | BUG-0170 | - | - | owner decision | hold for owner |
 

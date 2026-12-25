@@ -5,11 +5,11 @@ and `issues.py PROJECT show ID` says how to restore the report.
 
 | Status | Count |
 |---|---:|
-| fixed | 350 |
+| fixed | 355 |
 | stale | 8 |
 | duplicate | 0 |
 | rejected | 7 |
-| Total | 365 |
+| Total | 370 |
 
 ## Closed
 
@@ -167,6 +167,9 @@ and `issues.py PROJECT show ID` says how to restore the report.
 | BUG-0160 | The mock transport crashes with a raw `ValueError` on a URL whose user name or password holds a bracket | fixed | 5083c28cc9e19422c42fd7651e4ef6f1ead0127f | HUNT-002/testing.transport-01 |
 | BUG-0161 | A transport class with a decorated `send` is accepted, and the first call fails with a raw `TypeError` | fixed | c65c0f57268112f5fc7248f6cbaebdb19725e2c8 f790ab6088f0ce782228081bb2d14812c8a02158 c52dac5b2376f73fe48a607a48fd342cfaad1ece | HUNT-002/transports.checks-01 |
 | BUG-0162 | On Python 3.14, a transport class is met with a raw `NameError` when `send` has an annotation imported for type checking only | fixed | d01f2cd8982166bff043e2bcf62605a059d4f8af | HUNT-002/transports.checks-02 |
+| [BUG-0165](reports/BUG-0165.md) | The twin is written although it cannot work, when an `asyncio` submodule is imported or `aclosing` is reached through an alias | fixed | 2769eb3966786a2a15e9dfb62c315746375f0af6 | HUNT-002/twin-01 |
+| [BUG-0166](reports/BUG-0166.md) | Your own function or parameter named `aiter` or `anext` is silently swapped for the builtin, sometimes giving wrong results | fixed | d335c8dc117b4694100a645b18debeeb625f357f | HUNT-002/twin-02 |
+| [BUG-0167](reports/BUG-0167.md) | The converter changes `bytes`, and `async with` or `async for` in a string, without warning | fixed | 54a0a0f8afe5dba119820640b9aff017de9e6653 | HUNT-002/twin-05 |
 | BUG-0171 | An unparameterized generic base leaves a dictionary unconverted | rejected | Expected Any for bare base per 002 adapters.generics Checked | HUNT-001/U-05 |
 | BUG-0172 | A variadic type parameter default stays unresolved | rejected | A *Ts default is left open on purpose, to take any number of items | HUNT-001/U-16/residual |
 | BUG-0175 | Non-finite Any fields become null | rejected | Documented and tested limit of newer Pydantic | HUNT-001/U-24/residual |
@@ -247,6 +250,8 @@ and `issues.py PROJECT show ID` says how to restore the report.
 | DOCS-0003 | The `ConfigurationError` description leaves out an adapter that has no `convert()` | fixed | b5bae97b9385204cc0b12800d952fda6c1571dea | HUNT-002/errors.configuration-01 |
 | DOCS-0004 | The docs say a `RequestValidationError` never leaves the process, but for a wrong `Content-Length` the server has already had the request | fixed | d4936a64734f667596a5d07c7b449b5da54c95f3 | HUNT-002/errors.request-01 |
 | DOCS-0005 | The reliability guide does not say a "no" can be overridden for rate limits | fixed | ef0521e0fbc489b97c8d2eea609b653e0ed8e268 | HUNT-002/retry.policy-01 |
+| [DOCS-0006](reports/DOCS-0006.md) | The guide does not tell transport authors to keep `is_foreign`, so a wrapper can send cookies to other hosts | fixed | d1a5273bcd810b8da47718eadcabda3c91cb3e74 | HUNT-002/transports.httpx-02 |
+| [DOCS-0008](reports/DOCS-0008.md) | The guide does not say the converter refuses strings, parameters and fields it would rename | fixed | a744ddae53ece267afe7f4eb5ffbe502c76aca16 | HUNT-002/twin-04 |
 | OTHER-0001 | A pause on a busy machine makes the generated-input tests fail at random | fixed | 8e9ff3d3b4b188090e16444026943a1dfe3b7f9e | HUNT-002/messages.response-02 |
 | PERFORMANCE-0001 | Nested tagged unions take exponential time on valid data | fixed | 69cf88c0fbe33e564487cc51938d900dab9d2c08 | HUNT-001/adapters.structure-06 |
 | PERFORMANCE-0002 | Every object fills every field's type, even for a class with no parameters | fixed | afdb6719171ac24742a87c80f896946903afc087 | HUNT-001/adapters.fields-05 |

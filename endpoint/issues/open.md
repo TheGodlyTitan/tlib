@@ -5,14 +5,14 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 | Status | Count |
 |---|---:|
 | unverified | 7 |
-| open | 42 |
+| open | 37 |
 | blocked | 1 |
 | deferred | 1 |
-| Total | 51 |
+| Total | 46 |
 
 | Type | Serious | High | Medium | Low | Total |
 |---|---:|---:|---:|---:|---:|
-| bug | 0 | 0 | 0 | 30 | 30 |
+| bug | 0 | 0 | 0 | 27 | 27 |
 | contract | 0 | 0 | 0 | 14 | 14 |
 | security | 0 | 0 | 0 | 1 | 1 |
 | concurrency | 0 | 0 | 0 | 0 | 0 |
@@ -21,7 +21,7 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 | compatibility | 0 | 0 | 0 | 0 | 0 |
 | typing | 0 | 0 | 0 | 0 | 0 |
 | test | 0 | 0 | 0 | 2 | 2 |
-| docs | 0 | 0 | 0 | 4 | 4 |
+| docs | 0 | 0 | 0 | 2 | 2 |
 | simplicity | 0 | 0 | 0 | 0 | 0 |
 | boundary | 0 | 0 | 0 | 0 | 0 |
 | naming | 0 | 0 | 0 | 0 | 0 |
@@ -55,9 +55,6 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 | [BUG-0158](reports/BUG-0158.md) | The mock accepts a header named twice in different case that the real transport refuses | bug | low |  |
 | [BUG-0163](reports/BUG-0163.md) | Over HTTP/2 a broken response raises a raw `h2` error or blames the request | bug | low |  |
 | [BUG-0164](reports/BUG-0164.md) | A `Transfer-Encoding` that can never be sent is retried, and the mock accepts it | bug | low |  |
-| [BUG-0165](reports/BUG-0165.md) | The twin is written although it cannot work, when an `asyncio` submodule is imported or `aclosing` is reached through an alias | bug | low |  |
-| [BUG-0166](reports/BUG-0166.md) | Your own function or parameter named `aiter` or `anext` is silently swapped for the builtin, sometimes giving wrong results | bug | low |  |
-| [BUG-0167](reports/BUG-0167.md) | The converter changes `bytes`, and `async with` or `async for` in a string, without warning | bug | low | The line of `SUFFIXED` needs wrapping under 88 columns. The guide's sentence is twin-04's. |
 | [BUG-0168](reports/BUG-0168.md) | The converter leaves `builtins.anext(...)` in the blocking copy, which then fails when it runs | bug | low | Legitimate: write_twin promises to refuse what still awaits, and writes a broken copy. The report co |
 | [BUG-0169](reports/BUG-0169.md) | A module's own `next` or `iter` captures the call the converter writes for `anext` or `aiter` | bug | low |  |
 | [BUG-0173](reports/BUG-0173.md) | Struct and string subclass fail together | bug | low |  |
@@ -79,9 +76,7 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 | [CONTRACT-0076](reports/CONTRACT-0076.md) | A mount that fixes a value to `None` over one already set raises the wrong kind of error | contract | low |  |
 | [CONTRACT-0079](reports/CONTRACT-0079.md) | A `Decimal` or `Fraction` timeout works for one call but crashes when given to the transport | contract | low |  |
 | [DOCS-0002](reports/DOCS-0002.md) | `url_for` does not say that it raises for a malformed path or a closed client | docs | low |  |
-| [DOCS-0006](reports/DOCS-0006.md) | The guide does not tell transport authors to keep `is_foreign`, so a wrapper can send cookies to other hosts | docs | low |  |
 | [DOCS-0007](reports/DOCS-0007.md) | Over HTTP/2, a wrong `Content-Length` gives a different error than documented | docs | low |  |
-| [DOCS-0008](reports/DOCS-0008.md) | The guide does not say the converter refuses strings, parameters and fields it would rename | docs | low |  |
 | [SECURITY-0011](reports/SECURITY-0011.md) | A value filled into the port of an address can send the request to another host | security | low | Legitimate: a value meant for a port can choose the host that receives the request. |
 | [TEST-0111](reports/TEST-0111.md) | No test guards the message for a line break in a header that mentions `Content-Length` | test | low | Keep the condition when fixing transports.httpx_messages-02 and -03, which change the same function. |
 | [TEST-0112](reports/TEST-0112.md) | Registry fallback guard lacks a regression test | test | low |  |
