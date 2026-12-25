@@ -77,6 +77,9 @@ def test_the_module_runs_from_a_command_line(files, monkeypatch):
     ("await stream.aclose()", "aclose"),
     ("await(f())", "async or await"),
     ("x: Awaitable[a[b[c[d]]]]", "Awaitable"),
+    ("x: typing.Awaitable[a[b[c[d]]]]", "Awaitable"),
+    ("x: t.Awaitable[a[b[c[d]]]]", "Awaitable"),
+    ("x: collections.abc.Awaitable[a[b[c[d]]]]", "Awaitable"),
     ("x = (", "not valid Python"),
     ("async  def g(): pass", "async or await"),
     ("import asyncio as aio", "asyncio"),
@@ -296,10 +299,13 @@ def test_a_name_of_your_own_the_rewrite_leaves_is_written(kept):
     assert write_twin(kept, "aio.py").endswith(f"\n{kept}")
 
 
-@pytest.mark.parametrize("dotted", ["typing.Awaitable", "collections.abc.Awaitable"])
-def test_a_dotted_awaitable_is_opened_whole(dotted):
-    body = write_twin(f"def go() -> {dotted}[int]: return 1\n", "aio.py")
-    assert body.endswith("\ndef go() -> int: return 1\n")
+@pytest.mark.parametrize("dotted", [
+    "typing.Awaitable", "collections.abc.Awaitable", "t.Awaitable",
+])
+@pytest.mark.parametrize("inner", ["int", "a[b[c]]"])
+def test_a_dotted_awaitable_is_opened_whole(dotted, inner):
+    body = write_twin(f"def go() -> {dotted}[{inner}]: return 1\n", "aio.py")
+    assert body.endswith(f"\ndef go() -> {inner}: return 1\n")
 
 
 def test_a_source_with_a_byte_order_mark_is_read(files):

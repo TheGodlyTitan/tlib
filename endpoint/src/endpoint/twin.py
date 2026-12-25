@@ -288,7 +288,9 @@ def awaited_part(node: ast.AST) -> str | None:
             return attr
         case ast.alias(name="aclosing"):
             return "aclosing"
-        case ast.Subscript(value=ast.Name(id="Awaitable")):
+        case ast.Subscript(
+            value=ast.Name(id="Awaitable") | ast.Attribute(attr="Awaitable"),
+        ):
             return "Awaitable"
     return "async or await" if isinstance(node, AWAITED_NODES) else None
 
