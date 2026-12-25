@@ -5,14 +5,14 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 | Status | Count |
 |---|---:|
 | unverified | 18 |
-| open | 27 |
+| open | 22 |
 | blocked | 3 |
 | deferred | 1 |
-| Total | 49 |
+| Total | 44 |
 
 | Type | Serious | High | Medium | Low | Total |
 |---|---:|---:|---:|---:|---:|
-| bug | 0 | 0 | 0 | 27 | 27 |
+| bug | 0 | 0 | 0 | 23 | 23 |
 | contract | 0 | 0 | 0 | 16 | 16 |
 | security | 0 | 0 | 0 | 1 | 1 |
 | concurrency | 0 | 0 | 0 | 0 | 0 |
@@ -20,7 +20,7 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 | performance | 0 | 0 | 0 | 0 | 0 |
 | compatibility | 0 | 0 | 0 | 0 | 0 |
 | typing | 0 | 0 | 0 | 0 | 0 |
-| test | 0 | 0 | 0 | 3 | 3 |
+| test | 0 | 0 | 0 | 2 | 2 |
 | docs | 0 | 0 | 0 | 2 | 2 |
 | simplicity | 0 | 0 | 0 | 0 | 0 |
 | boundary | 0 | 0 | 0 | 0 | 0 |
@@ -61,12 +61,8 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 | [BUG-0163](reports/BUG-0163.md) | Over HTTP/2 a broken response raises a raw `h2` error or blames the request | bug | low |  |
 | [BUG-0164](reports/BUG-0164.md) | A `Transfer-Encoding` that can never be sent is retried, and the mock accepts it | bug | low |  |
 | [BUG-0169](reports/BUG-0169.md) | A module's own `next` or `iter` captures the call the converter writes for `anext` or `aiter` | bug | low |  |
-| [BUG-0173](reports/BUG-0173.md) | Struct and string subclass fail together | bug | low |  |
-| [BUG-0174](reports/BUG-0174.md) | Unhashable set member raises DefinitionError on old msgspec | bug | low |  |
-| [BUG-0176](reports/BUG-0176.md) | One-shot Collection parameters disappear | bug | low |  |
 | [BUG-0177](reports/BUG-0177.md) | Deep Pydantic enum input raises RecursionError | bug | low |  |
 | [BUG-0179](reports/BUG-0179.md) | A deeply nested dotted Awaitable survives conversion | bug | low |  |
-| [BUG-0180](reports/BUG-0180.md) | Misleading blank CSV header diagnostic | bug | low |  |
 | [CONTRACT-0065](reports/CONTRACT-0065.md) | `StdlibAdapter` lets a raw error out for a number of over 4,300 digits or a signalling NaN | contract | low |  |
 | [CONTRACT-0066](reports/CONTRACT-0066.md) | `StdlibAdapter` returns a plain `dict` for `Counter`, `OrderedDict` and `defaultdict`, and leaves a `Counter`'s keys as text | contract | low | Legitimate: the result is not the declared class, and a Counter's keys have the wrong type with no e |
 | [CONTRACT-0068](reports/CONTRACT-0068.md) | `type_argument` returns `Ts` itself instead of raising when nothing filled it | contract | low |  |
@@ -80,7 +76,6 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 | [DOCS-0007](reports/DOCS-0007.md) | Over HTTP/2, a wrong `Content-Length` gives a different error than documented | docs | low |  |
 | [SECURITY-0011](reports/SECURITY-0011.md) | A value filled into the port of an address can send the request to another host | security | low | Legitimate: a value meant for a port can choose the host that receives the request. |
 | [TEST-0111](reports/TEST-0111.md) | No test guards the message for a line break in a header that mentions `Content-Length` | test | low | Keep the condition when fixing transports.httpx_messages-02 and -03, which change the same function. |
-| [TEST-0112](reports/TEST-0112.md) | Registry fallback guard lacks a regression test | test | low |  |
 
 ## Blocked
 

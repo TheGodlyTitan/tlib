@@ -78,6 +78,8 @@ Batch 2, `ep17/binding` at 953c91e, passed its checks and was integrated at 23d8
 
 Batch 1, `ep17/adapters`: CONTRACT-0063, CONTRACT-0064 and BUG-0134 passed and were integrated at f086894a4fc025ee464985b085a3e11b822cfc4c, without BUG-0135. Their evidence and the checker's probes print the same with and without it on three environments. BUG-0135 is held: 037555d, e16fda2 and 109878d failed and stay on the branch, unmerged, until the owner answers its new question. Integrated baseline: 3729 passed, 22 skipped, 2 xfailed on 3.12.10; 3750 passed, 1 skipped, 2 xfailed on 3.14.3.
 
+Batch 5, `ep17/codecs`, passed its check and was integrated at 9da0174057463f5985ee874601da9d99922cdbb1. Integrated baseline: 3742 passed, 22 skipped, 2 xfailed on 3.12.10; 3763 passed, 1 skipped, 2 xfailed on 3.14.3.
+
 ### Earlier recovery
 
 Recovery from main `52ba9962a60301f71a6c8b20aae68b68b78fdd90` on 2026-12-24.
