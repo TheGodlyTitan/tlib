@@ -232,7 +232,7 @@ Batch ep17/reliability at ef0521e0fbc489b97c8d2eea609b653e0ed8e268. Integrated b
 - [BUG-0161](../closed.md) · HUNT-002/transports.checks-01
 - [BUG-0162](../closed.md) · HUNT-002/transports.checks-02
 - [DOCS-0006](../closed.md) · HUNT-002/transports.httpx-02
-- [CONTRACT-0079](../reports/CONTRACT-0079.md) · HUNT-002/transports.httpx-03
+- [CONTRACT-0079](../closed.md) · HUNT-002/transports.httpx-03
 - [TEST-0110](../closed.md) · HUNT-002/transports.httpx-04
 - [BUG-0163](../reports/BUG-0163.md) · HUNT-002/transports.httpx_messages-02
 - [BUG-0164](../reports/BUG-0164.md) · HUNT-002/transports.httpx_messages-03
