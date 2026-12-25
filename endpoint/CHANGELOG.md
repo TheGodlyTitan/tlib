@@ -208,6 +208,15 @@ Not published. Changes since the first pre-alpha state:
 - A `TypeError` met while `MsgspecAdapter` reads a value, such as one from a
   `default_factory`, raises `ResponseValidationError`, as the other adapters
   do. It raised `DefinitionError`, which now means the type cannot be built.
+- `type_argument` raises `DefinitionError` for a `*Ts` that nothing filled, or
+  that was given an unpacked tuple. It returned the parameter or the tuple.
+- `type_argument` returns `NoneType` for a parameter whose default is `None`, as
+  it did for a subclass or an explicit `None`. It returned `None`.
+- `@operation` and `@mount` raise `DefinitionError` for a `partial`, a
+  `partialmethod` or a callable object, and `@operation` for a `classmethod`.
+  A class holding one fails when it is defined, not at the call.
+- A mount that fixes a value over a different one raises `DefinitionError` also
+  where a value has no path text. It raised `RequestValidationError`.
 
 ### Added
 
@@ -412,3 +421,5 @@ Not published. Changes since the first pre-alpha state:
 - A collection in `RequestOptions.params` that can be read only once is sent.
   It was dropped with no error.
 - A CSV body with a blank line before its rows says that its header is blank.
+- `class Two[A, B = A]` may be named `Two[int]`, both in a mount and for
+  `type_argument`. The default was said to be left open.
