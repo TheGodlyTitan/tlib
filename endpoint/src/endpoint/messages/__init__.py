@@ -21,6 +21,7 @@ from .query import (
     encode_query,
     query_scalar,
     name_text,
+    key_text,
     read_iterators,
     QueryStyle,
 )
@@ -36,6 +37,7 @@ from .template import (
 from .addresses import (
     fill_address,
     is_complete,
+    is_sendable,
 )
 from .origins import (
     CREDENTIAL_HEADERS,
@@ -49,7 +51,11 @@ from .headers import (
     Headers,
 )
 from .request import Request
-from .options import RequestOptions
+from .options import (
+    RequestOptions,
+    read_seconds,
+    show_seconds,
+)
 from .response import (
     read_http_date,
     Response,
@@ -66,6 +72,8 @@ __all__ = (
     "IDEMPOTENT_METHODS",
     "hide_credentials",
     "RequestOptions",
+    "read_seconds",
+    "show_seconds",
     "encode_segment",
     "is_collection",
     "flatten_pairs",
@@ -84,6 +92,7 @@ __all__ = (
     "LATE_PASSWORD",
     "decode_text",
     "is_complete",
+    "is_sendable",
     "name_text",
     "same_origin",
     "JSON_MEDIA",
@@ -92,6 +101,7 @@ __all__ = (
     "ROOT_PATH",
     "OpMethod",
     "Response",
+    "key_text",
     "Headers",
     "Request",
     "Result",

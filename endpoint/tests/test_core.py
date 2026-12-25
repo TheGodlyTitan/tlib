@@ -33,6 +33,7 @@ from endpoint import (
     StdlibAdapter,
     BasicAuth,
     QueryStyle,
+    RequestOptions,
     Resource,
     Header,
     OpMethod,
@@ -789,3 +790,45 @@ def test_an_unresolvable_annotation_is_refused_by_name():
 
     with pytest.raises(DefinitionError, match="'nope' as 'NeverDefined'"):
         plan_for(scope["op"], "/servers/{server_id}")
+
+
+# ── Time Limits ──────────────────────────────────────────────────────────────
+
+DEEP: list = []
+for _ in range(100_000):
+    DEEP = [DEEP]
+
+
+@pytest.mark.parametrize("value", [
+    -10**5000, DEEP, [10**5000], "x" * 10_000,
+], ids=["huge", "deep", "huge inside", "long"])
+def test_a_refused_time_limit_is_shown_short(value):
+    with pytest.raises(RequestValidationError, match="timeout=") as caught:
+        RequestOptions(timeout=value)
+    assert len(str(caught.value)) < 200
+    with pytest.raises(ConfigurationError, match="timeout=") as caught:
+        Client(HOST, timeout=value)
+    assert len(str(caught.value)) < 200
+
+
+class HugeIndex:
+    """An index no `float` holds, of a type with no order."""
+
+    def __index__(self) -> int:
+        return 10**400
+
+
+class NoFloat:
+    """A number that refuses to become a `float`, of a type with no order."""
+
+    def __float__(self) -> float:
+        raise OverflowError("mine")
+
+
+@pytest.mark.parametrize("name", ["timeout", "deadline"])
+@pytest.mark.parametrize("value", [HugeIndex(), NoFloat()])
+def test_a_time_limit_with_no_sign_to_read_is_refused(name, value):
+    with pytest.raises(RequestValidationError, match=f"{name}="):
+        RequestOptions(**{name: value})
+    with pytest.raises(ConfigurationError, match=f"{name}="):
+        Client(HOST, **{name: value})

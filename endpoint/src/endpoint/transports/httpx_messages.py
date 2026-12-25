@@ -3,8 +3,8 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from urllib.parse import urlencode, quote
 from contextlib import contextmanager
+from traceback import walk_tb
 from base64 import b64encode
-from math import isinf
 
 from endpoint.errors import (
     ConfigurationError,
@@ -22,6 +22,7 @@ if TYPE_CHECKING:
 
 
 __all__ = (
+    "LONGEST_TIMEOUT",
     "translate_errors",
     "build_response",
     "adds_credential",
@@ -33,6 +34,10 @@ __all__ = (
     "build_head",
     "check_open",
 )
+
+
+LONGEST_TIMEOUT = 2_147_483
+"""Seconds, almost 25 days. A Windows socket holds 2**31 milliseconds."""
 
 
 def check_open(client: httpx2.Client | httpx2.AsyncClient) -> None:
@@ -119,8 +124,8 @@ def translate_errors(request: Request) -> Iterator[None]:
     `TransportError`
         If the request failed in any other way.
     `RequestValidationError`
-        If the URL or a header cannot be sent at all, or the body does not
-        match a ``Content-Length`` header.
+        If the URL or a header cannot be sent at all, or, over HTTP/1.1, the
+        body does not match a ``Content-Length`` header.
 
     Notes
     -----
@@ -143,9 +148,24 @@ def translate_errors(request: Request) -> Iterator[None]:
     except httpx2.LocalProtocolError as exc:
         # HTTP/2 also raises this for a connection that ended, which may pass.
         text = str(exc).lower()
+        if is_answer_fault(exc):
+            raise TransportError(
+                f"{request} failed: the answer is not valid HTTP/2",
+            ) from None
+        # h2 closes a connection at a bad answer, others still queued on it.
+        if text.startswith("invalid input connectioninputs."):
+            raise TransportError(
+                f"{request} failed: its connection had ended",
+            ) from None
         # A refused header's value is quoted, and may hold the same words.
         if "content-length" in text and "illegal" not in text:
             raise RequestValidationError(wrong_length) from None
+        # h11 names neither word below, and no attempt could send it.
+        if text.startswith("only transfer-encoding"):
+            raise RequestValidationError(
+                f"{request} is not sendable: its Transfer-Encoding header "
+                f"may only be chunked",
+            ) from None
         if "header" in text:
             raise RequestValidationError(
                 f"{request} is not sendable: a header is not valid HTTP; "
@@ -156,6 +176,15 @@ def translate_errors(request: Request) -> Iterator[None]:
         raise RequestValidationError(
             f"{request} is not sendable: a header may hold ASCII only, and a "
             f"query text that UTF-8 can write",
+        ) from None
+    except ValueError as exc:
+        # HTTPX prepares the request a redirect asks for even when told not
+        # to follow it, and raises this where the address has no host.
+        if "to have an origin" not in str(exc):
+            raise
+        raise TransportError(
+            f"{request} failed: it was redirected to an address that is not "
+            f"valid",
         ) from None
     except (httpx2.HTTPError, httpx2.StreamError) as exc:
         # A URL with no scheme has its username quoted as one.
@@ -179,11 +208,32 @@ def translate_errors(request: Request) -> Iterator[None]:
             ) from None
         raise RequestValidationError(f"{request} is not sendable: {exc}") from exc
     except Exception as exc:
-        # HTTPX lets h11's own through while it writes a body. Known by its
-        # module, since httpx2 does not install h11 on every platform.
-        if type(exc).__module__.partition(".")[0] != "h11":
+        # HTTPX lets h11's own through while it writes a body, and h2's while
+        # it reads one. Known by module, since neither is always installed.
+        library = type(exc).__module__.partition(".")[0]
+        if library == "h2":
+            raise TransportError(
+                f"{request} failed: the answer is not valid HTTP/2",
+            ) from None
+        if library != "h11":
             raise
         raise RequestValidationError(wrong_length) from None
+
+
+def is_answer_fault(exc: Exception) -> bool:
+    """Return whether h2 refused what the server sent, not the request."""
+    # HTTPX raises from HTTPCore's error, which holds h2's. Its context may
+    # be an older error, which the caller was handling.
+    cause  = exc.__cause__
+    source = cause.args[0] if cause and cause.args else None
+    if source is None or type(source).__module__.partition(".")[0] != "h2":
+        return False
+    # h2 has one class for both faults and may quote a header in its text,
+    # but reads all a server sends in its `receive_data`.
+    return any(
+        frame.f_code.co_name == "receive_data"
+        for frame, _ in walk_tb(source.__traceback__)
+    )
 
 
 def complete_url(request: Request) -> str:
@@ -214,7 +264,8 @@ def send_kwargs(request: Request) -> dict[str, Any]:
         kwargs["files"] = list(request.files)
     if request.timeout is not None:
         # HTTPX writes no limit as `None`, and a socket refuses infinity.
-        kwargs["timeout"] = None if isinf(request.timeout) else request.timeout
+        is_endless        = request.timeout > LONGEST_TIMEOUT
+        kwargs["timeout"] = None if is_endless else request.timeout
 
     return kwargs
 

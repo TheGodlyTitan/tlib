@@ -127,6 +127,20 @@ UNSENDABLE = (
     ("https://h.test/x",     {"params": (("q", "\ud800"),)}),
     ("https://h.test/x",     {"headers": {"Content-Length": "5"}}),
     ("https://h.test/x",     {"headers": {"Content-Length": "5,6"}}),
+    ("https://h.test/x",     {
+        "headers": {"Content-Length": "3"},
+        "files":   (("f", ("a.txt", b"hello")),),
+    }),
+    ("https://h.test/x",     {"headers": {"Content-Length": "3"}, "files": ()}),
+    ("https://h.test/x",     {
+        "headers": {"Content-Length": "9", "content-length": "5"},
+        "content": b"hello",
+    }),
+    ("https://h.test/x",     {
+        "headers": {"Transfer-Encoding": "chunked", "transfer-encoding": "chunked"},
+    }),
+    ("https://h.test/x",     {"headers": {"Host": "a", "host": "b"}}),
+    ("https://h.test/x",     {"headers": {"Transfer-Encoding": "gzip"}}),
 )
 
 
@@ -143,7 +157,15 @@ def test_the_mock_refuses_what_no_transport_could_send(url, given):
     {"headers": {"Content-Length": "05"}, "content": b"hello"},
     {"headers": {"Content-Length": "5, 5"}, "content": b"hello"},
     {"headers": {"Content-Length": "9", "Transfer-Encoding": "chunked"}},
+    {"headers": {"transfer-encoding": "Chunked"}},
     {"params": (("q", "a\nb"),)},
+    {"headers": {"Content-Length": "5", "content-length": "5"}, "content": b"hello"},
+    {"headers": {"X-A": "1", "x-a": "2"}},
+    {"headers": {"Content-Length": "0"}, "files": ()},
+    {
+        "headers": {"Content-Length": "169"},
+        "files":   (("f", ("a.txt", b"hello")),),
+    },
 ])
 def test_the_mock_takes_what_a_transport_sends(given):
     transport = MockTransport(fallback=lambda request: Response(200))

@@ -21,9 +21,10 @@ class RequestError(EndpointError):
 class RequestValidationError(RequestError):
     """Supplied arguments do not satisfy an operation's declaration.
 
-    Arguments are checked before anything is sent. A transport finds a
-    ``Content-Length`` that does not match the body only while sending,
-    when the server may already have the request, or part of it.
+    Arguments are checked before anything is sent. Over HTTP/1.1 a
+    transport finds a ``Content-Length`` that does not match the body only
+    while sending, when the server may already have the request, or part
+    of it.
     """
 
 

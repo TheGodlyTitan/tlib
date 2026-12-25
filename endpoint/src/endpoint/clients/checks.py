@@ -1,13 +1,14 @@
 """Refuses a client setting that no request could be sent with."""
 from __future__ import annotations
-from urllib.parse import urlsplit
 from inspect import getattr_static, iscoroutinefunction
 
 from endpoint.errors import ConfigurationError
 from endpoint.messages import (
     check_late_password,
     hide_credentials,
-    is_complete,
+    read_seconds,
+    show_seconds,
+    is_sendable,
 )
 
 
@@ -34,17 +35,7 @@ def check_host(host: str) -> str:
     """
     check_late_password("host", host)
     shown = hide_credentials(host)
-    try:
-        split = urlsplit(host)
-        split.port  # Raises where it is not a number up to 65535.
-    except ValueError:
-        split = None
-    # `urlsplit` drops a tab or a newline, so the text is read as given.
-    unsendable = host != host.strip() or any(
-        char.isascii() and not char.isprintable() for char in host
-    )
-    if (split is None or unsendable or not is_complete(host)
-            or not split.hostname or " " in split.hostname):
+    if not is_sendable(host):
         raise ConfigurationError(
             f"host {shown!r} is not a URL such as https://api.example.com",
         )
@@ -148,8 +139,8 @@ def check_adapter(adapter: object) -> None:
             )
 
 
-def check_seconds(name: str, value: object) -> None:
-    """Raise if a time limit is neither `None` nor a positive number.
+def check_seconds(name: str, value: object) -> float | None:
+    """Return a time limit as an `int` or `float`, or `None` for none.
 
     Raises
     ------
@@ -157,8 +148,11 @@ def check_seconds(name: str, value: object) -> None:
         If it is zero, negative, NaN or not a number.
     """
     if value is None:
-        return
-    if not isinstance(value, (int, float)) or not value > 0:
+        return None
+    seconds = read_seconds(value)
+    if not seconds > 0:
         raise ConfigurationError(
-            f"{name}= must be a positive number of seconds, got {value!r}",
+            f"{name}= must be a positive number of seconds, got "
+            f"{show_seconds(value, seconds)}",
         )
+    return seconds

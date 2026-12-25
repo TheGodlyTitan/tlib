@@ -63,6 +63,13 @@ def test_a_setting_that_could_never_work_is_refused(mode, attributes, settings):
     assert "t0ken" not in str(caught.value)
 
 
+@pytest.mark.parametrize("value", [Fraction(5, 2), Decimal("2.5")])
+def test_a_client_reads_a_time_limit_as_a_call_does(mode, value):
+    library = mode.library(mode.mock(), {"timeout": value, "deadline": value})
+    for held in (library.runtime.timeout, library.runtime.deadline):
+        assert (held, type(held)) == (2.5, float)
+
+
 @pytest.mark.parametrize("value", [-1, float("nan"), float("inf")])
 def test_a_retry_budget_must_be_a_real_amount(value):
     for name in ("capacity", "refill"):
@@ -221,7 +228,10 @@ def test_none_turns_a_client_default_off_for_one_call(mode):
 
 
 def test_infinity_is_no_limit_at_all():
-    assert send_kwargs(Request("GET", HOST, timeout=inf))["timeout"] is None
+    for limit in (inf, 1e9, 10**400, 2_147_484):
+        sent = send_kwargs(Request("GET", HOST, timeout=limit))
+        assert sent["timeout"] is None
+    assert send_kwargs(Request("GET", HOST, timeout=2e6))["timeout"] == 2e6
     assert send_kwargs(Request("GET", HOST, timeout=3.0))["timeout"] == 3.0
     assert "timeout" not in send_kwargs(Request("GET", HOST))
 

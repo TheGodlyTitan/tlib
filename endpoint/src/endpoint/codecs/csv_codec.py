@@ -81,6 +81,9 @@ class CSVCodec:
             raise ResponseDecodingError("CSV has a quote that is never closed")
         if len(names) != len(set(names)):
             raise ResponseDecodingError("CSV header names a column twice")
+        # Every cell of a row is surplus to a header that has none.
+        if rows and reader.fieldnames == []:
+            raise ResponseDecodingError("CSV header is a blank line")
         for number, row in enumerate(rows, start=1):
             if None in row:
                 raise ResponseDecodingError(

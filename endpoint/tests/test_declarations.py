@@ -4,6 +4,8 @@ from typing import Annotated, Any
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from enum import Enum
+from functools import partial, partialmethod, update_wrapper, wraps
+import re
 
 import pytest
 
@@ -15,6 +17,7 @@ from endpoint import (
     ForbiddenError,
     HTTPStatusError,
     RateLimitError,
+    AsyncResource,
     StdlibAdapter,
     CSVCodec,
     XMLCodec,
@@ -33,6 +36,8 @@ from endpoint import (
     Query,
 )
 from endpoint.testing import MockTransport, Route
+
+from library import BLOCKING
 
 
 class Color(Enum):
@@ -186,6 +191,106 @@ def test_a_static_naming_nothing_is_rejected():
 
     with pytest.raises(DefinitionError, match="gruop"):
         Typo(transport=MockTransport()).items
+
+
+NOTHING = object()
+
+
+def shelved(mode, above, fixed):
+    """Return a component bound to `above`, whose `leaf` mount fixes `fixed`.
+
+    Its classes are made here, so that one test covers both modes.
+    """
+    def leaf(self): ...
+    def shelf(self): ...
+
+    base = Resource if mode is BLOCKING else AsyncResource
+
+    leaf.__annotations__ = {"return": type("Leaf", (base,), {})}
+
+    under = {"leaf": mount("/leaf", shelf=fixed)(leaf)}
+
+    shelf.__annotations__ = {"return": type("Shelf", (base,), under)}
+
+    api = mode.library(mode.mock(), shelf=mount("/{shelf}")(shelf))
+    return api.shelf.bind(shelf=above)
+
+
+@pytest.mark.parametrize("above, fixed", [
+    *(("a", value) for value in ("b", None, "", "..", NOTHING, {1})),
+    *((value, "a") for value in (None, "", "..", NOTHING, {1})),
+    (None, ""),
+    ({1}, frozenset({1})),
+])
+def test_a_mount_fixing_another_value_names_itself(mode, above, fixed):
+    expected = f"@mount 'leaf' fixes shelf to {fixed!r}, but {above!r} is"
+    with pytest.raises(DefinitionError, match=re.escape(expected)):
+        shelved(mode, above, fixed).leaf
+
+
+@pytest.mark.parametrize("above, fixed", [
+    ("1", 1), (None, None), ("", ""), ("..", ".."), (NOTHING, NOTHING),
+    ({1}, {1}),
+])
+def test_a_mount_may_fix_the_value_already_bound(mode, above, fixed):
+    assert shelved(mode, above, fixed).leaf.bound == {"shelf": fixed}
+
+
+def read_leaf(self) -> Leaf: ...
+class Caller:
+    def __call__(self, component) -> Leaf: ...
+
+
+@pytest.mark.parametrize("decorator, kind", [
+    (operation.get("/x"), "an operation"),
+    (operation("POST", "/x"), "an operation"),
+    (mount("/x"), "a mount"),
+])
+@pytest.mark.parametrize("given", [
+    partial(read_leaf), partialmethod(read_leaf), Caller(), None,
+], ids=lambda given: type(given).__name__)
+def test_what_is_not_a_function_cannot_be_declared(decorator, kind, given):
+    expected = f"{kind} is declared on a function, not a.*{type(given).__name__}"
+    with pytest.raises(DefinitionError, match=expected):
+        decorator(given)
+
+
+@pytest.mark.parametrize("given", [
+    classmethod(read_leaf), operation.get("/y")(read_leaf),
+], ids=lambda given: type(given).__name__)
+def test_an_operation_on_what_cannot_be_called_is_refused(given):
+    with pytest.raises(DefinitionError, match="declared on a function"):
+        operation.get("/x")(given)
+
+
+@wraps(read_leaf)
+def wrapping(*args): ...
+
+
+@pytest.mark.parametrize("given", [
+    wrapping,
+    staticmethod(read_leaf),
+    update_wrapper(partial(read_leaf), read_leaf),
+    update_wrapper(Caller(), read_leaf),
+], ids=lambda given: type(given).__name__)
+def test_what_wraps_a_function_can_be_declared(given):
+    class Holder(Resource[Any]):
+        PATH = "/h"
+        get  = operation("GET", "/leaf", response=dict)(given)
+        leaf = mount()(given)
+
+    def held(self): ...
+
+    held.__annotations__ = {"return": Holder}
+
+    class Own(Client):
+        HOST = "https://api.test"
+        kept = mount()(held)
+
+    found = Route.json("GET", "/h/leaf", {"id": 1})
+    api   = Own(transport=MockTransport([found]))
+    assert api.kept.get() == {"id": 1}
+    assert isinstance(api.kept.leaf, Leaf)
 
 
 class Tree(Resource[dict]):

@@ -2,8 +2,10 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from urllib.parse import urljoin, urlsplit
 from dataclasses import replace
+from ipaddress import IPv4Address, IPv6Address
 from functools import partial
 import time
+import re
 
 from endpoint.errors import (
     DeadlineExceededError,
@@ -34,13 +36,35 @@ if TYPE_CHECKING:
 __all__ = (
     "REDIRECT_STATUSES",
     "redirect_request",
+    "BODY_HEADERS",
     "limit_timeout",
+    "reads_once",
     "follow_hops",
 )
 
 
 REDIRECT_STATUSES: frozenset[int] = frozenset({301, 302, 303, 307, 308})
 """Statuses whose ``Location`` names where to go instead."""
+
+BODY_HEADERS: frozenset[str] = frozenset({
+    "content-disposition",
+    "content-digest",
+    "content-encoding",
+    "content-language",
+    "content-length",
+    "content-location",
+    "content-md5",
+    "content-range",
+    "content-type",
+    "digest",
+    "last-modified",
+    "repr-digest",
+    "transfer-encoding",
+})
+"""Headers that describe a body, so a request without one sends none."""
+
+DOTTED = re.compile(r"[0-9]+(?:\.[0-9]+){3}")
+"""A host HTTPX reads as an IPv4 address."""
 
 
 def follow_hops(
@@ -52,9 +76,9 @@ def follow_hops(
 
     Credentials go to the origin the call was addressed to. The first
     hop off it drops them for the rest of the chain, a later hop back
-    included, since by then another host has chosen the URL. The reply is
-    cacheable only if every hop's was. A redirect the call accepts as its
-    success is returned.
+    included, since by then another host has chosen the URL. A ``Host``
+    header is dropped with them. The reply is cacheable only if every hop's
+    was. A redirect the call accepts as its success is returned.
 
     A signed request answered with a 401 is sent once more, where the
     credentials can be renewed and the body can be read again. The first was
@@ -133,6 +157,11 @@ def follow_hops(
         if not same_origin(request.url, following.url):
             signed    = False
             following = strip_credentials(following)
+            # It names the first server, not the one asked next.
+            following = replace(following, headers={
+                name: value for name, value in following.headers.items()
+                if name.lower() != "host"
+            })
         request    = following
         remaining -= 1
 
@@ -142,8 +171,10 @@ def redirect_request(request: Request, response: Response) -> Request | None:
 
     GET and HEAD follow every redirect status. Any other method follows
     303 alone, as a GET, because the rest would send a mutation to an
-    address its caller never named. An address that does not parse, or
-    whose port is not a number, is not followed.
+    address its caller never named. That GET has neither the body nor any
+    of `BODY_HEADERS`. An address that does not parse, whose port is not a
+    number or whose IP address cannot exist is not followed, nor is a GET
+    or HEAD whose body cannot be read again.
     """
     location = response.headers.get("location")
     if location is None or response.status_code not in REDIRECT_STATUSES:
@@ -156,18 +187,31 @@ def redirect_request(request: Request, response: Response) -> Request | None:
         if port:
             # As HTTPX reads it, which takes ``+80`` and ``-1`` too.
             int(port)
+        # HTTPX refuses these as the next request is built, where the error
+        # would blame the caller.
+        name = urlsplit(url).hostname or ""
+        if host.startswith("["):
+            IPv6Address(name)
+        elif DOTTED.fullmatch(name):
+            IPv4Address(name)
     except ValueError:
         return None
     if not url.lower().startswith(("http://", "https://")):
         return None
     if request.method in (OpMethod.GET, OpMethod.HEAD):
+        if any(
+            reads_once(item)
+            for _, part in request.files or ()
+            for item in (part if isinstance(part, tuple) else (part,))
+        ):
+            return None
         return replace(request, url=url, params=())
     if response.status_code != 303:
         return None
 
     headers = {
         name: value for name, value in request.headers.items()
-        if name.lower() != "content-type"
+        if name.lower() not in BODY_HEADERS
     }
     return replace(
         request,
@@ -178,6 +222,15 @@ def redirect_request(request: Request, response: Response) -> Request | None:
         content = None,
         files   = None,
     )
+
+
+def reads_once(item: object) -> bool:
+    """Return whether `item` is a reader that cannot be rewound."""
+    if not hasattr(item, "read"):
+        return False
+    # A file object has `seek` even where it cannot be used.
+    seekable = getattr(item, "seekable", None)
+    return not (hasattr(item, "seek") if seekable is None else seekable())
 
 
 def limit_timeout(request: Request, expires: float | None) -> Request:

@@ -1,5 +1,6 @@
 """Covers the public request and response types, read directly."""
 from __future__ import annotations
+from collections.abc import Collection
 from datetime import datetime, timedelta, timezone, UTC
 from decimal import Decimal
 from enum import Enum
@@ -14,11 +15,13 @@ from endpoint import (
     HTTPStatusError,
     PathTemplate,
     OpMethod,
+    RequestOptions,
     Response,
     Request,
 )
 from endpoint.messages import (
     hide_credentials,
+    encode_params,
     same_segment,
     fill_address,
     same_origin,
@@ -80,6 +83,39 @@ def test_headers_are_one_lowercase_mapping():
     assert repr(headers) == "{'x-one': '1', 'x-two': '2'}"
 
 
+class OneShot(Collection):
+    """A collection, not an iterator, which can be read only once."""
+
+    def __init__(self, *items):
+        self.left = iter(items)
+
+    def __iter__(self):
+        return self.left
+
+    def __len__(self):
+        return 2
+
+    def __contains__(self, item):
+        return False
+
+
+class OneShotGenerator(OneShot):
+    def __iter__(self):
+        yield from self.left
+
+
+@pytest.mark.parametrize("make", [OneShot, OneShotGenerator])
+@pytest.mark.parametrize("wrap", [
+    lambda value: value,
+    lambda value: {"k": value},
+], ids=["alone", "in_a_mapping"])
+def test_options_keep_what_a_one_shot_collection_held(make, wrap):
+    options = RequestOptions(params={"q": wrap(make("a", "b"))})
+    wanted  = encode_params({"q": wrap(["a", "b"])})
+    assert encode_params(options.params) == wanted
+    assert encode_params(options.params) == wanted
+
+
 def test_an_error_keeps_the_response_it_came_with():
     error = HTTPStatusError("refused", Response(418, {}, b'{"why": "tea"}'))
     assert (error.status_code, error.body) == (418, {"why": "tea"})
@@ -93,7 +129,8 @@ def test_every_method_is_its_own_text():
 
 @pytest.mark.parametrize("method, safe", [
     ("GET", True), ("head", True), ("PUT", True), ("DELETE", True),
-    ("OPTIONS", True), ("POST", False), ("PATCH", False), ("REPORT", False),
+    ("OPTIONS", True), ("QUERY", True), ("POST", False), ("PATCH", False),
+    ("REPORT", False),
 ])
 def test_only_some_methods_may_be_repeated(method, safe):
     assert Request(method, "https://a.test").is_idempotent is safe

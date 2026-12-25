@@ -1,8 +1,15 @@
 from __future__ import annotations
-from typing import TYPE_CHECKING, get_origin, overload, cast
+from typing import (
+    TYPE_CHECKING,
+    get_origin,
+    TypeVarTuple,
+    overload,
+    get_args,
+    cast,
+)
 from types import new_class
 
-from endpoint.errors import DefinitionError
+from endpoint.errors import RequestValidationError, DefinitionError
 from endpoint.messages import (
     same_segment,
     PathTemplate,
@@ -10,7 +17,10 @@ from endpoint.messages import (
 )
 from endpoint.binding import (
     written_annotations,
+    fill_parameters,
     open_parameters,
+    own_parameters,
+    bind_defaults,
     Declaration,
     UNRESOLVED,
     check_name,
@@ -54,6 +64,13 @@ class Mount[CompT: BaseComponent](Declaration):
         fn:      Callable[..., CompT],
         statics: Mapping[str, object],
     ) -> None:
+        # Only a function, or what wraps one, has a name of its own.
+        if not hasattr(fn, "__name__"):
+            raise DefinitionError(
+                f"a mount is declared on a function, not a "
+                f"{type(fn).__name__}; write a `def` for it",
+            )
+
         self.declared = path
         self.fn       = fn
         self.statics  = dict(statics)
@@ -142,8 +159,15 @@ class Mount[CompT: BaseComponent](Declaration):
             )
 
         if origin is not None:
-            listed = ", ".join(open_parameters(target, ()))
-            if listed:
+            # An alias in the arguments may name a parameter left open.
+            target = fill_parameters(target, {})
+            # Written again only for a default, since a component may give
+            # ``[]`` a meaning of its own.
+            if open_parameters(target, ()):
+                target = fill_defaults(named, get_args(target))
+            names = open_parameters(target, ())
+            if names:
+                listed = ", ".join(dict.fromkeys(names))
                 raise DefinitionError(
                     f"@mount {self.name!r} mounts {named.__name__} with "
                     f"{listed} left open; name a model for it",
@@ -215,7 +239,13 @@ class Mount[CompT: BaseComponent](Declaration):
                 f"no path beneath it names",
             )
         for name, value in self.statics.items():
-            if name in bound and not same_segment(bound[name], value):
+            if name not in bound:
+                continue
+            try:
+                same = same_segment(bound[name], value)
+            except RequestValidationError:  # It has no text to compare.
+                same = False
+            if not same:
                 raise DefinitionError(
                     f"@mount {self.name!r} fixes {name} to {value!r}, "
                     f"but {bound[name]!r} is already bound above it",
@@ -245,3 +275,22 @@ class Mount[CompT: BaseComponent](Declaration):
 
     def __repr__(self) -> str:
         return f"<Mount {self.name} {self.declared}>"
+
+
+def fill_defaults(kind: Any, args: tuple[Any, ...]) -> Any:
+    """Return `kind` with `args`, each default among them filled.
+
+    ``Pair[int]`` writes the default of ``B = A`` as `A` itself. Only a
+    default is filled, since an argument may be the same variable, left
+    open by another class.
+    """
+    parameters = own_parameters(kind)
+    given      = bind_defaults(kind, parameters, args)
+    filled: list[Any] = []
+    for parameter in parameters:
+        # One that cannot be read is left out, for `typing` to write again.
+        if parameter not in given:
+            break
+        each    = given[parameter]
+        filled += each if isinstance(parameter, TypeVarTuple) else (each,)
+    return kind[tuple(filled)]

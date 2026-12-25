@@ -169,7 +169,8 @@ Not published. Changes since the first pre-alpha state:
 - `RequestOptions` checks `timeout` and `deadline`, and reads iterators in
   `params`, when it is made.
 - A `Content-Length` that does not match the body raises
-  `RequestValidationError`, in the transports and in the mocks.
+  `RequestValidationError`, in the mocks and over HTTP/1.1. HTTP/2 leaves it to
+  the server, whose refusal is a `TransportError`.
 - A relative next link is resolved against the page that gave it, not the first
   page.
 - An enum used as a parameter name is sent as its value, and a `Flag` as one
@@ -185,6 +186,69 @@ Not published. Changes since the first pre-alpha state:
 - `endpoint.twin` refuses a string, parameter or field it would rename,
   `asyncio` imported under another name, and `aclosing`.
 - `status_error` takes no `overrides`. Nothing in Endpoint passed any.
+- A component's `HOST` that a client would refuse, such as one with a bad port,
+  a space or no host name, raises `ConfigurationError` when the class is
+  defined. It failed on each call, or reached another port.
+- `FormCodec` writes a top-level key as it writes a nested one, so an enum gives
+  its value, and a `None`, `bytes` or tuple key is refused.
+- A `GET` or `HEAD` that uploads from a reader that can be read only once is not
+  redirected. The second request carried an empty file.
+- A redirect to another origin leaves out a `Host` header the caller set.
+- `endpoint.twin` refuses a module that calls its own `aiter` or `anext`, which
+  became a call of the builtin, and one with `bytes`, `async with ` or
+  `async for ` in text it would change.
+- A `type` alias that names its class's `T`, such as `Listing[T]`, gives models.
+  It gave plain dictionaries. One left with an open `T` raises
+  `DefinitionError`.
+- A name a decorated function wrote is no longer looked up in its decorator's
+  module. One found only there raises `DefinitionError`.
+- Under `from __future__ import annotations`, `encoder=name` in a marker uses the
+  plain function `name` of the class body the operation was written in, as
+  Python does without that line. It used the module's or a builtin. A larger
+  expression, such as `partial(name)`, still reads the module.
+- A `TypeError` met while `MsgspecAdapter` reads a value, such as one from a
+  `default_factory`, raises `ResponseValidationError`, as the other adapters
+  do. It raised `DefinitionError`, which now means the type cannot be built.
+- `type_argument` raises `DefinitionError` for a `*Ts` that nothing filled, or
+  that was given an unpacked tuple. It returned the parameter or the tuple.
+- `type_argument` returns `NoneType` for a parameter whose default is `None`, as
+  it did for a subclass or an explicit `None`. It returned `None`.
+- `@operation` and `@mount` raise `DefinitionError` for a `partial`, a
+  `partialmethod` or a callable object, and `@operation` for a `classmethod`.
+  A class holding one fails when it is defined, not at the call.
+- A mount that fixes a value over a different one raises `DefinitionError` also
+  where a value has no path text. It raised `RequestValidationError`.
+- `StdlibAdapter` reads a `Flag` from its number, and an enum of lists, tuples
+  or dictionaries as an enum. A list in place of a flag is refused, and in a
+  union such as `Perm | int` the flag is tried first.
+- `StdlibAdapter` builds `Counter`, `OrderedDict` and `defaultdict` as declared,
+  with their keys built. They were plain dictionaries with text keys. As with
+  `dict`, a key that is not text, such as the date of a `Counter[date]`, cannot
+  be sent back. A missing key of a `defaultdict` makes an empty builtin value,
+  and is a `KeyError` where the value type is any other.
+- `MockTransport` and `AsyncMockTransport` refuse what the real transports do: a
+  `Content-Length` that does not match a body with files, `Host` or
+  `Transfer-Encoding` named twice, and a `Transfer-Encoding` that is not
+  `chunked`. They accepted these, so a test could pass where the call fails.
+- A client takes the same `timeout` and `deadline` values as a call, such as a
+  `Fraction` or `Decimal`. A limit too large for a `float` means no limit.
+- A value filled into the port of a complete URL raises `RequestValidationError`
+  if it holds an `@`. It sent the request to the host named after the `@`.
+- `endpoint.twin` refuses a module that binds `next` or `iter` itself, a field
+  included, and calls the builtin `anext` or `aiter`. The blocking copy could
+  call the module's own.
+- `endpoint.twin` refuses a `typing.Awaitable[...]` nested too deeply for it to
+  open. It left the name in the copy.
+- `endpoint.twin` refuses `aiter` or `anext` used as a value, such as
+  `f = anext` or `(anext)(x)`, even where the name is your own, and
+  `builtins.anext` by any name the module gives `builtins`. The copy kept the
+  awaited builtin, and failed when it ran.
+- A Pydantic dataclass inside a standard dataclass is read and sent by Pydantic
+  under `StdlibAdapter` and `AdapterRegistry` too. Its values are checked, its
+  own settings for unknown keys apply, and its computed fields are sent. A
+  standard dataclass in an untyped field of one is sent by its Python names,
+  with `null` for `None`, and a subclass in a typed field sends only the fields
+  of the declared type.
 
 ### Added
 
@@ -367,3 +431,43 @@ Not published. Changes since the first pre-alpha state:
 - The signature of an operation read from an instance no longer shows `self`.
 - `endpoint.twin` rewrites the awaited names of the standard library, such as
   `asynccontextmanager` and `anext`, and reads a source with a byte order mark.
+- The `GET` after a 303 no longer carries headers that describe the dropped body,
+  such as `Content-Length`, which made it fail.
+- A redirect to an address HTTPX cannot read raises `TransportError`. It raised
+  `ValueError`.
+- A time limit longer than a Windows socket can hold, about 24 days, is no
+  limit. It raised `OverflowError`.
+- `endpoint.twin` refuses an import of an `asyncio` submodule, and `aclosing`
+  reached through an alias. It wrote a copy that could not work.
+- `HTTPXTransport` and `AsyncHTTPXTransport` accept a `Decimal` or `Fraction`
+  `timeout`, as a single call does.
+- On Python 3.14, an operation named `list` no longer makes a class or alias in
+  the component's body read as the module's, or be refused.
+- `PydanticAdapter` and `MsgspecAdapter` raise `DefinitionError` for a type that
+  cannot be built. Some let a raw Python error out, or blamed the response.
+- `PydanticAdapter` raises `RequestEncodingError` where a model's own code fails
+  while it is sent, or the model could not be built. It let the error out.
+- `MsgspecAdapter` sends a `str` subclass as its text. It refused one.
+- On old versions of msgspec, a set item that cannot be hashed raises
+  `ResponseValidationError`. It raised `DefinitionError`.
+- A collection in `RequestOptions.params` that can be read only once is sent.
+  It was dropped with no error.
+- A CSV body with a blank line before its rows says that its header is blank.
+- `class Two[A, B = A]` may be named `Two[int]`, both in a mount and for
+  `type_argument`. The default was said to be left open.
+- `StdlibAdapter` refuses items for a field declared `tuple[()]`.
+- `StdlibAdapter.convert` raises `ResponseValidationError` for a number too long
+  to write, a signalling NaN, and any other ordinary error a value causes.
+- `PydanticAdapter.convert` raises `ResponseValidationError` for a list nested
+  too deeply for an enum. It let the `RecursionError` out.
+- A response that HTTP/2 does not allow raises `TransportError`, and is retried
+  where the policy allows. It was blamed on the request, or let `h2`'s own
+  error out.
+- A `Transfer-Encoding` that is not `chunked` raises `RequestValidationError` at
+  once. It was retried as a `TransportError`.
+- A time limit that is wrong and cannot be written out raises Endpoint's error.
+  It raised Python's.
+- A redirect to an IP address that cannot exist is not followed, and raises
+  `HTTPStatusError`. It raised `RequestValidationError`.
+- A Pydantic dataclass inside a standard dataclass keeps its aliased values,
+  both read and sent. They were lost with no error.

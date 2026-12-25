@@ -31,6 +31,7 @@ IDEMPOTENT_METHODS: frozenset[str] = frozenset({
     OpMethod.DELETE,
     OpMethod.HEAD,
     OpMethod.OPTIONS,
+    "QUERY",  # RFC 10008
 })
 """Methods a retry may repeat without risking a duplicate side effect.
 

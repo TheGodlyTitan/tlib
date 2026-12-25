@@ -77,11 +77,17 @@ def test_the_module_runs_from_a_command_line(files, monkeypatch):
     ("await stream.aclose()", "aclose"),
     ("await(f())", "async or await"),
     ("x: Awaitable[a[b[c[d]]]]", "Awaitable"),
+    ("x: typing.Awaitable[a[b[c[d]]]]", "Awaitable"),
+    ("x: t.Awaitable[a[b[c[d]]]]", "Awaitable"),
+    ("x: collections.abc.Awaitable[a[b[c[d]]]]", "Awaitable"),
     ("x = (", "not valid Python"),
     ("async  def g(): pass", "async or await"),
     ("import asyncio as aio", "asyncio"),
     ("from contextlib import aclosing", "aclosing"),
     ("with contextlib.aclosing(x): pass", "aclosing"),
+    ("from asyncio.queues import Queue", "asyncio"),
+    ("import asyncio.tasks as t", "asyncio"),
+    ("with c.aclosing(x): pass", "aclosing"),
     ('get("/exports/generate_async")', "rename '/exports/generate_async'"),
     ('q(alias="mode_async")', "rename 'mode_async'"),
     ('x = f"{y}/run_async"', "rename '/run_async'"),
@@ -89,6 +95,26 @@ def test_the_module_runs_from_a_command_line(files, monkeypatch):
     ("run_async: bool = True", "rename 'run_async'"),
     ("dict(run_async=True)", "rename 'run_async'"),
     ('raise ValueError("please await approval")', "rename 'please await approval'"),
+    ('x = "async with care"', "rename 'async with care'"),
+    ('x = "an async for loop"', "rename 'an async for loop'"),
+    ('x = "async def f"', "rename 'async def f'"),
+    ('x = b"mode=fetch_async"', "rename b'mode=fetch_async'"),
+    ('x = b"await approval"', "rename b'await approval'"),
+    ('x = b"async with care"', "rename b'async with care'"),
+    ('x = b"AsyncBooks"', "rename b'AsyncBooks'"),
+    ("await builtins.anext(x)", "anext has no blocking form"),
+    ("async for y in builtins.aiter(x): pass", "aiter has no blocking form"),
+    ("await (anext)(x)", "anext has no blocking form"),
+    ("await anext (x)", "anext has no blocking form"),
+    ("f = anext", "anext has no blocking form"),
+    ("f = anext_async", "anext has no blocking form"),
+    ("use(source=aiter)", "aiter has no blocking form"),
+    ("def g(f=aiter): pass", "aiter has no blocking form"),
+    ("def g(x: anext): pass", "anext has no blocking form"),
+    ("@anext\n    def g(): pass", "anext has no blocking form"),
+    ("x = f'{anext!r}'", "anext has no blocking form"),
+    ("from builtins import anext as first", "anext has no blocking form"),
+    ("from builtins import anext as next", "anext has no blocking form"),
 ])
 def test_what_has_no_blocking_form_is_refused_with_its_line(files, capsys, line, said):
     source, target = files
@@ -113,11 +139,26 @@ def test_a_name_is_never_made_a_keyword_and_a_nested_type_is_opened():
     'LIMIT = 1\n"""Bounds fetch_async."""\n',
     'def g(is_async=False, **more):\n    g(is_async=True, **more)\n',
     'h = "respond-async"\n',
+    'h = b"respond-async, an async task"\n',
+    'h = (\n    b"a"  # await the reply\n    b"b"\n)\n',
     'import asyncio\n',
     'import asyncio as asyncio\n',
+    "from .asyncio_tools import x\n",
+    "from .asyncio.queues import x\n",
+    "import contextlib as c\nc.suppress()\n",
 ])
 def test_a_docstring_or_a_keyword_name_is_not_refused(kept):
     assert write_twin(kept, "aio.py").startswith("# Generated from aio.py ")
+
+
+def test_a_broken_bytes_escape_names_the_source_line() -> None:
+    with pytest.raises(ValueError, match="aio.py:2: the twin is not valid Python"):
+        write_twin("\nX = b'\\await x'\n", "aio.py")
+
+
+def test_a_quoted_annotation_is_renamed() -> None:
+    body = write_twin('def f() -> "AsyncBooks": ...\n', "aio.py")
+    assert body.endswith('\ndef f() -> "Books": ...\n')
 
 
 @pytest.mark.parametrize("listed", [
@@ -158,6 +199,52 @@ def test_the_names_a_module_exports_are_renamed(listed):
         "    return P().anext()\n",
         1,
     ),
+    (
+        "class P:\n"
+        "    def anext(self): return 1\n"
+        "async def go():\n"
+        "    return await anext(aiter([1]))\n",
+        1,
+    ),
+    (
+        "class P:\n"
+        "    if True:\n"
+        "        def anext(self): return 1\n"
+        "async def go():\n"
+        "    return await anext(aiter([1]))\n",
+        1,
+    ),
+    (
+        "from builtins import anext\n"
+        "async def go():\n"
+        "    return await anext(aiter([1]))\n",
+        1,
+    ),
+    ("def next(): return 'mine'\ndef go():\n    return next()\n", "mine"),
+    (
+        "def iter(x): ...\n"
+        "async def go():\n"
+        "    return await anext(Ones())\n"
+        "class Ones:\n"
+        "    async def __anext__(self): return 1\n",
+        1,
+    ),
+    (
+        "class P:\n"
+        "    async def next(self, items):\n"
+        "        return await anext(items)\n"
+        "class Ones:\n"
+        "    async def __anext__(self): return 1\n"
+        "async def go():\n"
+        "    return await P().next(Ones())\n",
+        1,
+    ),
+    (
+        "from builtins import next\n"
+        "async def go():\n"
+        "    return await anext(aiter([1]))\n",
+        1,
+    ),
 ])
 def test_the_twin_of_an_awaited_library_name_runs(source, result):
     made = {"__name__": "made"}
@@ -165,10 +252,148 @@ def test_the_twin_of_an_awaited_library_name_runs(source, result):
     assert made["go"]() == result
 
 
-@pytest.mark.parametrize("dotted", ["typing.Awaitable", "collections.abc.Awaitable"])
-def test_a_dotted_awaitable_is_opened_whole(dotted):
-    body = write_twin(f"def go() -> {dotted}[int]: return 1\n", "aio.py")
-    assert body.endswith("\ndef go() -> int: return 1\n")
+@pytest.mark.parametrize("source, line", [
+    ("def aiter(items): return items[::-1]\naiter([1, 2])\n", 2),
+    ("async def anext(queue): ...\nasync def go():\n    await anext([1])\n", 3),
+    ("def use(anext):\n    return anext()\n", 2),
+    ("def go():\n    aiter = list\n    return aiter()\n", 3),
+    ("from lib import anext\nanext(1)\n", 2),
+    ("from .builtins import anext\nanext(1)\n", 2),
+    ("from lib import first as anext\nanext(1)\n", 2),
+    ("import lib as aiter\naiter(1)\n", 2),
+    ("class anext: ...\nanext()\n", 2),
+    ("class anext: ...\nmatch x:\n    case anext(): ...\n", 3),
+    ("try: ...\nexcept E as anext:\n    anext()\n", 3),
+    ("match x:\n    case [*anext]: anext()\n", 2),
+    ("match x:\n    case {**anext}: anext()\n", 2),
+    ("def anext_async(queue): ...\nanext_async([1])\n", 2),
+])
+def test_a_call_of_your_own_that_would_reach_the_builtin_is_refused(source, line):
+    said = f"^aio.py:{line}: the twin would call the builtin, not your 'a(iter|next)"
+    with pytest.raises(ValueError, match=said):
+        write_twin(source, "aio.py")
+
+
+@pytest.mark.parametrize("source, line, mine", [
+    ("async def go(next=None):\n    return await anext(x)\n", 2, "next"),
+    ("def iter(x): ...\nasync def go():\n    return aiter(x)\n", 3, "iter"),
+    ("async def next(x): ...\nasync def go():\n    await anext(x)\n", 3, "next"),
+    ("def next_async(x): ...\nasync def go():\n    await anext(x)\n", 3, "next_async"),
+    ("from lib import iter_async\naiter(x)\n", 2, "iter_async"),
+    ("from builtins import anext as next\nanext(x)\n", 2, "next"),
+    ("class C:\n    def iter(self): ...\n    y = aiter(x)\n", 3, "iter"),
+    ("class C:\n    next: int = 0\nanext(x)\n", 3, "next"),
+    ("class C:\n    def iter(x): ...\n    def f(a=aiter(x)): ...\n", 3, "iter"),
+    ("class C:\n    def iter(x): ...\n    def f() -> aiter(x): ...\n", 3, "iter"),
+    ("class C:\n    def next(x): ...\n    async def f() -> anext(x): ...\n", 3, "next"),
+    ("class C:\n    def iter(x): ...\n    def f[T: aiter(x)](): ...\n", 3, "iter"),
+])
+def test_a_builtin_call_your_own_name_would_capture_is_refused(source, line, mine):
+    said = f"^aio.py:{line}: the twin would call your '{mine}', not the builtin$"
+    with pytest.raises(ValueError, match=said):
+        write_twin(source, "aio.py")
+
+
+def test_a_call_of_your_own_is_not_reported_for_the_name_it_becomes_too() -> None:
+    with pytest.raises(ValueError) as refused:
+        write_twin("def anext(x): ...\ndef next(x): ...\nanext(1)\n", "aio.py")
+    assert str(refused.value) == (
+        "aio.py:3: the twin would call the builtin, not your 'anext'"
+    )
+
+
+@pytest.mark.parametrize("kept", [
+    "def next(x): ...\ndef go(x):\n    return next(x), x.anext(x)\n",
+    "def iter(x): ...\ndef go(x):\n    return iter(x), x.aiter()\n",
+    "def anext(queue): ...\n",
+    "class anext(Base): ...\n",
+    "def use(anext):\n    return dict(anext=1)\n",
+    "from lib import anext as first\nf = first\n",
+    "from builtins import anext\n",
+    "from lib import anext\ndel anext\n",
+    "for anext in xs: ...\n",
+    "try: ...\nexcept E as anext: ...\n",
+    "match x:\n    case [*anext]: ...\n",
+    "f = queue.anext\nqueue.aiter = f\n",
+    "class P:\n    def anext(self): ...\n    def go(self): return self.anext()\n",
+    "import builtins as b\nb.print(q.anext(), b.open(x).anext())\n",
+    "import builtins as b\nshow = b.print\nshow.anext()\n",
+    "import builtins as b\ndef use(q: Queue = b): return Queue.anext(q)\n",
+    "import builtins as b\ndef use(q, b=b): return q.anext()\n",
+])
+def test_a_name_of_your_own_the_rewrite_leaves_is_written(kept):
+    assert write_twin(kept, "aio.py").endswith(f"\n{kept}")
+
+
+@pytest.mark.parametrize("source, line", [
+    ("from lib import anext\nf = anext\n", 2),
+    ("def use(aiter):\n    return aiter\n", 2),
+    ("def anext(x): ...\n(anext)(x)\n", 2),
+    ("def anext(x): ...\nf(\n    anext\n    (x)\n)\n", 3),
+    ("def anext_async(x): ...\nf = anext_async\n", 2),
+])
+def test_your_own_aiter_or_anext_read_as_a_value_is_refused(
+    source: str, line: int,
+) -> None:
+    with pytest.raises(ValueError) as refused:
+        write_twin(source, "aio.py")
+    said = str(refused.value)
+    assert said.startswith(f"aio.py:{line}: a") and "\n" not in said
+
+
+@pytest.mark.parametrize("named", [
+    "import builtins as b",
+    "from six.moves import builtins as b",
+    "import six.moves.builtins as b",
+    "b = builtins",
+    "b = c\nc = builtins",
+    "a = b = builtins",
+    "a, b = 1, builtins",
+    "b: object = builtins",
+    "(b := builtins)",
+    "b = builtins if x else None",
+    "for b in (builtins,): ...",
+    "with nullcontext(builtins) as b: ...",
+    "[b for b in [builtins]]",
+    "match builtins:\n    case b: ...",
+    "match [builtins]:\n    case [*b]: ...",
+    "match {1: builtins}:\n    case {**b}: ...",
+    "h.held = builtins\nmatch h:\n    case H(held=b): ...",
+    "b = []\nb += [builtins]",
+    "def use(x, /, b=builtins): ...",
+    "def use(x, *, y, b=builtins): ...",
+])
+@pytest.mark.parametrize("read", ["b.anext(x)", "self.b.anext(x)", "(b).anext"])
+def test_a_name_given_to_builtins_is_followed(named: str, read: str) -> None:
+    source = f"{named}\n{read}\n"
+    line   = len(source.splitlines())
+    with pytest.raises(ValueError) as refused:
+        write_twin(source, "aio.py")
+    assert str(refused.value) == f"aio.py:{line}: anext has no blocking form"
+
+
+@pytest.mark.parametrize("source, line", [
+    ("(b := builtins).anext(x)\n", 1),
+    ("__builtins__.anext(x)\n", 1),
+    ("self.b = builtins\nself.b.aiter(x)\n", 2),
+    ("builtins.anext = mine\n", 1),
+    ("class P:\n    import builtins as b\n"
+     "    async def go(self, x): return await self.b.anext(x)\n", 3),
+])
+def test_the_builtins_module_is_found_where_it_is_reached(
+    source: str, line: int,
+) -> None:
+    with pytest.raises(ValueError, match=f"^aio.py:{line}: a(iter|next) has no"):
+        write_twin(source, "aio.py")
+
+
+@pytest.mark.parametrize("dotted", [
+    "typing.Awaitable", "collections.abc.Awaitable", "t.Awaitable",
+])
+@pytest.mark.parametrize("inner", ["int", "a[b[c]]"])
+def test_a_dotted_awaitable_is_opened_whole(dotted, inner):
+    body = write_twin(f"def go() -> {dotted}[{inner}]: return 1\n", "aio.py")
+    assert body.endswith(f"\ndef go() -> {inner}: return 1\n")
 
 
 def test_a_source_with_a_byte_order_mark_is_read(files):

@@ -7,7 +7,7 @@ from typing import Any
 
 from .fields import wire_name
 from .libraries import adapter_advice
-from .structure import PARSED
+from .structure import PARSED, REFUSALS
 
 
 __all__ = (
@@ -25,13 +25,24 @@ SETS = (set, frozenset)
 def plain_value(value: Any) -> Any:
     """Return one object the `json` module cannot write as one it can.
 
-    Dataclass fields set to `None` are left out.
+    Dataclass fields set to `None` are left out. Pydantic writes a dataclass
+    of its own, and all it holds, since only it knows the aliases.
 
     Raises
     ------
     `TypeError`
-        If nothing here knows the type, as `json` expects of a hook.
+        If nothing here knows the type, as `json` expects of a hook, or a
+        Pydantic dataclass's own code fails.
     """
+    # `vars`, as an inherited serializer lacks a stdlib subclass's own fields.
+    serializer = vars(type(value)).get("__pydantic_serializer__")
+    if serializer is not None and is_dataclass(value):
+        try:
+            return serializer.to_python(
+                value, mode="json", by_alias=True, exclude_none=True,
+            )
+        except (RuntimeError, NameError, SyntaxError, *REFUSALS) as exc:
+            raise TypeError(str(exc)) from exc
     if is_dataclass(value) and not isinstance(value, type):
         return {
             wire_name(field): item

@@ -16,7 +16,8 @@ RequestOptions(deadline=None, headers={"X-Team": None}, params={"page": None})
 ```
 
 `timeout=None` leaves the limit to the transport, which has 30 seconds by
-default. `timeout=math.inf` sets no limit.
+default. `timeout=math.inf` sets no limit. A number over 25 days counts as no
+limit too, since a Windows socket cannot hold it.
 
 An attempt that ran out of its own `timeout` raises `EndpointTimeoutError`.
 One the deadline cut short raises `DeadlineExceededError`.
@@ -52,7 +53,7 @@ What may be repeated is decided before the policy is asked:
 
 | Request | Repeated? |
 |---|---|
-| `GET`, `HEAD`, `PUT`, `DELETE`, `OPTIONS` | Yes |
+| `GET`, `HEAD`, `PUT`, `DELETE`, `OPTIONS`, `QUERY` | Yes |
 | `POST`, `PATCH` | Only with an idempotency key, or `retry=True` on the operation |
 | Any with `retry=False` on the operation | Not by a policy |
 | Any uploading an open file | Never, since the file is already read |
@@ -60,8 +61,10 @@ What may be repeated is decided before the policy is asked:
 A 401 is separate: see [Renewing a token](authentication.md#renewing-a-token).
 
 Subclass `RetryPolicy` and override `should_retry` to read an API's own
-signal, as `examples/stripe` does. Pass one `RetryBudget` to several
-clients to stop them multiplying traffic during an outage.
+signal, as `examples/stripe` does. While `statuses` holds 429, `False` does
+not stop the repeat of a `RateLimitError` that `ERRORS` reads from another
+status; override `should_retry_error` as well. Pass one `RetryBudget` to
+several clients to stop them multiplying traffic during an outage.
 
 ## Idempotency keys
 
@@ -83,6 +86,10 @@ Off by default. With `MAX_REDIRECTS` set, `GET` and `HEAD` follow any
 redirect. Other methods follow only a 303, which becomes a `GET`, so a
 mutation is never sent twice. An operation declaring `status=302` is given that
 response, not what it leads to.
+
+A `GET` or `HEAD` that uploads from a reader that can be read only once is not
+sent again, so it fails with the redirect's status. A redirect to another
+origin leaves out a `Host` header you set.
 
 This setting alone decides. An `httpx2` client you pass in keeps its own
 `follow_redirects` for your other uses, but Endpoint's requests ignore it.

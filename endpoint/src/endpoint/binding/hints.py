@@ -1,17 +1,30 @@
 from __future__ import annotations
-from typing import TYPE_CHECKING, get_type_hints, get_origin, Annotated, get_args
+from typing import (
+    TYPE_CHECKING,
+    get_type_hints,
+    get_origin,
+    ForwardRef,
+    Annotated,
+    get_args,
+)
 from contextlib import suppress
 from inspect import signature, unwrap
+from types import CellType, FunctionType, SimpleNamespace
 import builtins
+import ast
 import sys
 
 from endpoint.errors import DefinitionError
 
 if sys.version_info >= (3, 14):
-    from annotationlib import Format, get_annotations
+    from annotationlib import (
+        call_annotate_function,
+        get_annotations,
+        Format,
+    )
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping
+    from collections.abc import Callable, Iterator, Mapping
     from inspect import Parameter
     from typing import Any
 
@@ -58,8 +71,19 @@ def type_hints(
             *getattr(fn, "__type_params__", ()),
         )
     }
+    inner         = unwrap(fn)
+    marked, named = body_encoders(fn, owner, scope)
+    source: Any   = fn
+    if marked:
+        scope.update(named)
+        source = SimpleNamespace(
+            __annotations__ = {**evaluated_annotations(fn), **marked},
+            __wrapped__     = fn,
+        )
     try:
-        hints = get_type_hints(fn, localns=scope or None, include_extras=True)
+        hints = get_type_hints(
+            source, localns=scope or None, include_extras=True,
+        )
     except UNRESOLVED:
         pass
     else:
@@ -68,34 +92,39 @@ def type_hints(
 
     # One at a time, so that one failure does not lose the others. Python 3.14
     # reads a name in the class's scope, where an operation called `list` hides
-    # the type. The text is then read in the module's. A decorator's module is
-    # read too, and the module of the function it wraps wins. A class declared
-    # in the owner's body fills a name that none of these has, and only its
-    # classes do, so an operation hides nothing. A builtin's name is not one
-    # that none has.
+    # the type. The text is then read in the module's, which for a decorated
+    # function is that of the function itself. A class or alias declared in the
+    # owner's body fills a name that none of these has, and an operation does
+    # not, so it hides nothing. A builtin's name is not one that none has.
     nested   = {
         name: value for name, value in getattr(owner, "__dict__", {}).items()
-        if isinstance(value, type) and not hasattr(builtins, name)
+        if not hasattr(type(value), "__get__") and not hasattr(builtins, name)
     }
     known    = {
         **nested,
-        **getattr(fn, "__globals__", {}),
-        **getattr(unwrap(fn), "__globals__", {}),
+        **getattr(inner, "__globals__", {}),
         **enclosed_names(fn),
         **scope,
     }
     texts    = written_annotations(fn)
+    theirs   = evaluated_annotations(inner)
     receiver = next(iter(signature_of(fn)), None)
 
     resolved: dict[str, Any] = {}
     for name, annotation in evaluated_annotations(fn).items():
         if name == receiver:
             continue
-        for written in (annotation, texts[name]):
+        # A decorator may add one that Python keeps no text for.
+        text  = texts.get(name, annotation)
+        names = known
+        # What a decorator wrote itself is read in its module as well.
+        if open_names(annotation) != open_names(theirs.get(name)):
+            names = {**getattr(fn, "__globals__", {}), **known}
+        for written in (marked.get(name, annotation), text):
             try:
                 hint = get_type_hints(
                     NamedAnnotation(written),
-                    globalns       = known,
+                    globalns       = names,
                     include_extras = True,
                 )["annotation"]
             except UNRESOLVED:
@@ -107,12 +136,83 @@ def type_hints(
             if name != "return":
                 raise DefinitionError(
                     f"{fn.__qualname__!r} annotates {name!r} as "
-                    f"{texts[name]!r}, which cannot be resolved at runtime; "
+                    f"{text!r}, which cannot be resolved at runtime; "
                     f"import it outside TYPE_CHECKING, or add `from "
                     f"__future__ import annotations` if the class declares "
                     f"something of that name",
                 )
     return resolved
+
+
+def body_encoders(
+    fn:    Callable[..., Any],
+    owner: type | None,
+    scope: Mapping[str, Any],
+) -> tuple[dict[str, str], dict[str, Any]]:
+    """Return the annotations whose ``encoder=`` names a class body function.
+
+    ``from __future__ import annotations`` leaves text, which is read
+    without the class body. The text returned finds the function in the
+    second dictionary instead. Only a bare name of a plain function is read
+    in the body; any larger expression is read in the module.
+    """
+    inner = unwrap(fn)
+    code  = getattr(inner, "__code__", None)
+    if owner is None or not (
+        getattr(code, "co_flags", 0) & annotations.compiler_flag
+    ):
+        return {}, {}
+
+    # A function written outside the class body does not see its names. The
+    # code keeps where it was written, whatever a decorator renames.
+    module = inner.__globals__
+    place  = inner.__code__.co_qualname.rpartition(".")[0]
+    if (module.get("__name__"), place) != (
+        owner.__module__, owner.__qualname__,
+    ):
+        return {}, {}
+
+    body   = {
+        name: value for name, value in vars(owner).items()
+        if isinstance(value, FunctionType) and name not in scope
+    }
+    # What a decorator wrote itself names nothing of the class.
+    theirs = evaluated_annotations(inner)
+    texts  = {
+        name: text for name, text in evaluated_annotations(fn).items()
+        if isinstance(text, str) and text == theirs.get(name)
+    }
+    # A name that nothing here has, and that no text holds.
+    taken = (scope, module, vars(builtins), vars(owner), *texts.values())
+    key   = "_"
+    while any(key in names for names in taken):
+        key += "_"
+
+    marked: dict[str, str] = {}
+    for name, text in texts.items():
+        with suppress(SyntaxError):
+            tree = ast.parse(text, mode="eval")
+            for given in encoders(tree):
+                used = given.value
+                if isinstance(used, ast.Name) and used.id in body:
+                    index       = ast.Constant(used.id)
+                    given.value = ast.Subscript(ast.Name(key), index)
+                    marked[name] = ast.unparse(tree)
+    return marked, {key: body}
+
+
+def encoders(node: ast.AST) -> Iterator[ast.keyword]:
+    """Yield each ``encoder=`` outside a lambda or a comprehension.
+
+    Those have names of their own and do not see the class body.
+    """
+    if isinstance(node, ast.keyword) and node.arg == "encoder":
+        yield node
+    elif not isinstance(node, (
+        ast.Lambda, ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp,
+    )):
+        for item in ast.iter_child_nodes(node):
+            yield from encoders(item)
 
 
 def names_member(hint: Any) -> bool:
@@ -129,6 +229,15 @@ def names_member(hint: Any) -> bool:
     return any(names_member(item) for item in given)
 
 
+def open_names(hint: Any) -> list[str]:
+    """Return each text in an annotation that Python has yet to evaluate."""
+    if isinstance(hint, str):
+        return [hint]
+    if isinstance(hint, ForwardRef):
+        return [hint.__forward_arg__]
+    return [name for item in get_args(hint) for name in open_names(item)]
+
+
 def written_annotations(fn: Callable[..., Any]) -> dict[str, Any]:
     """Return annotations as text where Python keeps it, or as they are."""
     if sys.version_info >= (3, 14):
@@ -137,10 +246,92 @@ def written_annotations(fn: Callable[..., Any]) -> dict[str, Any]:
 
 
 def evaluated_annotations(fn: Callable[..., Any]) -> dict[str, Any]:
-    """Return annotations evaluated as far as each can be."""
+    """Return annotations evaluated as far as each can be.
+
+    A member of the class body that hides a type is passed over, as an
+    operation called ``list`` does.
+    """
     if sys.version_info >= (3, 14):
-        return get_annotations(fn, format=Format.FORWARDREF)
-    return dict(fn.__annotations__)
+        annotate: Any = getattr(fn, "__annotate__", None)
+        if not hides_a_type(annotate):
+            return get_annotations(fn, format=Format.FORWARDREF)
+
+        found = call_annotate_function(
+            without_members(annotate, enclosed_names(fn)),
+            Format.FORWARDREF,
+            owner=fn,
+        )
+        try:
+            given = fn.__annotations__
+        except Exception:
+            return found
+        # Python has read these already, and a decorator may have changed some.
+        return {
+            name: found.get(name, value) if names_member(value) else value
+            for name, value in given.items()
+        }
+    return dict(getattr(fn, "__annotations__", {}))
+
+
+def hides_a_type(annotate: Any) -> bool:
+    """Return whether a member of the class body spoils an annotation.
+
+    One such failure makes `annotationlib` read every annotation of the
+    function without the class body.
+    """
+    if sys.version_info >= (3, 14):
+        if not isinstance(annotate, FunctionType):
+            return False
+        code = annotate.__code__
+        if "__classdict__" not in code.co_freevars:
+            return False
+
+        # A name that is nowhere stands for itself, so it is no failure.
+        names = {
+            **{name: ForwardRef(name) for name in code.co_names},
+            **vars(builtins),
+            **annotate.__globals__,
+        }
+        read = rebuilt(annotate, names, annotate.__closure__)
+        try:
+            found = read(Format.VALUE)
+        except Exception:
+            return True
+        return any(names_member(hint) for hint in found.values())
+    return False
+
+
+def without_members(annotate: Any, enclosed: Mapping[str, Any]) -> Any:
+    """Return an ``__annotate__`` whose class body hides no type.
+
+    A function of the body stays unless its name is a type's outside, since
+    a marker may name it.
+    """
+    outside = {**vars(builtins), **annotate.__globals__, **enclosed}
+    cells   = list(annotate.__closure__)
+    at      = annotate.__code__.co_freevars.index("__classdict__")
+    body    = {
+        name: value for name, value in cells[at].cell_contents.items()
+        if not hasattr(type(value), "__get__")
+        or (callable(value) and not isinstance(outside.get(name), type))
+    }
+    cells[at] = CellType(body)
+    return rebuilt(annotate, annotate.__globals__, tuple(cells))
+
+
+def rebuilt(
+    annotate: Any,
+    names:    dict[str, Any],
+    closure:  tuple[CellType, ...] | None,
+) -> Any:
+    """Return an ``__annotate__`` that reads its names from elsewhere."""
+    return FunctionType(
+        annotate.__code__,
+        names,
+        annotate.__name__,
+        annotate.__defaults__,
+        closure,
+    )
 
 
 def signature_of(fn: Callable[..., Any]) -> Mapping[str, Parameter]:

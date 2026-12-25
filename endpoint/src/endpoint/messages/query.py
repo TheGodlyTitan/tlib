@@ -172,8 +172,9 @@ def encode_collection(
 def read_iterators(value: object) -> object:
     """Return `value` with every iterator in it read into a list.
 
-    Mappings and collections are searched. One holding no iterator is
-    returned as it is, not copied.
+    A collection that can be read only once is read into a list too.
+    Mappings and collections are searched. One holding neither is returned
+    as it is, not copied.
 
     Raises
     ------
@@ -200,7 +201,9 @@ def replace_iterators(value: object) -> object:
         return value
     items = list(value)
     read  = [replace_iterators(item) for item in items]
-    if not isinstance(value, Iterator) and all(map(is_, items, read)):
+    if (not isinstance(value, Iterator) and all(map(is_, items, read))
+            # A second pass finds nothing in one that can be read only once.
+            and (not items or any(True for _ in value))):
         return value
     return read
 

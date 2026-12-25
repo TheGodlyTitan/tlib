@@ -1,5 +1,6 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
+from urllib.parse import urlsplit
 import re
 
 from endpoint.errors import (
@@ -20,12 +21,38 @@ if TYPE_CHECKING:
 __all__ = (
     "fill_address",
     "is_complete",
+    "is_sendable",
 )
+
+
+PORT = re.compile(r"https?://[^/]*:([^/:@\]]*)(?:/|$)", re.IGNORECASE)
+"""Matches a complete URL up to the end of the port it is written with."""
 
 
 def is_complete(url: str) -> bool:
     """Return whether `url` names its own scheme and host."""
     return url.lower().startswith(("http://", "https://"))
+
+
+def is_sendable(host: str) -> bool:
+    """Return whether a request could be sent to `host`.
+
+    False unless it is an ``http`` or ``https`` URL with a host name. Also
+    where its port is not a number up to 65535, it has a space in its host
+    name or at an end, or it has a control character.
+    """
+    try:
+        split = urlsplit(host)
+        split.port  # Raises where it is not a number up to 65535.
+    except ValueError:
+        return False
+    # `urlsplit` drops a tab or a newline, so the text is read as given.
+    if host != host.strip() or any(
+        char.isascii() and not char.isprintable() for char in host
+    ):
+        return False
+    name = split.hostname or ""
+    return is_complete(host) and bool(name) and " " not in name
 
 
 def fill_address(
@@ -53,7 +80,7 @@ def fill_address(
         `prefix`, or if a relative path has one in its query or fragment.
     `RequestValidationError`
         If `values` names no placeholder of the path, or a placeholder has
-        no value.
+        no value, or a value for a port holds ``@``.
     """
     start = re.search("[?#]", path)
     at    = len(path) if start is None else start.start()
@@ -94,4 +121,13 @@ def _fill_path(
             f"path {hide_credentials(template.template)!r} has no "
             f"placeholder(s) {listed}; it declares: {declared}",
         )
-    return template.render({**bound, **values})
+    given  = {**bound, **values}
+    filled = template.render(given)
+    # An "@" there ends a user name, and the host is whatever follows it.
+    port = PORT.match(template.template)
+    if port and "@" in PathTemplate(port[1]).render(given):
+        raise RequestValidationError(
+            f"path {hide_credentials(template.template)!r} cannot be filled "
+            f"in: a port cannot hold '@'",
+        )
+    return filled

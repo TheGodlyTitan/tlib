@@ -1,5 +1,7 @@
 """Covers each built-in codec at its edges."""
 from __future__ import annotations
+from datetime import datetime
+from enum import Enum
 
 import pytest
 
@@ -34,6 +36,28 @@ def test_a_form_is_read_back_as_text():
         "a": "1", "b[c][0]": "true", "b[c][1]": "", "d": "é &",
     }
     assert FormCodec().decode(b"a=1&a=2&b=") == {"a": "2", "b": ""}
+
+
+class Op(Enum):
+    GTE = "gte"
+
+
+@pytest.mark.parametrize("key, text", [
+    (Op.GTE, "gte"), (True, "true"), (datetime(2026, 1, 2), "2026-01-02T00:00:00"),
+    (1, "1"), ("a b", "a b"),
+])
+def test_a_form_key_is_written_the_same_at_any_depth(key, text):
+    body = {key: 1, "a": {key: 1}}
+    sent = FormCodec().encode(body)
+    assert FormCodec().decode(sent) == {text: "1", f"a[{text}]": "1"}
+    assert FormCodec().encode({key: [1]}) == FormCodec().encode({text: [1]})
+
+
+@pytest.mark.parametrize("key", [None, ("a", "b"), b"a"])
+def test_a_form_key_with_no_text_form_is_refused(key):
+    for body in ({key: 1}, {"a": {key: 1}}):
+        with pytest.raises(RequestEncodingError, match="no text form"):
+            FormCodec().encode(body)
 
 
 def test_rows_survive_a_round_trip():
@@ -127,6 +151,14 @@ def test_a_csv_row_shorter_than_its_header_is_refused(content):
 def test_a_long_csv_row_is_refused_wherever_it_is():
     with pytest.raises(ResponseDecodingError, match="row 2 has more cells"):
         CSVCodec().decode(b"a\n1\n1,2\n")
+
+
+@pytest.mark.parametrize("content", [
+    b"\na\n1\n", b"\r\n\r\na\r\n1\r\n",
+])
+def test_a_blank_line_before_a_csv_header_is_named(content):
+    with pytest.raises(ResponseDecodingError, match="header is a blank line"):
+        CSVCodec().decode(content)
 
 
 def test_a_blank_csv_line_and_an_empty_cell_are_not_a_short_row():

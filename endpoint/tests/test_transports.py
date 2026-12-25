@@ -238,6 +238,147 @@ def test_a_redirect_to_a_malformed_url_does_not_show_it(mode):
     assert caught.value.__cause__ is None
 
 
+def wire_of(mode, answer, **options):
+    """Return a transport of `mode` whose server is `answer`."""
+    kind = HTTPXTransport if mode is BLOCKING else AsyncHTTPXTransport
+    return kind(transport=httpx2.MockTransport(answer), **options)
+
+
+class H2Error(Exception):
+    """Stands in for h2's own, which is known by its module."""
+
+
+H2Error.__module__ = "h2.exceptions"
+
+
+class BrokenStream(httpx2.SyncByteStream, httpx2.AsyncByteStream):
+    """A body h2 refuses while it is read."""
+
+    def __iter__(self):
+        raise H2Error("Expected 9 bytes, received 3")
+        yield
+
+    async def __aiter__(self):
+        raise H2Error("Expected 9 bytes, received 3")
+        yield
+
+
+def receive_data(text):
+    """Refuse an answer from a function of the name h2's own has."""
+    raise H2Error(text)
+
+
+def send_headers(text):
+    """Refuse a request from a function of the name h2's own has."""
+    raise H2Error(text)
+
+
+def h2_refusal(refuse, text):
+    """Return a handler raising as HTTPX does where h2 refuses something."""
+    def answer(request):
+        try:
+            try:
+                refuse(text)
+            except H2Error as error:
+                raise ValueError(error)
+        except ValueError as wrapped:
+            raise httpx2.LocalProtocolError(text) from wrapped
+
+    return answer
+
+
+@pytest.mark.parametrize("answer", [
+    lambda request: httpx2.Response(200, stream=BrokenStream()),
+    h2_refusal(receive_data, "Invalid content-length header: b'x9'"),
+    h2_refusal(receive_data, "Error decoding header block: x"),
+    h2_refusal(receive_data, "cannot receive data before headers"),
+    h2_refusal(receive_data, "Oversized header block: x"),
+    h2_refusal(receive_data, "Trailers must have END_STREAM set"),
+], ids=["body", "length", "header block", "early", "oversized", "trailers"])
+@pytest.mark.parametrize("streamed", [False, True], ids=["whole", "stream"])
+def test_an_answer_h2_refuses_is_a_transport_error(mode, answer, streamed):
+    library = mode.library(wire_of(mode, answer))
+
+    def ask():
+        if streamed:
+            return mode.read(lambda: library.request("GET", "/x", mode.stream))
+        return mode.run(lambda: library.request("GET", "/x", bytes))
+
+    with pytest.raises(TransportError, match="not valid HTTP/2"):
+        ask()
+
+
+@pytest.mark.parametrize("value", [
+    "gzip", "content-length", "decoding header block",
+])
+def test_a_request_header_h2_refuses_is_the_requests_fault(mode, value):
+    text = f"Invalid value for TE header: {value.encode()!r}"
+    wire = wire_of(mode, h2_refusal(send_headers, text))
+    with pytest.raises(RequestValidationError, match="not sendable"):
+        mode.run(lambda: wire.send(Request("GET", "https://library.test/")))
+
+
+def test_an_older_h2_error_does_not_blame_the_server(mode):
+    """A call made while handling one has it as the context of its own."""
+    def refuse(request):
+        try:
+            raise ValueError("Missing mandatory Host: header")
+        except ValueError as wrapped:
+            raise httpx2.LocalProtocolError(str(wrapped)) from wrapped
+
+    wire = wire_of(mode, refuse)
+    try:
+        receive_data("cannot receive data before headers")
+    except H2Error:
+        with pytest.raises(RequestValidationError, match="not sendable"):
+            mode.run(lambda: wire.send(Request("GET", "https://library.test/")))
+
+
+def test_a_request_queued_on_a_connection_h2_closed_is_not_at_fault(mode):
+    """An answer h2 refuses closes the connection others wait to use."""
+    wire = wire_of(mode, h2_refusal(
+        send_headers,
+        "Invalid input ConnectionInputs.SEND_HEADERS in state "
+        "ConnectionState.CLOSED",
+    ))
+    with pytest.raises(TransportError, match="connection had ended"):
+        mode.run(lambda: wire.send(Request("GET", "https://library.test/")))
+
+
+@pytest.mark.parametrize("streamed", [False, True], ids=["whole", "stream"])
+@pytest.mark.parametrize("method", ["GET", "POST"])
+def test_a_redirect_to_an_address_with_no_origin_is_endpoints_error(
+    mode, method, streamed,
+):
+    """httpx2 2.0 returns the 302, which is an error of its own."""
+    wire    = wire_of(mode, lambda request: httpx2.Response(
+        302, headers={"Location": ":a:SECRET@h.test/x"},
+    ))
+    library = mode.library(wire)
+    kind    = mode.stream if streamed else dict
+    with pytest.raises((TransportError, HTTPStatusError)) as caught:
+        mode.run(lambda: library.request(method, "/x", kind))
+    assert "SECRET" not in str(caught.value)
+
+
+@pytest.mark.parametrize("streamed", [False, True], ids=["whole", "stream"])
+def test_an_event_hooks_own_error_is_left_alone(mode, streamed):
+    def refuse(request):
+        raise ValueError("mine")
+
+    async def refuse_later(request):
+        refuse(request)
+
+    hook = refuse if mode is BLOCKING else refuse_later
+    wire = wire_of(
+        mode, lambda request: httpx2.Response(200),
+        event_hooks={"request": [hook]},
+    )
+    send = wire.stream if streamed else wire.send
+    with pytest.raises(ValueError, match="^mine$"):
+        mode.run(lambda: send(Request("GET", "https://library.test/")))
+
+
 def test_a_slow_answer_times_out_and_is_repeated(send, server):
     server.requests.clear()
     with pytest.raises(EndpointTimeoutError) as caught:
@@ -252,6 +393,19 @@ def test_a_slow_answer_times_out_and_is_repeated(send, server):
     while len(server.requests) < 2 and time.monotonic() < limit:
         time.sleep(0.01)
     assert len(server.requests) == 2
+
+
+@pytest.mark.parametrize("limits", [
+    {"timeout": 1e10}, {"timeout": 10**400}, {"timeout": 2_147_484},
+    {"deadline": 1e10, "timeout": None}, {"deadline": 1e10, "timeout": 1e10},
+])
+@pytest.mark.parametrize("per_call", [True, False], ids=["call", "client"])
+def test_a_limit_longer_than_a_socket_holds_is_none(send, limits, per_call):
+    given = (
+        {"options": RequestOptions(**limits)} if per_call
+        else {"settings": limits}
+    )
+    assert send("GET", "/get", **given)["method"] == "GET"
 
 
 def test_a_deadline_ends_a_call_the_timeout_would_allow(send):
@@ -270,6 +424,14 @@ def test_redirects_are_followed_to_the_limit(send):
     with pytest.raises(HTTPStatusError) as caught:
         send("GET", "/redirect/4", attributes=FOLLOWING)
     assert caught.value.status_code == 302
+
+
+def test_a_303_is_followed_after_a_post_with_its_own_length(send):
+    echo = send(
+        "POST", "/see-other", body=b"12345", media_type="text/plain",
+        headers={"Content-Length": "5"}, attributes=FOLLOWING,
+    )
+    assert (echo["method"], echo["data"]) == ("GET", "")
 
 
 @pytest.mark.parametrize("auth", [
@@ -318,6 +480,8 @@ def test_no_log_shows_a_query_or_a_password(send, server, caplog, path):
     ("http://a.test:80/x?e=SECRET@b",        "http://a.test/x"),
     ("https://a.test:8080/pkg?key=SECRET", "https://a.test:8080/pkg"),
     ("https://a.test/pkg@1.2",               "https://a.test/pkg@1.2"),
+    ("https://a.test/x#access_token=SECRET", "https://a.test/x"),
+    ("http://user:12#SECRET@h.test/x",       "http://user:12"),
 ])
 @pytest.mark.parametrize("streamed", [False, True], ids=["whole", "stream"])
 def test_httpxs_log_hides_what_an_error_hides(mode, caplog, url, shown, streamed):
@@ -691,6 +855,18 @@ def test_a_wrong_content_length_is_refused(mode, server, length, streamed):
             with HTTPXTransport() as transport:
                 send = transport.stream if streamed else transport.send
                 send(request)
+
+
+@pytest.mark.parametrize("coding", ["gzip", "gzip, chunked", "identity"])
+def test_a_transfer_encoding_that_cannot_be_sent_is_refused(send, coding):
+    with pytest.raises(RequestValidationError, match="Transfer-Encoding"):
+        send("GET", "/get", headers={"Transfer-Encoding": coding})
+
+
+def test_a_refused_header_naming_content_length_is_not_blamed_on_the_body(send):
+    """h11 quotes the header, in words the wrong-length message also has."""
+    with pytest.raises(RequestValidationError, match="line break"):
+        send("GET", "/get", headers={"X-A": "content-length\n"})
 
 
 @pytest.mark.parametrize("url", [

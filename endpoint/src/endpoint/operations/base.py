@@ -99,6 +99,13 @@ class BaseOperation[OwnerT: BaseComponent, **P, T](Declaration):
         page_limit: int,
         formats:    tuple[Format[Any], ...],
     ) -> None:
+        # Only a function, or what wraps one, has a name and a signature.
+        if not callable(fn) or not hasattr(fn, "__qualname__"):
+            raise DefinitionError(
+                f"an operation is declared on a function, not a "
+                f"{type(fn).__name__}; write a `def` for it",
+            )
+
         self.method     = str(method).upper()
         self.declared   = PathTemplate.parse(path)
         self.fn         = fn
@@ -197,11 +204,15 @@ class BaseOperation[OwnerT: BaseComponent, **P, T](Declaration):
         """
         if self.owner is None:
             return model
-        model = fill_parameters(model, type_arguments(component, self.owner))
         # One mounted as it is has nothing but its own defaults.
-        own = bind_defaults(component, own_parameters(component), ())
-        if own:
-            model = fill_parameters(model, own)
+        own    = bind_defaults(component, own_parameters(component), ())
+        filled = {
+            parameter: fill_parameters(argument, own)
+            for parameter, argument
+            in type_arguments(component, self.owner).items()
+        }
+        # Filled once: a second pass would open a recursive alias again.
+        model = fill_parameters(model, {**own, **filled})
         names = open_parameters(model, own_parameters(self.owner))
         if names:
             listed = ", ".join(dict.fromkeys(names))

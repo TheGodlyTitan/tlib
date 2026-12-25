@@ -18,6 +18,7 @@ from endpoint.messages import (
     PathTemplate,
     check_fixed,
     is_complete,
+    is_sendable,
     ROOT_PATH,
 )
 from endpoint.binding import declared_params
@@ -72,10 +73,10 @@ class BaseComponent:
         When a subclass is defined, if its `ERRORS` is keyed by anything
         but integers or names something that cannot be called. A value of
         `None` restores the framework's own class for that status. Also if
-        its `HOST` has no ``http`` or ``https`` scheme, has a query or a
-        fragment, or may hold a password with an unencoded ``/``. Less is
-        checked than for a client's host: ``https://`` alone is accepted
-        here.
+        its `HOST` is not an ``http`` or ``https`` URL, names a port that is
+        not a number up to 65535, has a space in its host name or at an
+        end, or a control character, has a query or a fragment, or may hold
+        a password with an unencoded ``/``.
     """
 
     PATH:   ClassVar[str]                     = "/"
@@ -95,7 +96,7 @@ class BaseComponent:
         if host is not None:
             check_late_password(f"{cls.__name__}.HOST", host)
         if host is not None and (
-            not is_complete(host) or "?" in host or "#" in host
+            not is_sendable(host) or "?" in host or "#" in host
         ):
             raise ConfigurationError(
                 f"{cls.__name__}.HOST {hide_credentials(host)!r} is not a URL "
@@ -233,13 +234,21 @@ class BaseComponent:
     def url_for(self, path: str, values: Mapping[str, object]) -> str:
         """Return the absolute URL of one path beneath this component.
 
-        A complete URL is filled in and not joined to this component's.
+        A complete URL is filled in and not joined to this component's. Only
+        what comes before the query or fragment is filled in.
 
         Raises
         ------
+        `DefinitionError`
+            If that part of `path` has a malformed or repeated placeholder.
+            Also if `path` is relative and has one in its query or fragment,
+            or one the mount path has too.
         `RequestValidationError`
-            If `values` contradicts one a mount fixed, or names no
-            placeholder.
+            If `values` contradicts one a mount fixed or names no
+            placeholder of the URL's filled part, a placeholder has no
+            value, or a value cannot be written in a path.
+        `ConfigurationError`
+            If the component is not mounted on a client.
         """
         runtime = self.require_runtime()
         for name in self.fixed & set(values):

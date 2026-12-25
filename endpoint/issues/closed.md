@@ -5,11 +5,11 @@ and `issues.py PROJECT show ID` says how to restore the report.
 
 | Status | Count |
 |---|---:|
-| fixed | 339 |
+| fixed | 392 |
 | stale | 8 |
 | duplicate | 0 |
 | rejected | 7 |
-| Total | 354 |
+| Total | 407 |
 
 ## Closed
 
@@ -148,23 +148,54 @@ and `issues.py PROJECT show ID` says how to restore the report.
 | BUG-0131 | A type parameter's default can leave a field as plain dictionaries, or refuse a class that never uses it | fixed | d53d57109266df47bc8826c32c4b442adeefc055 | HUNT-002/adapters.generics-01 |
 | BUG-0132 | A subclass of a generic model with a `Final` or open-ended tuple field raises a bare `TypeError` | fixed | aa39889433f65f241e6b72ae486ea021b6c3794a | HUNT-002/adapters.generics-03 |
 | BUG-0133 | With `MsgspecAdapter`, a value the model or msgspec refuses can let a raw Python error out | fixed | fba8be5ceb2f57f455995282631b04a7741e57c4 | HUNT-002/adapters.msgspec-01 |
+| BUG-0134 | Sending a Pydantic model whose own code fails, or that could not be built, raises a raw error | fixed | ea38289c5a25d1e87d8a9ba3e23b5b1612041c70 | HUNT-002/adapters.pydantic-03 |
+| BUG-0135 | A Pydantic dataclass inside a standard dataclass silently loses its aliased values | fixed | bd7ecc017fcc4259a7732d055247a1c82a24fba0 c7bb660d7e4b5c136ac4c3c362d3dbc6f5f441bd 4cc864a2374e448c2b8d12a5e905df65fbbb3a83 | HUNT-002/adapters.registry-01 |
+| BUG-0136 | `StdlibAdapter` accepts items for a type that says the list is empty | fixed | acb4e6374f651bb6c82a622b84fee8e32328b756 | HUNT-002/adapters.structure-02 |
+| BUG-0137 | `StdlibAdapter` refuses every valid `Flag` value, and accepts a list in its place | fixed | 89ab090a6510782627a834b16a8ff3a3b46c8218 | HUNT-002/adapters.structure-04 |
 | BUG-0138 | An API key named by an enum member is sent under the wrong query name | fixed | 7f8336537d3245379c5e577b00e84a77fbcba1f3 | HUNT-002/auth.api_key-01 |
+| BUG-0139 | A `type` alias declared in a generic class gives plain dictionaries instead of models | fixed | b978034eb185fbbb1a8564ce2f80eeccdbbe236a | HUNT-002/binding.generics-01 |
+| BUG-0140 | With an operation named `list`, a class or alias in the component's body is replaced by the module's, or refused | fixed | 68862787b97843f13a5213d5a3a910e23ba46a1f | HUNT-002/binding.hints-01 |
+| BUG-0141 | A decorated operation silently uses a class from the decorator's module | fixed | 0f101e57876df9004c8c92110127e3545b3a2d88 | HUNT-002/binding.hints-02 |
+| BUG-0142 | Under `from __future__ import annotations`, an encoder defined in the class body is silently replaced by a builtin or module function of the same name | fixed | c324de08e9bb6174fd4a1acf9c4baef82695cf48 a3b00e5cb25fe8779a20810a6d608ed2cdf44956 8e92b44f68124a9d018d87e968a5cadce4b5708d 953c91e8b8790741928deb3ccfe117520e629594 | HUNT-002/binding.hints-03 |
+| BUG-0143 | Calling the form codec yourself writes an enum key as `Op.GTE` | fixed | 2839087399ee9a7490bfb24b037a40a9c3c21b49 | HUNT-002/codecs.form_codec-01 |
+| BUG-0144 | A component's `HOST` that a client would refuse is accepted, and fails only when called | fixed | 0d1d747d843717e3460cfead8d63b80c38002e92 | HUNT-002/components.base-01 |
+| BUG-0145 | A form or job sent with its own `Content-Length` fails when the API answers with a 303 | fixed | c23c2b779bf72884461138ef7d4e21da1865bafb | HUNT-002/engine.hops-01 |
+| BUG-0146 | A malformed redirect address from the server raises a bare `ValueError` | fixed | 3230fe4708edf930e0bd4e8543bd77791575accd | HUNT-002/engine.hops-02 |
+| BUG-0147 | A `Host` header you set is sent on to a different server after a redirect | fixed | 3fd0e19bf43f574217c763ba097140c39e3c9745 102ac064b9e0dade4c06634094f4456d9d74f16a | HUNT-002/engine.hops-04 |
+| BUG-0148 | A redirected GET that uploads from an object that can be read only once sends an empty file the second time | fixed | 1e02c7fb5bada9ee1dbe07396ac315202b02bebf 102ac064b9e0dade4c06634094f4456d9d74f16a | HUNT-002/engine.hops-05 |
 | BUG-0149 | Uploading a file opened with an async library fails with a raw `TypeError` halfway through the request | fixed | c2e72c454089e42f107f36807f71aa8cfe0ccc9e | HUNT-002/engine.parts-01 |
 | BUG-0150 | A streamed text body of one or two broken bytes reads as empty instead of failing | fixed | 43554f48655226eab4628a7a658b927d433d538f | HUNT-002/messages.lines-01 |
+| BUG-0151 | A very long time limit fails with a raw OverflowError | fixed | 8d473ddaf2628217590ed2945cfcad54f5da2e6c | HUNT-002/messages.options-02 |
 | BUG-0152 | Query parameters or a form body that contain themselves raise a raw `RecursionError` | fixed | ff944af637b069bf1652fabafc35c71f7865e88f | HUNT-002/messages.query-01 |
 | BUG-0153 | Spreading very long or deeply nested bytes raises a raw Python error | fixed | 7f8da02354653c5b45e54f3c98798a88f3d43d5b | HUNT-002/operations.arguments-01 |
 | BUG-0154 | A custom `Param` for the query passes `check_operations`, then every call raises an empty `AssertionError` | fixed | d9cbf287a99326f7e4a8cc32af0a9e26671d29d7 | HUNT-002/params.base-01 |
 | BUG-0155 | A `Decimal` retry delay is accepted, then the first retry fails with a raw `TypeError` | fixed | 10be19a268b6a72157dc9b6ef70b38cddaf4919f | HUNT-002/retry.policy-03 |
 | BUG-0156 | A manifest with a blank content type serves the response with that blank type | fixed | 0593a509c3808db98ca92d134f426317b5b4bf58 | HUNT-002/testing.manifest-01 |
+| BUG-0157 | The mock accepts a wrong `Content-Length` on a file upload, which the real transport refuses | fixed | f8ae742b888eefbecd8d816e2dd96adc689f3602 | HUNT-002/testing.sendable-01 |
+| BUG-0158 | The mock accepts a header named twice in different case that the real transport refuses | fixed | 93c69af7496f8188c2305342e7c2f344333d0d4f | HUNT-002/testing.sendable-02 |
 | BUG-0159 | A test can pass saying a credential was not sent, when it was, by asking `headers.keys()`, `items()`, `copy()` or `pop()` | fixed | a2f967d3b2a3277d66792142e6e8382ec18465fd | HUNT-002/testing.sent_headers-01 |
 | BUG-0160 | The mock transport crashes with a raw `ValueError` on a URL whose user name or password holds a bracket | fixed | 5083c28cc9e19422c42fd7651e4ef6f1ead0127f | HUNT-002/testing.transport-01 |
 | BUG-0161 | A transport class with a decorated `send` is accepted, and the first call fails with a raw `TypeError` | fixed | c65c0f57268112f5fc7248f6cbaebdb19725e2c8 f790ab6088f0ce782228081bb2d14812c8a02158 c52dac5b2376f73fe48a607a48fd342cfaad1ece | HUNT-002/transports.checks-01 |
 | BUG-0162 | On Python 3.14, a transport class is met with a raw `NameError` when `send` has an annotation imported for type checking only | fixed | d01f2cd8982166bff043e2bcf62605a059d4f8af | HUNT-002/transports.checks-02 |
+| BUG-0163 | Over HTTP/2 a broken response raises a raw `h2` error or blames the request | fixed | d216896a3181cbe8b9bee671e3384d2c29a7ec2a b649575955eca06c96f97979c1cbbb6c4868d83c ca6616c9ffc3da8932aab60223683fc0433ee0b5 2fd14f3a1acc4144432055aff12532bc02b164d5 | HUNT-002/transports.httpx_messages-02 |
+| BUG-0164 | A `Transfer-Encoding` that can never be sent is retried, and the mock accepts it | fixed | 7f2868f02c06da2727980faf35e3964267d01d12 | HUNT-002/transports.httpx_messages-03 |
+| BUG-0165 | The twin is written although it cannot work, when an `asyncio` submodule is imported or `aclosing` is reached through an alias | fixed | 2769eb3966786a2a15e9dfb62c315746375f0af6 | HUNT-002/twin-01 |
+| BUG-0166 | Your own function or parameter named `aiter` or `anext` is silently swapped for the builtin, sometimes giving wrong results | fixed | d335c8dc117b4694100a645b18debeeb625f357f | HUNT-002/twin-02 |
+| BUG-0167 | The converter changes `bytes`, and `async with` or `async for` in a string, without warning | fixed | 54a0a0f8afe5dba119820640b9aff017de9e6653 | HUNT-002/twin-05 |
+| BUG-0168 | The converter leaves `builtins.anext(...)` in the blocking copy, which then fails when it runs | fixed | 04404a66955b2bde497ca2e3cd26dde4e43af218 dba81b8bab292c3d2722f2f593e82495978a4b4a | HUNT-002/twin-06 |
+| BUG-0169 | A module's own `next` or `iter` captures the call the converter writes for `anext` or `aiter` | fixed | 1f6b5afa6088b8c73b9f20bae39659c20beae228 31d97ec45d6ed13fb860850dae3ae92049c1fccb | HUNT-002/twin-07 |
 | BUG-0171 | An unparameterized generic base leaves a dictionary unconverted | rejected | Expected Any for bare base per 002 adapters.generics Checked | HUNT-001/U-05 |
 | BUG-0172 | A variadic type parameter default stays unresolved | rejected | A *Ts default is left open on purpose, to take any number of items | HUNT-001/U-16/residual |
+| BUG-0173 | Struct and string subclass fail together | fixed | 796d4872255759cfc461b9274ef056047f49583c | HUNT-001/U-20/residual |
+| BUG-0174 | Unhashable set member raises DefinitionError on old msgspec | fixed | 84ff2d72a7453c4c3b70c081f02c47c00a10631c | HUNT-001/U-21/residual |
 | BUG-0175 | Non-finite Any fields become null | rejected | Documented and tested limit of newer Pydantic | HUNT-001/U-24/residual |
+| BUG-0176 | One-shot Collection parameters disappear | fixed | 42ebb18bd5976783b79d267f8ece7bbbf4d2f90a | HUNT-001/U-39/residual |
+| BUG-0177 | Deep Pydantic enum input raises RecursionError | fixed | 8f60f7c67b1164fcc1ee38c0ff8129ed86748982 | HUNT-001/U-43/residual |
 | BUG-0178 | A lone surrogate appears in an XML error | rejected | Naming the unreadable character is normal for a decoding error | HUNT-001/U-46/residual |
-| [BUG-0182](reports/BUG-0182.md) | Assigning the exported chunk size has no effect | rejected | The owner chose to leave it: nothing says the exported constant can be set | HUNT-001/original-102 |
+| BUG-0179 | A deeply nested dotted Awaitable survives conversion | fixed | 9ae19d867809ce06c69cd5cc3031871929e9f803 | HUNT-001/U-80/residual |
+| BUG-0180 | Misleading blank CSV header diagnostic | fixed | 4a3b4e16fa1f1f5103aabcbc45008a530e372e3b | HUNT-001/original-100 |
+| BUG-0181 | A bodiless 303 redirect retains encoding and language | fixed | c23c2b779bf72884461138ef7d4e21da1865bafb 05e31049fa51cc4d3e232410d52a89aa8c895b55 | HUNT-001/original-101 |
+| BUG-0182 | Assigning the exported chunk size has no effect | rejected | The owner chose to leave it: nothing says the exported constant can be set | HUNT-001/original-102 |
 | COMPATIBILITY-0001 | On the oldest supported msgspec, sending an enum of floats raises a raw `EncodeError` | fixed | a993c1dbcf50d58629eaa236c7f4e103dfb2f164 | HUNT-002/adapters.msgspec-02 |
 | COMPATIBILITY-0002 | On the oldest supported msgspec, a huge whole number for a `float` field raises a raw `SystemError` | fixed | a1dd6161accee5e32da3edab898d06c4cdc40ec0 | HUNT-002/adapters.msgspec-04 |
 | CONCURRENCY-0001 | A cache entry stored at the moment its old one expires can be deleted with it | fixed | e9dcaf846d00915021f727b586ff68b0d502e6b8 | HUNT-002/cache.sqlite-01 |
@@ -229,14 +260,32 @@ and `issues.py PROJECT show ID` says how to restore the report.
 | CONTRACT-0060 | Pages reached through a next link are sent without the client's query parameters | fixed | 7c4bdd6e1a250083b0e30e0ce64f1244e90e74e0 | HUNT-002/operations.pages-02 |
 | CONTRACT-0061 | A component mounted as it is does not use its own default model | fixed | 67d626f1f0687f84c077274a94b7a1151256683a | HUNT-002/adapters.generics-02 |
 | CONTRACT-0062 | With `MsgspecAdapter`, a typing mistake in a model's annotation raises a raw `SyntaxError` | fixed | 925596b612bbe638dc4fd0cd42c7ac9392d7a628 | HUNT-002/adapters.msgspec-03 |
+| CONTRACT-0063 | `MsgspecAdapter` reports some types it cannot build as a raw error or a bad response | fixed | bcc0e05c62af8244cfb7f892d25e43b891ed47d9 | HUNT-002/adapters.msgspec-05 |
+| CONTRACT-0064 | With `PydanticAdapter`, a type that cannot be built can let a raw Python error out | fixed | 9c75bc1e86cde5a9c42ad3075c819110d07c08f7 20fb39f722e703e191902de360fa92e330d86b0c | HUNT-002/adapters.pydantic-02 |
+| CONTRACT-0065 | `StdlibAdapter` lets a raw error out for a number of over 4,300 digits or a signalling NaN | fixed | 7689c395b33176664565c42d911535bede3f5aa9 | HUNT-002/adapters.stdlib-01 |
+| CONTRACT-0066 | `StdlibAdapter` returns a plain `dict` for `Counter`, `OrderedDict` and `defaultdict`, and leaves a `Counter`'s keys as text | fixed | 9600086f8c330190361180ee6fd73db5b926a5a4 | HUNT-002/adapters.structure-03 |
 | CONTRACT-0067 | A timeout while renewing a token is reported as the call's deadline | fixed | 5335c67b1f3ffd4118de30f91a0af4ffaf7e7901 | HUNT-002/auth.renewable-01 |
+| CONTRACT-0068 | `type_argument` returns `Ts` itself instead of raising when nothing filled it | fixed | d334ff8b2324f14d1442df2a15c12171c752427e | HUNT-002/binding.generics-02 |
+| CONTRACT-0069 | A generic class whose default is another of its own parameters is not understood | fixed | 0588c393bf4a05f8850bd1640d9ff18572ec522a 07e5f67561af1410c7f8e726ceef1186262918c2 | HUNT-002/binding.generics-03 |
+| CONTRACT-0070 | Declaring an operation from a `functools.partial` fails with an unclear `AttributeError` | fixed | d468624687a790b7457b9d1b387ddf1bcf8f538a | HUNT-002/binding.plan-01 |
+| CONTRACT-0071 | A client refuses a `Fraction` or `Decimal` time limit that a single call accepts | fixed | 54b100977c8b2a441f2415d76b3dbf9f10a94db7 | HUNT-002/clients.checks-01 |
+| CONTRACT-0072 | A redirect to an address that is not valid is reported as a mistake in the caller's request | fixed | 570d3e9096850962407838a2b30ef6ba7acc2406 | HUNT-002/engine.hops-03 |
+| CONTRACT-0073 | A QUERY call is not retried, though its standard says it is safe to repeat | fixed | ed06f64b14ee4145a788eb851d49fdf8ff2172eb | HUNT-002/messages.method-01 |
+| CONTRACT-0074 | A time limit that is an enormous number or a deeply nested list fails with a raw Python error | fixed | 8ba910b45ccd5a6b8949a61f2d6c9cc60cc77d35 eff1bc1b3c7924c8001586f463a6bfa3a85350bc | HUNT-002/messages.options-03 |
 | CONTRACT-0075 | A number of over 4,300 digits in a query, path or form raises a raw `ValueError` | fixed | 03ed7c49be34748938df5dfe83e21be8cce180a9 8424de8f10d06789ed0f226746b03a1fa30f562c d50ec471efbb2fa9de0577a44bdc3ffacebf36e2 | HUNT-002/messages.query-02 |
+| CONTRACT-0076 | A mount that fixes a value to `None` over one already set raises the wrong kind of error | fixed | 278f50dccfb25191f990716301b2396a74531ff1 | HUNT-002/mounts.declared-01 |
 | CONTRACT-0077 | The `paginate` docstring promises a stop that does not always come | fixed | e1d360c33bfc5b33e1f4166215b5c77d1c400021 | HUNT-002/pagination.walk-01 |
 | CONTRACT-0078 | A retry setting with an enormous number fails with a raw Python error | fixed | 6bcf514f6369ad055aaab0debd03f750de1aab05 | HUNT-002/retry.policy-02 |
+| CONTRACT-0079 | A `Decimal` or `Fraction` timeout works for one call but crashes when given to the transport | fixed | 7849258fc76cf9dd24604dfd3a1271e0cf909744 | HUNT-002/transports.httpx-03 |
 | CONTRACT-0080 | A non-bool `auth=` or `AUTH` is accepted and counts as true | rejected | the behavior is real, but both names are typed `bool \| None` and `mypy --strict` refuses `NoAuth()` in both places (run). The credential goes only to the client's own origin. auth.none-01 removes the one text that invited it, so the rejections in operations.base and components.base are right | HUNT-001/auth.none-E1 |
 | DOCS-0001 | An AsyncClient used in a second `asyncio.run` fails, and no guide says so | fixed | 93a4be4b1163c2f67822ad2718d5ebfb27c14408 | HUNT-002/clients.base-01 |
+| DOCS-0002 | `url_for` does not say that it raises for a malformed path or a closed client | fixed | 419574689d0c69352248f536a8d15d86b641416d c900bea399e882eb7975273b115afd47494bc44b | HUNT-002/clients.base-02 |
 | DOCS-0003 | The `ConfigurationError` description leaves out an adapter that has no `convert()` | fixed | b5bae97b9385204cc0b12800d952fda6c1571dea | HUNT-002/errors.configuration-01 |
 | DOCS-0004 | The docs say a `RequestValidationError` never leaves the process, but for a wrong `Content-Length` the server has already had the request | fixed | d4936a64734f667596a5d07c7b449b5da54c95f3 | HUNT-002/errors.request-01 |
+| DOCS-0005 | The reliability guide does not say a "no" can be overridden for rate limits | fixed | ef0521e0fbc489b97c8d2eea609b653e0ed8e268 | HUNT-002/retry.policy-01 |
+| DOCS-0006 | The guide does not tell transport authors to keep `is_foreign`, so a wrapper can send cookies to other hosts | fixed | d1a5273bcd810b8da47718eadcabda3c91cb3e74 | HUNT-002/transports.httpx-02 |
+| DOCS-0007 | Over HTTP/2, a wrong `Content-Length` gives a different error than documented | fixed | 7494751f8af69bc150126af3890ae0c6ac88156c a591f8908b52b757be12e780c4bf91e14e37c29a | HUNT-002/transports.httpx_messages-04 |
+| DOCS-0008 | The guide does not say the converter refuses strings, parameters and fields it would rename | fixed | a744ddae53ece267afe7f4eb5ffbe502c76aca16 | HUNT-002/twin-04 |
 | OTHER-0001 | A pause on a busy machine makes the generated-input tests fail at random | fixed | 8e9ff3d3b4b188090e16444026943a1dfe3b7f9e | HUNT-002/messages.response-02 |
 | PERFORMANCE-0001 | Nested tagged unions take exponential time on valid data | fixed | 69cf88c0fbe33e564487cc51938d900dab9d2c08 | HUNT-001/adapters.structure-06 |
 | PERFORMANCE-0002 | Every object fills every field's type, even for a class with no parameters | fixed | afdb6719171ac24742a87c80f896946903afc087 | HUNT-001/adapters.fields-05 |
@@ -251,8 +300,10 @@ and `issues.py PROJECT show ID` says how to restore the report.
 | SECURITY-0005 | A path value that a server reads as `..` can reach another resource | fixed | f2ac8693f8c8b1caacf1fcf6f4047ac165e607ad | HUNT-002/messages.segments-01 |
 | SECURITY-0006 | Credentials set on Endpoint's own HTTPX transport are sent to other hosts | fixed | 82a92c1af04fadecf6650eca81a9ebad80e13aeb | HUNT-002/transports.httpx-01 |
 | SECURITY-0007 | A cookie or token in a malformed response is shown in the error | fixed | 7df74f0edb7dfd9aeeec6c3194d8bba91fac9a64 | HUNT-002/transports.httpx_messages-01 |
+| SECURITY-0008 | HTTPX's request log shows a URL's fragment, and a token or password in it | fixed | 1598880b227665c04d48467755c0a3c2275145df | HUNT-002/transports.log_filter-01 |
 | SECURITY-0009 | A long hostile link or redirect takes seconds to be refused | fixed | 329459bda586a817e1d51f3b0a85dd9025685eeb | HUNT-002/messages.origins-03 |
 | SECURITY-0010 | A 230-byte answer from a server can freeze the whole program for seconds or hours | fixed | 5bcd2c7e1ec5528727eb84ec122faac9bfeb84bb 0cc86b1c6054f19ae0bf84d666f3ba10b424c848 | HUNT-002/messages.text-01 |
+| SECURITY-0011 | A value filled into the port of an address can send the request to another host | fixed | 6dba355d3176a400f09a4bb43a6b208453c0a574 | HUNT-002/messages.addresses-01 |
 | SIMPLICITY-0001 | The `Required` and `NotRequired` branch is never used | fixed | d18b7cb7cfbb59a39e96806f1e8dd1553c020065 | HUNT-001/adapters.structure-09 |
 | SIMPLICITY-0002 | `status_error` has an `overrides` parameter that only tests use | fixed | 430aa2ea29d7e354023a17d1be24cd00173ef7bf | HUNT-001/errors.rules-02 |
 | SIMPLICITY-0003 | The bytes check in `query_scalar` can never decide anything | rejected | Not worth changing: not worth fixing: the explicit bytes check states the documented refusal (`bytes, or iterable and not text`) instead of leaving it to the fact that bytes types define `__iter__`; `is_collection` names them the same way, and removing it changes nothing a caller sees | HUNT-001/messages.query-05 |
@@ -366,6 +417,8 @@ and `issues.py PROJECT show ID` says how to restore the report.
 | TEST-0108 | Nothing tests that a later page's own header wins over the first page's | fixed | 17eb2a0ef5c9888c5ea8e59d55108b39c6a71b43 | HUNT-002/operations.pages-03 |
 | TEST-0109 | No test checks `send_none` on an ordinary parameter name | fixed | 10c0594577314eae8b69bc1ec87856be0d329bd1 | HUNT-002/params.query-01 |
 | TEST-0110 | The timeout test can fail on a busy machine with nothing wrong | fixed | 20cd7d3fac3019d79174ff3378cfcfe0ed37c43c | HUNT-002/transports.httpx-04 |
+| TEST-0111 | No test guards the message for a line break in a header that mentions `Content-Length` | fixed | 81b4bf8df868d589ab519f15b60795d2f1d31a76 | HUNT-002/transports.httpx_messages-05 |
+| TEST-0112 | Registry fallback guard lacks a regression test | fixed | 9049f171aced20550912eaca2c3385ba67dbe348 | HUNT-001/U-64/residual |
 | TEST-0113 | The slow-answer timeout was too short | fixed | 9e46a383fb8af34b3c823d49fd37965820a1adc1 | HUNT-001/U-41 |
 | TEST-0114 | A second Aliased definition hid the first | fixed | 9e46a383fb8af34b3c823d49fd37965820a1adc1 | HUNT-001/U-88 |
 | TYPING-0001 | Asking Python for the parameters of `.pages` or `.items` shows only `*args, **kwargs` | fixed | c1eb44fcf3a58dc0596e538c0f9129f4e5c05d8f 32be95a148e78320a089a2274f412b72bb2d1b3e | HUNT-002/operations.blocking-01 |

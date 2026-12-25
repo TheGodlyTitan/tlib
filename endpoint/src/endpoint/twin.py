@@ -16,7 +16,16 @@ The rewrite is textual. It drops ``async`` and ``await`` and removes the
 starts with ``Async`` for another reason does not survive it. What it
 cannot rewrite, such as a call into `asyncio`, is refused, and so is a
 string, parameter or field ending ``_async``, which may name something on
-the wire.
+the wire. So are a string holding ``await``, ``async def``, ``async with``
+or ``async for``, and any `bytes` the rewrite would change. So is a call
+of the module's own ``aiter`` or ``anext``, which would become one of the
+builtin, and a call of the builtin where the module binds the ``iter`` or
+``next`` it would become. Either name used as a value, such as
+``f = anext`` or ``(anext)(x)``, is refused whoever owns it, and so is
+``builtins.anext``, by any name the module gives `builtins`.
+
+A `builtins` module passed to a function's parameter or returned by one is
+not followed, and nor is a name held in a string or a class pattern.
 """
 from __future__ import annotations
 from pathlib import Path
@@ -39,7 +48,10 @@ BANNER = "# Generated from {source} by endpoint.twin. Edit that file instead.\n"
 
 KEYWORDS = "|".join(kwlist)
 
-SUFFIXED = re.compile(rf"\b(?!(?:{KEYWORDS})_async\b)\w+_async\b|\bawait ")
+SUFFIXED = re.compile(
+    rf"\b(?!(?:{KEYWORDS})_async\b)\w+_async\b"
+    r"|\bawait |\basync (?=def |with |for )",
+)
 """Text the rewrite changes that may name something on the wire."""
 
 REWRITES: tuple[tuple[str, str], ...] = (
@@ -49,7 +61,7 @@ REWRITES: tuple[tuple[str, str], ...] = (
     (r"\bawait ",                     ""),
     (r"\b(?:\w+\.)*Awaitable\[((?:[^\[\]]|\[(?:[^\[\]]|\[[^\[\]]*\])*\])+)\]", r"\1"),
     (r"\b__a(iter|next|enter|exit)__\b", r"__\1__"),
-    (r"(?<![.\w])(?<!def )a(iter|next)\(", r"\1("),
+    (r"(?<![.\w])(?<!def )(?<!class )a(iter|next)\(", r"\1("),
     (r"\bStopAsyncIteration\b",       "StopIteration"),
     (r"\basynccontextmanager\b",      "contextmanager"),
 )
@@ -57,6 +69,9 @@ REWRITES: tuple[tuple[str, str], ...] = (
 
 A name such as ``is_async`` is left, since ``is`` is a keyword.
 """
+
+BUILTINS = frozenset({"aiter", "anext", "aiter_async", "anext_async"})
+"""Names whose bare call the rewrite makes a call of ``iter`` or ``next``."""
 
 AWAITED_NODES = (
     ast.AsyncFunctionDef, ast.AsyncWith, ast.AsyncFor, ast.Await,
@@ -75,25 +90,36 @@ def write_twin(source: str, name: str) -> str:
     Raises
     ------
     `ValueError`
-        If a string, parameter or field would be renamed, or the result is
-        not valid Python, or still awaits something or uses `asyncio`,
-        naming each line.
+        If a string, parameter or field would be renamed, or a call of
+        the module's own ``aiter`` or ``anext`` replaced, or a call of
+        the builtin captured by its own ``iter`` or ``next``, or the
+        result is not valid Python, or still awaits something or uses
+        `asyncio`, or ``aiter`` or ``anext`` as a value or from
+        `builtins`, naming each line.
     """
     refuse(changed_text(source, name))
-    for pattern, replacement in REWRITES:
-        source = re.sub(pattern, replacement, source)
+    source = rewritten(source)
     try:
         tree = ast.parse(source)
     except SyntaxError as exc:
         raise ValueError(
             f"{name}:{exc.lineno}: the twin is not valid Python: {exc.msg}",
         ) from exc
-    left = [
+    nodes = list(ast.walk(tree))
+    kept  = kept_builtins(nodes)
+    left  = [
         f"{name}:{getattr(node, "lineno", 0)}: {found} has no blocking form"
-        for node in ast.walk(tree) if (found := awaited_part(node))
+        for node in nodes if (found := awaited_part(node) or kept.get(node))
     ]
     refuse(left)
     return BANNER.format(source=name) + source
+
+
+def rewritten(source: str) -> str:
+    """Return source with each of `REWRITES` applied in order."""
+    for pattern, replacement in REWRITES:
+        source = re.sub(pattern, replacement, source)
+    return source
 
 
 def refuse(found: list[str]) -> None:
@@ -103,9 +129,11 @@ def refuse(found: list[str]) -> None:
 
 
 def changed_text(source: str, name: str) -> list[str]:
-    """Return each parameter, field or string the rewrite would change.
+    """Return each parameter, field, string or call the twin would change.
 
-    Each may name something on the wire. A docstring and ``__all__`` do not.
+    Text may name something on the wire. A docstring and ``__all__`` do not.
+    A call counts where it is of the module's own ``aiter`` or ``anext``,
+    or of the builtin where the twin would reach your ``iter`` or ``next``.
     """
     try:
         nodes = list(ast.walk(ast.parse(source)))
@@ -133,11 +161,208 @@ def changed_text(source: str, name: str) -> list[str]:
                 pass
             case ast.Constant(value=str(text), lineno=line) if node not in skipped:
                 pass
+            case ast.Constant(value=bytes(raw), lineno=line) if node not in skipped:
+                written = ast.get_source_segment(source, node) or ""
+                try:
+                    value = ast.literal_eval(f"({rewritten(written)})")
+                except SyntaxError:
+                    # Parsing the whole twin reports the original line number.
+                    continue
+                if value != raw:
+                    found.append(f"{name}:{line}: the twin would rename {raw!r}")
+                continue
             case _:
                 continue
         if SUFFIXED.search(text):
             found.append(f"{name}:{line}: the twin would rename {text!r}")
+    bound = bound_names(nodes)
+    own   = BUILTINS & bound
+    for node in nodes:
+        match node:
+            case (
+                ast.Call(func=ast.Name(id=text), lineno=line)
+                | ast.MatchClass(cls=ast.Name(id=text), lineno=line)
+            ) if text in own:
+                # The rewrite leaves `(anext)(x)` and `anext (x)` alone.
+                called = ast.get_source_segment(source, node) or ""
+                if called.startswith(f"{text}("):
+                    found.append(
+                        f"{name}:{line}: the twin would call the builtin, "
+                        f"not your {text!r}",
+                    )
+    return found + captured_calls(source, nodes, name, bound)
+
+
+def captured_calls(
+    source: str, nodes: list[ast.AST], name: str, bound: frozenset[str],
+) -> list[str]:
+    """Return each builtin call the twin would make of a name bound here.
+
+    Parameters
+    ----------
+    nodes
+        The module's nodes, each after the one that holds it.
+    bound
+        What `bound_names` found in them.
+    """
+    # A class body also sees the names of its methods, as does all of a
+    # method but its body: decorators, defaults, annotations, type parameters.
+    in_class: dict[ast.AST, frozenset[str]] = {}
+    for node in nodes:
+        if isinstance(node, ast.ClassDef):
+            local = bound_names(list(ast.walk(ast.Module(node.body, []))))
+            for item in node.body:
+                match item:
+                    case ast.FunctionDef() | ast.AsyncFunctionDef():
+                        parts = [
+                            part for part in ast.iter_child_nodes(item)
+                            if part not in item.body
+                        ]
+                    case _:
+                        parts = [item]
+                for part in parts:
+                    in_class.update(dict.fromkeys(ast.walk(part), local))
+    found: list[str] = []
+    for node in nodes:
+        match node:
+            case ast.Call(
+                func=ast.Name(id="aiter" | "anext" as called), lineno=line,
+            ) if called not in bound:
+                # A module's own `aiter` or `anext` is refused already.
+                seen = bound | in_class.get(node, frozenset())
+                mine = seen & {called[1:], f"{called[1:]}_async"}
+                text = ast.get_source_segment(source, node) or ""
+                if mine and text.startswith(f"{called}("):
+                    found.append(
+                        f"{name}:{line}: the twin would call your "
+                        f"{min(mine)!r}, not the builtin",
+                    )
     return found
+
+
+def bound_names(nodes: list[ast.AST]) -> frozenset[str]:
+    """Return the names a module binds itself, methods aside.
+
+    A name counts wherever it is bound, with no regard to scope.
+
+    Parameters
+    ----------
+    nodes
+        The module's nodes, each after the one that holds it.
+    """
+    in_class: set[ast.AST] = set()
+    skipped:  set[ast.AST] = set()
+    bound:    set[object]  = set()
+    for node in nodes:
+        match node:
+            case _ if node in skipped:
+                continue
+            case ast.ClassDef(body=body):
+                in_class.update(body)
+            case ast.FunctionDef() | ast.AsyncFunctionDef() if node in in_class:
+                continue
+            case ast.ImportFrom(module="builtins", level=0, names=names):
+                skipped.update(
+                    item for item in names if item.asname in (None, item.name)
+                )
+        if node in in_class:
+            in_class.update(ast.iter_child_nodes(node))
+        match node:
+            case ast.alias(name=text, asname=other):
+                bound.add(other or text.split(".")[0])
+            case (
+                ast.arg(arg=text)
+                | ast.Name(id=text, ctx=ast.Store())
+                | ast.MatchMapping(rest=str(text))
+            ):
+                bound.add(text)
+            case _:
+                # Functions, classes, type parameters, `except` and `case`.
+                bound.add(getattr(node, "name", None))
+    return frozenset(name for name in bound if isinstance(name, str))
+
+
+def kept_builtins(nodes: list[ast.AST]) -> dict[ast.AST, str]:
+    """Return each node of a twin that uses `aiter` or `anext`, and which.
+
+    A bare name counts whoever owns it, and an attribute only on `builtins`
+    or on a name the module gives it, with no regard to scope.
+    """
+    given   = [pair for node in nodes for pair in given_names(node)]
+    modules = {"builtins", "__builtins__"}
+    while more := {
+        name for names, held in given if held & modules for name in names - modules
+    }:
+        modules |= more
+    kept: dict[ast.AST, str] = {}
+    for node in nodes:
+        match node:
+            case ast.Name(id="aiter" | "anext" as text, ctx=ast.Load()):
+                kept[node] = text
+            case ast.Attribute(value=owner, attr="aiter" | "anext" as text) if (
+                held_names(owner) & modules
+            ):
+                kept[node] = text
+            case ast.ImportFrom(module="builtins", level=0, names=names):
+                kept.update(
+                    (item, item.name) for item in names
+                    if item.name in ("aiter", "anext")
+                    and item.asname not in (None, item.name)
+                )
+    return kept
+
+
+def given_names(node: ast.AST) -> list[tuple[set[str], set[str]]]:
+    """Return each set of names a node binds, with the names in the value."""
+    match node:
+        case ast.alias(name=name, asname=str(other)):
+            return [({other}, {name.split(".")[-1]})]
+        case ast.Assign(targets=targets, value=value):
+            held = held_names(value)
+            return [(held_names(target), held) for target in targets]
+        case (
+            ast.AnnAssign(target=target, value=ast.expr() as value)
+            | ast.NamedExpr(target=target, value=value)
+            | ast.AugAssign(target=target, value=value)
+            | ast.For(target=target, iter=value)
+            | ast.comprehension(target=target, iter=value)
+            | ast.withitem(optional_vars=ast.expr() as target, context_expr=value)
+        ):
+            return [(held_names(target), held_names(value))]
+        case ast.Match(subject=subject, cases=cases):
+            held = held_names(subject)
+            caught: set[str] = set()
+            for part in (part for case in cases for part in ast.walk(case.pattern)):
+                match part:
+                    case (
+                        ast.MatchAs(name=str(name))
+                        | ast.MatchStar(name=str(name))
+                        | ast.MatchMapping(rest=str(name))
+                    ):
+                        caught.add(name)
+                    case ast.MatchClass(kwd_attrs=attributes):
+                        held.update(attributes)
+            return [(caught, held)]
+        case ast.arguments():
+            placed = [*node.posonlyargs, *node.args]
+            pairs  = [
+                *zip(reversed(placed), reversed(node.defaults)),
+                *zip(node.kwonlyargs, node.kw_defaults),
+            ]
+            return [({arg.arg}, held_names(value)) for arg, value in pairs if value]
+    return []
+
+
+def held_names(value: ast.AST) -> set[str]:
+    """Return the names in an expression, only the last of a dotted one."""
+    nodes  = list(ast.walk(value))
+    owners = {node.value for node in nodes if isinstance(node, ast.Attribute)}
+    names: set[str] = set()
+    for node in nodes:
+        match node:
+            case ast.Name(id=text) | ast.Attribute(attr=text) if node not in owners:
+                names.add(text)
+    return names
 
 
 def awaited_part(node: ast.AST) -> str | None:
@@ -145,18 +370,21 @@ def awaited_part(node: ast.AST) -> str | None:
     match node:
         case ast.Attribute(value=ast.Name(id="asyncio"), attr=attr):
             return f"asyncio.{attr}"
-        case ast.ImportFrom(module="asyncio"):
-            return "asyncio"
-        case ast.alias(name="asyncio", asname=str(other)) if other != "asyncio":
-            return "asyncio"
-        case ast.Attribute(attr="aclose"):
-            return "aclose"
-        case (
-            ast.alias(name="aclosing")
-            | ast.Attribute(value=ast.Name(id="contextlib"), attr="aclosing")
+        case ast.ImportFrom(module=str(module), level=0) if (
+            module.split(".")[0] == "asyncio"
         ):
+            return "asyncio"
+        case ast.alias(name=str(module), asname=str(other)) if (
+            module.split(".")[0] == "asyncio" and other != module
+        ):
+            return "asyncio"
+        case ast.Attribute(attr="aclose" | "aclosing" as attr):
+            return attr
+        case ast.alias(name="aclosing"):
             return "aclosing"
-        case ast.Subscript(value=ast.Name(id="Awaitable")):
+        case ast.Subscript(
+            value=ast.Name(id="Awaitable") | ast.Attribute(attr="Awaitable"),
+        ):
             return "Awaitable"
     return "async or await" if isinstance(node, AWAITED_NODES) else None
 

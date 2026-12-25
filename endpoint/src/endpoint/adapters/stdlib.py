@@ -7,8 +7,7 @@ from endpoint.errors import (
     RequestEncodingError,
 )
 
-from .mismatch import Mismatch
-from .structure import build_value
+from .structure import REFUSALS, build_value
 from .dumping import plain_value
 from .parsing import parse_json
 
@@ -31,7 +30,7 @@ class StdlibAdapter:
 
     A dataclass field reads its wire name from ``metadata["alias"]``.
     Unknown keys are dropped. When encoding, a field holding `None` is
-    omitted.
+    omitted. A Pydantic dataclass is read and sent by Pydantic's rules.
     """
 
     def decode(self, content: bytes, target: Any) -> Any:
@@ -44,7 +43,7 @@ class StdlibAdapter:
         """Return plain values built into `target`."""
         try:
             return build_value(value, target)
-        except Mismatch as exc:
+        except REFUSALS as exc:     # `Mismatch` too.
             raise ResponseValidationError(
                 f"response does not satisfy {target!r}: {exc}",
             ) from exc
