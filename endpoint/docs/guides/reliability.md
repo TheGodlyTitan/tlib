@@ -52,7 +52,7 @@ What may be repeated is decided before the policy is asked:
 
 | Request | Repeated? |
 |---|---|
-| `GET`, `HEAD`, `PUT`, `DELETE`, `OPTIONS` | Yes |
+| `GET`, `HEAD`, `PUT`, `DELETE`, `OPTIONS`, `QUERY` | Yes |
 | `POST`, `PATCH` | Only with an idempotency key, or `retry=True` on the operation |
 | Any with `retry=False` on the operation | Not by a policy |
 | Any uploading an open file | Never, since the file is already read |
