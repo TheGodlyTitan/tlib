@@ -956,6 +956,8 @@ def test_a_key_that_the_options_replace_covers_the_first_page(mode):
         RequestOptions(headers={"Idempotency-Key": None}),
     )
     assert all(later) and len({first, *later}) == 3
+
+
 def test_a_header_encoder_is_given_an_iterator_class_of_your_own_as_it_is():
     class Fields:
         def __iter__(self):

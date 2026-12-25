@@ -624,6 +624,8 @@ def test_an_empty_idempotency_key_is_refused(mode, call, attributes):
     with pytest.raises(RequestValidationError, match="Idempotency-Key is empty"):
         mode.run(lambda: call(library))
     assert transport.calls == []
+
+
 # ── Revalidation ─────────────────────────────────────────────────────────────
 
 TAGGED    = Route.json("GET", "/books/1", {"id": 1}, headers={"ETag": '"a"'})
