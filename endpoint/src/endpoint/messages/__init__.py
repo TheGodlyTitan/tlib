@@ -21,6 +21,7 @@ from .query import (
     encode_query,
     query_scalar,
     name_text,
+    key_text,
     read_iterators,
     QueryStyle,
 )
@@ -92,6 +93,7 @@ __all__ = (
     "ROOT_PATH",
     "OpMethod",
     "Response",
+    "key_text",
     "Headers",
     "Request",
     "Result",

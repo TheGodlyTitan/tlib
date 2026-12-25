@@ -11,6 +11,7 @@ from endpoint.errors import (
 from endpoint.messages import (
     flatten_pairs,
     decode_text,
+    key_text,
 )
 
 if TYPE_CHECKING:
@@ -57,7 +58,7 @@ class FormCodec:
         try:
             pairs = [
                 pair for name, item in value.items()
-                for pair in flatten_pairs(name, item)
+                for pair in flatten_pairs(key_text(name, name), item)
             ]
         except RequestValidationError as exc:
             raise RequestEncodingError(str(exc)) from exc
