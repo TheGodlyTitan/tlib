@@ -64,6 +64,13 @@ class Mount[CompT: BaseComponent](Declaration):
         fn:      Callable[..., CompT],
         statics: Mapping[str, object],
     ) -> None:
+        # Only a function, or what wraps one, has a name of its own.
+        if not hasattr(fn, "__name__"):
+            raise DefinitionError(
+                f"a mount is declared on a function, not a "
+                f"{type(fn).__name__}; write a `def` for it",
+            )
+
         self.declared = path
         self.fn       = fn
         self.statics  = dict(statics)

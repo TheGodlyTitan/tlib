@@ -4,6 +4,7 @@ from typing import Annotated, Any
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from enum import Enum
+from functools import partial, partialmethod, update_wrapper, wraps
 
 import pytest
 
@@ -188,6 +189,63 @@ def test_a_static_naming_nothing_is_rejected():
         Typo(transport=MockTransport()).items
 
 
+def read_leaf(self) -> Leaf: ...
+
+
+class Caller:
+    def __call__(self, component) -> Leaf: ...
+
+
+@pytest.mark.parametrize("decorator, kind", [
+    (operation.get("/x"), "an operation"),
+    (operation("POST", "/x"), "an operation"),
+    (mount("/x"), "a mount"),
+])
+@pytest.mark.parametrize("given", [
+    partial(read_leaf), partialmethod(read_leaf), Caller(), None,
+], ids=lambda given: type(given).__name__)
+def test_what_is_not_a_function_cannot_be_declared(decorator, kind, given):
+    expected = f"{kind} is declared on a function, not a.*{type(given).__name__}"
+    with pytest.raises(DefinitionError, match=expected):
+        decorator(given)
+
+
+@pytest.mark.parametrize("given", [
+    classmethod(read_leaf), operation.get("/y")(read_leaf),
+], ids=lambda given: type(given).__name__)
+def test_an_operation_on_what_cannot_be_called_is_refused(given):
+    with pytest.raises(DefinitionError, match="declared on a function"):
+        operation.get("/x")(given)
+
+
+@wraps(read_leaf)
+def wrapping(*args): ...
+
+
+@pytest.mark.parametrize("given", [
+    wrapping,
+    staticmethod(read_leaf),
+    update_wrapper(partial(read_leaf), read_leaf),
+    update_wrapper(Caller(), read_leaf),
+], ids=lambda given: type(given).__name__)
+def test_what_wraps_a_function_can_be_declared(given):
+    class Holder(Resource[Any]):
+        PATH = "/h"
+        get  = operation("GET", "/leaf", response=dict)(given)
+        leaf = mount()(given)
+
+    def held(self): ...
+
+    held.__annotations__ = {"return": Holder}
+
+    class Own(Client):
+        HOST = "https://api.test"
+        kept = mount()(held)
+
+    found = Route.json("GET", "/h/leaf", {"id": 1})
+    api   = Own(transport=MockTransport([found]))
+    assert api.kept.get() == {"id": 1}
+    assert isinstance(api.kept.leaf, Leaf)
 class Tree(Resource[dict]):
     PATH = "/{node}"
 

@@ -99,6 +99,13 @@ class BaseOperation[OwnerT: BaseComponent, **P, T](Declaration):
         page_limit: int,
         formats:    tuple[Format[Any], ...],
     ) -> None:
+        # Only a function, or what wraps one, has a name and a signature.
+        if not callable(fn) or not hasattr(fn, "__qualname__"):
+            raise DefinitionError(
+                f"an operation is declared on a function, not a "
+                f"{type(fn).__name__}; write a `def` for it",
+            )
+
         self.method     = str(method).upper()
         self.declared   = PathTemplate.parse(path)
         self.fn         = fn
