@@ -556,6 +556,29 @@ def test_a_port_that_is_no_number_is_not_followed(mode, target):
     assert len(transport.calls) == 1
 
 
+@pytest.mark.parametrize("target", [
+    "https://1.2.3.999/x", "https://[v1.a]/x", "//u:p@1.2.3.999:8443/x",
+])
+def test_an_ip_address_that_cannot_exist_is_not_followed(mode, target):
+    """The server chose it, so it is not the caller's request that is wrong."""
+    transport = mode.mock(Route("GET", "/x", 302, headers={"Location": target}))
+    library   = mode.library(transport, {}, MAX_REDIRECTS=1)
+    with pytest.raises(HTTPStatusError) as caught:
+        mode.run(lambda: library.request("GET", "/x", dict))
+    assert caught.value.status_code == 302
+    assert len(transport.calls) == 1
+
+
+@pytest.mark.parametrize("host", ["[::1]", "[fe80::1%25eth0]", "1.2.3.4", "1.2.3"])
+def test_an_ip_address_the_transport_can_read_is_followed(mode, host):
+    transport = mode.mock(
+        Route("GET", "/x", 302, headers={"Location": f"https://{host}/y"}),
+        routes=[Route.json("GET", "/y", {})],
+    )
+    library = mode.library(transport, {}, MAX_REDIRECTS=1)
+    assert mode.run(lambda: library.request("GET", "/x", dict)) == {}
+
+
 @pytest.mark.parametrize("port", ["", ":8443", ":+80", ": 80"])
 def test_a_port_the_transport_can_read_is_followed(mode, port):
     target    = f"https://u:p@other.test{port}/y"
