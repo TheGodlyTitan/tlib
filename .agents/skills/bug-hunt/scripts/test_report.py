@@ -23,10 +23,12 @@ def fixtures(root: Path) -> None:
             raise AssertionError(path)
         raw = path.read_text(encoding="utf-8")
         # Keep the example body, with synthetic metadata for this test only.
-        item = parse((ASSETS / "report.md").read_text(encoding="utf-8").split("## Problem")[0]
+        template = (ASSETS / "report.md").read_text(encoding="utf-8")
+        item     = parse(template.split("## Problem")[0]
                      + "## Problem" + raw.split("## Problem")[1])
         key = path.stem.replace("BUG-0003", "CONTRACT-0001")
-        item.fields.update(id=key, title=raw.splitlines()[2][8:-1], where="src/test.py:1",
+        item.fields.update(id=key, title=raw.splitlines()[2][8:-1],
+                           where="src/test.py:1",
                            type=key.split("-")[0].lower(), status="open")
         item.lists["files"] = ["src/test.py"]
         if key == "CONTRACT-0001":
@@ -40,7 +42,8 @@ def fixtures(root: Path) -> None:
         normalized.append(item)
     output = index(normalized)
     for label, count in (("Open", 2), ("Fixed", 1), ("Unverified", 1)):
-        assert output.split("## " + label)[1].split("## ")[0].count("](reports/") == count
+        group = output.split("## " + label)[1].split("## ")[0]
+        assert group.count("](reports/") == count
     assert "| Total | 4 |" in output and "[TEST-0001]" in output
 
 

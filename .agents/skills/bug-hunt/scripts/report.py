@@ -10,12 +10,16 @@ from constants import PARTS, SEVERITIES, TYPES
 from document import prose_lines
 
 
-STATUSES = ("unverified", "open", "blocked", "deferred", "fixed", "stale", "duplicate", "rejected")
-LISTS    = ("files", "depends", "after", "known_as", "commits")
-WORDS    = ("id", "severity", "type", "status")
+STATUSES = (
+    "unverified", "open", "blocked", "deferred",
+    "fixed", "stale", "duplicate", "rejected",
+)
+LISTS = ("files", "depends", "after", "known_as", "commits")
+WORDS = ("id", "severity", "type", "status")
 FIELDS   = (
     "id", "title", "type", "severity", "status", "where", "symbol", "files",
-    "depends", "after", "known_as", "question", "answer", "note", "commits", "duplicate_of",
+    "depends", "after", "known_as", "question", "answer", "note",
+    "commits", "duplicate_of",
 )
 
 
@@ -31,7 +35,7 @@ def safe_path(name: str) -> bool:
 def scalar(value: str) -> str:
     """Decode one single-line value."""
     text = json.loads(value) if value.startswith('"') else value
-    if not isinstance(text, str) or len(text.splitlines()) > 1 or "\n" in text or "\r" in text:
+    if not isinstance(text, str) or any(c in text for c in "\r\n"):
         raise ValueError("expected a single line")
     return text
 
@@ -54,11 +58,12 @@ class Report:
         data   = self.fields
         status = data["status"]
         number = self.ident.partition("-")[2]
-        if name != self.ident or not number.isascii() or not number.isdecimal() or int(number) < 1:
+        if name != self.ident or not re.fullmatch("[0-9]+", number) or not int(number):
             raise ValueError(f"{name}: invalid id {self.ident}")
-        if self.ident != f"{data['type'].upper()}-{int(number):04d}":
+        if self.ident != f"{data["type"].upper()}-{int(number):04d}":
             raise ValueError(f"{name}: type and id disagree")
-        for key, choices in (("type", TYPES), ("severity", SEVERITIES), ("status", STATUSES)):
+        options = {"type": TYPES, "severity": SEVERITIES, "status": STATUSES}
+        for key, choices in options.items():
             if data[key] not in choices:
                 raise ValueError(f"{name}: invalid {key}")
         if not data["title"].strip():
@@ -69,7 +74,8 @@ class Report:
             if not self.parts[key].strip():
                 raise ValueError(f"{name}: missing {key}")
         location = data["where"].partition(":")
-        if not safe_path(location[0]) or not re.fullmatch(r"[1-9]\d*(-[1-9]\d*)?", location[2]):
+        valid    = re.fullmatch(r"[1-9]\d*(-[1-9]\d*)?", location[2])
+        if not safe_path(location[0]) or not valid:
             raise ValueError(f"{name}: invalid where")
         if not self.lists["files"] or not all(map(safe_path, self.lists["files"])):
             raise ValueError(f"{name}: invalid files")
@@ -83,7 +89,8 @@ class Report:
             raise ValueError(f"{name}: only fixed issues require commits")
         if (status == "duplicate") != bool(data["duplicate_of"]):
             raise ValueError(f"{name}: invalid duplicate_of")
-        if status in ("blocked", "deferred", "stale", "rejected") and not data["note"].strip():
+        explained = ("blocked", "deferred", "stale", "rejected")
+        if status in explained and not data["note"].strip():
             raise ValueError(f"{name}: missing note")
 
     def render(self) -> str:
@@ -93,7 +100,8 @@ class Report:
             if key in LISTS:
                 items = self.lists[key]
                 lines.append(f"{key}:" if items else f"{key}: []")
-                lines.extend("  - " + json.dumps(item, ensure_ascii=False) for item in items)
+                for item in items:
+                    lines.append("  - " + json.dumps(item, ensure_ascii=False))
             else:
                 value = self.fields[key]
                 text  = value if key in WORDS else json.dumps(value, ensure_ascii=False)
@@ -130,12 +138,15 @@ def parse(text: str) -> Report:
             data[key] = scalar(value)
     if tuple(keys) != FIELDS:
         raise ValueError(f"expected field order {FIELDS}")
-    body = lines[end + 1:]
+    body  = lines[end + 1:]
     heads = [(i, line[3:]) for i, line in prose_lines(body) if line.startswith("## ")]
     if tuple(name for _, name in heads) != PARTS:
         raise ValueError(f"expected headings {PARTS}")
     stops = [i for i, _ in heads[1:]] + [len(body)]
-    parts = {name: "\n".join(body[i + 1:stop]).strip() for (i, name), stop in zip(heads, stops)}
+    parts = {
+        name: "\n".join(body[i + 1:stop]).strip()
+        for (i, name), stop in zip(heads, stops, strict=True)
+    }
     return Report(data, lists, parts)
 
 
@@ -151,11 +162,12 @@ def load(path: Path) -> Report:
 
 def index(reports: list[Report]) -> str:
     """Build the project index from the reports alone."""
-    lines = ["# Issues", "", "Generated from reports. Severity counts cover open issues only.", ""]
+    lines  = ["# Issues", "", "Generated from reports. Open severity counts.", ""]
     totals = Counter(item.fields["status"] for item in reports)
     lines.extend(["| Status | Count |", "|---|---:|"])
     lines.extend(f"| {key} | {totals[key]} |" for key in STATUSES)
-    lines.extend([f"| Total | {len(reports)} |", "", "| Type | Serious | High | Medium | Low | Total |",
+    lines.extend([f"| Total | {len(reports)} |", "",
+                  "| Type | Serious | High | Medium | Low | Total |",
                   "|---|---:|---:|---:|---:|---:|"])
     for kind in TYPES:
         group  = [item.fields for item in reports if item.fields["type"] == kind]
@@ -163,15 +175,19 @@ def index(reports: list[Report]) -> str:
         values = " | ".join(str(counts[key]) for key in SEVERITIES)
         lines.append(f"| {kind} | {values} | {len(group)} |")
     ordered = sorted(reports, key=lambda r: (
-        SEVERITIES.index(r.fields["severity"]), r.fields["type"], int(r.ident.split("-")[1]),
+        SEVERITIES.index(r.fields["severity"]), r.fields["type"],
+        int(r.ident.split("-")[1]),
     ))
     for status in STATUSES:
-        lines.extend(["", "## " + status.title(), "", "| ID | Finding | Type | Severity | Note |",
+        lines.extend(["", "## " + status.title(), "",
+                      "| ID | Finding | Type | Severity | Note |",
                       "|---|---|---|---|---|"])
         for item in ordered:
             row = item.fields
             if row["status"] == status:
                 link  = f"[{item.ident}](reports/{item.ident}.md)"
-                cells = [link, row["title"], row["type"], row["severity"], row["note"][:100]]
-                lines.append("| " + " | ".join(cell.replace("|", r"\|") for cell in cells) + " |")
+                cells = [link, row["title"], row["type"], row["severity"],
+                         row["note"].split("STATE:")[0][:100]]
+                escaped = [cell.replace("|", r"\|") for cell in cells]
+                lines.append("| " + " | ".join(escaped) + " |")
     return "\n".join(lines) + "\n"
