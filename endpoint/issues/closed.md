@@ -164,7 +164,7 @@ and `issues.py PROJECT show ID` says how to restore the report.
 | BUG-0172 | A variadic type parameter default stays unresolved | rejected | A *Ts default is left open on purpose, to take any number of items | HUNT-001/U-16/residual |
 | BUG-0175 | Non-finite Any fields become null | rejected | Documented and tested limit of newer Pydantic | HUNT-001/U-24/residual |
 | BUG-0178 | A lone surrogate appears in an XML error | rejected | Naming the unreadable character is normal for a decoding error | HUNT-001/U-46/residual |
-| [BUG-0182](reports/BUG-0182.md) | Assigning the exported chunk size has no effect | rejected | The owner chose to leave it: nothing says the exported constant can be set | HUNT-001/original-102 |
+| BUG-0182 | Assigning the exported chunk size has no effect | rejected | The owner chose to leave it: nothing says the exported constant can be set | HUNT-001/original-102 |
 | COMPATIBILITY-0001 | On the oldest supported msgspec, sending an enum of floats raises a raw `EncodeError` | fixed | a993c1dbcf50d58629eaa236c7f4e103dfb2f164 | HUNT-002/adapters.msgspec-02 |
 | COMPATIBILITY-0002 | On the oldest supported msgspec, a huge whole number for a `float` field raises a raw `SystemError` | fixed | a1dd6161accee5e32da3edab898d06c4cdc40ec0 | HUNT-002/adapters.msgspec-04 |
 | CONCURRENCY-0001 | A cache entry stored at the moment its old one expires can be deleted with it | fixed | e9dcaf846d00915021f727b586ff68b0d502e6b8 | HUNT-002/cache.sqlite-01 |
@@ -230,7 +230,7 @@ and `issues.py PROJECT show ID` says how to restore the report.
 | CONTRACT-0061 | A component mounted as it is does not use its own default model | fixed | 67d626f1f0687f84c077274a94b7a1151256683a | HUNT-002/adapters.generics-02 |
 | CONTRACT-0062 | With `MsgspecAdapter`, a typing mistake in a model's annotation raises a raw `SyntaxError` | fixed | 925596b612bbe638dc4fd0cd42c7ac9392d7a628 | HUNT-002/adapters.msgspec-03 |
 | CONTRACT-0067 | A timeout while renewing a token is reported as the call's deadline | fixed | 5335c67b1f3ffd4118de30f91a0af4ffaf7e7901 | HUNT-002/auth.renewable-01 |
-| [CONTRACT-0073](reports/CONTRACT-0073.md) | A QUERY call is not retried, though its standard says it is safe to repeat | fixed | ed06f64b14ee4145a788eb851d49fdf8ff2172eb | HUNT-002/messages.method-01 |
+| CONTRACT-0073 | A QUERY call is not retried, though its standard says it is safe to repeat | fixed | ed06f64b14ee4145a788eb851d49fdf8ff2172eb | HUNT-002/messages.method-01 |
 | CONTRACT-0075 | A number of over 4,300 digits in a query, path or form raises a raw `ValueError` | fixed | 03ed7c49be34748938df5dfe83e21be8cce180a9 8424de8f10d06789ed0f226746b03a1fa30f562c d50ec471efbb2fa9de0577a44bdc3ffacebf36e2 | HUNT-002/messages.query-02 |
 | CONTRACT-0077 | The `paginate` docstring promises a stop that does not always come | fixed | e1d360c33bfc5b33e1f4166215b5c77d1c400021 | HUNT-002/pagination.walk-01 |
 | CONTRACT-0078 | A retry setting with an enormous number fails with a raw Python error | fixed | 6bcf514f6369ad055aaab0debd03f750de1aab05 | HUNT-002/retry.policy-02 |
@@ -238,7 +238,7 @@ and `issues.py PROJECT show ID` says how to restore the report.
 | DOCS-0001 | An AsyncClient used in a second `asyncio.run` fails, and no guide says so | fixed | 93a4be4b1163c2f67822ad2718d5ebfb27c14408 | HUNT-002/clients.base-01 |
 | DOCS-0003 | The `ConfigurationError` description leaves out an adapter that has no `convert()` | fixed | b5bae97b9385204cc0b12800d952fda6c1571dea | HUNT-002/errors.configuration-01 |
 | DOCS-0004 | The docs say a `RequestValidationError` never leaves the process, but for a wrong `Content-Length` the server has already had the request | fixed | d4936a64734f667596a5d07c7b449b5da54c95f3 | HUNT-002/errors.request-01 |
-| [DOCS-0005](reports/DOCS-0005.md) | The reliability guide does not say a "no" can be overridden for rate limits | fixed | ef0521e0fbc489b97c8d2eea609b653e0ed8e268 | HUNT-002/retry.policy-01 |
+| DOCS-0005 | The reliability guide does not say a "no" can be overridden for rate limits | fixed | ef0521e0fbc489b97c8d2eea609b653e0ed8e268 | HUNT-002/retry.policy-01 |
 | OTHER-0001 | A pause on a busy machine makes the generated-input tests fail at random | fixed | 8e9ff3d3b4b188090e16444026943a1dfe3b7f9e | HUNT-002/messages.response-02 |
 | PERFORMANCE-0001 | Nested tagged unions take exponential time on valid data | fixed | 69cf88c0fbe33e564487cc51938d900dab9d2c08 | HUNT-001/adapters.structure-06 |
 | PERFORMANCE-0002 | Every object fills every field's type, even for a class with no parameters | fixed | afdb6719171ac24742a87c80f896946903afc087 | HUNT-001/adapters.fields-05 |
@@ -253,7 +253,7 @@ and `issues.py PROJECT show ID` says how to restore the report.
 | SECURITY-0005 | A path value that a server reads as `..` can reach another resource | fixed | f2ac8693f8c8b1caacf1fcf6f4047ac165e607ad | HUNT-002/messages.segments-01 |
 | SECURITY-0006 | Credentials set on Endpoint's own HTTPX transport are sent to other hosts | fixed | 82a92c1af04fadecf6650eca81a9ebad80e13aeb | HUNT-002/transports.httpx-01 |
 | SECURITY-0007 | A cookie or token in a malformed response is shown in the error | fixed | 7df74f0edb7dfd9aeeec6c3194d8bba91fac9a64 | HUNT-002/transports.httpx_messages-01 |
-| [SECURITY-0008](reports/SECURITY-0008.md) | HTTPX's request log shows a URL's fragment, and a token or password in it | fixed | 1598880b227665c04d48467755c0a3c2275145df | HUNT-002/transports.log_filter-01 |
+| SECURITY-0008 | HTTPX's request log shows a URL's fragment, and a token or password in it | fixed | 1598880b227665c04d48467755c0a3c2275145df | HUNT-002/transports.log_filter-01 |
 | SECURITY-0009 | A long hostile link or redirect takes seconds to be refused | fixed | 329459bda586a817e1d51f3b0a85dd9025685eeb | HUNT-002/messages.origins-03 |
 | SECURITY-0010 | A 230-byte answer from a server can freeze the whole program for seconds or hours | fixed | 5bcd2c7e1ec5528727eb84ec122faac9bfeb84bb 0cc86b1c6054f19ae0bf84d666f3ba10b424c848 | HUNT-002/messages.text-01 |
 | SIMPLICITY-0001 | The `Required` and `NotRequired` branch is never used | fixed | d18b7cb7cfbb59a39e96806f1e8dd1553c020065 | HUNT-001/adapters.structure-09 |

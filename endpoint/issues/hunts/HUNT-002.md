@@ -127,7 +127,7 @@ Batch ep17/reliability at ef0521e0fbc489b97c8d2eea609b653e0ed8e268. Integrated b
 - [SECURITY-0005](../closed.md) · HUNT-002/messages.segments-01
 - [SECURITY-0006](../closed.md) · HUNT-002/transports.httpx-01
 - [SECURITY-0007](../closed.md) · HUNT-002/transports.httpx_messages-01
-- [SECURITY-0008](../reports/SECURITY-0008.md) · HUNT-002/transports.log_filter-01
+- [SECURITY-0008](../closed.md) · HUNT-002/transports.log_filter-01
 - [BUG-0122](../closed.md) · HUNT-002/adapters.pydantic-01
 - [BUG-0123](../closed.md) · HUNT-002/adapters.structure-01
 - [BUG-0124](../closed.md) · HUNT-002/engine.exchange-03
@@ -181,7 +181,7 @@ Batch ep17/reliability at ef0521e0fbc489b97c8d2eea609b653e0ed8e268. Integrated b
 - [DOCS-0004](../closed.md) · HUNT-002/errors.request-01
 - [SECURITY-0011](../reports/SECURITY-0011.md) · HUNT-002/messages.addresses-01
 - [BUG-0150](../closed.md) · HUNT-002/messages.lines-01
-- [CONTRACT-0073](../reports/CONTRACT-0073.md) · HUNT-002/messages.method-01
+- [CONTRACT-0073](../closed.md) · HUNT-002/messages.method-01
 - [BUG-0151](../reports/BUG-0151.md) · HUNT-002/messages.options-02
 - [CONTRACT-0074](../reports/CONTRACT-0074.md) · HUNT-002/messages.options-03
 - [BUG-0152](../closed.md) · HUNT-002/messages.query-01
@@ -195,7 +195,7 @@ Batch ep17/reliability at ef0521e0fbc489b97c8d2eea609b653e0ed8e268. Integrated b
 - [CONTRACT-0077](../closed.md) · HUNT-002/pagination.walk-01
 - [BUG-0154](../closed.md) · HUNT-002/params.base-01
 - [TEST-0109](../closed.md) · HUNT-002/params.query-01
-- [DOCS-0005](../reports/DOCS-0005.md) · HUNT-002/retry.policy-01
+- [DOCS-0005](../closed.md) · HUNT-002/retry.policy-01
 - [CONTRACT-0078](../closed.md) · HUNT-002/retry.policy-02
 - [BUG-0155](../closed.md) · HUNT-002/retry.policy-03
 - [BUG-0156](../closed.md) · HUNT-002/testing.manifest-01
@@ -250,7 +250,7 @@ Batch ep17/reliability at ef0521e0fbc489b97c8d2eea609b653e0ed8e268. Integrated b
 - [BUG-0148](../reports/BUG-0148.md) · Stop at a redirect when a GET uploads from an object that can be read only once? Today the second request carries an empty file and the call succeeds. Stopping makes that call fail with the redirect's status, even where the server does not need the file again; leaving it sends the empty file silently. Recommended: leave it, since nobody was found who uploads a file by GET
 - [SECURITY-0011](../reports/SECURITY-0011.md) · Refuse an `@` in a value placed in the port of an address? Today it sends the request to the host named after the `@`. Refusing breaks only an address whose placeholder after the `:` holds a password and the host together; leaving it trusts whoever fills in a port. Recommended: leave it, since nobody writes a placeholder in a port
 - [BUG-0150](../closed.md) · Refuse a streamed body that is only the first one or two bytes of a byte order mark? Today it reads as no lines, while `text()` refuses it. Refusing makes a stream that ends quietly today raise; leaving it keeps the two ways of reading different. Recommended: refuse it, since the check is two lines and only this broken body is affected
-- [CONTRACT-0073](../reports/CONTRACT-0073.md) · Repeat `QUERY` automatically, as `GET` is? Recommended: Yes. RFC 10008 now defines it as safe and idempotent.
+- [CONTRACT-0073](../closed.md) · Repeat `QUERY` automatically, as `GET` is? Recommended: Yes. RFC 10008 now defines it as safe and idempotent.
 - [TYPING-0001](../closed.md) · Today `inspect.signature(find.pages)` is `(*args, **kwargs)` and `get_type_hints` raises `NameError`; calls and type checkers are right. Wrap the two methods (a), after which the parameters are right but the return type reads as one page, not an iterator, and reading an operation takes about 5 microseconds instead of 2, or leave it (b)? Recommended: (b), no tool that needs it is known
 - [BUG-0161](../closed.md) · The report's fix also refuses a transport class that works today: one whose `send` has no `self` and whose `functools.wraps` decorator supplies an argument. Should Endpoint (a) accept that and use the report's fix, which refuses every class with a decorated `send(self, request)`, or (b) refuse the class only when that first parameter is named `self`, which breaks nothing that works today but still accepts one that names it otherwise, such as `this`, and fails on its first call as now? Recommended: (b), since `self` is what nearly all code writes and working code keeps working.
 - [BUG-0166](../reports/BUG-0166.md) · Today every bare `aiter(` or `anext(` call becomes `iter(` or `next(`, even where the module's own function, parameter, local or import has that name, so the twin calls the builtin: wrong results or a `TypeError`, and `--check` passes. Refuse such modules, which also refuses a few whose twin works today (one scope binds the name and another calls the builtin, `aiter = aiter(source)`, or a field so named beside `await anext(x)`), or change nothing, which costs nothing and leaves your own `aiter` or `anext` silently swapped? Recommended: refuse, since no module in the repository is affected and a visible error is better than a wrong twin.
