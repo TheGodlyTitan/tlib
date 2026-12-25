@@ -25,6 +25,7 @@ from endpoint.adapters import (
     type_arguments,
     bind_arguments,
     own_parameters,
+    bind_defaults,
 )
 
 from .hints import (
@@ -81,7 +82,11 @@ def type_argument(value: object, generic: type) -> Any:
     [parameter]  = own_parameters(generic)
     origin, args = named_arguments(value, generic)
 
-    given = bind_arguments(own_parameters(origin), args)
+    parameters = own_parameters(origin)
+    given      = bind_arguments(parameters, args)
+    # Without arguments they were lost, and a default would be a guess.
+    if args:
+        given |= bind_defaults(origin, parameters, args)
     found = type_arguments(origin, generic).get(parameter, parameter)
     found = fill_parameters(found, given)
     if isinstance(parameter, TypeVarTuple):

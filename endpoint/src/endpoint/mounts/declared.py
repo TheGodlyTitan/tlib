@@ -1,5 +1,12 @@
 from __future__ import annotations
-from typing import TYPE_CHECKING, get_origin, overload, cast
+from typing import (
+    TYPE_CHECKING,
+    get_origin,
+    TypeVarTuple,
+    overload,
+    get_args,
+    cast,
+)
 from types import new_class
 
 from endpoint.errors import DefinitionError
@@ -12,6 +19,8 @@ from endpoint.binding import (
     written_annotations,
     fill_parameters,
     open_parameters,
+    own_parameters,
+    bind_defaults,
     Declaration,
     UNRESOLVED,
     check_name,
@@ -145,8 +154,10 @@ class Mount[CompT: BaseComponent](Declaration):
         if origin is not None:
             # An alias in the arguments may name a parameter left open.
             target = fill_parameters(target, {})
-            listed = ", ".join(open_parameters(target, ()))
-            if listed:
+            target = fill_defaults(named, get_args(target))
+            names  = open_parameters(target, ())
+            if names:
+                listed = ", ".join(dict.fromkeys(names))
                 raise DefinitionError(
                     f"@mount {self.name!r} mounts {named.__name__} with "
                     f"{listed} left open; name a model for it",
@@ -248,3 +259,22 @@ class Mount[CompT: BaseComponent](Declaration):
 
     def __repr__(self) -> str:
         return f"<Mount {self.name} {self.declared}>"
+
+
+def fill_defaults(kind: Any, args: tuple[Any, ...]) -> Any:
+    """Return `kind` with `args`, each default among them filled.
+
+    ``Pair[int]`` writes the default of ``B = A`` as `A` itself. Only a
+    default is filled, since an argument may be the same variable, left
+    open by another class.
+    """
+    parameters = own_parameters(kind)
+    given      = bind_defaults(kind, parameters, args)
+    filled: list[Any] = []
+    for parameter in parameters:
+        # One that cannot be read is left out, for `typing` to write again.
+        if parameter not in given:
+            break
+        each    = given[parameter]
+        filled += each if isinstance(parameter, TypeVarTuple) else (each,)
+    return kind[tuple(filled)]
