@@ -154,6 +154,12 @@ def translate_errors(request: Request) -> Iterator[None]:
         # A refused header's value is quoted, and may hold the same words.
         if "content-length" in text and "illegal" not in text:
             raise RequestValidationError(wrong_length) from None
+        # h11 names neither word below, and no attempt could send it.
+        if text.startswith("only transfer-encoding"):
+            raise RequestValidationError(
+                f"{request} is not sendable: its Transfer-Encoding header "
+                f"may only be chunked",
+            ) from None
         if "header" in text:
             raise RequestValidationError(
                 f"{request} is not sendable: a header is not valid HTTP; "

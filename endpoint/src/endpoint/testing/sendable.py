@@ -5,6 +5,7 @@ from urllib.parse import urlencode
 import re
 
 from endpoint.errors import RequestValidationError
+from endpoint.messages import Headers
 
 if TYPE_CHECKING:
     from endpoint.messages import Request
@@ -67,6 +68,12 @@ def check_sendable(request: Request) -> None:
             raise RequestValidationError(
                 f"{request} is not sendable: it names {single!r} twice",
             )
+    coding = Headers(request.headers).get("transfer-encoding", "chunked")
+    if coding.lower() != "chunked":
+        raise RequestValidationError(
+            f"{request} is not sendable: its Transfer-Encoding header may "
+            f"only be chunked",
+        )
     if not length_fits(request):
         raise RequestValidationError(
             f"{request} is not sendable: its body does not match its "

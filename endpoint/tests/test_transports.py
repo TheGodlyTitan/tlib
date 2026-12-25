@@ -813,6 +813,12 @@ def test_a_wrong_content_length_is_refused(mode, server, length, streamed):
                 send(request)
 
 
+@pytest.mark.parametrize("coding", ["gzip", "gzip, chunked", "identity"])
+def test_a_transfer_encoding_that_cannot_be_sent_is_refused(send, coding):
+    with pytest.raises(RequestValidationError, match="Transfer-Encoding"):
+        send("GET", "/get", headers={"Transfer-Encoding": coding})
+
+
 @pytest.mark.parametrize("url", [
     "http://user:sesame/x@h.test/x",
     "http://user:sesame#x@h.test/x",
