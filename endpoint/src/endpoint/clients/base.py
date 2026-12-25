@@ -155,8 +155,8 @@ class BaseClient:
         check_adapter(adapter)
         check_observer("on_request", on_request)
         check_observer("on_response", on_response)
-        check_seconds("timeout", timeout)
-        check_seconds("deadline", deadline)
+        timeout  = check_seconds("timeout", timeout)
+        deadline = check_seconds("deadline", deadline)
         check_bound(type(self), bound or {})
         if retry is not None:
             check_methods("retry=", retry, "next_delay", "should_retry_error")

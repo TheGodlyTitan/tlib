@@ -63,6 +63,13 @@ def test_a_setting_that_could_never_work_is_refused(mode, attributes, settings):
     assert "t0ken" not in str(caught.value)
 
 
+@pytest.mark.parametrize("value", [Fraction(5, 2), Decimal("2.5")])
+def test_a_client_reads_a_time_limit_as_a_call_does(mode, value):
+    library = mode.library(mode.mock(), {"timeout": value, "deadline": value})
+    for held in (library.runtime.timeout, library.runtime.deadline):
+        assert (held, type(held)) == (2.5, float)
+
+
 @pytest.mark.parametrize("value", [-1, float("nan"), float("inf")])
 def test_a_retry_budget_must_be_a_real_amount(value):
     for name in ("capacity", "refill"):
