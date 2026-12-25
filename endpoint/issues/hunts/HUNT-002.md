@@ -50,6 +50,26 @@ fills in **Fixer**.
 
 ## Lanes
 
+Resumed 2026-12-24 at owner request with 50 selected issues. The selection is
+fixed and stays the same on resume. The owner approved the fixer models. A
+fresh Opus checker takes each batch. A failed check goes to an Opus repair.
+
+1. `ep17/adapters`, existing candidates: CONTRACT-0063, CONTRACT-0064, BUG-0134, BUG-0135
+2. `ep17/binding`, existing candidates: BUG-0139, BUG-0140, BUG-0141, BUG-0142
+3. `ep17/twins`, existing candidates: DOCS-0006, DOCS-0008, BUG-0165, BUG-0166, BUG-0167, BUG-0168
+4. Opus, after 1: BUG-0136, BUG-0137, BUG-0177, CONTRACT-0065, CONTRACT-0066
+5. Sonnet, after 1: BUG-0173, BUG-0174, BUG-0176, BUG-0180, TEST-0112
+6. Opus, after 2: CONTRACT-0068, CONTRACT-0069, CONTRACT-0070, CONTRACT-0076
+7. Sonnet, after 3: BUG-0169, BUG-0179
+8. Opus: BUG-0143, BUG-0144, BUG-0145, BUG-0146, BUG-0147, BUG-0148, BUG-0151, BUG-0181
+9. Sonnet, after 8: BUG-0157, BUG-0158, BUG-0163, BUG-0164, CONTRACT-0071, CONTRACT-0072, CONTRACT-0074, DOCS-0002
+10. Sonnet, after 9: DOCS-0007, SECURITY-0011, TEST-0111
+11. Sonnet: CONTRACT-0079
+
+Left out: BUG-0170 (deferred) and CONTRACT-0009 (blocked).
+
+### Earlier recovery
+
 Recovery from main `52ba9962a60301f71a6c8b20aae68b68b78fdd90` on 2026-12-24.
 The owner delegated model choice and authorized a fresh CONTRACT-0064 repair.
 The initial selection below is fixed. The original branch and candidates stay
