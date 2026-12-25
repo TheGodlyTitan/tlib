@@ -562,6 +562,39 @@ def test_a_303_drops_the_query_and_the_upload(mode):
     assert (transport.calls[1].query, transport.calls[1].files) == ((), None)
 
 
+def redirected_headers(mode, method, status, headers):
+    """Return the headers sent after a redirect answered a `method`."""
+    transport = mode.mock(
+        Route(method, "/x", status, headers={"Location": "/y"}),
+        routes=[Route.json("GET", "/y", {})],
+    )
+    library = mode.library(transport, MAX_REDIRECTS=1)
+    mode.run(lambda: library.request(
+        method, "/x", dict, headers=headers, body=b"12345",
+        media_type="text/plain",
+    ))
+    return dict(transport.last.headers)
+
+
+def test_a_303_drops_the_length_of_the_body_it_drops(mode):
+    sent = redirected_headers(mode, "POST", 303, {
+        "Content-Length":    "5",
+        "transfer-encoding": "chunked",
+        "Content-MD5":       "gnzLDuqKcGxMNKFokfhOew==",
+        "Content-Digest":    "sha-256=:x:",
+        "X-Team":            "a",
+        "Content-Team":      "b",
+    })
+    assert sent == {"X-Team": "a", "Content-Team": "b"}
+
+
+@pytest.mark.parametrize("status", [302, 303])
+def test_a_redirected_get_keeps_its_body_and_the_headers_about_it(mode, status):
+    headers = {"Content-Length": "5", "Content-Encoding": "identity"}
+    sent    = redirected_headers(mode, "GET", status, headers)
+    assert sent == {"Content-Type": "text/plain", **headers}
+
+
 def test_a_head_follows_a_307(mode):
     transport = mode.mock(
         Route("HEAD", "/books/1", 307, headers={"Location": "/x"}),

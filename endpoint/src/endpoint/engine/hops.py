@@ -34,6 +34,7 @@ if TYPE_CHECKING:
 __all__ = (
     "REDIRECT_STATUSES",
     "redirect_request",
+    "BODY_HEADERS",
     "limit_timeout",
     "follow_hops",
 )
@@ -41,6 +42,23 @@ __all__ = (
 
 REDIRECT_STATUSES: frozenset[int] = frozenset({301, 302, 303, 307, 308})
 """Statuses whose ``Location`` names where to go instead."""
+
+BODY_HEADERS: frozenset[str] = frozenset({
+    "content-disposition",
+    "content-digest",
+    "content-encoding",
+    "content-language",
+    "content-length",
+    "content-location",
+    "content-md5",
+    "content-range",
+    "content-type",
+    "digest",
+    "last-modified",
+    "repr-digest",
+    "transfer-encoding",
+})
+"""Headers that describe a body, so a request without one sends none."""
 
 
 def follow_hops(
@@ -142,8 +160,9 @@ def redirect_request(request: Request, response: Response) -> Request | None:
 
     GET and HEAD follow every redirect status. Any other method follows
     303 alone, as a GET, because the rest would send a mutation to an
-    address its caller never named. An address that does not parse, or
-    whose port is not a number, is not followed.
+    address its caller never named. That GET has neither the body nor any
+    of `BODY_HEADERS`. An address that does not parse, or whose port is
+    not a number, is not followed.
     """
     location = response.headers.get("location")
     if location is None or response.status_code not in REDIRECT_STATUSES:
@@ -167,7 +186,7 @@ def redirect_request(request: Request, response: Response) -> Request | None:
 
     headers = {
         name: value for name, value in request.headers.items()
-        if name.lower() != "content-type"
+        if name.lower() not in BODY_HEADERS
     }
     return replace(
         request,

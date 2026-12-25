@@ -272,6 +272,14 @@ def test_redirects_are_followed_to_the_limit(send):
     assert caught.value.status_code == 302
 
 
+def test_a_303_is_followed_after_a_post_with_its_own_length(send):
+    echo = send(
+        "POST", "/see-other", body=b"12345", media_type="text/plain",
+        headers={"Content-Length": "5"}, attributes=FOLLOWING,
+    )
+    assert (echo["method"], echo["data"]) == ("GET", "")
+
+
 @pytest.mark.parametrize("auth", [
     BasicAuth("u", "s3cr3t"), BearerAuth("s3cr3t"),
     ApiKeyAuth("s3cr3t", "X-Own-Key"), ApiKeyAuth("s3cr3t", "key", "query"),
