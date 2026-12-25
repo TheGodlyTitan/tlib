@@ -177,12 +177,12 @@ and `issues.py PROJECT show ID` says how to restore the report.
 | BUG-0167 | The converter changes `bytes`, and `async with` or `async for` in a string, without warning | fixed | 54a0a0f8afe5dba119820640b9aff017de9e6653 | HUNT-002/twin-05 |
 | BUG-0171 | An unparameterized generic base leaves a dictionary unconverted | rejected | Expected Any for bare base per 002 adapters.generics Checked | HUNT-001/U-05 |
 | BUG-0172 | A variadic type parameter default stays unresolved | rejected | A *Ts default is left open on purpose, to take any number of items | HUNT-001/U-16/residual |
-| [BUG-0173](reports/BUG-0173.md) | Struct and string subclass fail together | fixed | 796d4872255759cfc461b9274ef056047f49583c | HUNT-001/U-20/residual |
-| [BUG-0174](reports/BUG-0174.md) | Unhashable set member raises DefinitionError on old msgspec | fixed | 84ff2d72a7453c4c3b70c081f02c47c00a10631c | HUNT-001/U-21/residual |
+| BUG-0173 | Struct and string subclass fail together | fixed | 796d4872255759cfc461b9274ef056047f49583c | HUNT-001/U-20/residual |
+| BUG-0174 | Unhashable set member raises DefinitionError on old msgspec | fixed | 84ff2d72a7453c4c3b70c081f02c47c00a10631c | HUNT-001/U-21/residual |
 | BUG-0175 | Non-finite Any fields become null | rejected | Documented and tested limit of newer Pydantic | HUNT-001/U-24/residual |
-| [BUG-0176](reports/BUG-0176.md) | One-shot Collection parameters disappear | fixed | 42ebb18bd5976783b79d267f8ece7bbbf4d2f90a | HUNT-001/U-39/residual |
+| BUG-0176 | One-shot Collection parameters disappear | fixed | 42ebb18bd5976783b79d267f8ece7bbbf4d2f90a | HUNT-001/U-39/residual |
 | BUG-0178 | A lone surrogate appears in an XML error | rejected | Naming the unreadable character is normal for a decoding error | HUNT-001/U-46/residual |
-| [BUG-0180](reports/BUG-0180.md) | Misleading blank CSV header diagnostic | fixed | 4a3b4e16fa1f1f5103aabcbc45008a530e372e3b | HUNT-001/original-100 |
+| BUG-0180 | Misleading blank CSV header diagnostic | fixed | 4a3b4e16fa1f1f5103aabcbc45008a530e372e3b | HUNT-001/original-100 |
 | BUG-0181 | A bodiless 303 redirect retains encoding and language | fixed | c23c2b779bf72884461138ef7d4e21da1865bafb 05e31049fa51cc4d3e232410d52a89aa8c895b55 | HUNT-001/original-101 |
 | BUG-0182 | Assigning the exported chunk size has no effect | rejected | The owner chose to leave it: nothing says the exported constant can be set | HUNT-001/original-102 |
 | COMPATIBILITY-0001 | On the oldest supported msgspec, sending an enum of floats raises a raw `EncodeError` | fixed | a993c1dbcf50d58629eaa236c7f4e103dfb2f164 | HUNT-002/adapters.msgspec-02 |
@@ -394,7 +394,7 @@ and `issues.py PROJECT show ID` says how to restore the report.
 | TEST-0108 | Nothing tests that a later page's own header wins over the first page's | fixed | 17eb2a0ef5c9888c5ea8e59d55108b39c6a71b43 | HUNT-002/operations.pages-03 |
 | TEST-0109 | No test checks `send_none` on an ordinary parameter name | fixed | 10c0594577314eae8b69bc1ec87856be0d329bd1 | HUNT-002/params.query-01 |
 | TEST-0110 | The timeout test can fail on a busy machine with nothing wrong | fixed | 20cd7d3fac3019d79174ff3378cfcfe0ed37c43c | HUNT-002/transports.httpx-04 |
-| [TEST-0112](reports/TEST-0112.md) | Registry fallback guard lacks a regression test | fixed | 9049f171aced20550912eaca2c3385ba67dbe348 | HUNT-001/U-64/residual |
+| TEST-0112 | Registry fallback guard lacks a regression test | fixed | 9049f171aced20550912eaca2c3385ba67dbe348 | HUNT-001/U-64/residual |
 | TEST-0113 | The slow-answer timeout was too short | fixed | 9e46a383fb8af34b3c823d49fd37965820a1adc1 | HUNT-001/U-41 |
 | TEST-0114 | A second Aliased definition hid the first | fixed | 9e46a383fb8af34b3c823d49fd37965820a1adc1 | HUNT-001/U-88 |
 | TYPING-0001 | Asking Python for the parameters of `.pages` or `.items` shows only `*args, **kwargs` | fixed | c1eb44fcf3a58dc0596e538c0f9129f4e5c05d8f 32be95a148e78320a089a2274f412b72bb2d1b3e | HUNT-002/operations.blocking-01 |

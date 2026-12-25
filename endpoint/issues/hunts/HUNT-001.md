@@ -354,15 +354,15 @@ Every command runs against a copy. `COPY` stands for that copy's root.
 - [SIMPLICITY-0003](../closed.md) · HUNT-001/messages.query-05
 - [BUG-0171](../closed.md) · HUNT-001/U-05
 - [BUG-0172](../closed.md) · HUNT-001/U-16/residual
-- [BUG-0173](../reports/BUG-0173.md) · HUNT-001/U-20/residual
-- [BUG-0174](../reports/BUG-0174.md) · HUNT-001/U-21/residual
+- [BUG-0173](../closed.md) · HUNT-001/U-20/residual
+- [BUG-0174](../closed.md) · HUNT-001/U-21/residual
 - [BUG-0175](../closed.md) · HUNT-001/U-24/residual
-- [BUG-0176](../reports/BUG-0176.md) · HUNT-001/U-39/residual
+- [BUG-0176](../closed.md) · HUNT-001/U-39/residual
 - [BUG-0177](../reports/BUG-0177.md) · HUNT-001/U-43/residual
 - [BUG-0178](../closed.md) · HUNT-001/U-46/residual
-- [TEST-0112](../reports/TEST-0112.md) · HUNT-001/U-64/residual
+- [TEST-0112](../closed.md) · HUNT-001/U-64/residual
 - [BUG-0179](../reports/BUG-0179.md) · HUNT-001/U-80/residual
-- [BUG-0180](../reports/BUG-0180.md) · HUNT-001/original-100
+- [BUG-0180](../closed.md) · HUNT-001/original-100
 - [BUG-0181](../closed.md) · HUNT-001/original-101
 - [BUG-0182](../closed.md) · HUNT-001/original-102
 - [CONTRACT-0080](../closed.md) · HUNT-001/auth.none-E1
@@ -410,7 +410,7 @@ Every command runs against a copy. `COPY` stands for that copy's root.
 
 ## Legacy follow-up
 
-- [HUNT-001/original-100](../../../local/endpoint/hunts/001/modules/codecs.csv_codec.md#L828) Misleading blank CSV header diagnostic [BUG-0180](../reports/BUG-0180.md) · Historical proof to verify
+- [HUNT-001/original-100](../../../local/endpoint/hunts/001/modules/codecs.csv_codec.md#L828) Misleading blank CSV header diagnostic [BUG-0180](../closed.md) · Historical proof to verify
 - [HUNT-001/original-101](../../../local/endpoint/hunts/001/modules/engine.hops.md#L491) A bodiless 303 redirect retains encoding and language [BUG-0181](../closed.md) · Historical proof to verify
 - [HUNT-001/original-102](../../../local/endpoint/hunts/001/modules/testing.chunks.md#L21) Assigning the exported chunk size has no effect [BUG-0182](../closed.md) · Historical proof to verify
 - [HUNT-001/U-01](../../../local/endpoint/hunts/001/remaining.md#L41) **U-01**, `messages.segments`: A backslash lets a path value reach another path on a Windows server, credential included. [SECURITY-0005](../closed.md) · Linked by behavior and evidence
@@ -432,8 +432,8 @@ Every command runs against a copy. `COPY` stands for that copy's root.
 - [HUNT-001/U-17](../../../local/endpoint/hunts/001/remaining.md#L104) **U-17**, `adapters.fields`: A Protocol without `@runtime_checkable` as a field type raises a bare `TypeError`. **Retested.** [BUG-0130](../closed.md) · Linked by behavior and evidence
 - [HUNT-001/U-18](../../../local/endpoint/hunts/001/remaining.md#L106) **U-18**, `adapters.generics`: `fill_parameters(tuple[date, *tuple[T, ...]], {T: int})` drops the star. [BUG-0132](../closed.md) · Linked by behavior and evidence
 - [HUNT-001/U-19](../../../local/endpoint/hunts/001/remaining.md#L158) **U-19**, `binding.generics`: `type_argument` returns `Ts` itself for a class whose `*Ts` was never filled, instead of raising. [CONTRACT-0068](../reports/CONTRACT-0068.md) · Linked by behavior and evidence
-- [HUNT-001/U-20](../../../local/endpoint/hunts/001/remaining.md#L108) **U-20**, `adapters.msgspec`: A body with both a msgspec struct and a `str` subclass is refused. **Retested.** [BUG-0173](../reports/BUG-0173.md) · Linked by behavior and evidence
-- [HUNT-001/U-21](../../../local/endpoint/hunts/001/remaining.md#L110) **U-21**, `adapters.msgspec`: On msgspec 0.18.4 an enum with a float value raises a bare `EncodeError`, and unhashable items for `set[Any]` raise `DefinitionError`. [COMPATIBILITY-0001](../closed.md), [BUG-0174](../reports/BUG-0174.md) · Linked by behavior and evidence
+- [HUNT-001/U-20](../../../local/endpoint/hunts/001/remaining.md#L108) **U-20**, `adapters.msgspec`: A body with both a msgspec struct and a `str` subclass is refused. **Retested.** [BUG-0173](../closed.md) · Linked by behavior and evidence
+- [HUNT-001/U-21](../../../local/endpoint/hunts/001/remaining.md#L110) **U-21**, `adapters.msgspec`: On msgspec 0.18.4 an enum with a float value raises a bare `EncodeError`, and unhashable items for `set[Any]` raise `DefinitionError`. [COMPATIBILITY-0001](../closed.md), [BUG-0174](../closed.md) · Linked by behavior and evidence
 - [HUNT-001/U-22](../../../local/endpoint/hunts/001/remaining.md#L181) **U-22**, `clients.base, components.base`: `url_for` does not document the `DefinitionError` it can raise. [DOCS-0002](../reports/DOCS-0002.md) · Linked by behavior and evidence
 - [HUNT-001/U-23](../../../local/endpoint/hunts/001/remaining.md#L199) **U-23**, `components.base`: A `HOST` with a bad port or spaces is not refused, as a client's now is. **Retested.** [BUG-0144](../closed.md) · Linked by behavior and evidence
 - [HUNT-001/U-24](../../../local/endpoint/hunts/001/remaining.md#L113) **U-24**, `adapters.pydantic`: **Documented limit**, in the docstring. On Pydantic 2.14.4 a NaN or infinity in an `Any` field is sent as `null`, not refused, because it looks the same as a null a serializer chose. From adapters.pydantic-05. [BUG-0175](../closed.md) · Linked by behavior and evidence
@@ -451,7 +451,7 @@ Every command runs against a copy. `COPY` stands for that copy's root.
 - [HUNT-001/U-36](../../../local/endpoint/hunts/001/remaining.md#L147) **U-36**, `auth.api_key`: `ApiKeyAuth("k", Op.GTE, "query")` with an enum name sends `Op.GTE=k` instead of `gte=k`. From engine.requests-02. **Retested.** [BUG-0138](../closed.md) · Linked by behavior and evidence
 - [HUNT-001/U-37](../../../local/endpoint/hunts/001/remaining.md#L189) **U-37**, `codecs.form`: `FormCodec().encode()` called directly writes top-level keys as Python text (`Op.GTE=1`, `True=2`) while nested keys are converted; bodies sent through a client are not affected. From engine.requests-02. **Retested.** [BUG-0143](../closed.md) · Linked by behavior and evidence
 - [HUNT-001/U-38](../../../local/endpoint/hunts/001/remaining.md#L432) **U-38**, an enum name in `QUERY_PARAMS` sent beside a request parameter of the same wire name: no longer happens in any of six ways tried, probably since clients.base-04.  · Absent in six attempts. Recheck enum alias collisions if merging changes
-- [HUNT-001/U-39](../../../local/endpoint/hunts/001/remaining.md#L232) **U-39**, `messages.options`: A custom `Collection` in `RequestOptions.params` that can only be iterated once, but is not an `Iterator`, is used up when the options are made, so nothing is sent for it and no error is raised. From engine.requests-01. **Retested.** [BUG-0176](../reports/BUG-0176.md) · Linked by behavior and evidence
+- [HUNT-001/U-39](../../../local/endpoint/hunts/001/remaining.md#L232) **U-39**, `messages.options`: A custom `Collection` in `RequestOptions.params` that can only be iterated once, but is not an `Iterator`, is used up when the options are made, so nothing is sent for it and no error is raised. From engine.requests-01. **Retested.** [BUG-0176](../closed.md) · Linked by behavior and evidence
 - [HUNT-001/U-40](../../../local/endpoint/hunts/001/remaining.md#L348) **U-40**, `docs.reliability`: `docs/guides/reliability.md` near line 62 says to override `should_retry` to read an API's own signal, without saying that statuses in `statuses` are repeated whatever it returns, as the docstring now does. From retry.policy-01. [DOCS-0005](../closed.md) · Linked by behavior and evidence
 - [HUNT-001/U-41](../../../local/endpoint/hunts/001/remaining.md#L6) See 9e46a38 and remaining.md. [TEST-0113](../closed.md) · Applied in 9e46a38 and regression checked
 - [HUNT-001/U-42](../../../local/endpoint/hunts/001/remaining.md#L236) **U-42**, `messages.text`: A response charset of `punycode` makes `CSVCodec` decoding slower than the body grows (50 KB took 0.09 s, 200 KB took 0.75 s), so a hostile server could hold up a client; `Response.text()` and `FormCodec` probably behave the same but were not tested. From codecs.xml_codec-01. [SECURITY-0010](../closed.md) · Linked by behavior and evidence
@@ -476,7 +476,7 @@ Every command runs against a copy. `COPY` stands for that copy's root.
 - [HUNT-001/U-61](../../../local/endpoint/hunts/001/remaining.md#L430) **U-61**, spread `bytes` raising a raw `JSONDecodeError`: fixed by operations.arguments-02. [BUG-0098](../closed.md) · Resolved by HUNT-001/operations.arguments-02
 - [HUNT-001/U-62](../../../local/endpoint/hunts/001/remaining.md#L297) **U-62**, `params.base`: A user's `Param` subclass that returns `Location.QUERY` without subclassing `Query` passes `check_operations`, then raises a bare `AssertionError` when called. From params.base-01. [BUG-0154](../closed.md) · Linked by behavior and evidence
 - [HUNT-001/U-63](../../../local/endpoint/hunts/001/remaining.md#L371) **U-63**, `tests.test_transports`: No test fails if the `"illegal" not in text` guard in `translate_errors` is removed. From transports.httpx_messages-02. [TEST-0111](../reports/TEST-0111.md) · Linked by behavior and evidence
-- [HUNT-001/U-64](../../../local/endpoint/hunts/001/remaining.md#L374) **U-64**, `tests.test_adapters`: No test fails if `if len(found) < 2: raise` is removed from `AdapterRegistry.encode`; it matters only for a subclass whose `pick_adapter` raises its own `DefinitionError`. From adapters.registry-02. [TEST-0112](../reports/TEST-0112.md) · Linked by behavior and evidence
+- [HUNT-001/U-64](../../../local/endpoint/hunts/001/remaining.md#L374) **U-64**, `tests.test_adapters`: No test fails if `if len(found) < 2: raise` is removed from `AdapterRegistry.encode`; it matters only for a subclass whose `pick_adapter` raises its own `DefinitionError`. From adapters.registry-02. [TEST-0112](../closed.md) · Linked by behavior and evidence
 - [HUNT-001/U-65](../../../local/endpoint/hunts/001/remaining.md#L67) **U-65**, `errors.request`: The `RequestValidationError` docstring says such a request never leaves the process, but for a wrong `Content-Length` the server has already received the request line and the headers when it is raised (run against a local socket). From errors.request-01. [DOCS-0004](../closed.md) · Linked by behavior and evidence
 - [HUNT-001/U-66](../../../local/endpoint/hunts/001/remaining.md#L255) **U-66**, `mounts.declared`: A nested mount that fixes a value with no path text (`None`) over an already fixed one raises `RequestValidationError` instead of `DefinitionError`, and names neither the mount nor the parameter. From messages.segments-01. [CONTRACT-0076](../reports/CONTRACT-0076.md) · Linked by behavior and evidence
 - [HUNT-001/U-67](../../../local/endpoint/hunts/001/remaining.md#L34) **U-67**, `engine.exchange`: **Documented limit.** A credential set on a lent `httpx2.Client` (its `headers=`; probably its `auth=`, not tried) is not part of the cache key, so two clients with different credentials sharing one store can get each other's answers: bob is given `{'me': 'ada'}`. The reliability guide says so, and to pass the credential to Endpoint or give each such client its own store. Listed as high at first by mistake. Work left: decide whether Endpoint should refuse or detect it. From engine.exchange-01. **Retested.** [SECURITY-0001](../closed.md) · Linked by behavior and evidence
@@ -599,7 +599,7 @@ Every command runs against a copy. `COPY` stands for that copy's root.
 - [HUNT-001/original-72](../../../local/endpoint/hunts/001/original/unproven.md#L72) An API might put a placeholder key in its next links  · No such API is known, and it would fail loudly with a 401 · Recheck with the stated input in supported use
 - [HUNT-001/original-73](../../../local/endpoint/hunts/001/original/unproven.md#L73) `Unpack[Ts]` and `Callable[[T], int]` are not looked into  · No response model has that shape · Recheck with the stated input in supported use
 - [HUNT-001/original-74](../../../local/endpoint/hunts/001/original/unproven.md#L74) A subclass of `RequestOptions` is not seen as options  · A design choice. Nothing subclasses it · Recheck with the stated input in supported use
-- [HUNT-001/original-75](../../../local/endpoint/hunts/001/original/unproven.md#L75) A blank line before the header gives a misleading message [BUG-0180](../reports/BUG-0180.md) · Already refused with an error. Only the wording is off
+- [HUNT-001/original-75](../../../local/endpoint/hunts/001/original/unproven.md#L75) A blank line before the header gives a misleading message [BUG-0180](../closed.md) · Already refused with an error. Only the wording is off
 - [HUNT-001/original-76](../../../local/endpoint/hunts/001/original/unproven.md#L76) `punycode` or `utf-16` on a form response [BUG-0064](../closed.md) · No server is known to send one, and codecs.form_codec-02 covers the charset question
 - [HUNT-001/original-77](../../../local/endpoint/hunts/001/original/unproven.md#L77) How often APIs send unusual charsets with XML [BUG-0065](../closed.md) · About severity only. The fault is codecs.xml_codec-01
 - [HUNT-001/original-78](../../../local/endpoint/hunts/001/original/unproven.md#L78) A 303 keeps `Content-Encoding` on a request with no body [BUG-0181](../closed.md) · Minor. No server was found that minds
