@@ -21,7 +21,10 @@ nothing to register or inherit.
 coroutine function. A `Stream` passes its closer and must release the
 connection when that runs. If it adds a cookie or another credential the
 `Request` does not name, return a `Response` with `cacheable=False`, or the
-cache may give one user's page to another.
+cache may give one user's page to another. To change a request before
+passing it on, use `with_headers`, `with_params` or `dataclasses.replace`. A new
+`Request` built by hand loses `is_foreign`, which tells the HTTPX transport to
+keep its own cookies and credentials from another host.
 
 **Adapter.** Raise `ResponseDecodingError` for bytes that do not parse and
 `ResponseValidationError` for values that do not fit. Never read headers.
@@ -46,5 +49,10 @@ python -m endpoint.twin --check aio.py client.py
 
 The second form exits 1 when the twin is out of date, for CI. Both refuse a
 module holding something with no blocking form, such as `asyncio.sleep` or
-`aclose()`, and name its line. `github`,
-`httpbin` and `minecraft` are built this way.
+`aclose()`, and name its line. They also refuse a string, parameter name,
+keyword or annotated field holding a word that ends `_async` (but for one such
+as `is_async`, which is left), a string holding `await `, `async def `,
+`async with ` or `async for `, and any `bytes` they would change, since it may
+name something on the wire. Docstrings and `__all__` are renamed. A call of your
+own function named `aiter` or `anext` is refused too, since it would become a
+call of the builtin. `github`, `httpbin` and `minecraft` are built this way.

@@ -82,6 +82,9 @@ def test_the_module_runs_from_a_command_line(files, monkeypatch):
     ("import asyncio as aio", "asyncio"),
     ("from contextlib import aclosing", "aclosing"),
     ("with contextlib.aclosing(x): pass", "aclosing"),
+    ("from asyncio.queues import Queue", "asyncio"),
+    ("import asyncio.tasks as t", "asyncio"),
+    ("with c.aclosing(x): pass", "aclosing"),
     ('get("/exports/generate_async")', "rename '/exports/generate_async'"),
     ('q(alias="mode_async")', "rename 'mode_async'"),
     ('x = f"{y}/run_async"', "rename '/run_async'"),
@@ -89,6 +92,13 @@ def test_the_module_runs_from_a_command_line(files, monkeypatch):
     ("run_async: bool = True", "rename 'run_async'"),
     ("dict(run_async=True)", "rename 'run_async'"),
     ('raise ValueError("please await approval")', "rename 'please await approval'"),
+    ('x = "async with care"', "rename 'async with care'"),
+    ('x = "an async for loop"', "rename 'an async for loop'"),
+    ('x = "async def f"', "rename 'async def f'"),
+    ('x = b"mode=fetch_async"', "rename b'mode=fetch_async'"),
+    ('x = b"await approval"', "rename b'await approval'"),
+    ('x = b"async with care"', "rename b'async with care'"),
+    ('x = b"AsyncBooks"', "rename b'AsyncBooks'"),
 ])
 def test_what_has_no_blocking_form_is_refused_with_its_line(files, capsys, line, said):
     source, target = files
@@ -113,11 +123,26 @@ def test_a_name_is_never_made_a_keyword_and_a_nested_type_is_opened():
     'LIMIT = 1\n"""Bounds fetch_async."""\n',
     'def g(is_async=False, **more):\n    g(is_async=True, **more)\n',
     'h = "respond-async"\n',
+    'h = b"respond-async, an async task"\n',
+    'h = (\n    b"a"  # await the reply\n    b"b"\n)\n',
     'import asyncio\n',
     'import asyncio as asyncio\n',
+    "from .asyncio_tools import x\n",
+    "from .asyncio.queues import x\n",
+    "import contextlib as c\nc.suppress()\n",
 ])
 def test_a_docstring_or_a_keyword_name_is_not_refused(kept):
     assert write_twin(kept, "aio.py").startswith("# Generated from aio.py ")
+
+
+def test_a_broken_bytes_escape_names_the_source_line() -> None:
+    with pytest.raises(ValueError, match="aio.py:2: the twin is not valid Python"):
+        write_twin("\nX = b'\\await x'\n", "aio.py")
+
+
+def test_a_quoted_annotation_is_renamed() -> None:
+    body = write_twin('def f() -> "AsyncBooks": ...\n', "aio.py")
+    assert body.endswith('\ndef f() -> "Books": ...\n')
 
 
 @pytest.mark.parametrize("listed", [
@@ -158,11 +183,63 @@ def test_the_names_a_module_exports_are_renamed(listed):
         "    return P().anext()\n",
         1,
     ),
+    (
+        "class P:\n"
+        "    def anext(self): return 1\n"
+        "async def go():\n"
+        "    return await anext(aiter([1]))\n",
+        1,
+    ),
+    (
+        "class P:\n"
+        "    if True:\n"
+        "        def anext(self): return 1\n"
+        "async def go():\n"
+        "    return await anext(aiter([1]))\n",
+        1,
+    ),
+    (
+        "from builtins import anext\n"
+        "async def go():\n"
+        "    return await anext(aiter([1]))\n",
+        1,
+    ),
 ])
 def test_the_twin_of_an_awaited_library_name_runs(source, result):
     made = {"__name__": "made"}
     exec(write_twin(source, "aio.py"), made)
     assert made["go"]() == result
+
+
+@pytest.mark.parametrize("source, line", [
+    ("def aiter(items): return items[::-1]\naiter([1, 2])\n", 2),
+    ("async def anext(queue): ...\nasync def go():\n    await anext([1])\n", 3),
+    ("def use(anext):\n    return anext()\n", 2),
+    ("def go():\n    aiter = list\n    return aiter()\n", 3),
+    ("from lib import anext\nanext(1)\n", 2),
+    ("from .builtins import anext\nanext(1)\n", 2),
+    ("from lib import first as anext\nanext(1)\n", 2),
+    ("import lib as aiter\naiter(1)\n", 2),
+    ("class anext: ...\nanext()\n", 2),
+    ("class anext: ...\nmatch x:\n    case anext(): ...\n", 3),
+    ("try: ...\nexcept E as anext:\n    anext()\n", 3),
+    ("match x:\n    case [*anext]: anext()\n", 2),
+    ("match x:\n    case {**anext}: anext()\n", 2),
+    ("def anext_async(queue): ...\nanext_async([1])\n", 2),
+])
+def test_a_call_of_your_own_that_would_reach_the_builtin_is_refused(source, line):
+    said = f"^aio.py:{line}: the twin would call the builtin, not your 'a(iter|next)"
+    with pytest.raises(ValueError, match=said):
+        write_twin(source, "aio.py")
+
+
+@pytest.mark.parametrize("kept", [
+    "def anext(queue): ...\n",
+    "class anext(Base): ...\n",
+    "def use(anext):\n    return (anext)(1), anext (2), dict(anext=anext)\n",
+])
+def test_a_name_of_your_own_the_rewrite_leaves_is_written(kept):
+    assert write_twin(kept, "aio.py").endswith(f"\n{kept}")
 
 
 @pytest.mark.parametrize("dotted", ["typing.Awaitable", "collections.abc.Awaitable"])
