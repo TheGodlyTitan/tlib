@@ -6,7 +6,7 @@
 - Approved: 2026-12-24
 - Focus: problems left over from the fixes of hunt 001
 - Combined run: in groups only, on both Pythons: each area's fixes together, then most of the later source fixes together. All pass but one test case, which messages.origins-02 changes on purpose. All findings at once was not run
-- Count: 98 findings: 45 fixed, 50 open, 1 blocked, 1 waiting, 1 declined
+- Count: 98 findings: 53 fixed, 42 open, 1 blocked, 1 waiting, 1 declined
 
 ## Baseline
 
@@ -68,17 +68,17 @@ evidence and the fix.
 | [adapters.structure-01](modules/adapters.structure.md) | An enum or list class that refuses a value lets a raw error out, and can break a valid response | medium | fixed | none | none | 574a6ea | none |
 | [engine.exchange-03](modules/engine.exchange.md) | With a cache, answers of "not modified" never refill the retry budget, so after an outage retries can stay switched off | medium | fixed | none | none | 56ad28f | none |
 | [engine.requests-01](modules/engine.requests.md) | Setting `Content-Type` on an upload makes the API receive no files | medium | fixed | none | none | e400edb | none |
-| [messages.options-01](modules/messages.options.md) | An empty idempotency key makes a payment repeat with no protection | medium | open | operations.pages-01 | none | none | none |
-| [messages.origins-03](modules/messages.origins.md) | A long hostile link or redirect takes seconds to be refused | medium | open | none | messages.origins-02 | none | Keep the lookahead's end, `[^/?#&=]*(?:[/?#]\|$)`, the same as the one after `[^@]*@`; if they differ, the text shown changes or the slowness returns. |
+| [messages.options-01](modules/messages.options.md) | An empty idempotency key makes a payment repeat with no protection | medium | fixed | operations.pages-01 | none | 02d6da8 | none |
+| [messages.origins-03](modules/messages.origins.md) | A long hostile link or redirect takes seconds to be refused | medium | fixed | none | messages.origins-02 | 329459b | Keep the lookahead's end, `[^/?#&=]*(?:[/?#]\|$)`, the same as the one after `[^@]*@`; if they differ, the text shown changes or the slowness returns. |
 | [messages.text-01](modules/messages.text.md) | A 230-byte answer from a server can freeze the whole program for seconds or hours | medium | fixed | none | none | 5bcd2c7 0cc86b1 | none |
-| [operations.base-01](modules/operations.base.md) | After a redirect, a relative next link asks for the wrong address | medium | open | none | none | none | none |
-| [operations.pages-01](modules/operations.pages.md) | A walk can drop, or wrongly repeat, a header built from a one-shot iterator | medium | open | none | none | none | none |
+| [operations.base-01](modules/operations.base.md) | After a redirect, a relative next link asks for the wrong address | medium | fixed | none | none | ae23398 | none |
+| [operations.pages-01](modules/operations.pages.md) | A walk can drop, or wrongly repeat, a header built from a one-shot iterator | medium | fixed | none | none | 8518d13 | none |
 | [operations.pages-02](modules/operations.pages.md) | Pages reached through a next link are sent without the client's query parameters | medium | fixed | none | none | 7c4bdd6 | none |
-| [adapters.fields-01](modules/adapters.fields.md) | A `type` alias that names itself makes a call hang for ever | low | open | none | none | none | none |
+| [adapters.fields-01](modules/adapters.fields.md) | A `type` alias that names itself makes a call hang for ever | low | fixed | none | none | 8d76baa | none |
 | [adapters.fields-02](modules/adapters.fields.md) | A field typed as an ordinary `Protocol` raises a bare `TypeError` | low | fixed | adapters.structure-01 | none | 3de525d | none |
-| [adapters.generics-01](modules/adapters.generics.md) | A type parameter's default can leave a field as plain dictionaries, or refuse a class that never uses it | low | open | none | none | none | none |
-| [adapters.generics-02](modules/adapters.generics.md) | A component mounted as it is does not use its own default model | low | open | adapters.generics-01 | none | none | Read binding.generics-01 before fixing: whichever lands second needs `if own:` before the second `fill_parameters` |
-| [adapters.generics-03](modules/adapters.generics.md) | A subclass of a generic model with a `Final` or open-ended tuple field raises a bare `TypeError` | low | open | none | none | none | Not the blocked adapters.generics-03 of hunt 001, which is adapters.generics-02 here |
+| [adapters.generics-01](modules/adapters.generics.md) | A type parameter's default can leave a field as plain dictionaries, or refuse a class that never uses it | low | fixed | none | none | d53d571 | none |
+| [adapters.generics-02](modules/adapters.generics.md) | A component mounted as it is does not use its own default model | low | fixed | adapters.generics-01 | none | 67d626f | Read binding.generics-01 before fixing: whichever lands second needs `if own:` before the second `fill_parameters` |
+| [adapters.generics-03](modules/adapters.generics.md) | A subclass of a generic model with a `Final` or open-ended tuple field raises a bare `TypeError` | low | fixed | none | none | aa39889 | Not the blocked adapters.generics-03 of hunt 001, which is adapters.generics-02 here |
 | [adapters.msgspec-01](modules/adapters.msgspec.md) | With `MsgspecAdapter`, a value the model or msgspec refuses can let a raw Python error out | low | fixed | adapters.structure-01 | none | fba8be5 | none |
 | [adapters.msgspec-02](modules/adapters.msgspec.md) | On the oldest supported msgspec, sending an enum of floats raises a raw `EncodeError` | low | fixed | none | none | a993c1d | none |
 | [adapters.msgspec-03](modules/adapters.msgspec.md) | With `MsgspecAdapter`, a typing mistake in a model's annotation raises a raw `SyntaxError` | low | fixed | none | adapters.msgspec-01 | 925596b | none |
