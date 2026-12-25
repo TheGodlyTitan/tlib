@@ -4,11 +4,11 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 
 | Status | Count |
 |---|---:|
-| unverified | 9 |
+| unverified | 10 |
 | open | 36 |
 | blocked | 2 |
 | deferred | 1 |
-| Total | 48 |
+| Total | 49 |
 
 | Type | Serious | High | Medium | Low | Total |
 |---|---:|---:|---:|---:|---:|
@@ -20,7 +20,7 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 | performance | 0 | 0 | 0 | 0 | 0 |
 | compatibility | 0 | 0 | 0 | 0 | 0 |
 | typing | 0 | 0 | 0 | 0 | 0 |
-| test | 0 | 0 | 0 | 2 | 2 |
+| test | 0 | 0 | 0 | 3 | 3 |
 | docs | 0 | 0 | 0 | 2 | 2 |
 | simplicity | 0 | 0 | 0 | 0 | 0 |
 | boundary | 0 | 0 | 0 | 0 | 0 |
@@ -40,6 +40,7 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 | [BUG-0189](reports/BUG-0189.md) | Over HTTP/2 a response status that is not a number raises a raw `ValueError` | bug | low | Found by the fixer of BUG-0163 (batch 9) |
 | [CONTRACT-0081](reports/CONTRACT-0081.md) | With `PydanticAdapter` or `MsgspecAdapter`, a standard `Reference[Species]` forgets what it leads to | contract | low | Found while checking BUG-0135. Base 52ba996 does the same. BUG-0135 at 037555d brings it to `StdlibA |
 | [CONTRACT-0082](reports/CONTRACT-0082.md) | A transport takes `inf`, NaN or a negative timeout, and the blocking one then fails with a raw error | contract | low |  |
+| [TEST-0115](reports/TEST-0115.md) | Three adapter tests fail on Pydantic 2.7 to 2.13, which the compatibility page supports | test | low | Found while checking ep17/adapters; the same at base 52ba996. Not run on 2.6, 2.8 or 2.9 |
 
 ## Open
 
