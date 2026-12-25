@@ -1,15 +1,19 @@
 ---
 name: bug-fix
 description: >
-  Fix the verified findings in a bug-hunt findings.md with parallel agents, a
-  test for each fix, and an independent check. Use when asked to fix, continue
-  or resume the findings of a hunt under local/<project>/hunts. Not for finding
-  bugs (bug-hunt does that), or for fixing a single bug the user describes.
+  Fix selected project issues, plan a batch or recover a paused fix run from issue reports, hunt findings or a legacy findings.md. Use for applying, checking or resuming verified fixes. Excludes new bug sweeps, diff review and debugging an isolated failure without an issue record.
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # Bug fix
+
+For project issue IDs, a registry, or HUNT-NNN.md, follow
+references/project-fix.md and the shared
+`.agents/skills/bug-hunt/references/registry.md`, then stop.
+Until cutover the workflow below handles legacy findings.md requests.
+
+## Legacy workflow
 
 Fix the findings of a complete hunt and prove each fix. Do not go looking for new
 problems. One you meet is proved, checked and settled in this run: see **New

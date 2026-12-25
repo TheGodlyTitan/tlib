@@ -1,17 +1,19 @@
 ---
 name: bug-hunt
 description: >
-  Hunt for bugs across a package or folder with parallel agents, prove each
-  one, and track them in a findings.md that bug-fix works from. Use when asked
-  to bug hunt, audit or sweep a package or module for bugs, or to continue or
-  resume a hunt under local/<project>/hunts. Changes no source or tests. Not
-  for reviewing a diff or pull request, debugging one known failure, or fixing
-  findings (bug-fix does that).
+  Plan, run or resume a bug sweep across a project, package or module. Use for a bug hunt, audit for bugs, checking hunt coverage or verifying reported issues in a project registry. Excludes diff reviews, debugging one failure and implementing fixes.
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # Bug hunt
+
+For an explicit project issues directory, HUNT-NNN.md or registry request,
+follow references/project-hunt.md and references/registry.md, then stop.
+Until cutover, use the legacy workflow below for local hunt directories and
+ordinary sweeps without a registry request.
+
+## Legacy workflow
 
 Find problems, prove them, and track them in one document:
 

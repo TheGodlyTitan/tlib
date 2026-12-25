@@ -36,3 +36,34 @@ verified or skipped with reason). Record clean coverage explicitly.
 Link reports under Findings and owner decisions under Questions.
 Lanes preserve branch, candidates, last check and next action by ID.
 Record the selected IDs at fix start and retain that selection on resume.
+
+## Commands
+
+Both workflows use scripts/issues.py.
+
+From the workspace root use
+`python .agents/skills/bug-hunt/scripts/issues.py PROJECT COMMAND`.
+PROJECT contains issues/. Exit 0 means success, 1 a data or file error,
+2 incorrect arguments. Fix the cited issue and retry. Use these commands.
+
+- `index` creates or regenerates the index. `check` compares it with the
+  reports and validates their references and commit ancestry.
+- `add DRAFT --submission TOKEN` publishes a draft and prints its ID and
+  revision. Use a unique stable token such as HUNT-003/area1/draft2.
+  Retry the same token after interruption. If a .publishing lock survives,
+  confirm no coordinator is active before clearing the empty lock.
+- `show ID` prints the report and revision. `set ID --expected REV`
+  changes fields using --title, --severity, --files, --where, --symbol,
+  --depends, --after, --note, --question, --answer or --duplicate-of.
+  Use --status with --check-result for transitions and --commits for
+  full hashes on a fixed report. List options accept space-separated values.
+  Reread stale revisions and reconcile concurrent edits. Regenerate a
+  missing index if interrupted after publishing the report.
+- `plan [--hunt HUNT-NNN] [--only ID,ID]` prints selected IDs, lanes,
+  candidate recovery steps and holds. The filter accepts severities too.
+  Validate the patch files and check Git before acting on a handoff.
+- `import local/endpoint/hunts SCRATCH` from the Endpoint integration
+  checkout builds a migration package in a new external folder. Review the
+  crosswalk, gaps, audit, recovery and resume plan before publication.
+  scripts/legacy.py reads the trackers. scripts/leads.py holds the reviewed
+  source mappings for this migration.

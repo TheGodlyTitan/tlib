@@ -248,7 +248,7 @@ def migrate(project: Path, source: Path, output: Path) -> None:
         content = [f"# HUNT-{run}", *lines[1:start]]
         content.extend(["## Baseline", "", segment(lines, "Baseline"), "",
                         "## Areas", "", segment(lines, "Areas"), "",
-                                        segment(lines, "Skipped"), "", "## Lanes", "",
+                        segment(lines, "Skipped"), "", "## Lanes", "",
                         "| " + " | ".join(HANDOFF) + " |", "|---|---|---|---|---|"])
         for number, ident, alias, branch, commits, check, action, note in recovery:
             if run == number:

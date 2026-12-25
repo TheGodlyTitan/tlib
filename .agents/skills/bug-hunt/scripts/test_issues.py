@@ -78,13 +78,30 @@ def test_registry() -> None:
         assert first in run("plan")
         run("check", error="stale index")
         run("index")
+        # Interrupt after handoff. A new issue cannot join the saved selection.
+        hunts = root / "hunts"
+        hunts.mkdir()
+        book = (ASSETS / "hunt.md").read_text(encoding="utf-8")
+        book = book.replace("HUNT-NNN", "HUNT-001")
+        row  = "| BUG-0001 | batch | abcd012 | partial | finish check |"
+        book = book.replace("## Findings", row + "\n\n## Findings")
+        link = "- [BUG-0001](../reports/BUG-0001.md)"
+        book = book.replace("## Questions", link + "\n\n## Questions")
+        (hunts / "HUNT-001.md").write_text(book, encoding="utf-8")
+        resume = run("plan", "--hunt", "HUNT-001")
+        assert "abcd012 | partial | finish check" in resume
+        third = run(*add, "discovery").split()[0]
+        update(third, "--status", "open", "--check-result", "checked")
+        assert third in run("plan")
+        assert third not in run("plan", "--only", first)
+        assert third not in run("plan", "--hunt", "HUNT-001")
         (project / "x.py").write_text("fixed\n", encoding="utf-8")
         git("add", "x.py")
         git("commit", "-qm", "test BUG-0001")
         fix = ("--status", "fixed", "--check-result", "tested", "--commits")
         update(first, *fix, "f" * 40, error="full commit")
         update(first, *fix, git("rev-parse", "HEAD"))
-        assert "Selected: none" in run("plan")
+        assert "Selected: none" in run("plan", "--only", first)
         run("check")
         run("import", str(project), str(project / "bad"), error="fresh scratch")
         project = project / "another"

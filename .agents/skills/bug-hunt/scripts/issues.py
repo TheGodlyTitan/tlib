@@ -20,7 +20,6 @@ EDITABLE = (
 )
 
 
-
 MOVES = {
     "unverified": {"open", "rejected", "duplicate"},
     "open":       set(STATUSES) - {"unverified"},
@@ -215,7 +214,10 @@ def execute(root: Path, args: argparse.Namespace) -> None:
         print(plan(root, records, args.only, args.hunt), end="")
         return
     if action == "check":
-        handoffs(root)
+        if handoffs(root).keys() - records.keys():
+            raise ValueError("unknown issue in Lanes")
+        for path in (root / "hunts").glob("HUNT-*.md"):
+            plan(root, records, hunt=path.stem)
         if target.read_text(encoding="utf-8") != index(list(records.values())):
             raise ValueError(f"{target}: stale index")
         print(f"ok: {len(records)} reports")
