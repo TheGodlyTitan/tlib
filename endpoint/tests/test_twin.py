@@ -118,9 +118,9 @@ def test_a_name_is_never_made_a_keyword_and_a_nested_type_is_opened():
     'h = "respond-async"\n',
     'import asyncio\n',
     'import asyncio as asyncio\n',
-    'from .asyncio_tools import x\n',
-    'from .asyncio.queues import x\n',
-    'import contextlib as c\nc.suppress()\n',
+    "from .asyncio_tools import x\n",
+    "from .asyncio.queues import x\n",
+    "import contextlib as c\nc.suppress()\n",
 ])
 def test_a_docstring_or_a_keyword_name_is_not_refused(kept):
     assert write_twin(kept, "aio.py").startswith("# Generated from aio.py ")
@@ -164,11 +164,63 @@ def test_the_names_a_module_exports_are_renamed(listed):
         "    return P().anext()\n",
         1,
     ),
+    (
+        "class P:\n"
+        "    def anext(self): return 1\n"
+        "async def go():\n"
+        "    return await anext(aiter([1]))\n",
+        1,
+    ),
+    (
+        "class P:\n"
+        "    if True:\n"
+        "        def anext(self): return 1\n"
+        "async def go():\n"
+        "    return await anext(aiter([1]))\n",
+        1,
+    ),
+    (
+        "from builtins import anext\n"
+        "async def go():\n"
+        "    return await anext(aiter([1]))\n",
+        1,
+    ),
 ])
 def test_the_twin_of_an_awaited_library_name_runs(source, result):
     made = {"__name__": "made"}
     exec(write_twin(source, "aio.py"), made)
     assert made["go"]() == result
+
+
+@pytest.mark.parametrize("source, line", [
+    ("def aiter(items): return items[::-1]\naiter([1, 2])\n", 2),
+    ("async def anext(queue): ...\nasync def go():\n    await anext([1])\n", 3),
+    ("def use(anext):\n    return anext()\n", 2),
+    ("def go():\n    aiter = list\n    return aiter()\n", 3),
+    ("from lib import anext\nanext(1)\n", 2),
+    ("from .builtins import anext\nanext(1)\n", 2),
+    ("from lib import first as anext\nanext(1)\n", 2),
+    ("import lib as aiter\naiter(1)\n", 2),
+    ("class anext: ...\nanext()\n", 2),
+    ("class anext: ...\nmatch x:\n    case anext(): ...\n", 3),
+    ("try: ...\nexcept E as anext:\n    anext()\n", 3),
+    ("match x:\n    case [*anext]: anext()\n", 2),
+    ("match x:\n    case {**anext}: anext()\n", 2),
+    ("def anext_async(queue): ...\nanext_async([1])\n", 2),
+])
+def test_a_call_of_your_own_that_would_reach_the_builtin_is_refused(source, line):
+    said = f"^aio.py:{line}: the twin would call the builtin, not your 'a(iter|next)"
+    with pytest.raises(ValueError, match=said):
+        write_twin(source, "aio.py")
+
+
+@pytest.mark.parametrize("kept", [
+    "def anext(queue): ...\n",
+    "class anext(Base): ...\n",
+    "def use(anext):\n    return (anext)(1), anext (2), dict(anext=anext)\n",
+])
+def test_a_name_of_your_own_the_rewrite_leaves_is_written(kept):
+    assert write_twin(kept, "aio.py").endswith(f"\n{kept}")
 
 
 @pytest.mark.parametrize("dotted", ["typing.Awaitable", "collections.abc.Awaitable"])
