@@ -55,4 +55,7 @@ as `is_async`, which is left), a string holding `await `, `async def `,
 `async with ` or `async for `, and any `bytes` they would change, since it may
 name something on the wire. Docstrings and `__all__` are renamed. A call of your
 own function named `aiter` or `anext` is refused too, since it would become a
-call of the builtin. `github`, `httpbin` and `minecraft` are built this way.
+call of the builtin. So is a call of the builtin `aiter` or `anext` in a module
+that binds `iter` or `next` itself, in any scope, since the copy could call
+that instead. A method of that name counts only for a call in its class body.
+`github`, `httpbin` and `minecraft` are built this way.

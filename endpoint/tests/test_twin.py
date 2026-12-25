@@ -204,6 +204,33 @@ def test_the_names_a_module_exports_are_renamed(listed):
         "    return await anext(aiter([1]))\n",
         1,
     ),
+    ("def next(): return 'mine'\ndef go():\n    return next()\n", "mine"),
+    ("def next(): ...\nasync def go():\n    return type(aiter).__name__\n",
+     "builtin_function_or_method"),
+    (
+        "def iter(x): ...\n"
+        "async def go():\n"
+        "    return await anext(Ones())\n"
+        "class Ones:\n"
+        "    async def __anext__(self): return 1\n",
+        1,
+    ),
+    (
+        "class P:\n"
+        "    async def next(self, items):\n"
+        "        return await anext(items)\n"
+        "class Ones:\n"
+        "    async def __anext__(self): return 1\n"
+        "async def go():\n"
+        "    return await P().next(Ones())\n",
+        1,
+    ),
+    (
+        "from builtins import next\n"
+        "async def go():\n"
+        "    return await anext(aiter([1]))\n",
+        1,
+    ),
 ])
 def test_the_twin_of_an_awaited_library_name_runs(source, result):
     made = {"__name__": "made"}
@@ -233,7 +260,34 @@ def test_a_call_of_your_own_that_would_reach_the_builtin_is_refused(source, line
         write_twin(source, "aio.py")
 
 
+@pytest.mark.parametrize("source, line, mine", [
+    ("async def go(next=None):\n    return await anext(x)\n", 2, "next"),
+    ("def iter(x): ...\nasync def go():\n    return aiter(x)\n", 3, "iter"),
+    ("async def next(x): ...\nasync def go():\n    await anext(x)\n", 3, "next"),
+    ("def next_async(x): ...\nasync def go():\n    await anext(x)\n", 3, "next_async"),
+    ("from lib import iter_async\naiter(x)\n", 2, "iter_async"),
+    ("from builtins import anext as next\nanext(x)\n", 2, "next"),
+    ("class C:\n    def iter(self): ...\n    y = aiter(x)\n", 3, "iter"),
+    ("class C:\n    next: int = 0\nanext(x)\n", 3, "next"),
+    ("class C:\n    def iter(x): ...\n    def f(a=aiter(x)): ...\n", 3, "iter"),
+])
+def test_a_builtin_call_your_own_name_would_capture_is_refused(source, line, mine):
+    said = f"^aio.py:{line}: the twin would call your '{mine}', not the builtin$"
+    with pytest.raises(ValueError, match=said):
+        write_twin(source, "aio.py")
+
+
+def test_a_call_of_your_own_is_not_reported_for_the_name_it_becomes_too() -> None:
+    with pytest.raises(ValueError) as refused:
+        write_twin("def anext(x): ...\ndef next(x): ...\nanext(1)\n", "aio.py")
+    assert str(refused.value) == (
+        "aio.py:3: the twin would call the builtin, not your 'anext'"
+    )
+
+
 @pytest.mark.parametrize("kept", [
+    "def next(x): ...\ndef go(x):\n    return next(x), (anext)(x), anext (x)\n",
+    "def iter(x): ...\ndef go(x):\n    return iter(x), x.aiter()\n",
     "def anext(queue): ...\n",
     "class anext(Base): ...\n",
     "def use(anext):\n    return (anext)(1), anext (2), dict(anext=anext)\n",

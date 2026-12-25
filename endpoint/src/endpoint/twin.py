@@ -19,7 +19,8 @@ string, parameter or field ending ``_async``, which may name something on
 the wire. So are a string holding ``await``, ``async def``, ``async with``
 or ``async for``, and any `bytes` the rewrite would change. So is a call
 of the module's own ``aiter`` or ``anext``, which would become one of the
-builtin.
+builtin, and a call of the builtin where the module binds the ``iter`` or
+``next`` it would become.
 """
 from __future__ import annotations
 from pathlib import Path
@@ -85,8 +86,9 @@ def write_twin(source: str, name: str) -> str:
     ------
     `ValueError`
         If a string, parameter or field would be renamed, or a call of
-        the module's own ``aiter`` or ``anext`` replaced, or the result
-        is not valid Python, or still awaits something or uses
+        the module's own ``aiter`` or ``anext`` replaced, or a call of
+        the builtin captured by its own ``iter`` or ``next``, or the
+        result is not valid Python, or still awaits something or uses
         `asyncio`, naming each line.
     """
     refuse(changed_text(source, name))
@@ -119,10 +121,11 @@ def refuse(found: list[str]) -> None:
 
 
 def changed_text(source: str, name: str) -> list[str]:
-    """Return each parameter, field, string or call the rewrite would change.
+    """Return each parameter, field, string or call the twin would change.
 
     Text may name something on the wire. A docstring and ``__all__`` do not.
-    A call counts where it is of the module's own ``aiter`` or ``anext``.
+    A call counts where it is of the module's own ``aiter`` or ``anext``,
+    or of the builtin where the twin would reach your ``iter`` or ``next``.
     """
     try:
         nodes = list(ast.walk(ast.parse(source)))
@@ -164,7 +167,8 @@ def changed_text(source: str, name: str) -> list[str]:
                 continue
         if SUFFIXED.search(text):
             found.append(f"{name}:{line}: the twin would rename {text!r}")
-    own = bound_names(nodes)
+    bound = bound_names(nodes)
+    own   = BUILTINS & bound
     for node in nodes:
         match node:
             case (
@@ -178,11 +182,55 @@ def changed_text(source: str, name: str) -> list[str]:
                         f"{name}:{line}: the twin would call the builtin, "
                         f"not your {text!r}",
                     )
+    return found + captured_calls(source, nodes, name, bound)
+
+
+def captured_calls(
+    source: str, nodes: list[ast.AST], name: str, bound: frozenset[str],
+) -> list[str]:
+    """Return each builtin call the twin would make of a name bound here.
+
+    Parameters
+    ----------
+    nodes
+        The module's nodes, each after the one that holds it.
+    bound
+        What `bound_names` found in them.
+    """
+    # A class body and its methods' decorators and defaults also see the
+    # names of its methods. A method's body does not.
+    in_class: dict[ast.AST, frozenset[str]] = {}
+    for node in nodes:
+        if isinstance(node, ast.ClassDef):
+            local = bound_names(list(ast.walk(ast.Module(node.body, []))))
+            for item in node.body:
+                match item:
+                    case ast.FunctionDef() | ast.AsyncFunctionDef():
+                        parts = [*item.decorator_list, item.args]
+                    case _:
+                        parts = [item]
+                for part in parts:
+                    in_class.update(dict.fromkeys(ast.walk(part), local))
+    found: list[str] = []
+    for node in nodes:
+        match node:
+            case ast.Call(
+                func=ast.Name(id="aiter" | "anext" as called), lineno=line,
+            ) if called not in bound:
+                # A module's own `aiter` or `anext` is refused already.
+                seen = bound | in_class.get(node, frozenset())
+                mine = seen & {called[1:], f"{called[1:]}_async"}
+                text = ast.get_source_segment(source, node) or ""
+                if mine and text.startswith(f"{called}("):
+                    found.append(
+                        f"{name}:{line}: the twin would call your "
+                        f"{min(mine)!r}, not the builtin",
+                    )
     return found
 
 
 def bound_names(nodes: list[ast.AST]) -> frozenset[str]:
-    """Return which of `BUILTINS` a module binds itself, methods aside.
+    """Return the names a module binds itself, methods aside.
 
     A name counts wherever it is bound, with no regard to scope.
 
@@ -220,7 +268,7 @@ def bound_names(nodes: list[ast.AST]) -> frozenset[str]:
             case _:
                 # Functions, classes, type parameters, `except` and `case`.
                 bound.add(getattr(node, "name", None))
-    return BUILTINS & bound
+    return frozenset(name for name in bound if isinstance(name, str))
 
 
 def awaited_part(node: ast.AST) -> str | None:
