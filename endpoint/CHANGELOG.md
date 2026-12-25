@@ -217,6 +217,14 @@ Not published. Changes since the first pre-alpha state:
   A class holding one fails when it is defined, not at the call.
 - A mount that fixes a value over a different one raises `DefinitionError` also
   where a value has no path text. It raised `RequestValidationError`.
+- `StdlibAdapter` reads a `Flag` from its number, and an enum of lists, tuples
+  or dictionaries as an enum. A list in place of a flag is refused, and in a
+  union such as `Perm | int` the flag is tried first.
+- `StdlibAdapter` builds `Counter`, `OrderedDict` and `defaultdict` as declared,
+  with their keys built. They were plain dictionaries with text keys. As with
+  `dict`, a key that is not text, such as the date of a `Counter[date]`, cannot
+  be sent back. A missing key of a `defaultdict` makes an empty builtin value,
+  and is a `KeyError` where the value type is any other.
 
 ### Added
 
@@ -423,3 +431,8 @@ Not published. Changes since the first pre-alpha state:
 - A CSV body with a blank line before its rows says that its header is blank.
 - `class Two[A, B = A]` may be named `Two[int]`, both in a mount and for
   `type_argument`. The default was said to be left open.
+- `StdlibAdapter` refuses items for a field declared `tuple[()]`.
+- `StdlibAdapter.convert` raises `ResponseValidationError` for a number too long
+  to write, a signalling NaN, and any other ordinary error a value causes.
+- `PydanticAdapter.convert` raises `ResponseValidationError` for a list nested
+  too deeply for an enum. It let the `RecursionError` out.
