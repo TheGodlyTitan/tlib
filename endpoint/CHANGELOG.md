@@ -205,6 +205,9 @@ Not published. Changes since the first pre-alpha state:
   plain function `name` of the class body the operation was written in, as
   Python does without that line. It used the module's or a builtin. A larger
   expression, such as `partial(name)`, still reads the module.
+- A `TypeError` met while `MsgspecAdapter` reads a value, such as one from a
+  `default_factory`, raises `ResponseValidationError`, as the other adapters
+  do. It raised `DefinitionError`, which now means the type cannot be built.
 
 ### Added
 
@@ -403,3 +406,9 @@ Not published. Changes since the first pre-alpha state:
   cannot be built. Some let a raw Python error out, or blamed the response.
 - `PydanticAdapter` raises `RequestEncodingError` where a model's own code fails
   while it is sent, or the model could not be built. It let the error out.
+- `MsgspecAdapter` sends a `str` subclass as its text. It refused one.
+- On old versions of msgspec, a set item that cannot be hashed raises
+  `ResponseValidationError`. It raised `DefinitionError`.
+- A collection in `RequestOptions.params` that can be read only once is sent.
+  It was dropped with no error.
+- A CSV body with a blank line before its rows says that its header is blank.
