@@ -239,6 +239,10 @@ Not published. Changes since the first pre-alpha state:
   call the module's own.
 - `endpoint.twin` refuses a `typing.Awaitable[...]` nested too deeply for it to
   open. It left the name in the copy.
+- `endpoint.twin` refuses `aiter` or `anext` used as a value, such as
+  `f = anext` or `(anext)(x)`, even where the name is your own, and
+  `builtins.anext` by any name the module gives `builtins`. The copy kept the
+  awaited builtin, and failed when it ran.
 
 ### Added
 
