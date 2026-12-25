@@ -10,6 +10,7 @@ from endpoint.messages import (
 )
 from endpoint.binding import (
     written_annotations,
+    fill_parameters,
     open_parameters,
     Declaration,
     UNRESOLVED,
@@ -142,6 +143,8 @@ class Mount[CompT: BaseComponent](Declaration):
             )
 
         if origin is not None:
+            # An alias in the arguments may name a parameter left open.
+            target = fill_parameters(target, {})
             listed = ", ".join(open_parameters(target, ()))
             if listed:
                 raise DefinitionError(

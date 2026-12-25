@@ -4,8 +4,11 @@ This module leaves it out on purpose, as an SDK may. Python 3.14 then reads
 each annotation late, in the class's own scope.
 """
 from collections.abc import AsyncIterator, Iterator
+from dataclasses import dataclass
+from datetime import date  # noqa: F401 -- ruff finds the member instead
+from functools import wraps
 from inspect import signature
-from typing import TYPE_CHECKING, Any, get_type_hints
+from typing import TYPE_CHECKING, Annotated, Any, get_type_hints
 import pydoc
 import sys
 
@@ -19,12 +22,25 @@ from endpoint import (
     Response,
     Resource,
     mount,
+    Query,
 )
+from endpoint.testing import Route
 
 from library import AWAITED, Book, serve
 
 if sys.version_info >= (3, 14):
     from annotationlib import Format, get_annotations
+
+
+@dataclass
+class Item:
+    """Shares its name with a class that some components below declare."""
+
+    name: str = "module"
+
+
+def shout(value):
+    return f"module-{value}"
 
 
 def test_an_operation_named_after_a_type_does_not_hide_it():
@@ -103,6 +119,115 @@ def test_a_class_in_the_body_survives_a_hidden_type():
     api = serve(Books, b"[]")
     assert api.c.search([1], Books.Filter("x")) == []
     assert api.transport.last.query == (("ids", "1"), ("f", "x"))
+
+
+@pytest.mark.skipif(sys.version_info < (3, 14), reason="evaluated at once")
+def test_the_body_is_read_first_where_an_operation_hides_a_type(mode):
+    class Books(AsyncResource if mode is AWAITED else Resource):
+        @dataclass
+        class Item:
+            id: int = 0
+
+        type One = Item
+
+        @operation.get("/")
+        def list(self) -> dict: ...
+
+        @operation.get("/")
+        def date(self) -> dict: ...
+
+        @operation.get("/1")
+        def one(self, ids: list[int] | None = None) -> Item: ...
+
+        @operation.get("/1")
+        def aliased(self, ids: list[int] | None = None) -> One: ...
+
+        @operation.get("/1")
+        def bare(self, ids: list | None = None) -> Item: ...
+
+        @operation.get("/1")
+        def dated(self, day: date | None = None) -> Item: ...
+
+    def books(self) -> Books: ...
+
+    transport = mode.mock(routes=[Route.json("GET", "/1", {"id": 7})])
+    api       = mode.library(transport, books=mount()(books))
+    for name in ("one", "aliased", "bare", "dated"):
+        found = mode.run(getattr(api.books, name))
+        assert found == Books.Item(7), name
+
+
+@pytest.mark.skipif(sys.version_info < (3, 14), reason="evaluated at once")
+def test_a_method_named_as_an_imported_type_does_not_hide_the_body():
+    class Books(Resource[Book]):
+        @dataclass
+        class Item:
+            id: int = 0
+
+        def date(self): ...
+
+        @operation.get("/1")
+        def one(self, day: date | None = None) -> Item: ...
+
+    assert serve(Books, b'{"id": 7}').c.one() == Books.Item(7)
+
+
+@pytest.mark.skipif(sys.version_info < (3, 14), reason="evaluated at once")
+def test_a_marker_keeps_a_function_of_the_body():
+    class Books(Resource[Book]):
+        def shout(value):
+            return f"class-{value}"
+
+        def str(value):
+            return f"text-{value}"
+
+        @operation.get("/", response=Book)
+        def plain(
+            self,
+            q: Annotated[int, Query(encoder=shout)],
+            r: Annotated[int, Query(encoder=str)],
+        ) -> Missing: ...  # noqa: F821
+
+        @operation.get("/", response=Book)
+        def hidden(
+            self,
+            q:   Annotated[int, Query(encoder=shout)],
+            ids: list[int],
+        ) -> Missing: ...  # noqa: F821
+
+        @operation.get("/")
+        def list(self) -> dict: ...
+
+    api = serve(Books, b'{"id": 1}')
+    api.c.plain(1, 2)
+    assert api.transport.last.query == (("q", "class-1"), ("r", "text-2"))
+    api.c.hidden(1, [2])
+    assert api.transport.last.query == (("q", "class-1"), ("ids", "2"))
+
+
+@pytest.mark.skipif(sys.version_info < (3, 14), reason="evaluated at once")
+def test_a_decorator_may_change_an_annotation_beside_a_hidden_type():
+    def marked(fn):
+        @wraps(fn)
+        def inner(*args): ...
+
+        inner.__annotations__["q"] = Annotated[str, Query("changed")]
+        inner.__annotations__["r"] = Annotated[str, Query("added")]
+        return inner
+
+    class Books(Resource[Book]):
+        @operation.get("/")
+        def list(self) -> dict: ...
+
+        @operation.get("/search")
+        @marked
+        def search(self, ids: list, q: str, r) -> Book: ...
+
+    api = serve(Books, b'{"id": 1}')
+    assert api.c.search([1], "x", "y") == Book(1)
+    assert api.transport.last.query == (
+        ("ids", "1"), ("changed", "x"), ("added", "y"),
+    )
 
 
 @pytest.mark.skipif(sys.version_info < (3, 14), reason="evaluated at once")

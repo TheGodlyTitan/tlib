@@ -23,7 +23,9 @@ from .generics import (
     bind_defaults,
     read_default,
     has_default,
+    names_parameter,
     UNRESOLVED,
+    is_alias,
 )
 
 if TYPE_CHECKING:
@@ -147,16 +149,14 @@ def open_alias(target: Any) -> Any:
     )
 
 
-def is_alias(target: Any) -> bool:
-    """Return whether this is a ``type`` alias, without reading it."""
-    # By name, since `typing_extensions` has a class of its own.
-    return type(target).__name__ == "TypeAliasType"
-
-
 def fill_type(hint: Any, filled: Mapping[Any, Any]) -> Any:
     """Return `hint` with each type parameter replaced by its argument."""
     if isinstance(hint, TypeVar):
         return argument_for(hint, filled)
+    if hides_parameter(hint):
+        hint = fill_parameters(hint, filled)
+        if isinstance(hint, TypeVar):
+            return argument_for(hint, filled)
     parameters = getattr(hint, "__parameters__", ())
     if not parameters or isinstance(hint, type):
         return hint
@@ -169,6 +169,13 @@ def fill_type(hint: Any, filled: Mapping[Any, Any]) -> Any:
         else:
             given.append(argument_for(name, filled))
     return hint[tuple(given)]
+
+
+def hides_parameter(hint: Any) -> bool:
+    """Return whether a ``type`` alias in `hint` names a type parameter."""
+    if is_alias(hint):
+        return names_parameter(hint)
+    return any(hides_parameter(each) for each in get_args(hint))
 
 
 def argument_for(parameter: Any, filled: Mapping[Any, Any]) -> Any:
