@@ -64,7 +64,8 @@ as a value, such as `f = anext`, `(anext)(items)` or `anext (items)`, is
 refused even where it is your own, or one written `anext_async`. So is
 `builtins.anext`, by any name the module gives `builtins`. A method call such
 as `queue.anext()` is left as it is. The converter does not see that a function
-is passed `builtins` or returns it, or find a name in a string, such as
-`getattr(builtins, "anext")`, so the copy would keep the awaited builtin there.
+is passed `builtins` or returns it, find a name in a string, such as
+`getattr(builtins, "anext")`, or read one in a class pattern, such as
+`case object(anext=f)`, so the copy would keep the awaited builtin there.
 
 `github`, `httpbin` and `minecraft` are built this way.

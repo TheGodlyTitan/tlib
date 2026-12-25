@@ -344,6 +344,7 @@ def test_your_own_aiter_or_anext_read_as_a_value_is_refused(
 @pytest.mark.parametrize("named", [
     "import builtins as b",
     "from six.moves import builtins as b",
+    "import six.moves.builtins as b",
     "b = builtins",
     "b = c\nc = builtins",
     "a = b = builtins",
@@ -355,6 +356,10 @@ def test_your_own_aiter_or_anext_read_as_a_value_is_refused(
     "with nullcontext(builtins) as b: ...",
     "[b for b in [builtins]]",
     "match builtins:\n    case b: ...",
+    "match [builtins]:\n    case [*b]: ...",
+    "match {1: builtins}:\n    case {**b}: ...",
+    "h.held = builtins\nmatch h:\n    case H(held=b): ...",
+    "b = []\nb += [builtins]",
     "def use(x, /, b=builtins): ...",
     "def use(x, *, y, b=builtins): ...",
 ])

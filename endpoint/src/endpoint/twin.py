@@ -25,7 +25,7 @@ builtin, and a call of the builtin where the module binds the ``iter`` or
 ``builtins.anext``, by any name the module gives `builtins`.
 
 A `builtins` module passed to a function's parameter or returned by one is
-not followed, and nor is a name held in a string.
+not followed, and nor is a name held in a string or a class pattern.
 """
 from __future__ import annotations
 from pathlib import Path
@@ -316,24 +316,33 @@ def given_names(node: ast.AST) -> list[tuple[set[str], set[str]]]:
     """Return each set of names a node binds, with the names in the value."""
     match node:
         case ast.alias(name=name, asname=str(other)):
-            return [({other}, {name})]
+            return [({other}, {name.split(".")[-1]})]
         case ast.Assign(targets=targets, value=value):
             held = held_names(value)
             return [(held_names(target), held) for target in targets]
         case (
             ast.AnnAssign(target=target, value=ast.expr() as value)
             | ast.NamedExpr(target=target, value=value)
+            | ast.AugAssign(target=target, value=value)
             | ast.For(target=target, iter=value)
             | ast.comprehension(target=target, iter=value)
             | ast.withitem(optional_vars=ast.expr() as target, context_expr=value)
         ):
             return [(held_names(target), held_names(value))]
         case ast.Match(subject=subject, cases=cases):
-            caught = {
-                part.name for case in cases for part in ast.walk(case.pattern)
-                if isinstance(part, ast.MatchAs) and part.name
-            }
-            return [(caught, held_names(subject))]
+            held = held_names(subject)
+            caught: set[str] = set()
+            for part in (part for case in cases for part in ast.walk(case.pattern)):
+                match part:
+                    case (
+                        ast.MatchAs(name=str(name))
+                        | ast.MatchStar(name=str(name))
+                        | ast.MatchMapping(rest=str(name))
+                    ):
+                        caught.add(name)
+                    case ast.MatchClass(kwd_attrs=attributes):
+                        held.update(attributes)
+            return [(caught, held)]
         case ast.arguments():
             placed = [*node.posonlyargs, *node.args]
             pairs  = [
