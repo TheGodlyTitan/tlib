@@ -15,6 +15,7 @@ from typing import (
     get_args,
     Literal,
     TypeVar,
+    Unpack,
 )
 import sys
 
@@ -89,8 +90,12 @@ def type_argument(value: object, generic: type) -> Any:
         # One type is the argument. Several, or none, are no type to build.
         if isinstance(found, tuple):
             found = found[0] if len(found) == 1 else parameter
-            if found is parameter:
-                raise unfilled(kind, generic, parameter)
+        if (
+            found is parameter
+            or get_origin(found) is Unpack
+            or getattr(found, "__unpacked__", False)
+        ):
+            raise unfilled(kind, generic, parameter)
     # Pydantic keeps ``Page["Card"]`` as the text itself.
     if isinstance(found, ForwardRef | str):
         scope = vars(sys.modules[kind.__module__])
