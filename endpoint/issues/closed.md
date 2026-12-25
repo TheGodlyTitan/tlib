@@ -280,7 +280,7 @@ and `issues.py PROJECT show ID` says how to restore the report.
 | DOCS-0004 | The docs say a `RequestValidationError` never leaves the process, but for a wrong `Content-Length` the server has already had the request | fixed | d4936a64734f667596a5d07c7b449b5da54c95f3 | HUNT-002/errors.request-01 |
 | DOCS-0005 | The reliability guide does not say a "no" can be overridden for rate limits | fixed | ef0521e0fbc489b97c8d2eea609b653e0ed8e268 | HUNT-002/retry.policy-01 |
 | DOCS-0006 | The guide does not tell transport authors to keep `is_foreign`, so a wrapper can send cookies to other hosts | fixed | d1a5273bcd810b8da47718eadcabda3c91cb3e74 | HUNT-002/transports.httpx-02 |
-| [DOCS-0007](reports/DOCS-0007.md) | Over HTTP/2, a wrong `Content-Length` gives a different error than documented | fixed | 7494751f8af69bc150126af3890ae0c6ac88156c a591f8908b52b757be12e780c4bf91e14e37c29a | HUNT-002/transports.httpx_messages-04 |
+| DOCS-0007 | Over HTTP/2, a wrong `Content-Length` gives a different error than documented | fixed | 7494751f8af69bc150126af3890ae0c6ac88156c a591f8908b52b757be12e780c4bf91e14e37c29a | HUNT-002/transports.httpx_messages-04 |
 | DOCS-0008 | The guide does not say the converter refuses strings, parameters and fields it would rename | fixed | a744ddae53ece267afe7f4eb5ffbe502c76aca16 | HUNT-002/twin-04 |
 | OTHER-0001 | A pause on a busy machine makes the generated-input tests fail at random | fixed | 8e9ff3d3b4b188090e16444026943a1dfe3b7f9e | HUNT-002/messages.response-02 |
 | PERFORMANCE-0001 | Nested tagged unions take exponential time on valid data | fixed | 69cf88c0fbe33e564487cc51938d900dab9d2c08 | HUNT-001/adapters.structure-06 |
@@ -299,7 +299,7 @@ and `issues.py PROJECT show ID` says how to restore the report.
 | SECURITY-0008 | HTTPX's request log shows a URL's fragment, and a token or password in it | fixed | 1598880b227665c04d48467755c0a3c2275145df | HUNT-002/transports.log_filter-01 |
 | SECURITY-0009 | A long hostile link or redirect takes seconds to be refused | fixed | 329459bda586a817e1d51f3b0a85dd9025685eeb | HUNT-002/messages.origins-03 |
 | SECURITY-0010 | A 230-byte answer from a server can freeze the whole program for seconds or hours | fixed | 5bcd2c7e1ec5528727eb84ec122faac9bfeb84bb 0cc86b1c6054f19ae0bf84d666f3ba10b424c848 | HUNT-002/messages.text-01 |
-| [SECURITY-0011](reports/SECURITY-0011.md) | A value filled into the port of an address can send the request to another host | fixed | 6dba355d3176a400f09a4bb43a6b208453c0a574 | HUNT-002/messages.addresses-01 |
+| SECURITY-0011 | A value filled into the port of an address can send the request to another host | fixed | 6dba355d3176a400f09a4bb43a6b208453c0a574 | HUNT-002/messages.addresses-01 |
 | SIMPLICITY-0001 | The `Required` and `NotRequired` branch is never used | fixed | d18b7cb7cfbb59a39e96806f1e8dd1553c020065 | HUNT-001/adapters.structure-09 |
 | SIMPLICITY-0002 | `status_error` has an `overrides` parameter that only tests use | fixed | 430aa2ea29d7e354023a17d1be24cd00173ef7bf | HUNT-001/errors.rules-02 |
 | SIMPLICITY-0003 | The bytes check in `query_scalar` can never decide anything | rejected | Not worth changing: not worth fixing: the explicit bytes check states the documented refusal (`bytes, or iterable and not text`) instead of leaving it to the fact that bytes types define `__iter__`; `is_collection` names them the same way, and removing it changes nothing a caller sees | HUNT-001/messages.query-05 |
@@ -413,7 +413,7 @@ and `issues.py PROJECT show ID` says how to restore the report.
 | TEST-0108 | Nothing tests that a later page's own header wins over the first page's | fixed | 17eb2a0ef5c9888c5ea8e59d55108b39c6a71b43 | HUNT-002/operations.pages-03 |
 | TEST-0109 | No test checks `send_none` on an ordinary parameter name | fixed | 10c0594577314eae8b69bc1ec87856be0d329bd1 | HUNT-002/params.query-01 |
 | TEST-0110 | The timeout test can fail on a busy machine with nothing wrong | fixed | 20cd7d3fac3019d79174ff3378cfcfe0ed37c43c | HUNT-002/transports.httpx-04 |
-| [TEST-0111](reports/TEST-0111.md) | No test guards the message for a line break in a header that mentions `Content-Length` | fixed | 81b4bf8df868d589ab519f15b60795d2f1d31a76 | HUNT-002/transports.httpx_messages-05 |
+| TEST-0111 | No test guards the message for a line break in a header that mentions `Content-Length` | fixed | 81b4bf8df868d589ab519f15b60795d2f1d31a76 | HUNT-002/transports.httpx_messages-05 |
 | TEST-0112 | Registry fallback guard lacks a regression test | fixed | 9049f171aced20550912eaca2c3385ba67dbe348 | HUNT-001/U-64/residual |
 | TEST-0113 | The slow-answer timeout was too short | fixed | 9e46a383fb8af34b3c823d49fd37965820a1adc1 | HUNT-001/U-41 |
 | TEST-0114 | A second Aliased definition hid the first | fixed | 9e46a383fb8af34b3c823d49fd37965820a1adc1 | HUNT-001/U-88 |
