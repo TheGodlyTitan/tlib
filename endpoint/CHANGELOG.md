@@ -243,6 +243,12 @@ Not published. Changes since the first pre-alpha state:
   `f = anext` or `(anext)(x)`, even where the name is your own, and
   `builtins.anext` by any name the module gives `builtins`. The copy kept the
   awaited builtin, and failed when it ran.
+- A Pydantic dataclass inside a standard dataclass is read and sent by Pydantic
+  under `StdlibAdapter` and `AdapterRegistry` too. Its values are checked, its
+  own settings for unknown keys apply, and its computed fields are sent. A
+  standard dataclass in an untyped field of one is sent by its Python names,
+  with `null` for `None`, and a subclass in a typed field sends only the fields
+  of the declared type.
 
 ### Added
 
@@ -463,3 +469,5 @@ Not published. Changes since the first pre-alpha state:
   It raised Python's.
 - A redirect to an IP address that cannot exist is not followed, and raises
   `HTTPStatusError`. It raised `RequestValidationError`.
+- A Pydantic dataclass inside a standard dataclass keeps its aliased values,
+  both read and sent. They were lost with no error.
