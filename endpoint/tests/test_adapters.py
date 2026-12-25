@@ -1349,6 +1349,50 @@ def test_a_strict_pydantic_dataclass_still_takes_a_date(on):
     assert built == [Exact(date(2026, 1, 2), (1,))]
 
 
+@dataclass
+class HoldsExact:
+    held: Exact
+
+
+@each_standard_walk
+@pytest.mark.parametrize("body, field", [
+    (b'{"held": {"on": "soon"}}',                         "on"),
+    (b'{"held": {}}',                                     "on"),
+    (b'{"held": {"on": "2026-01-02", "sizes": ["1"]}}',   r"sizes\.0"),
+])
+def test_what_a_strict_pydantic_dataclass_refuses_is_named(kind, body, field):
+    with pytest.raises(ResponseValidationError, match=rf"\$\.held: .*\n *{field}\n"):
+        kind().decode(body, HoldsExact)
+
+
+@dataclass
+class Strand:
+    next: Strand | None = None
+
+
+@pydantic.dataclasses.dataclass
+class Rope:
+    first: Strand | None = None
+
+    @pydantic.field_validator("first", mode="wrap")
+    @classmethod
+    def lengthen(cls, value, handler):
+        made = None
+        for _ in range(3000):
+            made = Strand(made)
+        return made
+
+
+@dataclass
+class HoldsRope:
+    held: Rope
+
+
+def test_what_a_validator_links_too_deeply_to_follow_is_still_built():
+    built = StdlibAdapter().decode(b'{"held": {"first": {}}}', HoldsRope)
+    assert type(built.held.first) is Strand
+
+
 @pydantic.dataclasses.dataclass
 class TextOr:
     on:     date | str               = ""

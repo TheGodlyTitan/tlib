@@ -342,15 +342,21 @@ def build_with_pydantic(
     """
     adapter = pydantic_adapter(kind)
     plain   = dict(source)
+    refused = None
     # Only from JSON does Pydantic read the text of a ``date | str`` as a date.
     # Pydantic 2.4.2 raises `NotImplementedError` there for an unknown class.
-    with suppress(EndpointError, RuntimeError, *REFUSALS):
+    try:
         if is_json(plain):
             return adapter.decode(json.dumps(plain).encode(), target)
+    except ResponseValidationError as exc:
+        # Kept, as a strict class only says below that it is given no instance.
+        refused = exc.__cause__
+    except (EndpointError, RuntimeError, *REFUSALS):
+        pass
     try:
         return adapter.convert(plain, target)
     except (ResponseValidationError, *REFUSALS) as exc:
-        reason = exc.__cause__ or exc
+        reason = refused or exc.__cause__ or exc
     # A strict class takes an object from JSON alone, even one with a `date`.
     with suppress(EndpointError, RuntimeError, *REFUSALS):
         return adapter.decode(adapter.encode(plain), target)
