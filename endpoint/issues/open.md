@@ -5,14 +5,14 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 | Status | Count |
 |---|---:|
 | unverified | 0 |
-| open | 53 |
+| open | 52 |
 | blocked | 2 |
 | deferred | 1 |
-| Total | 56 |
+| Total | 55 |
 
 | Type | Serious | High | Medium | Low | Total |
 |---|---:|---:|---:|---:|---:|
-| bug | 0 | 0 | 0 | 33 | 33 |
+| bug | 0 | 0 | 0 | 32 | 32 |
 | contract | 0 | 0 | 0 | 14 | 14 |
 | security | 1 | 0 | 0 | 1 | 2 |
 | concurrency | 0 | 0 | 0 | 0 | 0 |
@@ -68,7 +68,6 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 | [BUG-0179](reports/BUG-0179.md) | A deeply nested dotted Awaitable survives conversion | bug | low |  |
 | [BUG-0180](reports/BUG-0180.md) | Misleading blank CSV header diagnostic | bug | low |  |
 | [BUG-0181](reports/BUG-0181.md) | A bodiless 303 redirect retains encoding and language | bug | low |  |
-| [BUG-0182](reports/BUG-0182.md) | Assigning the exported chunk size has no effect | bug | low |  |
 | [CONTRACT-0063](reports/CONTRACT-0063.md) | `MsgspecAdapter` reports some types it cannot build as a raw error or a bad response | contract | low | Check the type only after a failure. Building it first, as first proposed, let a raw `RecursionError |
 | [CONTRACT-0065](reports/CONTRACT-0065.md) | `StdlibAdapter` lets a raw error out for a number of over 4,300 digits or a signalling NaN | contract | low |  |
 | [CONTRACT-0066](reports/CONTRACT-0066.md) | `StdlibAdapter` returns a plain `dict` for `Counter`, `OrderedDict` and `defaultdict`, and leaves a `Counter`'s keys as text | contract | low | Legitimate: the result is not the declared class, and a Counter's keys have the wrong type with no e |

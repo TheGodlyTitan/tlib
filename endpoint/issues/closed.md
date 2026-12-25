@@ -8,8 +8,8 @@ and `issues.py PROJECT show ID` says how to restore the report.
 | fixed | 339 |
 | stale | 8 |
 | duplicate | 0 |
-| rejected | 6 |
-| Total | 353 |
+| rejected | 7 |
+| Total | 354 |
 
 ## Closed
 
@@ -39,17 +39,17 @@ and `issues.py PROJECT show ID` says how to restore the report.
 | BUG-0022 | A type parameter's default is ignored unless the class is subclassed | fixed | d1e33c0517ebd752ecb2975490457fbd3286fcab | HUNT-001/adapters.fields-04 |
 | BUG-0023 | A type argument written as text in a base class is never resolved | fixed | c4b8457e9cc901f92121497e2475a89e16054060 | HUNT-001/adapters.generics-01 |
 | BUG-0024 | A parameter passed through a generic Pydantic subclass is lost | fixed | e9cd2d610cebad2ee7fa5d6de555caf5059ae350 | HUNT-001/adapters.generics-02 |
-| [BUG-0025](reports/BUG-0025.md) | A default that names an earlier parameter is not filled | fixed | 3afa6512413d05c81dfba8b0ba3943ee90e1ca0d 8cf7109e570b38da9e049f36dcba00deed1ecac4 | HUNT-001/adapters.generics-04 |
+| BUG-0025 | A default that names an earlier parameter is not filled | fixed | 3afa6512413d05c81dfba8b0ba3943ee90e1ca0d 8cf7109e570b38da9e049f36dcba00deed1ecac4 | HUNT-001/adapters.generics-04 |
 | BUG-0026 | A variadic parameter shifts the arguments of those after it | fixed | ade2cd8df9f6ba6596563bccd4071e9528a74053 | HUNT-001/adapters.generics-05 |
-| [BUG-0027](reports/BUG-0027.md) | AdapterRegistry sends a Pydantic dataclass to StdlibAdapter, which silently drops aliased values | fixed | 9cff33a145e791279061303f9a3d4fa781619613 43bcf5ac56ecfc345ae8a75494069543a43a527b | HUNT-001/adapters.libraries-01 |
+| BUG-0027 | AdapterRegistry sends a Pydantic dataclass to StdlibAdapter, which silently drops aliased values | fixed | 9cff33a145e791279061303f9a3d4fa781619613 43bcf5ac56ecfc345ae8a75494069543a43a527b | HUNT-001/adapters.libraries-01 |
 | BUG-0028 | AdapterRegistry.encode raises a bare RecursionError for a circular or deeply nested body | fixed | 8f629588d78b255e3181353c58a0c040fb49dad7 | HUNT-001/adapters.libraries-02 |
 | BUG-0029 | A body that is not UTF-8 raises a bare `UnicodeDecodeError` on msgspec below 0.23 | fixed | 31b6eeca4aa33e096eea6ea7aec1bcdacba4db1e | HUNT-001/adapters.msgspec-01 |
-| [BUG-0030](reports/BUG-0030.md) | A type msgspec cannot build raises a raw `TypeError` or `NameError` after the request | fixed | 809a30e92165a5b51d2d046a85ab0878b460996a | HUNT-001/adapters.msgspec-02 |
+| BUG-0030 | A type msgspec cannot build raises a raw `TypeError` or `NameError` after the request | fixed | 809a30e92165a5b51d2d046a85ab0878b460996a | HUNT-001/adapters.msgspec-02 |
 | BUG-0031 | `convert` lets a `RecursionError` escape | fixed | a42ed92d1c3566ceab00193892e24a7046ae9fe8 | HUNT-001/adapters.msgspec-03 |
 | BUG-0032 | A NaN or infinite float is sent as `null` | fixed | c8795fb77ec97c550b58385e4951cfe87a4c9f0f | HUNT-001/adapters.msgspec-04 |
 | BUG-0033 | A body with a UTF-8 byte order mark is refused when a type is declared | fixed | 967ec134551b0c965b69e99dce8d90feea21dfd1 | HUNT-001/adapters.msgspec-05 |
 | BUG-0034 | A union is validated in the order another union was first seen in | fixed | 3b16971a1a6277bd4151780f7f640659541e2ff1 | HUNT-001/adapters.pydantic-01 |
-| [BUG-0035](reports/BUG-0035.md) | A Pydantic dataclass is sent without its aliases | fixed | 0d1d7d706133e7623534c0ca41382371bb121583 | HUNT-001/adapters.pydantic-02 |
+| BUG-0035 | A Pydantic dataclass is sent without its aliases | fixed | 0d1d7d706133e7623534c0ca41382371bb121583 | HUNT-001/adapters.pydantic-02 |
 | BUG-0036 | Bad text inside a top-level `Json` is reported as a body that is not JSON | fixed | 40d0b4015dde6c1ca0f07e7dedd8421fe715b9de | HUNT-001/adapters.pydantic-04 |
 | BUG-0037 | NaN and infinity are sent as invalid JSON | fixed | 261e60757807fe6a30d5883c3e1b4be8f5de1487 | HUNT-001/adapters.pydantic-05 |
 | BUG-0038 | A very deeply nested request body raises a bare `RecursionError` | fixed | 1b20c226cb7d504df911907f2d81b8eb3124ca55 | HUNT-001/adapters.pydantic-06 |
@@ -75,14 +75,14 @@ and `issues.py PROJECT show ID` says how to restore the report.
 | BUG-0058 | Client `params=` and `QUERY_PARAMS` reach the URL as their Python `repr` | fixed | 02a43ffa362dce0f06cebffc8672a11e2f038031 | HUNT-001/clients.base-04 |
 | BUG-0059 | `ADAPTER` set to an instance raises a bare `TypeError` | fixed | 9ac31de7f0bf3b81556c33a617e201c7c2f47052 | HUNT-001/clients.base-05 |
 | BUG-0060 | `cache=`, `retry=` and `CODECS` values are not checked | fixed | 20e8b0fdd6858f130363947c39b7960a538a9b41 | HUNT-001/clients.checks-02 |
-| [BUG-0061](reports/BUG-0061.md) | `check_host` accepts a bad port and stray spaces | fixed | c07d765268327f3470f5ddcc75be7039d23a5f56 | HUNT-001/clients.checks-03 |
+| BUG-0061 | `check_host` accepts a bad port and stray spaces | fixed | c07d765268327f3470f5ddcc75be7039d23a5f56 | HUNT-001/clients.checks-03 |
 | BUG-0062 | A column named twice silently loses its first values | fixed | 49d54285351b9cbdb9307b97ba2eb393035117c0 | HUNT-001/codecs.csv_codec-06 |
 | BUG-0063 | A quote that is never closed swallows the rest of the file | fixed | 8981e7e7f1119445a84db89c18dac8bba4e2307c | HUNT-001/codecs.csv_codec-07 |
 | BUG-0064 | `decode` replaces escaped bytes with U+FFFD and ignores the charset for them | fixed | 460e67e2920ebbfe8f862db4c48bdf432089d84b | HUNT-001/codecs.form_codec-02 |
 | BUG-0065 | A charset Python knows but Expat does not makes a valid XML body fail | fixed | 1a114a01d553f1ca5d37a3eb6ca9ba026c76cd8c | HUNT-001/codecs.xml_codec-01 |
 | BUG-0066 | Two attributes with the same local name lose one value | fixed | 5d6f609c41708ebdee88e3e88f0f39ac1ab90b2b | HUNT-001/codecs.xml_codec-02 |
 | BUG-0067 | A component's `ERRORS` is not checked | fixed | 76b4f13c3a64d6ee58b8e49cdc3293248f6e8a23 | HUNT-001/components.base-01 |
-| [BUG-0068](reports/BUG-0068.md) | A component's `HOST` is not checked | fixed | 060642abb249f89d73da6f0337ebd026827f1aa9 | HUNT-001/components.base-02 |
+| BUG-0068 | A component's `HOST` is not checked | fixed | 060642abb249f89d73da6f0337ebd026827f1aa9 | HUNT-001/components.base-02 |
 | BUG-0069 | A deadline that cuts short the reading of a rejected stream raises `EndpointTimeoutError` | fixed | 4a001f22596bd8b7234bc7efe2574743ee348f3d | HUNT-001/engine.attempts-01 |
 | BUG-0070 | A codec that does not write UTF-8 for a `text/` type leaks `UnicodeDecodeError` | fixed | 06dac4a5a6596f2911dcd8e60c36e8310c9ef492 | HUNT-001/engine.bodies-01 |
 | BUG-0071 | After a redirect, a 304 can return the body of another URL | fixed | 877a64ffaa5937637e8625c3da697e1081345851 | HUNT-001/engine.exchange-01 |
@@ -108,35 +108,35 @@ and `issues.py PROJECT show ID` says how to restore the report.
 | BUG-0091 | An empty `Content-Type` is not treated as unlabelled | fixed | 6b9eccd2626d80fcf4a0b1c39946d0cc2b75ac17 | HUNT-001/messages.response-06 |
 | BUG-0092 | A second read after a failed read returns an empty body | fixed | 8fc5c3b8f731728ced59fa27b34770e2e4739011 | HUNT-001/messages.stream-02 |
 | BUG-0093 | Path errors show a URL's password and query | fixed | a3a60485d3f654f37793c431fec0f246a86363c6 | HUNT-001/messages.template-01 |
-| [BUG-0094](reports/BUG-0094.md) | `decode_text` lets a raw `UnicodeError` or `ValueError` escape | fixed | 769bcfef16f4f73606261cf71279fc0f0f11dccb | HUNT-001/messages.text-01 |
+| BUG-0094 | `decode_text` lets a raw `UnicodeError` or `ValueError` escape | fixed | 769bcfef16f4f73606261cf71279fc0f0f11dccb | HUNT-001/messages.text-01 |
 | BUG-0095 | `@namespace` without parentheses silently makes a method | fixed | b5a277c460ad9037a1c4588fbf1e978a9a1b8004 | HUNT-001/mounts.decorators-01 |
 | BUG-0096 | A `type` alias of a component is called "not a Namespace or Resource" | fixed | 221aaa4f1f65aa3f25c021ba03af58517b051144 | HUNT-001/mounts.mount-02 |
 | BUG-0097 | `Query(spread=True, send_none=True)` sends the Python parameter name | fixed | 68b3d08d2b5c8df235b9cbed8b736581cb444ec7 | HUNT-001/operations.arguments-01 |
-| [BUG-0098](reports/BUG-0098.md) | Spreading `bytes` lets a raw `JSONDecodeError` escape | fixed | 15b4b9af494bc6a54c2b6a9d8c2a4f8c48aec14b | HUNT-001/operations.arguments-02 |
+| BUG-0098 | Spreading `bytes` lets a raw `JSONDecodeError` escape | fixed | 15b4b9af494bc6a54c2b6a9d8c2a4f8c48aec14b | HUNT-001/operations.arguments-02 |
 | BUG-0099 | A lower-case method on a declared operation is never cached or redirected | fixed | 3277d38ac7fc86e7c8b970b7896977a7ff9aecd6 | HUNT-001/operations.base-01 |
 | BUG-0100 | `errors=` on an operation is not checked | fixed | bcfd5b64e1261569e14988e347f08d17ca42f109 | HUNT-001/operations.base-02 |
-| [BUG-0101](reports/BUG-0101.md) | A walk sends an iterator header with the first page only | fixed | b19ffa366dd48304d29526aab29817775f970f69 5720a78798830aaf47eb565e64cc92d25cf459ad | HUNT-001/operations.base-03 |
-| [BUG-0102](reports/BUG-0102.md) | A relative next link is resolved against the first page, not the page that gave it | fixed | ba810727eb19eeefe39b0eccd000ca4865c6ee97 c6c5c633356e234cef02374ce16d91a3346089a5 | HUNT-001/operations.base-06 |
+| BUG-0101 | A walk sends an iterator header with the first page only | fixed | b19ffa366dd48304d29526aab29817775f970f69 5720a78798830aaf47eb565e64cc92d25cf459ad | HUNT-001/operations.base-03 |
+| BUG-0102 | A relative next link is resolved against the first page, not the page that gave it | fixed | ba810727eb19eeefe39b0eccd000ca4865c6ee97 c6c5c633356e234cef02374ce16d91a3346089a5 | HUNT-001/operations.base-06 |
 | BUG-0103 | A bound call reports a signature that still has `self` | fixed | c4b9d1d5a01e7a3761d693ffdf4bfa8259080673 | HUNT-001/operations.blocking-01 |
 | BUG-0104 | An `items` property that fails is reported as missing, and its error is lost | fixed | e36c2f3b74ff5560d0aa7a28ed4f79dba68414a0 | HUNT-001/operations.pages-02 |
 | BUG-0105 | A bare `Param` marker fails with an empty `NotImplementedError` | fixed | a4b03d6d5accc06e64c42189e8294c77deb59792 | HUNT-001/params.base-01 |
 | BUG-0106 | A reading with no limit prints as `9/None requests remaining` | fixed | e2be8da6828fc1dab7bb06118c489dccc14b4c39 | HUNT-001/ratelimit.reading-01 |
 | BUG-0107 | A fraction of a second is cut off, so the wait ends too early | fixed | ec0bcd8eae669e93f82aaa1c9a6d95f2abac0f77 | HUNT-001/ratelimit.reset-01 |
 | BUG-0108 | Ten successes do not earn back one retry | fixed | ef6926d3a388f7e4be8a5e919609a5991723ae70 | HUNT-001/retry.budget-01 |
-| [BUG-0109](reports/BUG-0109.md) | A manifest's declared content type is ignored | fixed | 068eff1bd301b90c7ac34b342debb63ec1a41026 | HUNT-001/testing.manifest-01 |
-| [BUG-0110](reports/BUG-0110.md) | Recorded headers are case-sensitive, so a "not sent" assertion passes wrongly | fixed | a0c4d6f9b386cf536062e08ab340711745b29ede | HUNT-001/testing.router-02 |
+| BUG-0109 | A manifest's declared content type is ignored | fixed | 068eff1bd301b90c7ac34b342debb63ec1a41026 | HUNT-001/testing.manifest-01 |
+| BUG-0110 | Recorded headers are case-sensitive, so a "not sent" assertion passes wrongly | fixed | a0c4d6f9b386cf536062e08ab340711745b29ede | HUNT-001/testing.router-02 |
 | BUG-0111 | A route that names a host hides the scripted answer | fixed | 158334f0340c0ce814c05abcb26db697c9d431bc | HUNT-001/testing.router-03 |
 | BUG-0112 | A closed mock stream can still be read | fixed | 25850e694468b08865ee77647203f10d59adf999 | HUNT-001/testing.transport-01 |
-| [BUG-0113](reports/BUG-0113.md) | A transport class passed instead of an instance is accepted | fixed | a15462aa0618823f4005d311a0ca2838d45382f6 | HUNT-001/transports.checks-01 |
+| BUG-0113 | A transport class passed instead of an instance is accepted | fixed | a15462aa0618823f4005d311a0ca2838d45382f6 | HUNT-001/transports.checks-01 |
 | BUG-0114 | A wrong `Content-Length` header lets a raw `h11` error escape | fixed | 819f29eabc18b9074b48927d446db33a6546b9df | HUNT-001/transports.httpx_messages-02 |
 | BUG-0115 | The refusal of a bad URL can quote part of its password | fixed | f4b38134202f52d97947625b2c2a4e5a30491fa3 | HUNT-001/transports.httpx_messages-03 |
 | BUG-0116 | A server can remove a cookie the caller gave | fixed | b5ec1c9769e1e9acde598f851b79d0f5e624e3c1 | HUNT-001/transports.sent_cookies-02 |
-| [BUG-0117](reports/BUG-0117.md) | Strings, parameters and fields ending `_async` are silently renamed | fixed | e5e3532ed571b152d6ee73f1fa1a60d93f7d9ca1 | HUNT-001/twin-01 |
+| BUG-0117 | Strings, parameters and fields ending `_async` are silently renamed | fixed | e5e3532ed571b152d6ee73f1fa1a60d93f7d9ca1 | HUNT-001/twin-01 |
 | BUG-0118 | Awaited-only library names pass through and the twin fails when run | fixed | 5c341f1448296426ce392327f96ff61e346d8369 | HUNT-001/twin-02 |
 | BUG-0119 | `asyncio` under another name is not refused | fixed | 21ae0935c3295560720ed5bf9262cc496b36fdc5 | HUNT-001/twin-03 |
 | BUG-0120 | `typing.Awaitable[int]` becomes `typing.int` | fixed | 22e7cd63efd7177f45931c9e0e13d2fcaa5edd65 | HUNT-001/twin-04 |
 | BUG-0121 | A source with a byte order mark is refused as invalid Python | fixed | 18ef1e37dab6534cf09a314e1118ae321dad85a7 | HUNT-001/twin-05 |
-| [BUG-0122](reports/BUG-0122.md) | With `PydanticAdapter`, a null or odd value in an enum, validator or dataclass can let a raw Python error out | fixed | dad66617f8a6b0839eae390f712edd3fa8ecec4f | HUNT-002/adapters.pydantic-01 |
+| BUG-0122 | With `PydanticAdapter`, a null or odd value in an enum, validator or dataclass can let a raw Python error out | fixed | dad66617f8a6b0839eae390f712edd3fa8ecec4f | HUNT-002/adapters.pydantic-01 |
 | BUG-0123 | An enum or list class that refuses a value lets a raw error out, and can break a valid response | fixed | 574a6eaeefa8b00868267c4963406cea14a231e9 | HUNT-002/adapters.structure-01 |
 | BUG-0124 | With a cache, answers of "not modified" never refill the retry budget, so after an outage retries can stay switched off | fixed | 56ad28fb8c1bafa2fc08b95b7178435d11e0adb7 | HUNT-002/engine.exchange-03 |
 | BUG-0125 | Setting `Content-Type` on an upload makes the API receive no files | fixed | e400edbaf4ac49667d99608fd4acf2cf8513c47d | HUNT-002/engine.requests-01 |
@@ -158,12 +158,13 @@ and `issues.py PROJECT show ID` says how to restore the report.
 | BUG-0156 | A manifest with a blank content type serves the response with that blank type | fixed | 0593a509c3808db98ca92d134f426317b5b4bf58 | HUNT-002/testing.manifest-01 |
 | BUG-0159 | A test can pass saying a credential was not sent, when it was, by asking `headers.keys()`, `items()`, `copy()` or `pop()` | fixed | a2f967d3b2a3277d66792142e6e8382ec18465fd | HUNT-002/testing.sent_headers-01 |
 | BUG-0160 | The mock transport crashes with a raw `ValueError` on a URL whose user name or password holds a bracket | fixed | 5083c28cc9e19422c42fd7651e4ef6f1ead0127f | HUNT-002/testing.transport-01 |
-| [BUG-0161](reports/BUG-0161.md) | A transport class with a decorated `send` is accepted, and the first call fails with a raw `TypeError` | fixed | c65c0f57268112f5fc7248f6cbaebdb19725e2c8 f790ab6088f0ce782228081bb2d14812c8a02158 c52dac5b2376f73fe48a607a48fd342cfaad1ece | HUNT-002/transports.checks-01 |
+| BUG-0161 | A transport class with a decorated `send` is accepted, and the first call fails with a raw `TypeError` | fixed | c65c0f57268112f5fc7248f6cbaebdb19725e2c8 f790ab6088f0ce782228081bb2d14812c8a02158 c52dac5b2376f73fe48a607a48fd342cfaad1ece | HUNT-002/transports.checks-01 |
 | BUG-0162 | On Python 3.14, a transport class is met with a raw `NameError` when `send` has an annotation imported for type checking only | fixed | d01f2cd8982166bff043e2bcf62605a059d4f8af | HUNT-002/transports.checks-02 |
 | BUG-0171 | An unparameterized generic base leaves a dictionary unconverted | rejected | Expected Any for bare base per 002 adapters.generics Checked | HUNT-001/U-05 |
-| [BUG-0172](reports/BUG-0172.md) | A variadic type parameter default stays unresolved | rejected | A *Ts default is left open on purpose, to take any number of items | HUNT-001/U-16/residual |
-| [BUG-0175](reports/BUG-0175.md) | Non-finite Any fields become null | rejected | Documented and tested limit of newer Pydantic | HUNT-001/U-24/residual |
-| [BUG-0178](reports/BUG-0178.md) | A lone surrogate appears in an XML error | rejected | Naming the unreadable character is normal for a decoding error | HUNT-001/U-46/residual |
+| BUG-0172 | A variadic type parameter default stays unresolved | rejected | A *Ts default is left open on purpose, to take any number of items | HUNT-001/U-16/residual |
+| BUG-0175 | Non-finite Any fields become null | rejected | Documented and tested limit of newer Pydantic | HUNT-001/U-24/residual |
+| BUG-0178 | A lone surrogate appears in an XML error | rejected | Naming the unreadable character is normal for a decoding error | HUNT-001/U-46/residual |
+| [BUG-0182](reports/BUG-0182.md) | Assigning the exported chunk size has no effect | rejected | The owner chose to leave it: nothing says the exported constant can be set | HUNT-001/original-102 |
 | COMPATIBILITY-0001 | On the oldest supported msgspec, sending an enum of floats raises a raw `EncodeError` | fixed | a993c1dbcf50d58629eaa236c7f4e103dfb2f164 | HUNT-002/adapters.msgspec-02 |
 | COMPATIBILITY-0002 | On the oldest supported msgspec, a huge whole number for a `float` field raises a raw `SystemError` | fixed | a1dd6161accee5e32da3edab898d06c4cdc40ec0 | HUNT-002/adapters.msgspec-04 |
 | CONCURRENCY-0001 | A cache entry stored at the moment its old one expires can be deleted with it | fixed | e9dcaf846d00915021f727b586ff68b0d502e6b8 | HUNT-002/cache.sqlite-01 |
@@ -179,11 +180,11 @@ and `issues.py PROJECT show ID` says how to restore the report.
 | CONTRACT-0011 | The models guide says a dataclass field holding `None` is omitted | fixed | 1bd6d8bdf550978297dc68deee1195e8ec117444 | HUNT-001/adapters.msgspec-08 |
 | CONTRACT-0012 | A long `Decimal` sent as a JSON number is rounded, and no page says so | fixed | 5d052a8459d2fcecdc1ab6013dc6be6e74871fb4 | HUNT-001/adapters.parsing-01 |
 | CONTRACT-0013 | A type Pydantic cannot build raises a raw Pydantic error | fixed | a37931e20b83646c3c35361edf28dfeef3f35617 | HUNT-001/adapters.pydantic-03 |
-| [CONTRACT-0014](reports/CONTRACT-0014.md) | An adapter with no `convert()` raises the wrong error class in the registry | fixed | 8cdf14690b2abf671095a6c6ae96ba7c13ca9cdf | HUNT-001/adapters.registry-01 |
+| CONTRACT-0014 | An adapter with no `convert()` raises the wrong error class in the registry | fixed | 8cdf14690b2abf671095a6c6ae96ba7c13ca9cdf | HUNT-001/adapters.registry-01 |
 | CONTRACT-0015 | A body that mixes libraries raises `DefinitionError` naming `<class 'list'>` | fixed | bcd9b80f5b21717359345727c203e603e1fd0749 | HUNT-001/adapters.registry-02 |
-| [CONTRACT-0016](reports/CONTRACT-0016.md) | Construction errors are not documented | fixed | 6214a2c99b79a1dda977404086e473d82c633db3 | HUNT-001/auth.api_key-02 |
+| CONTRACT-0016 | Construction errors are not documented | fixed | 6214a2c99b79a1dda977404086e473d82c633db3 | HUNT-001/auth.api_key-02 |
 | CONTRACT-0017 | The docstring offers `NoAuth` for operations, where it sends the credential | fixed | 71ad92e09aceef978b15d75f410bbb8eedfb88a3 | HUNT-001/auth.none-01 |
-| [CONTRACT-0018](reports/CONTRACT-0018.md) | A `TransportError` from `refresh` is retried and need not reach the caller | fixed | 61b6ae928b2be380c0ff4311b69547ed0e87ab5f | HUNT-001/auth.renewable-01 |
+| CONTRACT-0018 | A `TransportError` from `refresh` is retried and need not reach the caller | fixed | 61b6ae928b2be380c0ff4311b69547ed0e87ab5f | HUNT-001/auth.renewable-01 |
 | CONTRACT-0019 | The two-marker error does not name the operation or parameter | fixed | 2c74252c016280b117a3f4dc8027385f92288917 | HUNT-001/binding.resolve-03 |
 | CONTRACT-0020 | The inference rule is pointed to in the wrong place and misstated | fixed | ced32d8b458c48a9285b1e165027f19b52b38402 | HUNT-001/binding.resolve-04 |
 | CONTRACT-0021 | The protocol does not say what `ttl=None` means, the only value the client passes | fixed | a4ec33e1540b0942f7c359533d8ffd1d02ff5e8a | HUNT-001/cache.cache-01 |
@@ -201,7 +202,7 @@ and `issues.py PROJECT show ID` says how to restore the report.
 | CONTRACT-0033 | `ResponseValidationError` docstring leaves out `unwrap` failures | fixed | ee98289c5e6fcb29826febfd960f715e63437c7a | HUNT-001/errors.response-01 |
 | CONTRACT-0034 | `TransportError` docstring says no response arrived and the cause is always kept | fixed | cab07150b15043076ffde1ac68233f84388da6a9 | HUNT-001/errors.transport-01 |
 | CONTRACT-0035 | The docstring leaves out DefinitionError | fixed | 509513fb3c131eb1764dcb1a75cf3a34ad4666ce | HUNT-001/messages.addresses-04 |
-| [CONTRACT-0036](reports/CONTRACT-0036.md) | `idempotency_key` docstring says `None` always generates a key | fixed | 31e21f8f96efddd5f272cbb02e2113233c4c8198 | HUNT-001/messages.options-02 |
+| CONTRACT-0036 | `idempotency_key` docstring says `None` always generates a key | fixed | 31e21f8f96efddd5f272cbb02e2113233c4c8198 | HUNT-001/messages.options-02 |
 | CONTRACT-0037 | Nothing says that `style` is ignored inside a mapping | fixed | 6728d8c2e18bf92b6a5ec27fb33a58766b4546c2 | HUNT-001/messages.query-04 |
 | CONTRACT-0038 | `Request.url` can hold a query, and its docstring says it never does | fixed | 1b5d427565ccd2a148a9b454f9bcbbcd7ff332d4 | HUNT-001/messages.request-01 |
 | CONTRACT-0039 | `is_idempotent` says it covers the whole request, but reads only the method | fixed | e6989e4f704214b59c8b227ea2cfbe4db9dd5401 | HUNT-001/messages.request-03 |
@@ -211,13 +212,13 @@ and `issues.py PROJECT show ID` says how to restore the report.
 | CONTRACT-0043 | A refused value for a fixed parameter does not name the parameter | fixed | 08f67fd3fa486cd3e78812889ca4814de978cd64 | HUNT-001/messages.segments-02 |
 | CONTRACT-0044 | The public `closed` attribute is not documented | fixed | 77ade466e1842990709ae630084eb001df3f495b | HUNT-001/messages.stream-08 |
 | CONTRACT-0045 | A template built directly has no placeholders | fixed | 4f6533514f2a686bff29f7d20d3421772e81f31d | HUNT-001/messages.template-03 |
-| [CONTRACT-0046](reports/CONTRACT-0046.md) | The module docstring says a template is parsed only once | fixed | ab6e2e4a9023b6a82b7701993e92ef32eccc36c9 | HUNT-001/messages.template-04 |
+| CONTRACT-0046 | The module docstring says a template is parsed only once | fixed | ab6e2e4a9023b6a82b7701993e92ef32eccc36c9 | HUNT-001/messages.template-04 |
 | CONTRACT-0047 | PARAM_PATTERN's docstring promises Python identifiers | fixed | e6537cf2276e327d8b045de074dde07d2dd6fb50 | HUNT-001/messages.template-05 |
 | CONTRACT-0048 | A malformed mount path is not refused until first use | fixed | c13815fe0a9c9a4b75bc1f659b47665daca0bba6 | HUNT-001/mounts.mount-01 |
 | CONTRACT-0049 | `.items()` is rejected for a page annotated `\| None` | fixed | 34bd00c5149f65655d9428cbb203f2ff34c35805 | HUNT-001/operations.paged_call-02 |
 | CONTRACT-0050 | `pages` does not say a failing `next_page` raises `PaginationError` | fixed | fb9e64919ae00a03add75dfdff1a3bf5a16d0335 | HUNT-001/operations.paged_call-03 |
 | CONTRACT-0051 | A walk that follows a link drops `options.params`, and the guide says it keeps them | fixed | c6782021b2d6101e4c44f60fa96f06c6120e900a | HUNT-001/operations.pages-01 |
-| [CONTRACT-0052](reports/CONTRACT-0052.md) | The docstring does not say that a link back to `first` fetches it again | fixed | be88314cab6098337c9ca1be574ed28170e84009 | HUNT-001/pagination.walk-01 |
+| CONTRACT-0052 | The docstring does not say that a link back to `first` fetches it again | fixed | be88314cab6098337c9ca1be574ed28170e84009 | HUNT-001/pagination.walk-01 |
 | CONTRACT-0053 | `encoder` is documented as per item, but `Path` and `Header` pass it the whole value | fixed | 3d83d098d06b12b6c84e633d767c55f5f3a401df | HUNT-001/params.base-02 |
 | CONTRACT-0054 | `Param.alias` docstring is false for `Header` | fixed | 1e7805f4672c5e5fa1393c0c8fa870262ebc43c5 | HUNT-001/params.base-03 |
 | CONTRACT-0055 | Docstring says multipart sends the value "as files" | fixed | 65dfdf86b08f2c998589445fc8a3c7170b7cf99f | HUNT-001/params.body-02 |
@@ -229,7 +230,7 @@ and `issues.py PROJECT show ID` says how to restore the report.
 | CONTRACT-0061 | A component mounted as it is does not use its own default model | fixed | 67d626f1f0687f84c077274a94b7a1151256683a | HUNT-002/adapters.generics-02 |
 | CONTRACT-0062 | With `MsgspecAdapter`, a typing mistake in a model's annotation raises a raw `SyntaxError` | fixed | 925596b612bbe638dc4fd0cd42c7ac9392d7a628 | HUNT-002/adapters.msgspec-03 |
 | CONTRACT-0067 | A timeout while renewing a token is reported as the call's deadline | fixed | 5335c67b1f3ffd4118de30f91a0af4ffaf7e7901 | HUNT-002/auth.renewable-01 |
-| [CONTRACT-0075](reports/CONTRACT-0075.md) | A number of over 4,300 digits in a query, path or form raises a raw `ValueError` | fixed | 03ed7c49be34748938df5dfe83e21be8cce180a9 8424de8f10d06789ed0f226746b03a1fa30f562c d50ec471efbb2fa9de0577a44bdc3ffacebf36e2 | HUNT-002/messages.query-02 |
+| CONTRACT-0075 | A number of over 4,300 digits in a query, path or form raises a raw `ValueError` | fixed | 03ed7c49be34748938df5dfe83e21be8cce180a9 8424de8f10d06789ed0f226746b03a1fa30f562c d50ec471efbb2fa9de0577a44bdc3ffacebf36e2 | HUNT-002/messages.query-02 |
 | CONTRACT-0077 | The `paginate` docstring promises a stop that does not always come | fixed | e1d360c33bfc5b33e1f4166215b5c77d1c400021 | HUNT-002/pagination.walk-01 |
 | CONTRACT-0078 | A retry setting with an enormous number fails with a raw Python error | fixed | 6bcf514f6369ad055aaab0debd03f750de1aab05 | HUNT-002/retry.policy-02 |
 | CONTRACT-0080 | A non-bool `auth=` or `AUTH` is accepted and counts as true | rejected | the behavior is real, but both names are typed `bool \| None` and `mypy --strict` refuses `NoAuth()` in both places (run). The credential goes only to the client's own origin. auth.none-01 removes the one text that invited it, so the rejections in operations.base and components.base are right | HUNT-001/auth.none-E1 |
@@ -238,11 +239,11 @@ and `issues.py PROJECT show ID` says how to restore the report.
 | DOCS-0004 | The docs say a `RequestValidationError` never leaves the process, but for a wrong `Content-Length` the server has already had the request | fixed | d4936a64734f667596a5d07c7b449b5da54c95f3 | HUNT-002/errors.request-01 |
 | OTHER-0001 | A pause on a busy machine makes the generated-input tests fail at random | fixed | 8e9ff3d3b4b188090e16444026943a1dfe3b7f9e | HUNT-002/messages.response-02 |
 | PERFORMANCE-0001 | Nested tagged unions take exponential time on valid data | fixed | 69cf88c0fbe33e564487cc51938d900dab9d2c08 | HUNT-001/adapters.structure-06 |
-| [PERFORMANCE-0002](reports/PERFORMANCE-0002.md) | Every object fills every field's type, even for a class with no parameters | fixed | afdb6719171ac24742a87c80f896946903afc087 | HUNT-001/adapters.fields-05 |
+| PERFORMANCE-0002 | Every object fills every field's type, even for a class with no parameters | fixed | afdb6719171ac24742a87c80f896946903afc087 | HUNT-001/adapters.fields-05 |
 | PERFORMANCE-0003 | Choosing the library for a body costs ten times as much as writing it | fixed | a23dc8bca1259940e155e090fe2f1e8b3bb61fb9 | HUNT-001/adapters.libraries-03 |
 | PERFORMANCE-0004 | Plain scalars go through the whole type dispatch | fixed | 547553ff0e7cecd44744b6210ab19c548c57c59e | HUNT-001/adapters.structure-07 |
 | PERFORMANCE-0005 | Every element's full text is joined, then usually thrown away | fixed | fb2a79b2c54683cbcfa9c8603ff6324db29c6681 | HUNT-001/codecs.xml_codec-03 |
-| [PERFORMANCE-0006](reports/PERFORMANCE-0006.md) | A hostile `Link` header makes `links` take seconds | fixed | bd1108ae7c39bbb57060e1ccf030cb6d3ee9529e d98386018a370681d86e64263b5f85f47688455c | HUNT-001/messages.response-02 |
+| PERFORMANCE-0006 | A hostile `Link` header makes `links` take seconds | fixed | bd1108ae7c39bbb57060e1ccf030cb6d3ee9529e d98386018a370681d86e64263b5f85f47688455c | HUNT-001/messages.response-02 |
 | SECURITY-0001 | Two users whose credentials are set on the HTTPX client can be given each other's cached pages | fixed | ae2f844e65733ee711e7645e3f06765384d8176a 0b56149377e5a171e126ce0f42c3d220ed1571c8 | HUNT-002/engine.exchange-01 |
 | SECURITY-0002 | With an auth that picks between several keys, one user's page can be cached as another's | fixed | b9fc1f0c6182dc4631c052542d190e6f2eceec22 0b56149377e5a171e126ce0f42c3d220ed1571c8 | HUNT-002/engine.exchange-02 |
 | SECURITY-0003 | A host whose password has an unencoded slash is accepted, and the password is printed | fixed | 6e587cfa17adb40ef2e4e3a72ebc31408863fa93 | HUNT-002/messages.origins-01 |
@@ -273,7 +274,7 @@ and `issues.py PROJECT show ID` says how to restore the report.
 | TEST-0016 | No test checks coercion, the error cause, caching or non-model values | fixed | 8a955f10e5c38c35561672750d75e42781c064fa | HUNT-001/adapters.pydantic-07 |
 | TEST-0017 | No test registers two rules | fixed | c154490dae1af1280aabc803c6ed3a0ca716ab3c | HUNT-001/adapters.registry-03 |
 | TEST-0018 | No test checks that the registry keeps its adapters | fixed | 69ae6fb3042c49e4eed3a53880b1e03d1cfaa673 | HUNT-001/adapters.registry-04 |
-| [TEST-0019](reports/TEST-0019.md) | No test checks that a text body is quoted, or that a validation error keeps its cause | fixed | 4202b828d3279c2d2515a3db565646850406e19d | HUNT-001/adapters.stdlib-03 |
+| TEST-0019 | No test checks that a text body is quoted, or that a validation error keeps its cause | fixed | 4202b828d3279c2d2515a3db565646850406e19d | HUNT-001/adapters.stdlib-03 |
 | TEST-0020 | Several promised behaviors have no test | fixed | 54e9def5c4eabf4dba60bdaf0d2a68bbbfa8cc95 | HUNT-001/adapters.structure-08 |
 | TEST-0021 | Nothing tests which URL query names count | fixed | c44f2d6e6ebc4eae2db5ec74ee915f549d02ef90 | HUNT-001/auth.api_key-03 |
 | TEST-0022 | Nothing tests a colon in the password or a non-ASCII one | fixed | aed28ba109a01fbde04420d430dbb0198b311d3c | HUNT-001/auth.basic-03 |
@@ -367,4 +368,4 @@ and `issues.py PROJECT show ID` says how to restore the report.
 | TEST-0110 | The timeout test can fail on a busy machine with nothing wrong | fixed | 20cd7d3fac3019d79174ff3378cfcfe0ed37c43c | HUNT-002/transports.httpx-04 |
 | TEST-0113 | The slow-answer timeout was too short | fixed | 9e46a383fb8af34b3c823d49fd37965820a1adc1 | HUNT-001/U-41 |
 | TEST-0114 | A second Aliased definition hid the first | fixed | 9e46a383fb8af34b3c823d49fd37965820a1adc1 | HUNT-001/U-88 |
-| [TYPING-0001](reports/TYPING-0001.md) | Asking Python for the parameters of `.pages` or `.items` shows only `*args, **kwargs` | fixed | c1eb44fcf3a58dc0596e538c0f9129f4e5c05d8f 32be95a148e78320a089a2274f412b72bb2d1b3e | HUNT-002/operations.blocking-01 |
+| TYPING-0001 | Asking Python for the parameters of `.pages` or `.items` shows only `*args, **kwargs` | fixed | c1eb44fcf3a58dc0596e538c0f9129f4e5c05d8f 32be95a148e78320a089a2274f412b72bb2d1b3e | HUNT-002/operations.blocking-01 |

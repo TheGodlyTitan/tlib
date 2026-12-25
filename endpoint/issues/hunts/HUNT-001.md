@@ -93,26 +93,26 @@ Every command runs against a copy. `COPY` stands for that copy's root.
 - [BUG-0020](../closed.md) · HUNT-001/adapters.fields-02
 - [BUG-0021](../closed.md) · HUNT-001/adapters.fields-03
 - [BUG-0022](../closed.md) · HUNT-001/adapters.fields-04
-- [PERFORMANCE-0002](../reports/PERFORMANCE-0002.md) · HUNT-001/adapters.fields-05
+- [PERFORMANCE-0002](../closed.md) · HUNT-001/adapters.fields-05
 - [TEST-0005](../closed.md) · HUNT-001/adapters.fields-06
 - [BUG-0023](../closed.md) · HUNT-001/adapters.generics-01
 - [BUG-0024](../closed.md) · HUNT-001/adapters.generics-02
 - [CONTRACT-0009](../reports/CONTRACT-0009.md) · HUNT-001/adapters.generics-03
-- [BUG-0025](../reports/BUG-0025.md) · HUNT-001/adapters.generics-04
+- [BUG-0025](../closed.md) · HUNT-001/adapters.generics-04
 - [BUG-0026](../closed.md) · HUNT-001/adapters.generics-05
 - [TEST-0006](../closed.md) · HUNT-001/adapters.generics-06
 - [TEST-0007](../closed.md) · HUNT-001/adapters.generics-07
 - [TEST-0008](../closed.md) · HUNT-001/adapters.generics-08
 - [TEST-0009](../closed.md) · HUNT-001/adapters.generics-09
 - [TEST-0010](../closed.md) · HUNT-001/adapters.generics-10
-- [BUG-0027](../reports/BUG-0027.md) · HUNT-001/adapters.libraries-01
+- [BUG-0027](../closed.md) · HUNT-001/adapters.libraries-01
 - [BUG-0028](../closed.md) · HUNT-001/adapters.libraries-02
 - [PERFORMANCE-0003](../closed.md) · HUNT-001/adapters.libraries-03
 - [CONTRACT-0010](../closed.md) · HUNT-001/adapters.libraries-04
 - [TEST-0011](../closed.md) · HUNT-001/adapters.libraries-05
 - [TEST-0012](../closed.md) · HUNT-001/adapters.libraries-06
 - [BUG-0029](../closed.md) · HUNT-001/adapters.msgspec-01
-- [BUG-0030](../reports/BUG-0030.md) · HUNT-001/adapters.msgspec-02
+- [BUG-0030](../closed.md) · HUNT-001/adapters.msgspec-02
 - [BUG-0031](../closed.md) · HUNT-001/adapters.msgspec-03
 - [BUG-0032](../closed.md) · HUNT-001/adapters.msgspec-04
 - [BUG-0033](../closed.md) · HUNT-001/adapters.msgspec-05
@@ -122,20 +122,20 @@ Every command runs against a copy. `COPY` stands for that copy's root.
 - [CONTRACT-0012](../closed.md) · HUNT-001/adapters.parsing-01
 - [TEST-0015](../closed.md) · HUNT-001/adapters.parsing-02
 - [BUG-0034](../closed.md) · HUNT-001/adapters.pydantic-01
-- [BUG-0035](../reports/BUG-0035.md) · HUNT-001/adapters.pydantic-02
+- [BUG-0035](../closed.md) · HUNT-001/adapters.pydantic-02
 - [CONTRACT-0013](../closed.md) · HUNT-001/adapters.pydantic-03
 - [BUG-0036](../closed.md) · HUNT-001/adapters.pydantic-04
 - [BUG-0037](../closed.md) · HUNT-001/adapters.pydantic-05
 - [BUG-0038](../closed.md) · HUNT-001/adapters.pydantic-06
 - [TEST-0016](../closed.md) · HUNT-001/adapters.pydantic-07
 - [BUG-0039](../closed.md) · HUNT-001/adapters.pydantic-08
-- [CONTRACT-0014](../reports/CONTRACT-0014.md) · HUNT-001/adapters.registry-01
+- [CONTRACT-0014](../closed.md) · HUNT-001/adapters.registry-01
 - [CONTRACT-0015](../closed.md) · HUNT-001/adapters.registry-02
 - [TEST-0017](../closed.md) · HUNT-001/adapters.registry-03
 - [TEST-0018](../closed.md) · HUNT-001/adapters.registry-04
 - [BUG-0040](../closed.md) · HUNT-001/adapters.stdlib-01
 - [BUG-0041](../closed.md) · HUNT-001/adapters.stdlib-02
-- [TEST-0019](../reports/TEST-0019.md) · HUNT-001/adapters.stdlib-03
+- [TEST-0019](../closed.md) · HUNT-001/adapters.stdlib-03
 - [BUG-0042](../closed.md) · HUNT-001/adapters.structure-02
 - [BUG-0043](../closed.md) · HUNT-001/adapters.structure-03
 - [BUG-0044](../closed.md) · HUNT-001/adapters.structure-05
@@ -143,13 +143,13 @@ Every command runs against a copy. `COPY` stands for that copy's root.
 - [TEST-0020](../closed.md) · HUNT-001/adapters.structure-08
 - [SIMPLICITY-0001](../closed.md) · HUNT-001/adapters.structure-09
 - [BUG-0045](../closed.md) · HUNT-001/auth.api_key-01
-- [CONTRACT-0016](../reports/CONTRACT-0016.md) · HUNT-001/auth.api_key-02
+- [CONTRACT-0016](../closed.md) · HUNT-001/auth.api_key-02
 - [TEST-0021](../closed.md) · HUNT-001/auth.api_key-03
 - [BUG-0046](../closed.md) · HUNT-001/auth.basic-01
 - [TEST-0022](../closed.md) · HUNT-001/auth.basic-03
 - [TEST-0023](../closed.md) · HUNT-001/auth.bearer-01
 - [CONTRACT-0017](../closed.md) · HUNT-001/auth.none-01
-- [CONTRACT-0018](../reports/CONTRACT-0018.md) · HUNT-001/auth.renewable-01
+- [CONTRACT-0018](../closed.md) · HUNT-001/auth.renewable-01
 - [BUG-0047](../closed.md) · HUNT-001/binding.generics-01
 - [TEST-0024](../closed.md) · HUNT-001/binding.generics-02
 - [BUG-0048](../closed.md) · HUNT-001/binding.hints-01
@@ -176,7 +176,7 @@ Every command runs against a copy. `COPY` stands for that copy's root.
 - [TEST-0031](../closed.md) · HUNT-001/clients.base-06
 - [TEST-0032](../closed.md) · HUNT-001/clients.base-07
 - [BUG-0060](../closed.md) · HUNT-001/clients.checks-02
-- [BUG-0061](../reports/BUG-0061.md) · HUNT-001/clients.checks-03
+- [BUG-0061](../closed.md) · HUNT-001/clients.checks-03
 - [TEST-0033](../closed.md) · HUNT-001/clients.checks-04
 - [CONTRACT-0022](../closed.md) · HUNT-001/codecs.base-01
 - [CONTRACT-0023](../closed.md) · HUNT-001/codecs.csv_codec-04
@@ -197,7 +197,7 @@ Every command runs against a copy. `COPY` stands for that copy's root.
 - [CONTRACT-0028](../closed.md) · HUNT-001/codecs.xml_codec-04
 - [TEST-0038](../closed.md) · HUNT-001/codecs.xml_codec-05
 - [BUG-0067](../closed.md) · HUNT-001/components.base-01
-- [BUG-0068](../reports/BUG-0068.md) · HUNT-001/components.base-02
+- [BUG-0068](../closed.md) · HUNT-001/components.base-02
 - [CONTRACT-0029](../closed.md) · HUNT-001/components.base-03
 - [TEST-0039](../closed.md) · HUNT-001/components.base-04
 - [TEST-0040](../closed.md) · HUNT-001/components.base-05
@@ -244,7 +244,7 @@ Every command runs against a copy. `COPY` stands for that copy's root.
 - [TEST-0059](../closed.md) · HUNT-001/messages.lines-03
 - [TEST-0060](../closed.md) · HUNT-001/messages.media-01
 - [BUG-0084](../closed.md) · HUNT-001/messages.options-01
-- [CONTRACT-0036](../reports/CONTRACT-0036.md) · HUNT-001/messages.options-02
+- [CONTRACT-0036](../closed.md) · HUNT-001/messages.options-02
 - [TEST-0061](../closed.md) · HUNT-001/messages.options-03
 - [BUG-0085](../closed.md) · HUNT-001/messages.origins-01
 - [TEST-0062](../closed.md) · HUNT-001/messages.origins-02
@@ -258,7 +258,7 @@ Every command runs against a copy. `COPY` stands for that copy's root.
 - [CONTRACT-0040](../closed.md) · HUNT-001/messages.request-04
 - [CONTRACT-0041](../closed.md) · HUNT-001/messages.request-05
 - [TEST-0064](../closed.md) · HUNT-001/messages.request-06
-- [PERFORMANCE-0006](../reports/PERFORMANCE-0006.md) · HUNT-001/messages.response-02
+- [PERFORMANCE-0006](../closed.md) · HUNT-001/messages.response-02
 - [BUG-0089](../closed.md) · HUNT-001/messages.response-03
 - [BUG-0090](../closed.md) · HUNT-001/messages.response-04
 - [TEST-0065](../closed.md) · HUNT-001/messages.response-05
@@ -276,10 +276,10 @@ Every command runs against a copy. `COPY` stands for that copy's root.
 - [CONTRACT-0044](../closed.md) · HUNT-001/messages.stream-08
 - [BUG-0093](../closed.md) · HUNT-001/messages.template-01
 - [CONTRACT-0045](../closed.md) · HUNT-001/messages.template-03
-- [CONTRACT-0046](../reports/CONTRACT-0046.md) · HUNT-001/messages.template-04
+- [CONTRACT-0046](../closed.md) · HUNT-001/messages.template-04
 - [CONTRACT-0047](../closed.md) · HUNT-001/messages.template-05
 - [TEST-0073](../closed.md) · HUNT-001/messages.template-06
-- [BUG-0094](../reports/BUG-0094.md) · HUNT-001/messages.text-01
+- [BUG-0094](../closed.md) · HUNT-001/messages.text-01
 - [TEST-0074](../closed.md) · HUNT-001/messages.text-02
 - [BUG-0095](../closed.md) · HUNT-001/mounts.decorators-01
 - [TEST-0075](../closed.md) · HUNT-001/mounts.decorators-02
@@ -287,14 +287,14 @@ Every command runs against a copy. `COPY` stands for that copy's root.
 - [BUG-0096](../closed.md) · HUNT-001/mounts.mount-02
 - [TEST-0076](../closed.md) · HUNT-001/mounts.mount-03
 - [BUG-0097](../closed.md) · HUNT-001/operations.arguments-01
-- [BUG-0098](../reports/BUG-0098.md) · HUNT-001/operations.arguments-02
+- [BUG-0098](../closed.md) · HUNT-001/operations.arguments-02
 - [TEST-0077](../closed.md) · HUNT-001/operations.arguments-03
 - [BUG-0099](../closed.md) · HUNT-001/operations.base-01
 - [BUG-0100](../closed.md) · HUNT-001/operations.base-02
-- [BUG-0101](../reports/BUG-0101.md) · HUNT-001/operations.base-03
+- [BUG-0101](../closed.md) · HUNT-001/operations.base-03
 - [TEST-0078](../closed.md) · HUNT-001/operations.base-04
 - [TEST-0079](../closed.md) · HUNT-001/operations.base-05
-- [BUG-0102](../reports/BUG-0102.md) · HUNT-001/operations.base-06
+- [BUG-0102](../closed.md) · HUNT-001/operations.base-06
 - [BUG-0103](../closed.md) · HUNT-001/operations.blocking-01
 - [TEST-0080](../closed.md) · HUNT-001/operations.declarator-01
 - [TEST-0081](../closed.md) · HUNT-001/operations.item_page-01
@@ -306,7 +306,7 @@ Every command runs against a copy. `COPY` stands for that copy's root.
 - [TEST-0083](../closed.md) · HUNT-001/operations.pages-03
 - [TEST-0084](../closed.md) · HUNT-001/operations.results-01
 - [TEST-0085](../closed.md) · HUNT-001/pagination.async_walk-01
-- [CONTRACT-0052](../reports/CONTRACT-0052.md) · HUNT-001/pagination.walk-01
+- [CONTRACT-0052](../closed.md) · HUNT-001/pagination.walk-01
 - [TEST-0086](../closed.md) · HUNT-001/pagination.walk-02
 - [TEST-0087](../closed.md) · HUNT-001/pagination.walk-03
 - [BUG-0105](../closed.md) · HUNT-001/params.base-01
@@ -327,16 +327,16 @@ Every command runs against a copy. `COPY` stands for that copy's root.
 - [CONTRACT-0057](../closed.md) · HUNT-001/retry.policy-02
 - [TEST-0095](../closed.md) · HUNT-001/retry.policy-03
 - [TEST-0096](../closed.md) · HUNT-001/testing.inventory-01
-- [BUG-0109](../reports/BUG-0109.md) · HUNT-001/testing.manifest-01
+- [BUG-0109](../closed.md) · HUNT-001/testing.manifest-01
 - [TEST-0097](../closed.md) · HUNT-001/testing.route-01
-- [BUG-0110](../reports/BUG-0110.md) · HUNT-001/testing.router-02
+- [BUG-0110](../closed.md) · HUNT-001/testing.router-02
 - [BUG-0111](../closed.md) · HUNT-001/testing.router-03
 - [CONTRACT-0058](../closed.md) · HUNT-001/testing.router-04
 - [TEST-0098](../closed.md) · HUNT-001/testing.router-05
 - [BUG-0112](../closed.md) · HUNT-001/testing.transport-01
 - [TEST-0099](../closed.md) · HUNT-001/testing.transport-02
 - [TEST-0100](../closed.md) · HUNT-001/transports.async_httpx-01
-- [BUG-0113](../reports/BUG-0113.md) · HUNT-001/transports.checks-01
+- [BUG-0113](../closed.md) · HUNT-001/transports.checks-01
 - [TEST-0101](../closed.md) · HUNT-001/transports.httpx-01
 - [BUG-0114](../closed.md) · HUNT-001/transports.httpx_messages-02
 - [BUG-0115](../closed.md) · HUNT-001/transports.httpx_messages-03
@@ -345,7 +345,7 @@ Every command runs against a copy. `COPY` stands for that copy's root.
 - [TEST-0103](../closed.md) · HUNT-001/transports.httpx_messages-06
 - [TEST-0104](../closed.md) · HUNT-001/transports.log_filter-01
 - [BUG-0116](../closed.md) · HUNT-001/transports.sent_cookies-02
-- [BUG-0117](../reports/BUG-0117.md) · HUNT-001/twin-01
+- [BUG-0117](../closed.md) · HUNT-001/twin-01
 - [BUG-0118](../closed.md) · HUNT-001/twin-02
 - [BUG-0119](../closed.md) · HUNT-001/twin-03
 - [BUG-0120](../closed.md) · HUNT-001/twin-04
@@ -353,13 +353,13 @@ Every command runs against a copy. `COPY` stands for that copy's root.
 - [TEST-0105](../closed.md) · HUNT-001/twin-06
 - [SIMPLICITY-0003](../closed.md) · HUNT-001/messages.query-05
 - [BUG-0171](../closed.md) · HUNT-001/U-05
-- [BUG-0172](../reports/BUG-0172.md) · HUNT-001/U-16/residual
+- [BUG-0172](../closed.md) · HUNT-001/U-16/residual
 - [BUG-0173](../reports/BUG-0173.md) · HUNT-001/U-20/residual
 - [BUG-0174](../reports/BUG-0174.md) · HUNT-001/U-21/residual
-- [BUG-0175](../reports/BUG-0175.md) · HUNT-001/U-24/residual
+- [BUG-0175](../closed.md) · HUNT-001/U-24/residual
 - [BUG-0176](../reports/BUG-0176.md) · HUNT-001/U-39/residual
 - [BUG-0177](../reports/BUG-0177.md) · HUNT-001/U-43/residual
-- [BUG-0178](../reports/BUG-0178.md) · HUNT-001/U-46/residual
+- [BUG-0178](../closed.md) · HUNT-001/U-46/residual
 - [TEST-0112](../reports/TEST-0112.md) · HUNT-001/U-64/residual
 - [BUG-0179](../reports/BUG-0179.md) · HUNT-001/U-80/residual
 - [BUG-0180](../reports/BUG-0180.md) · HUNT-001/original-100
@@ -387,12 +387,12 @@ Every command runs against a copy. `COPY` stands for that copy's root.
 - [CONTRACT-0006](../closed.md) · Should a cookie given to `HTTPXTransport(cookies=...)` stay on the client's own site? Recommended: Yes, for clients Endpoint makes, and not for lent ones. Other credentials already stay. It adds a public field to `Request`. A "no" documents today's behavior.
 - [BUG-0017](../closed.md) · Should every adapter refuse NaN and infinity? Recommended: Yes. `encode` already promises valid JSON, and msgspec silently sends `null`. It breaks a server that accepts the bare words, and msgspec bodies that contain a null encode about ten times slower.
 - [BUG-0019](../closed.md) · Should an operation that returns a `NewType` of `str` give the raw text, as `-> str` does? Recommended: Yes.
-- [BUG-0027](../reports/BUG-0027.md) · Send Pydantic dataclasses the way Pydantic models are sent? Recommended: Yes. Aliases are dropped today and a default can replace the value. As with models, a `SecretStr` field would then be sent as `**********`, where today it raises an error.
+- [BUG-0027](../closed.md) · Send Pydantic dataclasses the way Pydantic models are sent? Recommended: Yes. Aliases are dropped today and a default can replace the value. As with models, a `SecretStr` field would then be sent as `**********`, where today it raises an error.
 - [BUG-0032](../closed.md) · Should every adapter refuse NaN and infinity? Recommended: Yes. `encode` already promises valid JSON, and msgspec silently sends `null`. It breaks a server that accepts the bare words, and msgspec bodies that contain a null encode about ten times slower.
 - [CONTRACT-0012](../closed.md) · Document that a long `Decimal` is rounded, or read exact decimals? Recommended: Document it.
-- [BUG-0035](../reports/BUG-0035.md) · Send Pydantic dataclasses the way Pydantic models are sent? Recommended: Yes. Aliases are dropped today and a default can replace the value. As with models, a `SecretStr` field would then be sent as `**********`, where today it raises an error.
+- [BUG-0035](../closed.md) · Send Pydantic dataclasses the way Pydantic models are sent? Recommended: Yes. Aliases are dropped today and a default can replace the value. As with models, a `SecretStr` field would then be sent as `**********`, where today it raises an error.
 - [BUG-0037](../closed.md) · Should every adapter refuse NaN and infinity? Recommended: Yes. `encode` already promises valid JSON, and msgspec silently sends `null`. It breaks a server that accepts the bare words, and msgspec bodies that contain a null encode about ten times slower.
-- [CONTRACT-0014](../reports/CONTRACT-0014.md) · Raise `ConfigurationError` for an adapter with no `convert`, as the engine does? Recommended: Yes. One existing test changes.
+- [CONTRACT-0014](../closed.md) · Raise `ConfigurationError` for an adapter with no `convert`, as the engine does? Recommended: Yes. One existing test changes.
 - [BUG-0040](../closed.md) · Should every adapter refuse NaN and infinity? Recommended: Yes. `encode` already promises valid JSON, and msgspec silently sends `null`. It breaks a server that accepts the bare words, and msgspec bodies that contain a null encode about ten times slower.
 - [BUG-0043](../closed.md) · Build the keys of a mapping as their declared type, and refuse a `NamedTuple`, in the default adapter? Recommended: Yes. A key type with number values, such as `dict[Literal[1, 2], X]`, then raises.
 - [SIMPLICITY-0001](../closed.md) · The Required/NotRequired branch is reached, against what the finding says: removing it stops conversion for type R = Required[date] in a TypedDict and for convert(v, Required[date]). Keep it and add a test? Recommended: yes, keep the branch and add the test.
@@ -403,10 +403,10 @@ Every command runs against a copy. `COPY` stands for that copy's root.
 - [BUG-0084](../closed.md) · Should `RequestOptions` refuse a bad time limit when it is built? Recommended: Yes.
 - [CONTRACT-0045](../closed.md) · Fill in a `PathTemplate`'s `params` when they are left out, or make them required? Recommended: Fill them in. The signature stays.
 - [BUG-0100](../closed.md) · May `check_errors` become a public name in `endpoint.errors`? Recommended: Yes. Components and operations need it, and the layers allow no private place.
-- [BUG-0102](../reports/BUG-0102.md) · Resolve a relative next link against the page that gave it? Recommended: Yes, as RFC 3986 says. The guide documents the opposite today.
+- [BUG-0102](../closed.md) · Resolve a relative next link against the page that gave it? Recommended: Yes, as RFC 3986 says. The guide documents the opposite today.
 - [CONTRACT-0049](../closed.md) · Accept that `.items()` on a listing declared `-> None` is no longer a type error? Recommended: Yes.
 - [BUG-0112](../closed.md) · Should `break` leave a stream open, so the rest can be read? Should a read after closing partway always raise? Recommended: Yes to the first: the connection then stays in use until `close()` or the end of the `with` block. Leave the second as it is, since nobody has written a fix.
-- [BUG-0117](../reports/BUG-0117.md) · Should `twin` refuse code that it would silently rename? Recommended: Yes.
+- [BUG-0117](../closed.md) · Should `twin` refuse code that it would silently rename? Recommended: Yes.
 
 ## Legacy follow-up
 
@@ -428,7 +428,7 @@ Every command runs against a copy. `COPY` stands for that copy's root.
 - [HUNT-001/U-13](../../../local/endpoint/hunts/001/remaining.md#L230) **U-13**, `messages.origins`: A password that starts with digits and then has `/`, `?` or `#`, or one in a URL with no scheme, still shows in errors. [SECURITY-0003](../closed.md), [SECURITY-0004](../closed.md) · Linked by behavior and evidence
 - [HUNT-001/U-14](../../../local/endpoint/hunts/001/remaining.md#L98) **U-14**, `adapters.structure`: `convert([1], tuple[()])` returns `(1,)`, where Pydantic refuses it. **Retested.** [BUG-0136](../reports/BUG-0136.md) · Linked by behavior and evidence
 - [HUNT-001/U-15](../../../local/endpoint/hunts/001/remaining.md#L100) **U-15**, `adapters.structure`: `Counter[date]` keeps text keys and gives a plain dictionary. **Retested.** [CONTRACT-0066](../reports/CONTRACT-0066.md) · Linked by behavior and evidence
-- [HUNT-001/U-16](../../../local/endpoint/hunts/001/remaining.md#L102) **U-16**, `adapters.fields`: The default of a `*Ts` is ignored, and `class P[A, B = A]` used as `P[Card]` leaves `B` a dictionary. [BUG-0131](../closed.md), [CONTRACT-0069](../reports/CONTRACT-0069.md), [BUG-0172](../reports/BUG-0172.md) · Linked by behavior and evidence
+- [HUNT-001/U-16](../../../local/endpoint/hunts/001/remaining.md#L102) **U-16**, `adapters.fields`: The default of a `*Ts` is ignored, and `class P[A, B = A]` used as `P[Card]` leaves `B` a dictionary. [BUG-0131](../closed.md), [CONTRACT-0069](../reports/CONTRACT-0069.md), [BUG-0172](../closed.md) · Linked by behavior and evidence
 - [HUNT-001/U-17](../../../local/endpoint/hunts/001/remaining.md#L104) **U-17**, `adapters.fields`: A Protocol without `@runtime_checkable` as a field type raises a bare `TypeError`. **Retested.** [BUG-0130](../closed.md) · Linked by behavior and evidence
 - [HUNT-001/U-18](../../../local/endpoint/hunts/001/remaining.md#L106) **U-18**, `adapters.generics`: `fill_parameters(tuple[date, *tuple[T, ...]], {T: int})` drops the star. [BUG-0132](../closed.md) · Linked by behavior and evidence
 - [HUNT-001/U-19](../../../local/endpoint/hunts/001/remaining.md#L158) **U-19**, `binding.generics`: `type_argument` returns `Ts` itself for a class whose `*Ts` was never filled, instead of raising. [CONTRACT-0068](../reports/CONTRACT-0068.md) · Linked by behavior and evidence
@@ -436,7 +436,7 @@ Every command runs against a copy. `COPY` stands for that copy's root.
 - [HUNT-001/U-21](../../../local/endpoint/hunts/001/remaining.md#L110) **U-21**, `adapters.msgspec`: On msgspec 0.18.4 an enum with a float value raises a bare `EncodeError`, and unhashable items for `set[Any]` raise `DefinitionError`. [COMPATIBILITY-0001](../closed.md), [BUG-0174](../reports/BUG-0174.md) · Linked by behavior and evidence
 - [HUNT-001/U-22](../../../local/endpoint/hunts/001/remaining.md#L181) **U-22**, `clients.base, components.base`: `url_for` does not document the `DefinitionError` it can raise. [DOCS-0002](../reports/DOCS-0002.md) · Linked by behavior and evidence
 - [HUNT-001/U-23](../../../local/endpoint/hunts/001/remaining.md#L199) **U-23**, `components.base`: A `HOST` with a bad port or spaces is not refused, as a client's now is. **Retested.** [BUG-0144](../reports/BUG-0144.md) · Linked by behavior and evidence
-- [HUNT-001/U-24](../../../local/endpoint/hunts/001/remaining.md#L113) **U-24**, `adapters.pydantic`: **Documented limit**, in the docstring. On Pydantic 2.14.4 a NaN or infinity in an `Any` field is sent as `null`, not refused, because it looks the same as a null a serializer chose. From adapters.pydantic-05. [BUG-0175](../reports/BUG-0175.md) · Linked by behavior and evidence
+- [HUNT-001/U-24](../../../local/endpoint/hunts/001/remaining.md#L113) **U-24**, `adapters.pydantic`: **Documented limit**, in the docstring. On Pydantic 2.14.4 a NaN or infinity in an `Any` field is sent as `null`, not refused, because it looks the same as a null a serializer chose. From adapters.pydantic-05. [BUG-0175](../closed.md) · Linked by behavior and evidence
 - [HUNT-001/U-25](../../../local/endpoint/hunts/001/remaining.md#L116) **U-25**, `adapters.generics`: A text default that names an earlier parameter, `class LT[A, B = "list[A]"]` with `LT[int]` in a subclass, now raises `DefinitionError` even when `B` is unused. It worked before adapters.generics-01. [BUG-0131](../closed.md) · Linked by behavior and evidence
 - [HUNT-001/U-26](../../../local/endpoint/hunts/001/remaining.md#L160) **U-26**, `binding.hints`: On 3.14, in a component with an operation named `list` and a `list[int]` annotation, a nested class that shares its name with a module class is silently read as the module's. [BUG-0140](../reports/BUG-0140.md) · Linked by behavior and evidence
 - [HUNT-001/U-27](../../../local/endpoint/hunts/001/remaining.md#L163) **U-27**, `binding.hints`: In the same kind of component, a `type` alias declared in the body is refused as a name that cannot be resolved. [BUG-0140](../reports/BUG-0140.md) · Linked by behavior and evidence
@@ -446,7 +446,7 @@ Every command runs against a copy. `COPY` stands for that copy's root.
 - [HUNT-001/U-31](../../../local/endpoint/hunts/001/remaining.md#L303) **U-31**, `testing.transport`: A `[` in a URL's user name lets a raw `ValueError` out of the mock transport, while the real one sends it. [BUG-0160](../closed.md) · Linked by behavior and evidence
 - [HUNT-001/U-32](../../../local/endpoint/hunts/001/remaining.md#L305) **U-32**, `testing.transport`: The mock takes a wrong `Content-Length` on a request with `files`; the real transport refuses it. Includes U-56. [BUG-0157](../reports/BUG-0157.md) · Linked by behavior and evidence
 - [HUNT-001/U-33](../../../local/endpoint/hunts/001/remaining.md#L307) **U-33**, `testing.sent_headers`: `.keys()`, `.items()`, `.copy()` and `.pop()` of recorded headers still depend on case, so a test that a credential is absent from `headers.keys()` can pass wrongly. From testing.router-02. [BUG-0159](../closed.md) · Linked by behavior and evidence
-- [HUNT-001/U-34](../../../local/endpoint/hunts/001/remaining.md#L123) **U-34**, `adapters.msgspec_adapter, adapters.pydantic`: A stdlib dataclass whose `__post_init__` raises an `ArithmeticError`, such as `Decimal("n/a")`, escapes `convert` and `decode` as the raw error instead of a `ResponseValidationError`; `StdlibAdapter` had the same fault (structure-05). From adapters.structure-05. **Retested.** [BUG-0133](../closed.md), [BUG-0122](../reports/BUG-0122.md) · Linked by behavior and evidence
+- [HUNT-001/U-34](../../../local/endpoint/hunts/001/remaining.md#L123) **U-34**, `adapters.msgspec_adapter, adapters.pydantic`: A stdlib dataclass whose `__post_init__` raises an `ArithmeticError`, such as `Decimal("n/a")`, escapes `convert` and `decode` as the raw error instead of a `ResponseValidationError`; `StdlibAdapter` had the same fault (structure-05). From adapters.structure-05. **Retested.** [BUG-0133](../closed.md), [BUG-0122](../closed.md) · Linked by behavior and evidence
 - [HUNT-001/U-35](../../../local/endpoint/hunts/001/remaining.md#L435) **U-35** and **U-56** repeat U-09 and U-32. [BUG-0123](../closed.md) · Linked by behavior and evidence
 - [HUNT-001/U-36](../../../local/endpoint/hunts/001/remaining.md#L147) **U-36**, `auth.api_key`: `ApiKeyAuth("k", Op.GTE, "query")` with an enum name sends `Op.GTE=k` instead of `gte=k`. From engine.requests-02. **Retested.** [BUG-0138](../closed.md) · Linked by behavior and evidence
 - [HUNT-001/U-37](../../../local/endpoint/hunts/001/remaining.md#L189) **U-37**, `codecs.form`: `FormCodec().encode()` called directly writes top-level keys as Python text (`Op.GTE=1`, `True=2`) while nested keys are converted; bodies sent through a client are not affected. From engine.requests-02. **Retested.** [BUG-0143](../reports/BUG-0143.md) · Linked by behavior and evidence
@@ -458,7 +458,7 @@ Every command runs against a copy. `COPY` stands for that copy's root.
 - [HUNT-001/U-43](../../../local/endpoint/hunts/001/remaining.md#L240) **U-43**, `messages.query`: A very deeply nested form body (about 1,000 levels or more) still raises a bare `RecursionError` from `flatten_pairs` instead of a `RequestEncodingError`. A list 100,000 levels deep does the same in `RequestOptions` (`params`, `timeout`) and in `PydanticAdapter.convert` to an enum. From adapters.stdlib-02. **Retested.** [BUG-0152](../closed.md), [CONTRACT-0074](../reports/CONTRACT-0074.md), [BUG-0177](../reports/BUG-0177.md) · Linked by behavior and evidence
 - [HUNT-001/U-44](../../../local/endpoint/hunts/001/remaining.md#L150) **U-44**, `auth.renewable`: The `refresh` docstring says its error reaches the caller, but under a call deadline a timeout there may arrive as `DeadlineExceededError`; read in the code, not run. From auth.renewable-01. [CONTRACT-0067](../closed.md) · Linked by behavior and evidence
 - [HUNT-001/U-45](../../../local/endpoint/hunts/001/remaining.md#L262) **U-45**, `operations.pages`: `QUERY_PARAMS` is not sent on pages reached through a link, though `docs/guides/clients.md` says it is sent with every request; the pagination guide and the `url_call` docstring now describe the present behaviour (operations.pages-01), so either those or the clients guide must change. From operations.pages-01. [CONTRACT-0060](../closed.md) · Linked by behavior and evidence
-- [HUNT-001/U-46](../../../local/endpoint/hunts/001/remaining.md#L193) **U-46**, `codecs.xml_codec`: A `utf-7` body holding a lone surrogate puts that one body character into the error message (`can't encode character '\ud800'`). From codecs.xml_codec-01. [BUG-0178](../reports/BUG-0178.md) · Linked by behavior and evidence
+- [HUNT-001/U-46](../../../local/endpoint/hunts/001/remaining.md#L193) **U-46**, `codecs.xml_codec`: A `utf-7` body holding a lone surrogate puts that one body character into the error message (`can't encode character '\ud800'`). From codecs.xml_codec-01. [BUG-0178](../closed.md) · Linked by behavior and evidence
 - [HUNT-001/U-47](../../../local/endpoint/hunts/001/remaining.md#L48) **U-47**, `operations.pages`: **Documented limit**, in the pagination guide. A relative next link after a redirected page resolves against the URL requested for that page, not the one the redirect ended at, so it can ask for the wrong address (`/v2/p3` instead of `/moved/deep/p3`); `Response.links` does use the redirect's target. From operations.base-06. [BUG-0127](../closed.md) · Linked by behavior and evidence
 - [HUNT-001/U-48](../../../local/endpoint/hunts/001/remaining.md#L267) **U-48**, `operations.pages`: A server whose next link to itself is a relative path (`items/p2` from `/items/`) used to stop with `PaginationError` after 2 requests; it now asks for `/items/items/p2` and so on until `page_limit` (1000). From operations.base-06. [BUG-0170](../reports/BUG-0170.md) · Linked by behavior and evidence
 - [HUNT-001/U-49](../../../local/endpoint/hunts/001/remaining.md#L362) **U-49**, `tests.test_transports`: Several tests failed once with "All connection attempts failed" when full test runs overlapped, and one overlapping 3.12 run hung at about 85% for 15 minutes; each passed when rerun, and the hanging test was not identified. Probable cause: our own comparison scripts used up the local ports. From operations.base-06.  · Inconclusive per 002 transports.httpx Checked. Recheck under load
@@ -473,7 +473,7 @@ Every command runs against a copy. `COPY` stands for that copy's root.
 - [HUNT-001/U-58](../../../local/endpoint/hunts/001/remaining.md#L208) **U-58**, `engine.hops`: A redirect to a `Location` such as `:a:b@h.test/x` raises a raw `ValueError` from HTTPX instead of an `EndpointError`. From transports.httpx_messages-03. **Retested.** [BUG-0146](../reports/BUG-0146.md) · Linked by behavior and evidence
 - [HUNT-001/U-59](../../../local/endpoint/hunts/001/remaining.md#L63) **U-59**, `transports.httpx_messages`: A response with a malformed header line raises a `TransportError` that quotes the raw line in its message and cause; a malformed `Set-Cookie` would probably be quoted too (not tested). From transports.httpx_messages-02. [SECURITY-0007](../closed.md) · Linked by behavior and evidence
 - [HUNT-001/U-60](../../../local/endpoint/hunts/001/remaining.md#L324) **U-60**, `transports.httpx_messages`: Over HTTP/2 a body shorter than the response's `content-length` escapes as a raw `h2` error, and a bad response `content-length` is reported as a fault of the request's body. From transports.httpx_messages-02. [BUG-0163](../reports/BUG-0163.md) · Linked by behavior and evidence
-- [HUNT-001/U-61](../../../local/endpoint/hunts/001/remaining.md#L430) **U-61**, spread `bytes` raising a raw `JSONDecodeError`: fixed by operations.arguments-02. [BUG-0098](../reports/BUG-0098.md) · Resolved by HUNT-001/operations.arguments-02
+- [HUNT-001/U-61](../../../local/endpoint/hunts/001/remaining.md#L430) **U-61**, spread `bytes` raising a raw `JSONDecodeError`: fixed by operations.arguments-02. [BUG-0098](../closed.md) · Resolved by HUNT-001/operations.arguments-02
 - [HUNT-001/U-62](../../../local/endpoint/hunts/001/remaining.md#L297) **U-62**, `params.base`: A user's `Param` subclass that returns `Location.QUERY` without subclassing `Query` passes `check_operations`, then raises a bare `AssertionError` when called. From params.base-01. [BUG-0154](../closed.md) · Linked by behavior and evidence
 - [HUNT-001/U-63](../../../local/endpoint/hunts/001/remaining.md#L371) **U-63**, `tests.test_transports`: No test fails if the `"illegal" not in text` guard in `translate_errors` is removed. From transports.httpx_messages-02. [TEST-0111](../reports/TEST-0111.md) · Linked by behavior and evidence
 - [HUNT-001/U-64](../../../local/endpoint/hunts/001/remaining.md#L374) **U-64**, `tests.test_adapters`: No test fails if `if len(found) < 2: raise` is removed from `AdapterRegistry.encode`; it matters only for a subclass whose `pick_adapter` raises its own `DefinitionError`. From adapters.registry-02. [TEST-0112](../reports/TEST-0112.md) · Linked by behavior and evidence
@@ -495,16 +495,16 @@ Every command runs against a copy. `COPY` stands for that copy's root.
 - [HUNT-001/U-80](../../../local/endpoint/hunts/001/remaining.md#L342) **U-80**, `twin`: A deeply nested dotted `typing.Awaitable[a[b[c[d]]]]` stays in the twin without a refusal, because `awaited_part` matches only the bare name. From twin-04. [BUG-0179](../reports/BUG-0179.md) · Linked by behavior and evidence
 - [HUNT-001/U-81](../../../local/endpoint/hunts/001/remaining.md#L314) **U-81**, `testing.manifest`: A `content_type` of only spaces is served as it is, so `media_type` is `None`, where the filename guess applied before. From testing.manifest-01. [BUG-0156](../closed.md) · Linked by behavior and evidence
 - [HUNT-001/U-82](../../../local/endpoint/hunts/001/remaining.md#L352) **U-82**, `docs`: `endpoint/docs/guides/extending.md` does not say that the converter refuses strings, parameters and fields it would rename; only the `twin.py` docstring does. From twin-01. [DOCS-0008](../reports/DOCS-0008.md) · Linked by behavior and evidence
-- [HUNT-001/U-83](../../../local/endpoint/hunts/001/remaining.md#L283) **U-83**, `operations`: `.pages` and `.items` on a bound call report `(*args: P.args, **kwargs: P.kwargs)` instead of the operation's parameters, and `typing.get_type_hints` on them raises `NameError`. From operations.blocking-01. [TYPING-0001](../reports/TYPING-0001.md) · Linked by behavior and evidence
+- [HUNT-001/U-83](../../../local/endpoint/hunts/001/remaining.md#L283) **U-83**, `operations`: `.pages` and `.items` on a bound call report `(*args: P.args, **kwargs: P.kwargs)` instead of the operation's parameters, and `typing.get_type_hints` on them raises `NameError`. From operations.blocking-01. [TYPING-0001](../closed.md) · Linked by behavior and evidence
 - [HUNT-001/U-84](../../../local/endpoint/hunts/001/remaining.md#L71) **U-84**, `transports.httpx`: `Authorization` and `X-Api-Key` given as `HTTPXTransport(headers=...)` go to every origin, redirects included. A `Cookie` there no longer does. The authentication guide says credentials stay on the client's own origin and does not name this exception. From transports.sent_cookies-01. **Retested.** [SECURITY-0006](../closed.md) · Linked by behavior and evidence
 - [HUNT-001/U-85](../../../local/endpoint/hunts/001/remaining.md#L355) **U-85**, `docs`: A custom transport that wraps `HTTPXTransport` and rebuilds the `Request` field by field loses `is_foreign`, so the cookie would go out again (read from the code, not run); `docs/guides/extending.md` does not tell transport authors about the field. From transports.sent_cookies-01. [DOCS-0006](../reports/DOCS-0006.md) · Linked by behavior and evidence
-- [HUNT-001/U-86](../../../local/endpoint/hunts/001/remaining.md#L328) **U-86**, `transports.checks`: A transport class whose `send` is wrapped by a `*args, **kwargs` decorator is still accepted and gives the raw `TypeError`. From transports.checks-01. [BUG-0161](../reports/BUG-0161.md) · Linked by behavior and evidence
+- [HUNT-001/U-86](../../../local/endpoint/hunts/001/remaining.md#L328) **U-86**, `transports.checks`: A transport class whose `send` is wrapped by a `*args, **kwargs` decorator is still accepted and gives the raw `TypeError`. From transports.checks-01. [BUG-0161](../closed.md) · Linked by behavior and evidence
 - [HUNT-001/U-87](../../../local/endpoint/hunts/001/remaining.md#L290) **U-87**, `pagination.walk`: The `paginate` docstring says a first page named again is fetched once more before the walk stops; with a `limit` reached first it is not fetched, and if it then hands out a new token the walk carries on without an error. From pagination.walk-01. [CONTRACT-0077](../closed.md) · Linked by behavior and evidence
 - [HUNT-001/U-88](../../../local/endpoint/hunts/001/remaining.md#L6) See 9e46a38 and remaining.md. [TEST-0114](../closed.md) · Applied in 9e46a38 and regression checked
 - [HUNT-001/U-89](../../../local/endpoint/hunts/001/remaining.md#L380) **U-89**, `tests`: `send_none` is guarded by one test, which uses only enum-named parameters; a mutation that ignores it for plain names passes the full suite. From params.query-01. [TEST-0109](../closed.md) · Linked by behavior and evidence
 - [HUNT-001/U-90](../../../local/endpoint/hunts/001/remaining.md#L133) **U-90**, `adapters`: Converting text with a lone surrogate to anything but text raises a raw `UnicodeEncodeError` from `MsgspecAdapter`. Found by `tests/test_properties.py`, which holds it as an expected failure. [BUG-0133](../closed.md) · Linked by behavior and evidence
-- [HUNT-001/U-91](../../../local/endpoint/hunts/001/remaining.md#L136) **U-91**, `adapters, codecs.form, messages.segments`: An integer of more than 4,300 digits raises a raw `ValueError` as a path value, in a `FormCodec` body, and when `StdlibAdapter` or `MsgspecAdapter` converts it to some types (bytes, date, an enum, a `Literal`). Found and held the same way. [BUG-0133](../closed.md), [CONTRACT-0065](../reports/CONTRACT-0065.md), [CONTRACT-0075](../reports/CONTRACT-0075.md) · Linked by behavior and evidence
-- [HUNT-001/U-92](../../../local/endpoint/hunts/001/remaining.md#L140) **U-92**, `adapters`: `Decimal("sNaN")` raises a raw `InvalidOperation` or `ValueError` when converted to a `Literal` (`StdlibAdapter`), an enum of numbers (`PydanticAdapter`) or `float` (`MsgspecAdapter`). Found and held the same way. [BUG-0133](../closed.md), [BUG-0122](../reports/BUG-0122.md), [CONTRACT-0065](../reports/CONTRACT-0065.md) · Linked by behavior and evidence
+- [HUNT-001/U-91](../../../local/endpoint/hunts/001/remaining.md#L136) **U-91**, `adapters, codecs.form, messages.segments`: An integer of more than 4,300 digits raises a raw `ValueError` as a path value, in a `FormCodec` body, and when `StdlibAdapter` or `MsgspecAdapter` converts it to some types (bytes, date, an enum, a `Literal`). Found and held the same way. [BUG-0133](../closed.md), [CONTRACT-0065](../reports/CONTRACT-0065.md), [CONTRACT-0075](../closed.md) · Linked by behavior and evidence
+- [HUNT-001/U-92](../../../local/endpoint/hunts/001/remaining.md#L140) **U-92**, `adapters`: `Decimal("sNaN")` raises a raw `InvalidOperation` or `ValueError` when converted to a `Literal` (`StdlibAdapter`), an enum of numbers (`PydanticAdapter`) or `float` (`MsgspecAdapter`). Found and held the same way. [BUG-0133](../closed.md), [BUG-0122](../closed.md), [CONTRACT-0065](../reports/CONTRACT-0065.md) · Linked by behavior and evidence
 - [HUNT-001/remaining-blocked](../../../local/endpoint/hunts/001/remaining.md#L79) **adapters.generics-03** (low): a class's own type parameter defaults are ignored. It was fixed twice, failed its check twice and was reverted in `6eff4b2`. Structs, slotted and frozen dataclasses, and dataclasses decoded by Pydantic or msgspec do not record the type they were given, so `type_argument` returned the wrong model with no error. Try next: apply only a mounted component's own default, in `fill_response`, and keep raising for instances. See [the report](modules/adapters.generics.md). [CONTRACT-0009](../reports/CONTRACT-0009.md), [CONTRACT-0061](../closed.md) · Reverted. Successor covers only the narrower case
 - [HUNT-001/follow-up-386](../../../local/endpoint/hunts/001/remaining.md#L386) **U-45**: should `QUERY_PARAMS` be sent on pages reached through a link? The clients guide says yes; the code, the pagination guide and a docstring say no. [CONTRACT-0060](../closed.md) · See linked decision or verification limits
 - [HUNT-001/follow-up-389](../../../local/endpoint/hunts/001/remaining.md#L389) **U-48**: a server whose relative link points at itself is now followed until `page_limit`, 1,000 requests by default. Accept it, or stop earlier? [BUG-0170](../reports/BUG-0170.md) · See linked decision or verification limits
@@ -525,7 +525,7 @@ Every command runs against a copy. `COPY` stands for that copy's root.
 - [HUNT-001/adapters.base-E2](../../../local/endpoint/hunts/001/original/elsewhere.md#L8) A very deeply nested request body raises a bare `RecursionError` [BUG-0038](../closed.md), [BUG-0041](../closed.md), [BUG-0018](../closed.md) · confirmed · adapters.pydantic-06, adapters.stdlib-02, adapters.dictionary-02
 - [HUNT-001/adapters.converter-E1](../../../local/endpoint/hunts/001/original/elsewhere.md#L9) `MsgspecAdapter.convert` lets a `RecursionError` escape [BUG-0031](../closed.md) · confirmed · adapters.msgspec-03
 - [HUNT-001/adapters.dumping-E1](../../../local/endpoint/hunts/001/original/elsewhere.md#L10) AdapterRegistry cannot send a dataclass that holds a Pydantic model or msgspec struct [CONTRACT-0010](../closed.md) · confirmed · adapters.libraries-04
-- [HUNT-001/adapters.dumping-E2](../../../local/endpoint/hunts/001/original/elsewhere.md#L11) PydanticAdapter drops pydantic aliases when it sends a dataclass [BUG-0035](../reports/BUG-0035.md) · revised · adapters.pydantic-02
+- [HUNT-001/adapters.dumping-E2](../../../local/endpoint/hunts/001/original/elsewhere.md#L11) PydanticAdapter drops pydantic aliases when it sends a dataclass [BUG-0035](../closed.md) · revised · adapters.pydantic-02
 - [HUNT-001/adapters.fields-E1](../../../local/endpoint/hunts/001/original/elsewhere.md#L12) A generic base with `*Ts` is filled with one argument [BUG-0026](../closed.md) · confirmed · adapters.generics-05
 - [HUNT-001/adapters.generics-E1](../../../local/endpoint/hunts/001/original/elsewhere.md#L13) A generic dataclass used bare ignores its parameter default [BUG-0022](../closed.md) · confirmed · adapters.fields-04
 - [HUNT-001/adapters.msgspec-E1](../../../local/endpoint/hunts/001/original/elsewhere.md#L14) `PydanticAdapter` refuses a byte order mark when a type is declared [BUG-0039](../closed.md) · confirmed · made a finding, phase 6
@@ -544,8 +544,8 @@ Every command runs against a copy. `COPY` stands for that copy's root.
 - [HUNT-001/codecs.base-E4](../../../local/endpoint/hunts/001/original/elsewhere.md#L27) `CSVCodec.decode` gives `None` for a missing cell, though every value is said to be text [BUG-0006](../closed.md) · confirmed · codecs.csv_codec-02
 - [HUNT-001/codecs.base-E5](../../../local/endpoint/hunts/001/original/elsewhere.md#L28) `FormCodec.decode` silently replaces bad percent-encoded bytes [BUG-0064](../closed.md) · confirmed · codecs.form_codec-02
 - [HUNT-001/codecs.registry-E1](../../../local/endpoint/hunts/001/original/elsewhere.md#L29) A `CODECS` key with a parameter is never matched, with no error [BUG-0055](../closed.md) · confirmed · clients.base-01
-- [HUNT-001/engine.renewal-E1](../../../local/endpoint/hunts/001/original/elsewhere.md#L30) A `TransportError` from `refresh` is retried and need not reach the caller [CONTRACT-0018](../reports/CONTRACT-0018.md) · confirmed · made a finding, phase 11
-- [HUNT-001/errors.configuration-E1](../../../local/endpoint/hunts/001/original/elsewhere.md#L31) One fault, an adapter with no `convert()`, raises two different classes [CONTRACT-0014](../reports/CONTRACT-0014.md) · confirmed · adapters.registry-01
+- [HUNT-001/engine.renewal-E1](../../../local/endpoint/hunts/001/original/elsewhere.md#L30) A `TransportError` from `refresh` is retried and need not reach the caller [CONTRACT-0018](../closed.md) · confirmed · made a finding, phase 11
+- [HUNT-001/errors.configuration-E1](../../../local/endpoint/hunts/001/original/elsewhere.md#L31) One fault, an adapter with no `convert()`, raises two different classes [CONTRACT-0014](../closed.md) · confirmed · adapters.registry-01
 - [HUNT-001/errors.pagination-E1](../../../local/endpoint/hunts/001/original/elsewhere.md#L32) `PagedCall.pages` does not say a failing `next_page` raises `PaginationError` [CONTRACT-0050](../closed.md) · confirmed · operations.paged_call-03
 - [HUNT-001/errors.request-E1](../../../local/endpoint/hunts/001/original/elsewhere.md#L33) A redirect to a bad port raises `RequestValidationError` after the request was sent [BUG-0075](../closed.md) · confirmed · engine.hops-02
 - [HUNT-001/errors.request-E2](../../../local/endpoint/hunts/001/original/elsewhere.md#L34) A very deeply nested JSON body raises a bare `RecursionError` [BUG-0041](../closed.md), [BUG-0018](../closed.md), [BUG-0038](../closed.md) · confirmed · adapters.stdlib-02, adapters.dictionary-02, adapters.pydantic-06
@@ -555,24 +555,24 @@ Every command runs against a copy. `COPY` stands for that copy's root.
 - [HUNT-001/messages.addresses-E1](../../../local/endpoint/hunts/001/original/elsewhere.md#L38) Path errors from PathTemplate show a URL's password [BUG-0093](../closed.md) · confirmed · messages.template-01
 - [HUNT-001/messages.async_stream-E1](../../../local/endpoint/hunts/001/original/elsewhere.md#L39) A blocking stream read after a break returns an empty body with no error [BUG-0012](../closed.md) · confirmed · messages.stream-01
 - [HUNT-001/messages.async_stream-E2](../../../local/endpoint/hunts/001/original/elsewhere.md#L40) A closed mock stream can still be read [BUG-0112](../closed.md) · confirmed · testing.transport-01
-- [HUNT-001/messages.headers-E1](../../../local/endpoint/hunts/001/original/elsewhere.md#L41) A recorded call's headers are case-sensitive, so a "not sent" assertion can pass wrongly [BUG-0110](../reports/BUG-0110.md) · confirmed · testing.router-02
-- [HUNT-001/messages.lines-E1](../../../local/endpoint/hunts/001/original/elsewhere.md#L42) decode_text leaks a bare UnicodeError [BUG-0094](../reports/BUG-0094.md) · revised · messages.text-01
+- [HUNT-001/messages.headers-E1](../../../local/endpoint/hunts/001/original/elsewhere.md#L41) A recorded call's headers are case-sensitive, so a "not sent" assertion can pass wrongly [BUG-0110](../closed.md) · confirmed · testing.router-02
+- [HUNT-001/messages.lines-E1](../../../local/endpoint/hunts/001/original/elsewhere.md#L42) decode_text leaks a bare UnicodeError [BUG-0094](../closed.md) · revised · messages.text-01
 - [HUNT-001/messages.media-E1](../../../local/endpoint/hunts/001/original/elsewhere.md#L43) An empty `Content-Type` is not treated as unlabelled [BUG-0091](../closed.md) · confirmed · made a finding, phase 4
 - [HUNT-001/messages.method-E1](../../../local/endpoint/hunts/001/original/elsewhere.md#L44) A lower-case method on a declared operation is never cached or redirected [BUG-0099](../closed.md) · confirmed · operations.base-01
 - [HUNT-001/messages.options-E1](../../../local/endpoint/hunts/001/original/elsewhere.md#L45) `options.params` values reach the URL as their Python `repr` [BUG-0077](../closed.md) · confirmed · engine.requests-01
 - [HUNT-001/messages.options-E2](../../../local/endpoint/hunts/001/original/elsewhere.md#L46) A walk that follows a link drops `options.params`, while the guide says it keeps them [CONTRACT-0051](../closed.md) · confirmed · operations.pages-01
 - [HUNT-001/messages.query-E1](../../../local/endpoint/hunts/001/original/elsewhere.md#L47) An enum member used as a parameter name is sent as `Op.GTE` [BUG-0078](../closed.md) · confirmed · engine.requests-02
 - [HUNT-001/messages.request-E1](../../../local/endpoint/hunts/001/original/elsewhere.md#L48) A `bytearray` or `memoryview` in a multipart tuple raises a raw `AttributeError` [BUG-0076](../closed.md) · confirmed · engine.parts-01
-- [HUNT-001/messages.response-E1](../../../local/endpoint/hunts/001/original/elsewhere.md#L49) `decode_text` lets a raw error out for some charsets [BUG-0094](../reports/BUG-0094.md) · revised · messages.text-01
+- [HUNT-001/messages.response-E1](../../../local/endpoint/hunts/001/original/elsewhere.md#L49) `decode_text` lets a raw error out for some charsets [BUG-0094](../closed.md) · revised · messages.text-01
 - [HUNT-001/messages.segments-E1](../../../local/endpoint/hunts/001/original/elsewhere.md#L50) `bind` gives an unnamed `RequestValidationError` for a refused value of a fixed parameter [CONTRACT-0029](../closed.md) · confirmed · components.base-03
 - [HUNT-001/messages.stream-E1](../../../local/endpoint/hunts/001/original/elsewhere.md#L51) A second awaited read after a failed read returns an empty body [BUG-0081](../closed.md) · revised · made a finding, phase 4
 - [HUNT-001/mounts.decorators-E1](../../../local/endpoint/hunts/001/original/elsewhere.md#L52) Bare `@operation.get` silently makes a function too [BUG-0095](../closed.md) · confirmed · mounts.decorators-01
-- [HUNT-001/operations.pages-E1](../../../local/endpoint/hunts/001/original/elsewhere.md#L53) A relative next link is resolved against the first page, not the page that gave it [BUG-0102](../reports/BUG-0102.md) · confirmed · made a finding, phase 11
+- [HUNT-001/operations.pages-E1](../../../local/endpoint/hunts/001/original/elsewhere.md#L53) A relative next link is resolved against the first page, not the page that gave it [BUG-0102](../closed.md) · confirmed · made a finding, phase 11
 - [HUNT-001/params.header-E1](../../../local/endpoint/hunts/001/original/elsewhere.md#L54) `Param.alias` docstring is false for `Header` [CONTRACT-0054](../closed.md) · confirmed · made a finding, phase 11
 - [HUNT-001/params.location-E1](../../../local/endpoint/hunts/001/original/elsewhere.md#L55) A bare `Param()` marker raises an empty `NotImplementedError` [BUG-0105](../closed.md) · confirmed · params.base-01
 - [HUNT-001/params.path-E1](../../../local/endpoint/hunts/001/original/elsewhere.md#L56) `Param.encoder` docstring says it applies to each item, but a path or header encoder gets the whole collection [CONTRACT-0053](../closed.md) · confirmed · params.base-02
 - [HUNT-001/params.query-E1](../../../local/endpoint/hunts/001/original/elsewhere.md#L57) `Query(spread=True, send_none=True)` sends the Python parameter name [BUG-0097](../closed.md) · confirmed · operations.arguments-01
-- [HUNT-001/params.query-E2](../../../local/endpoint/hunts/001/original/elsewhere.md#L58) Spreading `bytes` lets a raw `JSONDecodeError` escape [BUG-0098](../reports/BUG-0098.md) · confirmed · operations.arguments-02
+- [HUNT-001/params.query-E2](../../../local/endpoint/hunts/001/original/elsewhere.md#L58) Spreading `bytes` lets a raw `JSONDecodeError` escape [BUG-0098](../closed.md) · confirmed · operations.arguments-02
 - [HUNT-001/testing.inventory-E1](../../../local/endpoint/hunts/001/original/elsewhere.md#L59) Two mounts that differ only in fixed values count as one call [BUG-0014](../closed.md) · confirmed · made a finding, phase 8
 - [HUNT-001/original-35](../../../local/endpoint/hunts/001/original/unproven.md#L35) A backslash in a path value is sent as `%5C`, which some servers read as a separator [SECURITY-0005](../closed.md) · **Proven**, U-01
 - [HUNT-001/original-36](../../../local/endpoint/hunts/001/original/unproven.md#L36) `idempotency_key=""` makes a `POST` count as safe to repeat [BUG-0126](../closed.md) · **Proven**, U-02
@@ -603,6 +603,6 @@ Every command runs against a copy. `COPY` stands for that copy's root.
 - [HUNT-001/original-76](../../../local/endpoint/hunts/001/original/unproven.md#L76) `punycode` or `utf-16` on a form response [BUG-0064](../closed.md) · No server is known to send one, and codecs.form_codec-02 covers the charset question
 - [HUNT-001/original-77](../../../local/endpoint/hunts/001/original/unproven.md#L77) How often APIs send unusual charsets with XML [BUG-0065](../closed.md) · About severity only. The fault is codecs.xml_codec-01
 - [HUNT-001/original-78](../../../local/endpoint/hunts/001/original/unproven.md#L78) A 303 keeps `Content-Encoding` on a request with no body [BUG-0181](../reports/BUG-0181.md) · Minor. No server was found that minds
-- [HUNT-001/original-79](../../../local/endpoint/hunts/001/original/unproven.md#L79) `decode_text` lets a raw `UnicodeError` out [BUG-0094](../reports/BUG-0094.md) · Covered by messages.text-01
+- [HUNT-001/original-79](../../../local/endpoint/hunts/001/original/unproven.md#L79) `decode_text` lets a raw `UnicodeError` out [BUG-0094](../closed.md) · Covered by messages.text-01
 - [HUNT-001/original-80](../../../local/endpoint/hunts/001/original/unproven.md#L80) How many APIs send the odd `Link` forms [BUG-0011](../closed.md) · About severity only. The fault is messages.response-01
 - [HUNT-001/original-81](../../../local/endpoint/hunts/001/original/unproven.md#L81) Assigning to `CHUNK_SIZE` changes nothing [BUG-0182](../reports/BUG-0182.md) · A question for the owner, with no known user
