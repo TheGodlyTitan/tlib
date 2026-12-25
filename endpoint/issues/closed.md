@@ -5,11 +5,11 @@ and `issues.py PROJECT show ID` says how to restore the report.
 
 | Status | Count |
 |---|---:|
-| fixed | 360 |
+| fixed | 363 |
 | stale | 8 |
 | duplicate | 0 |
 | rejected | 7 |
-| Total | 375 |
+| Total | 378 |
 
 ## Closed
 
@@ -148,6 +148,7 @@ and `issues.py PROJECT show ID` says how to restore the report.
 | BUG-0131 | A type parameter's default can leave a field as plain dictionaries, or refuse a class that never uses it | fixed | d53d57109266df47bc8826c32c4b442adeefc055 | HUNT-002/adapters.generics-01 |
 | BUG-0132 | A subclass of a generic model with a `Final` or open-ended tuple field raises a bare `TypeError` | fixed | aa39889433f65f241e6b72ae486ea021b6c3794a | HUNT-002/adapters.generics-03 |
 | BUG-0133 | With `MsgspecAdapter`, a value the model or msgspec refuses can let a raw Python error out | fixed | fba8be5ceb2f57f455995282631b04a7741e57c4 | HUNT-002/adapters.msgspec-01 |
+| [BUG-0134](reports/BUG-0134.md) | Sending a Pydantic model whose own code fails, or that could not be built, raises a raw error | fixed | ea38289c5a25d1e87d8a9ba3e23b5b1612041c70 | HUNT-002/adapters.pydantic-03 |
 | BUG-0138 | An API key named by an enum member is sent under the wrong query name | fixed | 7f8336537d3245379c5e577b00e84a77fbcba1f3 | HUNT-002/auth.api_key-01 |
 | BUG-0139 | A `type` alias declared in a generic class gives plain dictionaries instead of models | fixed | b978034eb185fbbb1a8564ce2f80eeccdbbe236a | HUNT-002/binding.generics-01 |
 | BUG-0140 | With an operation named `list`, a class or alias in the component's body is replaced by the module's, or refused | fixed | 68862787b97843f13a5213d5a3a910e23ba46a1f | HUNT-002/binding.hints-01 |
@@ -244,6 +245,8 @@ and `issues.py PROJECT show ID` says how to restore the report.
 | CONTRACT-0060 | Pages reached through a next link are sent without the client's query parameters | fixed | 7c4bdd6e1a250083b0e30e0ce64f1244e90e74e0 | HUNT-002/operations.pages-02 |
 | CONTRACT-0061 | A component mounted as it is does not use its own default model | fixed | 67d626f1f0687f84c077274a94b7a1151256683a | HUNT-002/adapters.generics-02 |
 | CONTRACT-0062 | With `MsgspecAdapter`, a typing mistake in a model's annotation raises a raw `SyntaxError` | fixed | 925596b612bbe638dc4fd0cd42c7ac9392d7a628 | HUNT-002/adapters.msgspec-03 |
+| [CONTRACT-0063](reports/CONTRACT-0063.md) | `MsgspecAdapter` reports some types it cannot build as a raw error or a bad response | fixed | bcc0e05c62af8244cfb7f892d25e43b891ed47d9 | HUNT-002/adapters.msgspec-05 |
+| [CONTRACT-0064](reports/CONTRACT-0064.md) | With `PydanticAdapter`, a type that cannot be built can let a raw Python error out | fixed | 9c75bc1e86cde5a9c42ad3075c819110d07c08f7 20fb39f722e703e191902de360fa92e330d86b0c | HUNT-002/adapters.pydantic-02 |
 | CONTRACT-0067 | A timeout while renewing a token is reported as the call's deadline | fixed | 5335c67b1f3ffd4118de30f91a0af4ffaf7e7901 | HUNT-002/auth.renewable-01 |
 | CONTRACT-0073 | A QUERY call is not retried, though its standard says it is safe to repeat | fixed | ed06f64b14ee4145a788eb851d49fdf8ff2172eb | HUNT-002/messages.method-01 |
 | CONTRACT-0075 | A number of over 4,300 digits in a query, path or form raises a raw `ValueError` | fixed | 03ed7c49be34748938df5dfe83e21be8cce180a9 8424de8f10d06789ed0f226746b03a1fa30f562c d50ec471efbb2fa9de0577a44bdc3ffacebf36e2 | HUNT-002/messages.query-02 |

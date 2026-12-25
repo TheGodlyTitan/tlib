@@ -3,7 +3,7 @@ id: CONTRACT-0064
 title: "With `PydanticAdapter`, a type that cannot be built can let a raw Python error out"
 type: contract
 severity: low
-status: open
+status: fixed
 where: "src/endpoint/adapters/pydantic.py:79"
 symbol: "PydanticAdapter.decode"
 files:
@@ -17,7 +17,9 @@ known_as:
 question: ""
 answer: ""
 note: "Failed its check twice; not merged (09a7cc9 and d1083c5 on endpoint-002/adapters.structure-01). First, a model with defer_build was still blamed on the response. Then the repair called model_rebuild on any class with an attribute of that name, which breaks a dataclass with such a field. The checker's correction, limited to BaseModel and Pydantic dataclasses, passed in a scratch copy. Errors go only in the clause around adapter_for"
-commits: []
+commits:
+  - "9c75bc1e86cde5a9c42ad3075c819110d07c08f7"
+  - "20fb39f722e703e191902de360fa92e330d86b0c"
 duplicate_of: ""
 ---
 
@@ -115,3 +117,5 @@ In `endpoint/tests/test_adapters.py`, the Pydantic section: the three types of t
 - Changed: removed the claim that Pydantic 2.4.2 already gives `DefinitionError` for the first type. It gives `AttributeError`, like the newest.
 
 2026-12-24. The owner authorized a fresh repair after the two failed checks recorded above. Recheck deferred builds and unrelated model_rebuild attributes independently.
+
+2026-12-25. A fresh Opus checker passed it on Python 3.12.10, 3.14.3, the oldest dependencies and seven Pydantic versions between. 9c75bc1 failed: it called a model's own model_rebuild. The repair, 74bec2d on the batch branch and 20fb39f here, calls BaseModel's own, and passed with models that define that name in every form, deferred and generic models, and 8 threads. Integrated baseline at f086894a4fc025ee464985b085a3e11b822cfc4c: 3729 passed, 22 skipped, 2 xfailed on 3.12.10; 3750 passed, 1 skipped, 2 xfailed on 3.14.3; ruff, mypy, pyright and docstrings clean.

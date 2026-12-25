@@ -3,7 +3,7 @@ id: CONTRACT-0063
 title: "`MsgspecAdapter` reports some types it cannot build as a raw error or a bad response"
 type: contract
 severity: low
-status: open
+status: fixed
 where: "src/endpoint/adapters/msgspec.py:55"
 symbol: "MsgspecAdapter.decode"
 files:
@@ -18,8 +18,9 @@ known_as:
   - "HUNT-002/adapters.msgspec-05"
 question: ""
 answer: ""
-note: "Check the type only after a failure. Building it first, as first proposed, let a raw `RecursionError` out for a recursive `type` alias. The second case is the trade-off adapters.msgspec-01 accepted; this replaces it. STATE: fixed on endpoint-002/adapters.registry-01 (402abae), not merged, not checked. Do not fix again: check it"
-commits: []
+note: "Check the type only after a failure. Building it first, as first proposed, let a raw `RecursionError` out for a recursive `type` alias. The second case is the trade-off adapters.msgspec-01 accepted; this replaces it."
+commits:
+  - "bcc0e05c62af8244cfb7f892d25e43b891ed47d9"
 duplicate_of: ""
 ---
 
@@ -134,3 +135,5 @@ In `endpoint/tests/test_adapters.py`, add both types and a recursive `type` alia
 - The fix first proposed, `check_type` before the `try`, made the recursive alias raise a raw `RecursionError` on msgspec 0.23.0, where an `EndpointError` came out before. Replaced it.
 - Measured the cost of a build on both versions of msgspec. The 2 microseconds first claimed hold for `list[Struct]` only.
 - No question: only types that never worked change. Low stands: it takes an unusual declaration and fails visibly on first use.
+
+2026-12-25. A fresh Opus checker passed it on Python 3.12.10, 3.14.3, the oldest dependencies and seven Pydantic versions between. With the source reverted 3 tests fail. About 2000 decode and convert calls changed only for types that cannot be built. Integrated baseline at f086894a4fc025ee464985b085a3e11b822cfc4c: 3729 passed, 22 skipped, 2 xfailed on 3.12.10; 3750 passed, 1 skipped, 2 xfailed on 3.14.3; ruff, mypy, pyright and docstrings clean.
