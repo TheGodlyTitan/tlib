@@ -5,8 +5,8 @@ Generated from reports. Open severity counts.
 | Status | Count |
 |---|---:|
 | unverified | 40 |
-| open | 43 |
-| blocked | 2 |
+| open | 44 |
+| blocked | 1 |
 | deferred | 1 |
 | fixed | 312 |
 | stale | 8 |
@@ -17,7 +17,7 @@ Generated from reports. Open severity counts.
 | Type | Serious | High | Medium | Low | Total |
 |---|---:|---:|---:|---:|---:|
 | bug | 0 | 0 | 0 | 23 | 182 |
-| contract | 0 | 0 | 0 | 12 | 80 |
+| contract | 0 | 0 | 0 | 13 | 80 |
 | security | 1 | 0 | 0 | 1 | 11 |
 | concurrency | 0 | 0 | 0 | 0 | 1 |
 | resource | 0 | 0 | 0 | 0 | 0 |
@@ -105,6 +105,7 @@ Generated from reports. Open severity counts.
 | [BUG-0167](reports/BUG-0167.md) | The converter changes `bytes`, and `async with` or `async for` in a string, without warning | bug | low | The line of `SUFFIXED` needs wrapping under 88 columns. The guide's sentence is twin-04's.  |
 | [BUG-0168](reports/BUG-0168.md) | The converter leaves `builtins.anext(...)` in the blocking copy, which then fails when it runs | bug | low | Legitimate: write_twin promises to refuse what still awaits, and writes a broken copy. The report co |
 | [CONTRACT-0063](reports/CONTRACT-0063.md) | `MsgspecAdapter` reports some types it cannot build as a raw error or a bad response | contract | low | Check the type only after a failure. Building it first, as first proposed, let a raw `RecursionError |
+| [CONTRACT-0064](reports/CONTRACT-0064.md) | With `PydanticAdapter`, a type that cannot be built can let a raw Python error out | contract | low | Failed its check twice; not merged (09a7cc9 and d1083c5 on endpoint-002/adapters.structure-01). Firs |
 | [CONTRACT-0065](reports/CONTRACT-0065.md) | `StdlibAdapter` lets a raw error out for a number of over 4,300 digits or a signalling NaN | contract | low |  |
 | [CONTRACT-0066](reports/CONTRACT-0066.md) | `StdlibAdapter` returns a plain `dict` for `Counter`, `OrderedDict` and `defaultdict`, and leaves a `Counter`'s keys as text | contract | low | Legitimate: the result is not the declared class, and a Counter's keys have the wrong type with no e |
 | [CONTRACT-0068](reports/CONTRACT-0068.md) | `type_argument` returns `Ts` itself instead of raising when nothing filled it | contract | low |  |
@@ -129,7 +130,6 @@ Generated from reports. Open severity counts.
 | ID | Finding | Type | Severity | Note |
 |---|---|---|---|---|
 | [CONTRACT-0009](reports/CONTRACT-0009.md) | A class's own parameter defaults are ignored | contract | low | Failed twice and was reverted. Structs, slots and frozen dataclasses, and dataclasses decoded by Pyd |
-| [CONTRACT-0064](reports/CONTRACT-0064.md) | With `PydanticAdapter`, a type that cannot be built can let a raw Python error out | contract | low | Failed its check twice; not merged (09a7cc9 and d1083c5 on endpoint-002/adapters.structure-01). Firs |
 
 ## Deferred
 

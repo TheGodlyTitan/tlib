@@ -50,11 +50,28 @@ fills in **Fixer**.
 
 ## Lanes
 
+Recovery from main `52ba9962a60301f71a6c8b20aae68b68b78fdd90` on 2026-12-24.
+The owner delegated model choice and authorized a fresh CONTRACT-0064 repair.
+The initial selection below is fixed. The original branch and candidates stay
+in the table for provenance. Each batch uses a separate worktree and a fresh
+GPT-6.3 Astra checker with high reasoning.
+
+- `ep17/reliability` covers SECURITY-0008, CONTRACT-0073, DOCS-0005.
+- `ep17/adapters` covers CONTRACT-0063, CONTRACT-0064, BUG-0134, BUG-0135.
+- `ep17/binding` covers BUG-0139, BUG-0140, BUG-0141, BUG-0142.
+- `ep17/twins` covers DOCS-0006, BUG-0165, BUG-0166, DOCS-0008, BUG-0167, BUG-0168.
+
+The coordinator recovered reliability and binding. GPT-6.3 Astra with high
+reasoning handles the adapter and twin repairs. Each report lists patch files.
+Python 3.12.10 passed 3461 tests with 15 skips and Python 3.14.3 passed 3475
+with one skip. Both had two expected failures and caught the isolated source
+failure. Ruff, mypy and Pyright were clean. Docstrings had three review items.
+
 | ID | Branch | Candidates | Last check | Next action |
 |---|---|---|---|---|
 | SECURITY-0008 | endpoint-002/transports.log_filter-01 | 258e49bff1bbdc84975b2fb024b2754cce075cbc | partial check | finish independent check |
 | CONTRACT-0063 | endpoint-002/adapters.registry-01 | 402abae8e6616d0e6d967f5f990c2ad9a836bb7e | unchecked | check existing candidate |
-| CONTRACT-0064 | endpoint-002/adapters.structure-01 | 09a7cc9e1b5ad0652e459a43ed2d1197ff7f9496 d1083c54f609cf596b75a0e412f26bad26150cb6 | failed twice | hold for reviewed repair |
+| CONTRACT-0064 | endpoint-002/adapters.structure-01 | 09a7cc9e1b5ad0652e459a43ed2d1197ff7f9496 d1083c54f609cf596b75a0e412f26bad26150cb6 | failed twice | owner authorized repair and independent check |
 | BUG-0134 | endpoint-002/adapters.registry-01 | 117206da27cf64ba9eed1f72b776badf42bd6eaf | unchecked | check existing candidate |
 | BUG-0135 | endpoint-002/adapters.registry-01 | be735a1a53170a2ad96cecfff82948de9d817deb | unchecked | check existing candidate |
 | CONTRACT-0065 | - | - | not started | confirm and fix |

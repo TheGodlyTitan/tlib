@@ -3,7 +3,7 @@ id: CONTRACT-0064
 title: "With `PydanticAdapter`, a type that cannot be built can let a raw Python error out"
 type: contract
 severity: low
-status: blocked
+status: open
 where: "src/endpoint/adapters/pydantic.py:79"
 symbol: "PydanticAdapter.decode"
 files:
@@ -113,3 +113,5 @@ In `endpoint/tests/test_adapters.py`, the Pydantic section: the three types of t
 - Ran the script on 3.14.3, on 3.12.10 and with the oldest dependencies on 3.12: the output is as shown.
 - Tried with this area's other fixes in one scratch copy, the eight known faults of `tests/test_properties.py` turned into ordinary tests: the full suite passes on 3.14 (3038 passed) and 3.12 (3030 passed) but for the one test messages.origins-02 changes on purpose. ruff and mypy are clean.
 - Changed: removed the claim that Pydantic 2.4.2 already gives `DefinitionError` for the first type. It gives `AttributeError`, like the newest.
+
+2026-12-24. The owner authorized a fresh repair after the two failed checks recorded above. Recheck deferred builds and unrelated model_rebuild attributes independently.
