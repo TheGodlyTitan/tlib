@@ -20,7 +20,12 @@ the wire. So are a string holding ``await``, ``async def``, ``async with``
 or ``async for``, and any `bytes` the rewrite would change. So is a call
 of the module's own ``aiter`` or ``anext``, which would become one of the
 builtin, and a call of the builtin where the module binds the ``iter`` or
-``next`` it would become.
+``next`` it would become. Either name used as a value, such as
+``f = anext`` or ``(anext)(x)``, is refused whoever owns it, and so is
+``builtins.anext``, by any name the module gives `builtins`.
+
+A `builtins` module passed to a function's parameter or returned by one is
+not followed, and nor is a name held in a string.
 """
 from __future__ import annotations
 from pathlib import Path
@@ -89,7 +94,8 @@ def write_twin(source: str, name: str) -> str:
         the module's own ``aiter`` or ``anext`` replaced, or a call of
         the builtin captured by its own ``iter`` or ``next``, or the
         result is not valid Python, or still awaits something or uses
-        `asyncio`, naming each line.
+        `asyncio`, or ``aiter`` or ``anext`` as a value or from
+        `builtins`, naming each line.
     """
     refuse(changed_text(source, name))
     source = rewritten(source)
@@ -99,9 +105,11 @@ def write_twin(source: str, name: str) -> str:
         raise ValueError(
             f"{name}:{exc.lineno}: the twin is not valid Python: {exc.msg}",
         ) from exc
-    left = [
+    nodes = list(ast.walk(tree))
+    kept  = kept_builtins(nodes)
+    left  = [
         f"{name}:{getattr(node, "lineno", 0)}: {found} has no blocking form"
-        for node in ast.walk(tree) if (found := awaited_part(node))
+        for node in nodes if (found := awaited_part(node) or kept.get(node))
     ]
     refuse(left)
     return BANNER.format(source=name) + source
@@ -272,6 +280,80 @@ def bound_names(nodes: list[ast.AST]) -> frozenset[str]:
                 # Functions, classes, type parameters, `except` and `case`.
                 bound.add(getattr(node, "name", None))
     return frozenset(name for name in bound if isinstance(name, str))
+
+
+def kept_builtins(nodes: list[ast.AST]) -> dict[ast.AST, str]:
+    """Return each node of a twin that uses `aiter` or `anext`, and which.
+
+    A bare name counts whoever owns it, and an attribute only on `builtins`
+    or on a name the module gives it, with no regard to scope.
+    """
+    given   = [pair for node in nodes for pair in given_names(node)]
+    modules = {"builtins", "__builtins__"}
+    while more := {
+        name for names, held in given if held & modules for name in names - modules
+    }:
+        modules |= more
+    kept: dict[ast.AST, str] = {}
+    for node in nodes:
+        match node:
+            case ast.Name(id="aiter" | "anext" as text, ctx=ast.Load()):
+                kept[node] = text
+            case ast.Attribute(value=owner, attr="aiter" | "anext" as text) if (
+                held_names(owner) & modules
+            ):
+                kept[node] = text
+            case ast.ImportFrom(module="builtins", level=0, names=names):
+                kept.update(
+                    (item, item.name) for item in names
+                    if item.name in ("aiter", "anext")
+                    and item.asname not in (None, item.name)
+                )
+    return kept
+
+
+def given_names(node: ast.AST) -> list[tuple[set[str], set[str]]]:
+    """Return each set of names a node binds, with the names in the value."""
+    match node:
+        case ast.alias(name=name, asname=str(other)):
+            return [({other}, {name})]
+        case ast.Assign(targets=targets, value=value):
+            held = held_names(value)
+            return [(held_names(target), held) for target in targets]
+        case (
+            ast.AnnAssign(target=target, value=ast.expr() as value)
+            | ast.NamedExpr(target=target, value=value)
+            | ast.For(target=target, iter=value)
+            | ast.comprehension(target=target, iter=value)
+            | ast.withitem(optional_vars=ast.expr() as target, context_expr=value)
+        ):
+            return [(held_names(target), held_names(value))]
+        case ast.Match(subject=subject, cases=cases):
+            caught = {
+                part.name for case in cases for part in ast.walk(case.pattern)
+                if isinstance(part, ast.MatchAs) and part.name
+            }
+            return [(caught, held_names(subject))]
+        case ast.arguments():
+            placed = [*node.posonlyargs, *node.args]
+            pairs  = [
+                *zip(reversed(placed), reversed(node.defaults)),
+                *zip(node.kwonlyargs, node.kw_defaults),
+            ]
+            return [({arg.arg}, held_names(value)) for arg, value in pairs if value]
+    return []
+
+
+def held_names(value: ast.AST) -> set[str]:
+    """Return the names in an expression, only the last of a dotted one."""
+    nodes  = list(ast.walk(value))
+    owners = {node.value for node in nodes if isinstance(node, ast.Attribute)}
+    names: set[str] = set()
+    for node in nodes:
+        match node:
+            case ast.Name(id=text) | ast.Attribute(attr=text) if node not in owners:
+                names.add(text)
+    return names
 
 
 def awaited_part(node: ast.AST) -> str | None:

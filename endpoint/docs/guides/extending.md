@@ -58,4 +58,13 @@ own function named `aiter` or `anext` is refused too, since it would become a
 call of the builtin. So is a call of the builtin `aiter` or `anext` in a module
 that binds `iter` or `next` itself, in any scope, since the copy could call
 that instead. A method of that name counts only for a call in its class body.
+
+Use the builtins as plain calls, `anext(items)` and `aiter(items)`. Either name
+as a value, such as `f = anext`, `(anext)(items)` or `anext (items)`, is
+refused even where it is your own, or one written `anext_async`. So is
+`builtins.anext`, by any name the module gives `builtins`. A method call such
+as `queue.anext()` is left as it is. The converter does not see that a function
+is passed `builtins` or returns it, or find a name in a string, such as
+`getattr(builtins, "anext")`, so the copy would keep the awaited builtin there.
+
 `github`, `httpbin` and `minecraft` are built this way.
