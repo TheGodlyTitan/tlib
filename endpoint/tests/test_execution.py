@@ -588,6 +588,16 @@ def test_a_303_drops_the_length_of_the_body_it_drops(mode):
     assert sent == {"X-Team": "a", "Content-Team": "b"}
 
 
+@pytest.mark.parametrize("name", [
+    "Content-Encoding", "Content-Language", "content-location",
+])
+def test_a_303_drops_what_describes_the_body_it_drops(mode, name):
+    sent = redirected_headers(mode, "POST", 303, {name: "x", "X-Team": "a"})
+    assert sent == {"X-Team": "a"}
+    kept = redirected_headers(mode, "GET", 303, {name: "x"})
+    assert kept == {"Content-Type": "text/plain", name: "x"}
+
+
 @pytest.mark.parametrize("status", [302, 303])
 def test_a_redirected_get_keeps_its_body_and_the_headers_about_it(mode, status):
     headers = {"Content-Length": "5", "Content-Encoding": "identity"}
