@@ -475,6 +475,15 @@ def test_a_body_mixing_libraries_is_an_encoding_error(body):
         AdapterRegistry().encode(body)
 
 
+def test_a_registry_subclasses_own_refusal_is_not_reported_as_mixing():
+    class Narrow(AdapterRegistry):
+        def pick_adapter(self, found, named):
+            raise DefinitionError("not served here")
+
+    with pytest.raises(DefinitionError, match="not served here"):
+        Narrow().encode({"id": 1})
+
+
 @pytest.mark.parametrize("model", [Card, Coin])
 def test_a_registry_finds_the_model_behind_a_new_type(model):
     named = NewType("Named", model)
@@ -605,6 +614,24 @@ def test_a_type_msgspec_cannot_build_is_a_definition_error(target):
         MsgspecAdapter().convert({}, target)
 
 
+class Bag(msgspec.Struct):
+    items: set[Any]
+
+
+# msgspec 0.18.4 raises a bare TypeError for a member a set cannot hold.
+@pytest.mark.parametrize("body, target", [
+    (b"[[1]]", set[Any]),
+    (b"[{}]", frozenset[Any]),
+    (b'{"items": [[1]]}', Bag),
+])
+def test_a_set_member_that_cannot_be_hashed_is_a_validation_error(body, target):
+    adapter = MsgspecAdapter()
+    with pytest.raises(ResponseValidationError):
+        adapter.decode(body, target)
+    with pytest.raises(ResponseValidationError):
+        adapter.convert(json.loads(body), target)
+
+
 class Unfinished(msgspec.Struct):
     id: int
 
@@ -706,6 +733,22 @@ def test_an_enum_msgspec_may_not_write_is_sent_or_an_encoding_error():
 def test_a_null_beside_finite_floats_is_still_sent():
     sent = MsgspecAdapter().encode([Reading(1.5), msgspec.Raw(b"null")])
     assert sent == b'[{"value":1.5,"note":null},null]'
+
+
+class Shouted(str):
+    def __str__(self) -> str:
+        return "another text"
+
+
+@pytest.mark.parametrize("value, sent", [
+    (Shouted("x"), b'"x"'),
+    ({"s": Shouted("x"), "f": Reading(1.5)},
+     b'{"s":"x","f":{"value":1.5,"note":null}}'),
+    ([Shouted("x"), None], b'["x",null]'),
+])
+def test_a_str_subclass_is_sent_as_its_text(value, sent):
+    assert MsgspecAdapter().encode(value) == sent
+    assert AdapterRegistry().encode([value, Reading(1.5)]).startswith(b"[" + sent)
 
 
 def test_a_byte_order_mark_is_read_past_when_a_type_is_declared():

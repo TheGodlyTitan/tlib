@@ -153,6 +153,14 @@ def test_a_long_csv_row_is_refused_wherever_it_is():
         CSVCodec().decode(b"a\n1\n1,2\n")
 
 
+@pytest.mark.parametrize("content", [
+    b"\na\n1\n", b"\r\n\r\na\r\n1\r\n",
+])
+def test_a_blank_line_before_a_csv_header_is_named(content):
+    with pytest.raises(ResponseDecodingError, match="header is a blank line"):
+        CSVCodec().decode(content)
+
+
 def test_a_blank_csv_line_and_an_empty_cell_are_not_a_short_row():
     rows = CSVCodec().decode(b"a,b\n\n1,\n")
     assert rows == [{"a": "1", "b": ""}]
