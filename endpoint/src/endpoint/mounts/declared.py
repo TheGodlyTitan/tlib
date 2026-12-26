@@ -9,7 +9,10 @@ from typing import (
 )
 from types import new_class
 
-from endpoint.errors import RequestValidationError, DefinitionError
+from endpoint.errors import (
+    RequestValidationError, 
+    DefinitionError,
+)
 from endpoint.messages import (
     same_segment,
     PathTemplate,
@@ -39,7 +42,10 @@ from endpoint.components import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping
+    from collections.abc import (
+        Callable, 
+        Mapping,
+    )
     from typing import Any
 
 

@@ -38,7 +38,5 @@ def is_mode_stable(term: SearchTerm) -> bool:
     both sides, and a bare `str` loose.
     """
     if term.op is Op.EQ:
-        return bool(term.values) and all(
-            isinstance(value, Enum) for value in term.values
-        )
+        return isinstance(term.values[0], Enum)
     return term.op in MODE_STABLE

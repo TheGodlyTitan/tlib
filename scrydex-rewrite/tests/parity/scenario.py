@@ -6,6 +6,7 @@ may import the test support of either.
 """
 from __future__ import annotations
 from typing import TYPE_CHECKING, Any
+from datetime import timedelta
 from urllib.request import Request, urlopen
 import asyncio
 import hashlib
@@ -17,7 +18,7 @@ import time
 from pydantic import BaseModel
 
 from scrydex import ScrydexConfig
-from scrydex.pokemon import PokemonClient, Rarity
+from scrydex.pokemon import Language, ListingSort, PokemonClient, Rarity
 from scrydex.query import any_of, contains, exact, gte, missing
 
 if TYPE_CHECKING:
@@ -37,7 +38,9 @@ class Scenario:
 
     def client(self, plan: str | None = "growth", **config: Any) -> Any:
         """Return a client whose database lasts from step to step."""
-        storage = {"db_path": self.db_path, **config.pop("storage", {})}
+        storage = config.pop("storage", {})
+        if storage.get("enabled", True):
+            storage = {"db_path": self.db_path, **storage}
         return PokemonClient(ScrydexConfig(
             api_key = "parity-key",
             team_id = "parity-team",
@@ -288,6 +291,73 @@ async def events(run: Scenario) -> None:
         await run.step("raw prices", lambda: client.get_card(
             CARD_ID, raw_prices=True,
         ))
+
+
+async def syncs(run: Scenario) -> None:
+    """Buy again, by record, expansion, language and catalogue."""
+    day     = timedelta(days=1)
+    nothing = timedelta(0)
+    async with run.client() as client:
+        calls: dict[str, Callable[[], Any]] = {
+            "a card":            lambda: client.sync_cards(card_id=CARD_ID),
+            "a card, fresh":     lambda: client.sync_cards(
+                card_id=CARD_ID, max_age=day,
+            ),
+            "a card, old":       lambda: client.sync_cards(
+                card_id=CARD_ID, max_age=nothing, raw_prices=True,
+            ),
+            "missing card":      lambda: client.sync_cards(card_id="nope"),
+            "both":              lambda: client.sync_cards(
+                card_id=CARD_ID, expansion_id=EXPANSION_ID,
+            ),
+            "one expansion":     lambda: client.sync_catalog(
+                expansion_id=EXPANSION_ID,
+            ),
+            "missing expansion": lambda: client.sync_catalog(
+                expansion_id="nope",
+            ),
+            "japanese":          lambda: client.sync_catalog(language="ja"),
+            "japanese, fresh":   lambda: client.sync_catalog(
+                language=Language.JAPANESE, max_age=day,
+            ),
+            "french":            lambda: client.sync_cards(language="FR"),
+            "everything":        lambda: client.sync_catalog(max_age=day),
+            "product":           lambda: client.get_product("p1"),
+            "products":          lambda: collect(client.get_all_products()),
+            "some products":     lambda: client.get_expansion_products("me1"),
+            "product search":    lambda: searched(
+                client.search_products(name="x"),
+            ),
+            "local products":    lambda: searched(
+                client.search_products(id=exact("p7"), local=True),
+            ),
+            "rows held":         lambda: rows_held(client),
+            "no listings":       lambda: client.get_listings(CARD_ID),
+            "listings":          lambda: client.discover_listings(
+                CARD_ID, ListingSort.CHEAPEST, 101,
+            ),
+            "refresh":           lambda: client.refresh_listings(),
+            "refresh, fresh":    lambda: client.refresh_listings(max_age=day),
+            "bad n":             lambda: client.discover_listings(
+                CARD_ID, n=0,
+            ),
+            "bad cap":           lambda: client.refresh_listings(
+                max_snapshots=0,
+            ),
+        }
+        for name, call in calls.items():
+            await run.step(name, call)
+
+        snapshot = await client.get_listings(CARD_ID, ListingSort.CHEAPEST)
+        await run.step("snapshot", lambda: as_value(
+            [snapshot.params, snapshot.data],
+        ))
+
+    async with run.client(storage={"enabled": False}) as client:
+        await run.step("nowhere to sync", client.sync_cards)
+        await run.step(
+            "nowhere to list", lambda: client.discover_listings(CARD_ID),
+        )
 
 
 def signed(body: bytes) -> dict[str, str]:

@@ -41,8 +41,11 @@ REFUSED = {
 }
 """Why each local-only operator cannot be sent."""
 
-METACHARS = frozenset('+-&|!(){}[]^~*?:\\/"')
+METACHARS = frozenset('+-&|!(){}[]^~*?:\\/"<>=')
 """Characters this syntax reads rather than matches, unless quoted."""
+
+RESERVED = frozenset({"AND", "OR", "NOT", "TO"})
+"""Words this syntax reads as operators, unless quoted."""
 
 
 def to_q(node: Node) -> str:
@@ -74,7 +77,9 @@ def render_clause(clause: Clause) -> str:
 
     match op:
         case Op.EQ:
-            return f"{marker}{name}:{quote(values[0])}"
+            word   = text(values[0])
+            always = not word or word in RESERVED
+            return f"{marker}{name}:{quote(word, always=always)}"
         case Op.EXACT:
             return f"!{name}:{quote(values[0], always=True)}"
         case Op.STARTSWITH:

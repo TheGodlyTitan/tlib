@@ -1,7 +1,7 @@
 """The SQLite database: response bodies, and the rows read out of them."""
+# First, because the repositories import these names from this package.
+from .tables import FEATURE_COLUMNS, features_filter, table_prefix
 from .repositories import *
-from .repositories.entity_repository import oldest_fresh
-from .tables import FEATURE_COLUMNS, table_prefix
 from .record_route import *
 from .storage_stats import *
 from .prune_report import *
@@ -20,6 +20,7 @@ __all__ = (
     "ResponseRepository",
     "CoverageRepository",
     "FEATURE_COLUMNS",
+    "features_filter",
     "table_prefix",
     "RecordRoute",
     "StorageStats",

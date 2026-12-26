@@ -11,8 +11,8 @@ from typing import (
     Unpack,
     Any,
 )
-from functools import lru_cache
 from inspect import get_annotations
+from functools import lru_cache
 
 from endpoint.errors import DefinitionError
 

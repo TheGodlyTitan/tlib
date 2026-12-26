@@ -69,6 +69,13 @@ async def test_a_client_never_entered_reads_the_plan_first(api: FakeAPI):
     await client.close()
 
 
+async def test_requiring_nothing_sends_nothing(api: FakeAPI):
+    client = api.client(PokemonClient, plan=None)
+    await client.require()
+    assert api.usage_reads == 0
+    await client.close()
+
+
 async def test_a_client_that_cannot_open_is_closed(api: FakeAPI):
     api.served[USAGE_PATH] |= {"credits_remaining": 7_492}
     client = api.client(PokemonClient, plan=None)
@@ -129,3 +136,36 @@ async def test_disabled_storage_writes_no_file(
 def test_missing_credentials_are_refused():
     with pytest.raises(ConfigError, match="api_key"):
         PokemonClient(ScrydexConfig(storage={"enabled": False}))
+
+
+async def test_a_closed_client_cannot_listen(api: FakeAPI):
+    client = api.client(PokemonClient, webhook={"secret": "s"})
+    await client.close()
+    with pytest.raises(LibraryError, match="closed"):
+        await client.start()
+
+
+async def test_a_repeated_search_is_free_within_endpoint_ttl(
+    api: FakeAPI, tmp_path: Path,
+):
+    api.served["/pokemon/v1/cards"] = [CARD]
+    for name, ttl, bought in (("a", None, 1), ("b", 1e-6, 2)):
+        storage = {"db_path": tmp_path / f"{name}.db", "endpoint_ttl": ttl}
+        api.requests.clear()
+        async with api.client(PokemonClient, storage=storage) as client:
+            for _ in range(2):
+                await client.search_cards(name="x", local=False).to_list()
+        assert len(api.requests) == bought
+
+
+async def test_the_configured_cap_prunes_on_opening(
+    api: FakeAPI, tmp_path: Path,
+):
+    api.served["/pokemon/v1/cards"] = [CARD]
+    storage = {"db_path": tmp_path / "test.db"}
+    async with api.client(PokemonClient, storage=storage) as client:
+        await client.search_cards(name="x", local=False).to_list()
+        assert (await client.storage.stats()).responses[0] == 1
+    storage["max_response_bytes"] = 1
+    async with api.client(PokemonClient, storage=storage) as client:
+        assert (await client.storage.stats()).responses[0] == 0

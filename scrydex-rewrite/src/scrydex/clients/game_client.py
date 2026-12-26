@@ -1,7 +1,5 @@
 from __future__ import annotations
-from typing import TYPE_CHECKING, Any
-
-from scrydex.resources import Namespace
+from typing import TYPE_CHECKING
 
 from .base_client import BaseClient
 
@@ -15,10 +13,12 @@ __all__ = (
 )
 
 
-class GameClient(BaseClient, Namespace[Any, Any]):
+class GameClient(BaseClient):
     """One game's namespace, on a runtime of its own.
 
-    A game's client inherits this and then the game's namespace.
+    A game's client inherits this and then the game's namespace, which is
+    where its methods get their types. Naming a namespace of any game here
+    would hide those.
     """
 
     def __init__(
@@ -28,5 +28,8 @@ class GameClient(BaseClient, Namespace[Any, Any]):
         transport: AsyncTransport | None = None,
     ) -> None:
         BaseClient.__init__(self, config, transport=transport)
-        # The next class after `BaseClient` is the game's own namespace.
-        super(BaseClient, self).__init__(self._runtime)
+        # In a game's client, the class after `BaseClient` is the namespace.
+        # Seen from here, it is `object`.
+        super(BaseClient, self).__init__(
+            self._runtime,  # type: ignore[call-arg]
+        )

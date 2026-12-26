@@ -7,6 +7,9 @@ __all__ = (
     "BOOLEAN",
     "MODE_STABLE",
     "LOCAL_ONLY",
+    "WILDCARD",
+    "LOOSE",
+    "RANGE",
 )
 
 
@@ -49,7 +52,8 @@ MODE_STABLE = frozenset({
     Op.NONE_OF,
     Op.HAS_ALL,
 })
-"""The comparisons whose API and SQL renderings ask the same question."""
+"""The comparisons whose API and SQL renderings ask the same question, of a
+value of the field's own type."""
 
 LOCAL_ONLY = frozenset({
     Op.ANY_OF,
@@ -57,3 +61,12 @@ LOCAL_ONLY = frozenset({
     Op.HAS_ALL,
 })
 """The comparisons the API has no form for."""
+
+RANGE = frozenset({Op.GT, Op.GTE, Op.LT, Op.LTE, Op.BETWEEN})
+"""The comparisons that need values with an order."""
+
+WILDCARD = frozenset({Op.STARTSWITH, Op.ENDSWITH, Op.CONTAINS})
+"""The comparisons with a part of the field's text."""
+
+LOOSE = WILDCARD | {Op.EQ, Op.ANY_OF, Op.NONE_OF}
+"""The comparisons that match text anywhere in the field's text."""

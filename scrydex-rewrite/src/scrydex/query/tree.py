@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 from .build import EXPANSION_ID
 from .clause import Clause
 from .op import LOCAL_ONLY, Op
+from .operands import suits
 from .search_term import is_mode_stable
 
 if TYPE_CHECKING:
@@ -19,9 +20,11 @@ __all__ = (
 
 
 def stable(node: Node) -> bool:
-    """Return whether every clause is mode-stable."""
+    """Return whether every clause is mode-stable, with values that suit its
+    field.
+    """
     if isinstance(node, Clause):
-        return is_mode_stable(node.term)
+        return is_mode_stable(node.term) and suits(node.field, node.term)
     return all(stable(child) for child in node.children)
 
 

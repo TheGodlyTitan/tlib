@@ -4,9 +4,9 @@ import json
 
 from scrydex.account import Feature
 from scrydex.models import CardEntity, CardPrice, PopulationReport
+from scrydex.storage import FEATURE_COLUMNS
 from scrydex.utils import validate_model
 
-from ..tables import FEATURE_COLUMNS
 from .card_payload import join_card, served_features, split_card
 from .entity_repository import EntityRepository
 from .expansion_repository import ExpansionRepository
@@ -182,11 +182,19 @@ class CardRepository[CardT: CardEntity](EntityRepository[CardT]):
         return [] if row is None else self.payload(row).get("variants") or []
 
     async def mark_stale(
-        self, expansion_ids: Sequence[str], features: Collection[Feature],
+        self,
+        expansion_ids: Sequence[str],
+        features:      Collection[Feature],
+        ids:           Collection[str] | None = None,
     ) -> int:
         """Stop these expansions' cards answering for `features`.
 
         The cards still answer every read that does not ask for them.
+
+        Parameters
+        ----------
+        ids : `Collection[str]` | `None`
+            Only these cards.
 
         Returns
         -------
@@ -200,10 +208,12 @@ class CardRepository[CardT: CardEntity](EntityRepository[CardT]):
         ]
         if not columns or not expansion_ids:
             return 0
+        chosen = None if ids is None else json.dumps(list(ids))
         cursor = await self.execute(
             f"UPDATE {self.table} "
             f"SET {", ".join(f"{column} = 0" for column in columns)} "
-            f"WHERE expansion_id IN ({", ".join("?" * len(expansion_ids))})",
-            tuple(expansion_ids),
+            f"WHERE expansion_id IN ({", ".join("?" * len(expansion_ids))}) "
+            "AND (? IS NULL OR id IN (SELECT value FROM json_each(?)))",
+            (*expansion_ids, chosen, chosen),
         )
         return cursor.rowcount

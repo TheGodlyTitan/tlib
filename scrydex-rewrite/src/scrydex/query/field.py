@@ -2,6 +2,8 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from dataclasses import dataclass
 
+from .kind import Kind
+
 if TYPE_CHECKING:
     from typing import Any
 
@@ -35,3 +37,8 @@ class Field:
     def name(self) -> str:
         """Return the dotted field path used by the API."""
         return ".".join(self.path)
+
+    @property
+    def kind(self) -> Kind:
+        """Return the kind of value the leaf holds."""
+        return Kind.of(self.annotation)

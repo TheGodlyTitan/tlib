@@ -512,3 +512,23 @@ def test_an_unreadable_file_is_named_and_not_quoted(monkeypatch, tmp_path):
     with pytest.raises(ConfigError, match=r"\.env is not UTF-8") as caught:
         ScrydexConfig(api_key="SENTINEL")
     assert "SENTINEL" not in str(caught.value)
+
+
+def test_an_empty_webhook_host_is_refused():
+    # It would listen on every interface.
+    with pytest.raises(ValidationError):
+        WebhookConfig(host="")
+
+
+def test_a_blank_secret_object_reads_the_environment(monkeypatch, tmp_path):
+    monkeypatch.setenv("SCRYDEX_API_KEY", "from-env")
+    config = ScrydexConfig(
+        api_key = SecretStr(" "), team_id = "t",
+        storage = {"db_path": tmp_path / "test.db"},
+    )
+    assert config.api_key.get_secret_value() == "from-env"
+
+
+def test_a_value_that_is_no_mapping_is_a_validation_error():
+    with pytest.raises(ValidationError):
+        ScrydexConfig.model_validate(["k"])

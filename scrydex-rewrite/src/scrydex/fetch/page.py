@@ -24,7 +24,7 @@ class Page:
     rows : `Mapping[str, aiosqlite.Row]`
         The rows as they are now, which may be newer than the page.
     replayed : `bool`
-        Whether the page came from storage.
+        Whether the page came from storage and may be out of date.
     """
 
     response:    ScrydexResponse

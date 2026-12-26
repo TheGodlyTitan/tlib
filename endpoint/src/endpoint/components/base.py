@@ -4,8 +4,8 @@ from dataclasses import replace
 from copy import copy
 
 from endpoint.errors import (
-    ConfigurationError,
     RequestValidationError,
+    ConfigurationError,
     DefinitionError,
     HTTPStatusError,
     check_errors,

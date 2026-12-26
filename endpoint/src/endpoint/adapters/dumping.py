@@ -1,9 +1,11 @@
 from __future__ import annotations
-
-from dataclasses import fields, is_dataclass
-from datetime import date, time
-from enum import Enum
+from dataclasses import (
+    is_dataclass,
+    fields, 
+)
 from typing import Any
+from enum import Enum
+import datetime as dt
 
 from .fields import wire_name
 from .libraries import adapter_advice
@@ -15,7 +17,7 @@ __all__ = (
 )
 
 
-TEMPORAL = (date, time)
+TEMPORAL = (dt.date, dt.time)
 """Types written in ISO 8601 form; `date` also covers `datetime`."""
 
 SETS = (set, frozenset)

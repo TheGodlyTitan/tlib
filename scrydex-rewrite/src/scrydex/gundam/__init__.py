@@ -9,6 +9,8 @@ which mean one thing here and something else in another game.
 from .enums import *
 from .models import *
 from .params import *
+from .namespace import *
+from .client import *
 
 
 __all__ = (
@@ -30,4 +32,6 @@ __all__ = (
     "GundamCardEffect",
     "GundamCardVariant",
     "GundamExpansion",
+    "GundamNamespace",
+    "GundamClient",
 )

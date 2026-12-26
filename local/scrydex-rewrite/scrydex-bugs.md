@@ -1,6 +1,6 @@
 # Bugs in the current scrydex SDK
 
-Found while planning and building the rewrite, at commit `5999c72`. All were reproduced offline on Python 3.14.7 with fakes or mock transports, except SDK-21 and SDK-22, as noted there. The current SDK was not changed. Paths are relative to `scrydex/src/scrydex/`.
+Found while planning and building the rewrite, at commit `5999c72`. All were reproduced offline on Python 3.14.7 with fakes or mock transports, except where a section says otherwise. The current SDK was not changed. Paths are relative to `scrydex/src/scrydex/`.
 
 | ID | Bug | Effect |
 |---|---|---|
@@ -26,6 +26,30 @@ Found while planning and building the rewrite, at commit `5999c72`. All were rep
 | SDK-20 | An unknown event's `data` is changed or refused | A new kind of event arrives altered, or not at all |
 | SDK-21 | `prune` can delete a body that is the only copy | A paid answer is lost |
 | SDK-22 | `get_prices` and `get_pop_reports` ignore staleness | Old prices from these two reads |
+| SDK-23 | One bad snapshot stops every `refresh_listings` | No listing is refreshed again until that one is deleted |
+| SDK-24 | A limited API search can report `complete=True` | Missing matches go unnoticed |
+| SDK-25 | `any_of()` and its kind without values crash | A raw `sqlite3.OperationalError` |
+| SDK-26 | An expansion search can answer empty from expired rows | Expansions that exist are not found |
+| SDK-27 | A sync stops at the first record the models reject | The pages after it are never bought |
+| SDK-28 | Tasks that want the same answer each buy it | Credits spent twice |
+| SDK-29 | On Windows, a `:` in an image URL leaves an empty file in the cache | An empty image is served from then on |
+| SDK-30 | On Windows, a `\` in an image URL reaches another image's file | The wrong image is returned |
+| SDK-31 | An image URL that cannot be parsed raises `ValueError` | Callers expect `ImageError` |
+| SDK-32 | `prune` can fail while an image is downloaded | `FileNotFoundError` from `prune` or `get_bytes` |
+| SDK-33 | Text compared with a number finds nothing in a local search | An empty answer reported as complete |
+| SDK-34 | A range operand is sent unquoted | A value can change the meaning of the query |
+| SDK-35 | Some bare values are sent as query syntax | `artist="OR"` is sent as an operator |
+| SDK-36 | Long value lists crash a local search | A raw `sqlite3.OperationalError` |
+| SDK-37 | Unusual values match wrongly or raise raw errors | Wrong matches, or errors outside `ScrydexException` |
+| SDK-38 | A collection that shrinks during a walk is recorded as held whole | A record is missing, and `max_age` spares the sync that would find it |
+| SDK-39 | One card that fails stops every `refresh_listings` | SDK-23 by another route: a 400 or 500 ends every later call too |
+| SDK-40 | Syncs at once each buy, even with `max_age` | Credits spent twice. The same for two refreshes of listings |
+| SDK-41 | A listing repeated on a later page is kept twice | A snapshot of 150 holds 149 listings |
+| SDK-42 | An image file that is open elsewhere breaks `prune` and reads | `PermissionError` on Windows |
+| SDK-43 | On Windows, image names that differ only by case share a cached file | The wrong image is returned |
+| SDK-44 | `prune` follows a junction out of the cache folder | Files that are not the cache's are deleted |
+| SDK-45 | An image URL may name any port and a login | The login is sent, and any service on that host is asked |
+| SDK-46 | Tasks that want the same image each download it | 150 at once send 150 requests |
 
 ## SDK-01: Stale rows are answered from the old stored body
 
@@ -126,6 +150,85 @@ Found while planning and building the rewrite, at commit `5999c72`. All were rep
 ## SDK-22: `get_prices` and `get_pop_reports` ignore staleness
 
 - **Seen in the rewrite's first version:** after `mark_stale`, `get_prices` still returned the old price. The current SDK's queries have no staleness condition either (`storage/repositories/cards.py`), from source.
+
+## SDK-23: One bad snapshot stops every `refresh_listings`
+
+- **Seen:** with a stored listing the models reject, `refresh_listings()` raises `ModelValidationError` before buying anything. With a card the API no longer has, it raises `NotFoundError`, and again on every later call, since that snapshot stays the oldest.
+- **Cause:** the snapshots to refresh are read back as models, and a failure ends the loop (`pokemon/listings.py`, `refresh`).
+
+## SDK-24: A limited API search can report `complete=True`
+
+- **Seen in the parity run:** 150 matches, `limit=101`: 101 cards and `complete=True`.
+- **Cause:** completeness is counted in records bought, not handed out (`core/resource.py`, `sweep`).
+
+## SDK-25: `any_of()` and its kind without values crash
+
+- **Seen by the agent that built the search:** `search_cards(subtypes=any_of(), local=True)` raises `sqlite3.OperationalError: near ")": syntax error`. The same for `none_of()` and `has_all()`.
+
+## SDK-26: An expansion search can answer empty from expired rows
+
+- **Seen by the agent that built the search:** with `entity_ttl=1` and one expansion read an hour ago, `search_expansions(id=exact("base1"))` returns nothing, from the database.
+- **Cause:** the age of the collection is checked, but not whether its rows have expired (`core/expansions.py`).
+
+## SDK-27: A sync stops at the first record the models reject
+
+- **Seen:** `sync_cards()` over 150 cards, the fourth without a name, raises `ModelValidationError` after buying one page of two.
+- **Cause:** a sync walks the same generator as `get_all_cards`, which validates each record before it is counted (`core/resource.py`, `sync` and `sweep`).
+
+## SDK-28: Tasks that want the same answer each buy it
+
+- **Seen:** five `get_card` calls at once for one card send five requests.
+
+## SDK-29, SDK-30, SDK-31, SDK-32: Images
+
+All in `images.py`, reproduced by the agent that built the rewrite's images.
+
+- **SDK-29:** `get_bytes(".../pokemon/me1-1/large:x")` raises `OSError` and leaves an empty `large`. `get_bytes(".../large")` then returns `b""` without a request.
+- **SDK-30:** with `gundam/EB01-001/large` cached, `get_bytes(".../pokemon/me1-1/..\..\gundam\EB01-001\large")` returns it.
+- **SDK-31:** `get_bytes("https://[")` raises `ValueError: Invalid IPv6 URL`.
+- **SDK-32:** `prune` reads a file's size after checking that it exists, and a download can rename it in between. Reproduced by forcing that order, not seen by itself.
+
+## SDK-33 to SDK-37: Search values
+
+Found by the stage 5 reviewer, who also saw that both versions built the same `q`, SQL and binds for 12,514 generated queries. All five are fixed in the rewrite. Findings 1, 2, 5, 6 and 7 of [the stage 5 review](review/stage-5.md) hold the examples.
+
+Run in the current SDK on 2026-12-26, over 250 cards with `hp` 360:
+
+- **SDK-33:** `hp=gte("9")` with `local=True` matched 0 cards, and `hp=gte(9)` matched all 250.
+- **SDK-36:** `any_of` with 1,100 values raised `sqlite3.OperationalError: Expression tree is too large`.
+- **SDK-37:** `contains("\0")` matched every card. A list as a value raised `sqlite3.ProgrammingError`, `gt(2**70)` raised `OverflowError`, and a lone surrogate raised `UnicodeEncodeError`.
+
+SDK-34 and SDK-35 follow from the matching `q` and were not run separately.
+
+## SDK-38: A collection that shrinks during a walk is recorded as held whole
+
+- **Seen:** 250 cards, the first of which goes after page 1 is bought. The walk gives 249 cards without `c100`, coverage says 249 of 249 complete, and `sync_cards(max_age=1 day)` then sends nothing.
+- **Cause:** what follows the card that went moves up, so one card moves onto a page already read. The count held still equals the new total (`core/resource.py`, `sweep`).
+
+## SDK-39: One card that fails stops every `refresh_listings`
+
+- **Seen in the rewrite:** a card whose listings answer 400 or 500 stays the oldest snapshot, so every later call stops there too. The current SDK has the same loop without any handling (`pokemon/listings.py`, `refresh`), from source.
+
+## SDK-40: Syncs at once each buy
+
+- **Seen:** two `sync_cards(expansion_id=..., max_age=1 day)` at once over 150 cards sent 4 requests, where 2 are enough. Two `refresh_listings()` at once each bought the one snapshot.
+
+## SDK-41: A listing repeated on a later page is kept twice
+
+- **Seen:** `discover_listings(n=150)` with the last listing of page 1 repeated on page 2 kept 150 listings, 149 of them distinct.
+
+## SDK-42: An image file that is open elsewhere
+
+- **From source:** `prune_folder` calls `path.unlink` and a cached read calls `path.read_bytes`, neither guarded (`images.py`). The rewrite had the same code, and there both raised `PermissionError` on Windows. A cached file of zero bytes is also served as the image.
+
+## SDK-43 to SDK-46: More on images
+
+All four were run against the current SDK on 2026-12-26, on Windows, with a mock in place of the image host.
+
+- **SDK-43:** after `/pokemon/a-1/large`, `/pokemon/A-1/large` returned the first image without a request.
+- **SDK-44:** with a junction inside the cache folder, `prune(1)` deleted a file in the folder it points to.
+- **SDK-45:** `https://images.scrydex.com:8443/...` was requested, and `https://user:pw@images.scrydex.com/...` was sent with an `Authorization` header.
+- **SDK-46:** 150 calls of `get_bytes` for one URL sent 150 requests. The code says so on purpose, as wasted bandwidth.
 
 ## Documentation errors
 

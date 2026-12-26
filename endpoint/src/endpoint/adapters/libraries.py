@@ -1,5 +1,9 @@
 from __future__ import annotations
-from typing import get_origin, get_args, Any
+from typing import (
+    get_origin, 
+    get_args, 
+    Any
+)
 from dataclasses import is_dataclass
 from importlib import import_module
 

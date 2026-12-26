@@ -9,14 +9,18 @@ from .product_repository import *
 from .card_repository import *
 from .response_repository import *
 from .coverage_repository import *
+from .mark_repository import *
 
 
 __all__ = (
     "Repository",
+    "database_errors",
     "EntityRepository",
+    "oldest_fresh",
     "ExpansionRepository",
     "ProductRepository",
     "CardRepository",
     "ResponseRepository",
     "CoverageRepository",
+    "MarkRepository",
 )

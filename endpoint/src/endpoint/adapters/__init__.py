@@ -18,8 +18,8 @@ from .generics import (
     fill_parameters,
     type_arguments,
     bind_arguments,
-    bind_defaults,
     own_parameters,
+    bind_defaults,
 )
 from .fields import open_alias
 from .base import ResponseAdapter

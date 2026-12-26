@@ -1,8 +1,9 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING, ClassVar
 from abc import ABC, abstractmethod
-from contextlib import aclosing, suppress
+from contextlib import suppress
 from datetime import timedelta
+from itertools import batched
 import json
 import logging
 import math
@@ -10,9 +11,9 @@ import sqlite3
 
 from pydantic import BaseModel
 
+from scrydex.storage import features_filter
 from scrydex.utils import utcnow, validate_model
 
-from ..tables import features_filter
 from .repository import Repository
 
 if TYPE_CHECKING:
@@ -50,6 +51,9 @@ UNWRITABLE = (
     sqlite3.ProgrammingError,
 )
 """What writing a record of an unexpected shape can raise."""
+
+ROWS_PER_READ = 100
+"""Rows `select` reads at once."""
 
 
 def oldest_fresh(ttl: float) -> str:
@@ -108,7 +112,7 @@ class EntityRepository[EntityT: BaseModel](Repository, ABC):
         self.prefix = prefix
         self.table  = f"{prefix}_{self.KIND}"
         self._model = model
-        self._ttl   = ttl
+        self.ttl    = ttl
 
     @abstractmethod
     async def upsert(
@@ -159,6 +163,9 @@ class EntityRepository[EntityT: BaseModel](Repository, ABC):
             await self.execute("SAVEPOINT record")
             try:
                 payload = response.stamp(record, *self.NESTED)
+                if not isinstance(payload["id"], str):
+                    # SQLite would keep it as text, and no read could match.
+                    raise TypeError("the ID is not text")
                 written[payload["id"]] = await self.upsert(
                     payload, served=served, replayed=replayed,
                 )
@@ -219,14 +226,28 @@ class EntityRepository[EntityT: BaseModel](Repository, ABC):
         self, ids: Iterable[str], *, features: Collection[Feature] = (),
     ) -> dict[str, aiosqlite.Row]:
         """Return the rows of `ids` that satisfy the read, by ID."""
+        return await self._rows(ids, features, self.ttl)
+
+    async def _rows(
+        self, ids: Iterable[str], features: Collection[Feature], ttl: float,
+    ) -> dict[str, aiosqlite.Row]:
         rows = await self.fetchall(
             *self._select(
                 "entity.id IN (SELECT value FROM json_each(?))",
                 (json.dumps(list(ids)),),
                 features,
+                ttl,
             ),
         )
         return {row["id"]: row for row in rows}
+
+    async def count_ids(self, ids: Iterable[str]) -> int:
+        """Return how many of `ids` are rows, whatever their age."""
+        return await self.scalar(
+            f"SELECT count(*) FROM {self.table} "
+            "WHERE id IN (SELECT value FROM json_each(?))",
+            (json.dumps(list(ids)),),
+        )
 
     async def features_held(self, ids: Iterable[str]) -> frozenset[Feature]:
         """Return the features that every one of these rows answers for."""
@@ -250,20 +271,27 @@ class EntityRepository[EntityT: BaseModel](Repository, ABC):
     ) -> AsyncGenerator[EntityT, None]:
         """Yield the entities a ``WHERE`` fragment matches, in order.
 
+        They are chosen before the first is yielded, so a row written
+        meanwhile is not given twice, and no statement stays open.
+
         Parameters
         ----------
         where : `str`
             A fragment over ``entity``. It is written into the statement,
             so values from a caller must be in `binds`.
         """
-        sql, binds = self._select(where, binds)
-        # SQLite reads a negative limit as none.
-        rows = self.stream(
-            f"{sql} LIMIT ?", (*binds, -1 if limit is None else limit),
+        chosen = await self.fetchall(
+            f"SELECT entity.id FROM {self.table} AS entity WHERE ({where})"
+            # SQLite reads a negative limit as none.
+            f"{fresh_filter(self.ttl)} ORDER BY {self.ORDER} LIMIT ?",
+            (*binds, -1 if limit is None else limit),
         )
-        async with aclosing(rows):
-            async for row in rows:
-                yield self.decode(row)
+        for batch in batched((row["id"] for row in chosen), ROWS_PER_READ):
+            # Whatever their age, which was checked when they were chosen.
+            rows = await self._rows(batch, (), math.inf)
+            for id in batch:
+                if id in rows:
+                    yield self.decode(rows[id])
 
     async def count(
         self,
@@ -275,7 +303,7 @@ class EntityRepository[EntityT: BaseModel](Repository, ABC):
         scope = "" if expansion_id is None else " AND expansion_id = ?"
         return await self.scalar(
             f"SELECT count(*) FROM {self.table} WHERE 1{scope}"
-            f"{features_filter(features)}{fresh_filter(self._ttl)}",
+            f"{features_filter(features)}{fresh_filter(self.ttl)}",
             () if expansion_id is None else (expansion_id,),
         )
 
@@ -295,11 +323,13 @@ class EntityRepository[EntityT: BaseModel](Repository, ABC):
         where:    str,
         binds:    Sequence[Any],
         features: Collection[Feature] = (),
+        ttl:      float | None        = None,
     ) -> tuple[str, Sequence[Any]]:
         columns = self.COLUMNS.replace("{prefix}", self.prefix)
+        max_age = self.ttl if ttl is None else ttl
         return (
             f"SELECT {columns} FROM {self.table} AS entity WHERE ({where})"
-            f"{features_filter(features)}{fresh_filter(self._ttl)}"
+            f"{features_filter(features)}{fresh_filter(max_age)}"
             f" ORDER BY {self.ORDER}",
             binds,
         )

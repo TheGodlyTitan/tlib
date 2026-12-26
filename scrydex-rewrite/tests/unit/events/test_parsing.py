@@ -73,3 +73,13 @@ def test_anything_else_is_refused_without_repeating_it(body: bytes):
         "delivery body is not a valid Scrydex event payload"
     )
     assert caught.value.__suppress_context__
+
+
+@pytest.mark.parametrize("name, warned", [
+    ("digimon.expansions.prices.raw_updated", True), (RAW_PRICES, False),
+])
+def test_an_unknown_game_is_logged(
+    caplog: pytest.LogCaptureFixture, name: str, warned: bool,
+):
+    parse_event(delivery(name))
+    assert ("names no game" in caplog.text) is warned

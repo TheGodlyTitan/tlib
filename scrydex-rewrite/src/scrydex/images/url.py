@@ -1,14 +1,19 @@
 """What an image URL must look like, since it names a file on this machine."""
 from __future__ import annotations
+from typing import TYPE_CHECKING
 from urllib.parse import urlsplit
 
 from scrydex.errors import ImageError
+
+if TYPE_CHECKING:
+    from urllib.parse import SplitResult
 
 
 __all__ = (
     "IMAGE_HOST",
     "IMAGE_SCHEME",
     "URL_SEGMENTS",
+    "check_origin",
     "check_url",
 )
 
@@ -23,17 +28,17 @@ URL_SEGMENTS = 3
 """Every image URL path is ``{tcg}/{id}/{variant}``."""
 
 
-def check_url(url: str) -> list[str]:
-    """Return the path segments of a Scrydex image URL.
+def check_origin(url: str) -> SplitResult:
+    """Return the parts of a URL on the image host.
 
     Raises
     ------
     `ImageError`
-        If the scheme or host is another, or the path is not three segments
-        that each name a plain file.
+        If the scheme, host or port is another, or the URL holds a login.
     """
     try:
         parts = urlsplit(url)
+        port  = parts.port
     except ValueError:
         raise ImageError(f"not a URL: {url}", url=url) from None
     if parts.scheme != IMAGE_SCHEME:
@@ -48,7 +53,29 @@ def check_url(url: str) -> list[str]:
             f"got {parts.hostname or "(none)"}",
             url=url,
         )
+    if port not in (None, 443):
+        raise ImageError(
+            f"not a Scrydex image URL: expected port 443, got {port}", url=url,
+        )
+    # HTTPX would send it to the host as an ``Authorization`` header.
+    if "@" in parts.netloc:
+        raise ImageError(
+            "not a Scrydex image URL: it holds a user name or password",
+            url=url,
+        )
+    return parts
 
+
+def check_url(url: str) -> list[str]:
+    """Return the path segments of a Scrydex image URL.
+
+    Raises
+    ------
+    `ImageError`
+        If `check_origin` refuses it, or the path is not three segments that
+        each name a plain file.
+    """
+    parts    = check_origin(url)
     segments = [segment for segment in parts.path.split("/") if segment]
     if len(segments) != URL_SEGMENTS or not all(map(is_plain_name, segments)):
         raise ImageError(

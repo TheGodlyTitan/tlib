@@ -28,9 +28,9 @@ class ConfigModel(ScrydexModel):
     the same checks a passed value does.
     """
     model_config = ConfigDict(
-        frozen               = True,
-        extra                = "forbid",
-        validate_default     = True,
+        frozen           = True,
+        extra            = "forbid",
+        validate_default = True,
         # An error would otherwise quote the input, API key included.
         hide_input_in_errors = True,
     )

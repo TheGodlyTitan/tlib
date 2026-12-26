@@ -1,3 +1,6 @@
+---
+note: legacy - No longer works as the skill intends
+---
 Do a deep review of `endpoint/src/endpoint/` and record what you find in `local/tasks/endpoint/issues.md`. Do not change any other file.
 
 Read every module closely, the way a careful maintainer would before a first public release. I want the small problems that tests, type checkers, and linters miss, as well as larger design problems and missing features.

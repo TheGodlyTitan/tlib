@@ -244,6 +244,10 @@ class StorageManager:
             for table in entity_tables(game):
                 cursor   = await self._storage.execute(f"DELETE FROM {table}")
                 deleted += cursor.rowcount
+            await self._storage.execute(
+                "DELETE FROM scrydex_reads WHERE tcg = coalesce(?, tcg)",
+                (game,),
+            )
             cursor   = await self._storage.execute(
                 "DELETE FROM scrydex_coverage WHERE tcg = coalesce(?, tcg)",
                 (game,),

@@ -91,10 +91,7 @@ def unwrap(annotation: Any) -> tuple[Any, bool]:
                 return annotation, crossed
             ann = named[0]
         elif not crossed and is_list(ann):
-            args = get_args(ann)
-            if not args:
-                return annotation, crossed
-            ann     = args[0]
+            ann     = get_args(ann)[0]
             crossed = True
         else:
             return ann, crossed

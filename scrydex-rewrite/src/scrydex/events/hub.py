@@ -73,20 +73,29 @@ class EventHub:
                     "environment or a local .env file",
                 )
             self._receiver = WebhookReceiver(
-                secret.get_secret_value(), self._config.path, self.dispatch,
+                secret.get_secret_value(),
+                self._config.path,
+                self.handlers.dispatch,
+                # Before the answer: an event that cannot be marked has to
+                # be delivered again.
+                self.mark,
             )
         return self._receiver
 
+    async def mark(self, event: Event) -> None:
+        """Mark what an event changed as stale."""
+        feature       = stale_feature(event)
+        expansion_ids = getattr(event, "expansion_ids", [])
+        if feature is not None and event.tcg is not None and expansion_ids:
+            await self._storage.mark_stale(event.tcg, expansion_ids, feature)
+
     async def dispatch(self, event: Event) -> None:
         """Mark what an event changed as stale, then call its handlers."""
-        feature = stale_feature(event)
-        if feature is not None and event.tcg is not None:
-            expansion_ids = getattr(event, "expansion_ids", [])
-            await self._storage.mark_stale(event.tcg, expansion_ids, feature)
+        await self.mark(event)
         await self.handlers.dispatch(event)
 
     async def serve(self) -> None:
-        """Say that the client is ready, then listen until cancelled."""
+        """Listen until cancelled, saying first that the client is ready."""
         receiver, config = self.receiver, self._config
         assert config is not None
         if not len(self.handlers):
@@ -94,8 +103,10 @@ class EventHub:
                 "no event handlers are registered, so deliveries will only "
                 "mark stored data as stale",
             )
-        await self.handlers.dispatch(ReadyEvent(id="ready", name="ready"))
-        await receiver.serve(config.host, config.port)
+        ready = ReadyEvent(id="ready", name="ready")
+        await receiver.serve(
+            config.host, config.port, lambda: self.handlers.dispatch(ready),
+        )
 
 
 def stale_feature(event: Event) -> Feature | None:

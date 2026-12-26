@@ -13,5 +13,6 @@ CREATE TABLE IF NOT EXISTS scrydex_pokemon_listings (
     params     TEXT NOT NULL CHECK (json_valid(params)),
     data       TEXT NOT NULL CHECK (json_valid(data)),
     updated_at TEXT NOT NULL,
+    tried_at   TEXT NOT NULL,  -- when it was last asked for again
     PRIMARY KEY (card_id, sort)
 ) STRICT, WITHOUT ROWID;

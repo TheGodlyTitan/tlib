@@ -1,0 +1,57 @@
+"""
+Minecraft API
+
+Provides programmatic access to minecraft and its
+servers, users, and world resources.
+
+[NOTE]: This is not a real API.
+"""
+
+api Minecraft {
+
+    """
+    This is a docstring that becomes part of the python
+    package.
+    """
+    
+    # This is a single-line comment, local to this file only.
+
+    /* This is a multi-line comment,
+    local to this file only. */
+
+    version: "1.0.0"
+    host: "https://api.scyrdex.com"
+
+    auth bearer {
+        token: env("MINECRAFT_API_KEY")
+    }
+
+    model Server {
+        id: str
+        name: str
+        online: bool
+        max_players: int
+    }
+
+    model CreateServer {
+        name: str
+        max_players: int = 20
+    }
+
+    namespace Servers "/servers/v1" {
+
+        GET list "/" -> list[Server]
+
+        POST create "/" -> Server {
+            body: CreateServer
+        }
+
+        GET retrieve "/{server_id}" -> Server
+
+        DELETE delete "/{server_id}" -> None
+
+        POST start "/{server_id}/start" -> None
+
+        POST stop "/{server_id}/stop" -> None
+    }
+}

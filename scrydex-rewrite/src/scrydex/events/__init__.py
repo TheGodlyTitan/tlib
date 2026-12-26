@@ -8,6 +8,7 @@ from .updates import *
 from .unknown_event import *
 from .ready_event import *
 from .parsing import *
+from .registration import *
 from .dispatcher import *
 from .signature import *
 from .receiver import *
@@ -22,6 +23,7 @@ __all__ = (
     "ReadyEvent",
     "EVENT_NAMES",
     "parse_event",
+    "EventCallback",
     "EventDispatcher",
     "WebhookReceiver",
     "SIGNATURE_HEADER",

@@ -16,7 +16,7 @@ from scrydex.lib import TCG
 
 from support.cases import without_includes
 from support.fake_api import FakeAPI
-from unit.resources.conftest import CARD, EXPANSION, cards
+from unit.resources.conftest import CARD, EXPANSION, buy, cards
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator
@@ -225,7 +225,8 @@ async def test_a_collection_that_grew_is_bought_again_not_stitched(
 
     found = await ids(client.get_all_cards())
     assert sorted(found) == sorted(card["id"] for card in api.served[CARDS])
-    assert api.pages == [1, 2, 1, 2, 3]
+    # Page 2 showed the change, and was not bought a second time.
+    assert api.pages == [1, 2, 1, 3]
     assert await is_covered(client)
 
 
@@ -269,9 +270,9 @@ async def test_a_newer_row_is_given_in_place_of_a_stored_page(
     client: PokemonClient, api: FakeAPI,
 ):
     await ids(client.get_all_cards(), stop=1)
-    await client._cards.buy(CARD["id"])
+    await buy(client, CARD["id"])
     api.served[f"{CARDS}/card-0000"] = {**cards(1)[0], "name": "Newer"}
-    await client._cards.buy("card-0000")
+    await buy(client, "card-0000")
 
     assert (await anext(client.get_all_cards())).name == "Newer"
     assert api.paths.count(CARDS) == 1

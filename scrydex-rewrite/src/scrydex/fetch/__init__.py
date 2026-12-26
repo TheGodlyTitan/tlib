@@ -10,5 +10,6 @@ __all__ = (
     "Page",
     "PageWalk",
     "PAGE_SIZE",
+    "is_page",
     "Progress",
 )

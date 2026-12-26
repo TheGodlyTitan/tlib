@@ -28,8 +28,8 @@ WEBHOOK_SECRET_ENV = "SCRYDEX_WEBHOOK_SECRET"
 """The variable `WebhookConfig.secret` falls back to.
 
 Read only when a `WebhookConfig` is built, because an account that
-receives no webhooks has no secret to give, and `WebhookReceiver` is
-what refuses to start without one.
+receives no webhooks has no secret to give, and `EventHub`
+is what refuses to start without one.
 """
 
 LOOPBACK_ADDRESS = "127.0.0.1"
@@ -82,6 +82,8 @@ class WebhookConfig(ConfigModel):
     )
     host:   str              = Field(
         default     = LOOPBACK_ADDRESS,
+        # An empty address would mean every interface.
+        min_length  = 1,
         description = "The address the receiver binds.",
     )
     port:   Port             = Field(

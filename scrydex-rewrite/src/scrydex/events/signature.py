@@ -67,7 +67,7 @@ def verify_signature(
     # Written this way round to refuse `nan`, which is neither.
     if not age <= TOLERANCE_SECONDS:
         raise WebhookSignatureError(
-            f"timestamp is {age:.0f}s away, over the "
+            f"timestamp is {age:.6g}s away, over the "
             f"{TOLERANCE_SECONDS}s tolerance",
         )
 

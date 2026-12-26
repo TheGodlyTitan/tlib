@@ -1,8 +1,8 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
-import asyncio
 
 from scrydex.errors import PlanAccessError, UnknownPlanError
+from scrydex.utils import SharedCalls
 
 if TYPE_CHECKING:
     from .namespace import AccountNamespace
@@ -26,11 +26,11 @@ class PlanAccess:
 
     def __init__(self, account: AccountNamespace, plan: Plan | None) -> None:
         self._account = account
-        self._reading = asyncio.Lock()
+        self._calls   = SharedCalls()
         self.plan     = plan
 
     async def read(self) -> Plan:
-        """Return the plan, asking the API at most once.
+        """Return the plan, asking the API only until it is known.
 
         The request is free and proves the credentials, so it comes before
         any billed one.
@@ -42,13 +42,17 @@ class PlanAccess:
         `UnknownPlanError`
             If the account's allowance belongs to no known plan.
         """
-        async with self._reading:
-            if self.plan is None:
-                usage = await self._account.get_usage()
-                if usage.plan is None:
-                    raise UnknownPlanError(usage.monthly_credits)
-                self.plan = usage.plan
-            return self.plan
+        return await self._calls.run("plan", self._known, self._ask)
+
+    async def _known(self) -> Plan | None:
+        return self.plan
+
+    async def _ask(self) -> Plan:
+        usage = await self._account.get_usage()
+        if usage.plan is None:
+            raise UnknownPlanError(usage.monthly_credits)
+        self.plan = usage.plan
+        return usage.plan
 
     async def require(self, *features: Feature) -> None:
         """Raise unless the plan includes every named feature.

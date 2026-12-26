@@ -36,3 +36,26 @@ CREATE TABLE IF NOT EXISTS scrydex_coverage (
     has_pop_reports   INTEGER NOT NULL,
     PRIMARY KEY (tcg, resource, language, expansion_id)
 ) STRICT;
+
+
+-- When an event last said that data had changed. A request sent before then
+-- may be answered with the old data after it.
+CREATE TABLE IF NOT EXISTS scrydex_marks (
+    mark         INTEGER PRIMARY KEY AUTOINCREMENT,  -- never used again
+    prefix       TEXT    NOT NULL,  -- of the game's tables
+    expansion_id TEXT    NOT NULL,
+    feature      TEXT    NOT NULL,
+    UNIQUE (prefix, expansion_id, feature)
+) STRICT;
+
+
+-- When every page of a collection was last read. A collection with a record
+-- that cannot be a row is read, and never held whole.
+CREATE TABLE IF NOT EXISTS scrydex_reads (
+    tcg          TEXT NOT NULL,
+    resource     TEXT NOT NULL,
+    language     TEXT NOT NULL,
+    expansion_id TEXT NOT NULL,
+    read_at      TEXT NOT NULL,
+    PRIMARY KEY (tcg, resource, language, expansion_id)
+) STRICT, WITHOUT ROWID;

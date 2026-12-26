@@ -1,5 +1,6 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
+import asyncio
 import difflib
 import inspect
 import logging
@@ -136,7 +137,14 @@ class EventDispatcher:
                 args = () if name == ReadyEvent.HANDLER else (matched,)
                 try:
                     await handler.callback(*args)
-                except Exception:
+                except (Exception, asyncio.CancelledError) as exc:
+                    # Raised by something the handler awaited, unless this
+                    # task is itself being cancelled.
+                    task = asyncio.current_task()
+                    if isinstance(exc, asyncio.CancelledError) and (
+                        task is None or task.cancelling()
+                    ):
+                        raise
                     LOG.exception(
                         "handler %r raised on event %s (%s)",
                         name_of(handler.callback), event.id, event.name,

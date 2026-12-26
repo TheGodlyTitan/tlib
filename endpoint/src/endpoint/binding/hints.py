@@ -8,8 +8,15 @@ from typing import (
     get_args,
 )
 from contextlib import suppress
-from inspect import signature, unwrap
-from types import CellType, FunctionType, SimpleNamespace
+from types import (
+    SimpleNamespace,
+    FunctionType,
+    CellType,
+)
+from inspect import (
+    signature, 
+    unwrap,
+)
 import builtins
 import ast
 import sys
@@ -24,7 +31,11 @@ if sys.version_info >= (3, 14):
     )
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterator, Mapping
+    from collections.abc import (
+        Callable, 
+        Iterator, 
+        Mapping,
+    )
     from inspect import Parameter
     from typing import Any
 

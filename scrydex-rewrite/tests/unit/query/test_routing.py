@@ -22,6 +22,7 @@ from datetime import (
     UTC,
 )
 import asyncio
+import sys
 
 import pytest
 
@@ -290,6 +291,19 @@ async def test_a_break_leaves_a_local_answer_incomplete(namespace):
     assert api.paths == []
 
 
+async def test_a_limit_that_cut_nothing_leaves_a_bought_answer_complete(
+    namespace,
+):
+    """Keep what the walk found when routing chose the API."""
+    built, _, _ = await namespace()
+
+    results = built.search_cards(rarity=RARITY, limit=len(HELD))
+    await results.to_list()
+
+    assert results.source is Source.API
+    assert results.complete is True
+
+
 # The two accessors routing reads
 
 @pytest.mark.parametrize(
@@ -303,6 +317,21 @@ async def test_a_break_leaves_a_local_answer_incomplete(namespace):
             SearchQuery(PokemonCard, {"expansion.id": any_of("a", "b")}),
             frozenset({"a", "b"}),
         ),
+        (
+            SearchQuery(PokemonCard, {
+                "expansion":    {"id": any_of("a", "b")},
+                "expansion.id": any_of("b", "c"),
+            }),
+            frozenset({"b"}),
+        ),
+        (
+            SearchQuery(PokemonCard, {
+                "expansion.id": exact("a"),
+                "name":         exact("Charizard"),
+            }),
+            frozenset({"a"}),
+        ),
+        (SearchQuery(PokemonCard, {"id": exact("base1")}), None),
         (SearchQuery(PokemonCard, {"expansion.id": "base1"}), None),
         (SearchQuery(PokemonCard, {"name": "Charizard"}), None),
     ],
@@ -328,6 +357,34 @@ def test_the_boolean_operator_is_not_a_comparison():
     # One of them: a query is an AND of clauses and nothing builds an
     # `OR` or a `NOT` node any more.
     assert BOOLEAN == {Op.AND}
+
+
+async def test_two_different_scopes_are_bought(namespace):
+    """Leave it to the API whether two spellings of an ID are one."""
+    built, api, _ = await namespace()
+
+    results = built.search_cards(
+        expansion={"id": exact("base1")}, **{"expansion.id": exact("BASE1")},
+    )
+    await results.to_list()
+
+    assert api.paths == [CARDS_PATH]
+    assert results.source is Source.API
+
+
+@pytest.mark.parametrize("local", [True, None])
+async def test_a_free_search_left_early_is_ended_at_once(namespace, local):
+    """Leave no walk for the garbage collector to end later."""
+    built, _, _ = await namespace()
+    left:  list[object] = []
+    hooks = sys.get_asyncgen_hooks()
+    sys.set_asyncgen_hooks(finalizer=left.append)
+    try:
+        await built.search_cards(**_stable_query(), local=local).first()
+    finally:
+        sys.set_asyncgen_hooks(*hooks)
+
+    assert left == []
 
 
 @pytest.mark.parametrize("expansion_id", ["", ".."])

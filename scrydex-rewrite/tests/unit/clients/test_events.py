@@ -2,6 +2,7 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 import asyncio
+import logging
 import socket
 
 import pytest
@@ -130,6 +131,19 @@ async def test_a_game_client_refuses_another_game(client: PokemonClient):
         client.event(tcg=TCG.MTG)(on_event)
 
 
+async def test_a_handler_hears_only_of_its_expansions(client: PokemonClient):
+    heard: list[Any] = []
+
+    @client.event("on_price_update", expansion_ids=["me9"])
+    async def watch(event: Any) -> None:
+        heard.append(event.expansion_ids)
+
+    await client.dispatch(parse_event(delivery(RAW_PRICES, "me1")))
+    assert heard == []
+    await client.dispatch(parse_event(delivery(RAW_PRICES, "me9", id="evt_2")))
+    assert [list(ids) for ids in heard] == [["me9"]]
+
+
 async def test_a_delivery_is_parsed_only_if_genuine(client: PokemonClient):
     body = delivery(id="evt_5")
     assert client.parse(body, sign(body)).id == "evt_5"
@@ -209,3 +223,63 @@ def test_run_raises_what_start_does(
     )
     with pytest.raises(AuthenticationError):
         client.run()
+
+
+@pytest.mark.parametrize("given, level", [
+    ({}, logging.INFO),
+    ({"log_level": "DEBUG"}, "DEBUG"),
+])
+def test_run_logs_from_info_unless_told(
+    api: FakeAPI, monkeypatch: pytest.MonkeyPatch, given: Any, level: Any,
+):
+    levels: list[Any] = []
+
+    async def start() -> None:
+        pass
+
+    monkeypatch.setattr(
+        "scrydex.clients.base_client.setup_logging",
+        lambda level, **options: levels.append(level),
+    )
+    client = api.client(PokemonClient)
+    monkeypatch.setattr(client, "start", start)
+    client.run(**given)
+    assert levels == [level]
+
+
+async def test_an_event_of_an_unknown_game_marks_nothing_and_is_handled(
+    client: PokemonClient,
+):
+    handled = []
+
+    @client.event
+    async def on_price_update(event: Any) -> None:
+        handled.append(event.tcg)
+
+    for name in (RAW_PRICES.replace("pokemon", "digimon"), "pokemon.x.y"):
+        await client.dispatch(parse_event(delivery(name, EXPANSION_ID)))
+    assert handled == [None]
+    assert await client._runtime.storage.marks.last() == 0
+
+
+async def test_a_client_has_one_receiver(client: PokemonClient):
+    # What it has seen before is how it knows a repeat.
+    assert client._events.receiver is client._events.receiver
+
+
+@pytest.mark.parametrize("handled", [True, False])
+async def test_listening_without_a_handler_is_worth_a_warning(
+    client:      PokemonClient,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog:      pytest.LogCaptureFixture,
+    handled:     bool,
+):
+    async def serve(*args: Any) -> None: ...
+
+    async def on_event(event: Any) -> None: ...
+
+    if handled:
+        client.event(on_event)
+    monkeypatch.setattr(client._events.receiver, "serve", serve)
+    await client._events.serve()
+    assert ("no event handlers" in caplog.text) is not handled

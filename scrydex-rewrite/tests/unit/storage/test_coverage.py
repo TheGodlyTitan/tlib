@@ -99,7 +99,8 @@ async def test_the_report_counts_the_rows_of_each_collection(
     japanese = {**english, "id": "ja-1", "language_code": "JA"}
     await keep(storage, body(ALL, [english, japanese]))
     await storage.manage.reindex()
-    for scope in (ALL, JA, SET, SEALED, "/pokemon/v1/cards/x/listings"):
+    other = "/pokemon/v1/expansions/me1/cards"
+    for scope in (ALL, JA, SET, other, SEALED, "/pokemon/v1/cards/x/listings"):
         await cover(storage, scope, 2, RAW)
 
     report = {
@@ -110,6 +111,7 @@ async def test_the_report_counts_the_rows_of_each_collection(
         ("cards", "", None):    2,
         ("cards", "", "ja"):    1,
         ("cards", "me2", None): 2,
+        ("cards", "me1", None): 0,
         ("sealed", "me2", None): 0,
         ("listings", "x", None): None,
     }

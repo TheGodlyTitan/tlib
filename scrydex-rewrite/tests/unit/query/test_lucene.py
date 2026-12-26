@@ -15,6 +15,7 @@ hands back in test_results.py.
 """
 from __future__ import annotations
 from datetime import date
+from enum import Enum, StrEnum
 
 import pytest
 
@@ -53,6 +54,18 @@ from scrydex.pokemon import (
 )
 
 
+class Sets(StrEnum):
+    """A caller's own names for the expansions."""
+
+    BASE = "base1"
+
+
+class Name(Enum):
+    """A caller's own enum, whose members are not text themselves."""
+
+    CHARIZARD = "Charizard"
+
+
 def q(**params) -> str:
     """Render the supplied field conditions as a Pokemon card query."""
     return SearchQuery(PokemonCard, params).to_q()
@@ -89,6 +102,11 @@ def test_an_enum_renders_exact_and_a_string_renders_loose():
     assert q(rarity="Rare") == "rarity:Rare"
 
 
+def test_an_enum_that_is_not_text_renders_its_value():
+    """Send what a member holds rather than its name."""
+    assert q(name=Name.CHARIZARD) == "!name:Charizard"
+
+
 # docs/api-endpoints.md records which forms the API refuses.
 
 
@@ -101,8 +119,11 @@ def test_an_enum_renders_exact_and_a_string_renders_loose():
 ])
 def test_a_form_the_api_refuses_is_not_rendered(term):
     """Require local-only terms to raise before rendering."""
-    with pytest.raises(QueryError):
+    with pytest.raises(QueryError) as caught:
         q(subtypes=term)
+
+    assert caught.value.field == "subtypes"
+    assert caught.value.value == term.values
 
 
 def test_exact_renders_the_marked_and_quoted_form():
@@ -139,6 +160,23 @@ def test_the_exact_spelling_of_expansion_id_does_not_warn(caplog):
     with caplog.at_level("WARNING", logger="scrydex.query.build"):
         q(**{"expansion.id": exact("base1")})
 
+    assert caplog.records == []
+
+
+def test_a_bare_string_on_another_field_does_not_warn(caplog):
+    """Keep the warning to the field that decides routing."""
+    with caplog.at_level("WARNING", logger="scrydex.query.build"):
+        q(name="Charizard", id="base1")
+
+    assert caplog.records == []
+
+
+def test_an_enum_member_on_expansion_id_does_not_warn(caplog):
+    """Say nothing of a member, which already matches exactly."""
+    with caplog.at_level("WARNING", logger="scrydex.query.build"):
+        rendered = q(**{"expansion.id": Sets.BASE})
+
+    assert rendered == "!expansion.id:base1"
     assert caplog.records == []
 
 
@@ -231,9 +269,13 @@ def test_a_foreign_enum_member_is_refused_by_type_and_not_by_value():
 
 
 def test_a_foreign_enum_inside_a_collection_is_refused_too():
-    """Reject a foreign enum member inside a collection term."""
-    with pytest.raises(QueryError):
-        q(subtypes=any_of(Subtype.BASIC, MTGRarity.COMMON))
+    """Reject a foreign enum member anywhere in a collection term."""
+    with pytest.raises(QueryError) as caught:
+        SearchQuery(
+            PokemonCard, {"subtypes": any_of(Subtype.BASIC, MTGRarity.COMMON)},
+        )
+
+    assert caught.value.value is MTGRarity.COMMON
 
 
 def test_a_query_with_no_conditions_is_refused():
@@ -250,8 +292,10 @@ def test_none_as_a_value_is_refused_rather_than_rendered(value):
     # the SQL bound None to `= ?`, which no row satisfies. One call, two
     # different wrong answers, one of them paid for.
     """Reject None as an operand before rendering."""
-    with pytest.raises(QueryError, match="missing"):
+    with pytest.raises(QueryError, match="missing") as caught:
         q(name=value)
+
+    assert caught.value.field == "name"
 
 
 def test_missing_is_what_none_was_reaching_for():
@@ -316,6 +360,13 @@ def test_repr_never_raises(term):
 
     assert repr(query).startswith("SearchQuery[PokemonCard](")
     assert "name" in repr(query)
+
+
+def test_repr_shows_what_would_be_sent():
+    """Show a query the API can answer as the API reads it."""
+    shown = repr(SearchQuery(PokemonCard, {"name": "Char", "hp": gte(5)}))
+
+    assert shown == "SearchQuery[PokemonCard]('hp:[5 TO *] name:Char')"
 
 
 @pytest.mark.parametrize("term", [any_of(), none_of(), has_all()])

@@ -5,7 +5,7 @@ from .search_progress import SearchProgress
 from .source import Source
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncIterator
+    from collections.abc import AsyncGenerator
     from datetime import datetime
     from typing import Never
 
@@ -23,7 +23,7 @@ class SearchResults[ModelT]:
 
     Parameters
     ----------
-    walk : `AsyncIterator[ModelT]`
+    walk : `AsyncGenerator[ModelT, None]`
         The walk this wraps. Not started until it is read.
     source : `Source` | `None`
         What answers. `None` where the walk decides and publishes it through
@@ -44,7 +44,7 @@ class SearchResults[ModelT]:
 
     def __init__(
         self,
-        walk:     AsyncIterator[ModelT],
+        walk:     AsyncGenerator[ModelT, None],
         *,
         source:   Source | None         = Source.API,
         progress: SearchProgress | None = None,
@@ -88,7 +88,7 @@ class SearchResults[ModelT]:
         """
         return self._progress.total_count
 
-    def __aiter__(self) -> AsyncIterator[ModelT]:
+    def __aiter__(self) -> AsyncGenerator[ModelT, None]:
         """Yield each match, pulling and paying for pages as it goes."""
         if self._read:
             return nothing()
@@ -107,14 +107,12 @@ class SearchResults[ModelT]:
         source = self.__aiter__()
         async for item in source:
             # Closing stops the walk where it suspended.
-            aclose = getattr(source, "aclose", None)
-            if aclose is not None:
-                await aclose()
+            await source.aclose()
             return item
         return None
 
 
-async def nothing() -> AsyncIterator[Never]:
+async def nothing() -> AsyncGenerator[Never, None]:
     """Yield nothing, standing in for a consumed walk."""
     return
     yield

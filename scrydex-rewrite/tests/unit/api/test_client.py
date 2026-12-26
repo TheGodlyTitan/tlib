@@ -8,7 +8,12 @@ import asyncio
 import email.utils
 import logging
 
-from endpoint import EndpointError, EndpointTimeoutError, TransportError
+from endpoint import (
+    EndpointTimeoutError,
+    TransportError,
+    EndpointError,
+    ResponseError,
+)
 from endpoint.testing import check_operations
 import pytest
 
@@ -25,6 +30,7 @@ from scrydex.errors import (
 )
 from scrydex.api import ApiClient, USAGE_PATH
 from scrydex.api.auth import ScrydexAuth
+from scrydex.api.failures import translate_failure
 from scrydex.api.retries import ScrydexRetries
 from scrydex.config import ScrydexConfig
 from scrydex.utils import utcnow
@@ -239,6 +245,12 @@ async def test_a_success_that_is_not_an_answer_raises(body: bytes):
     client, _ = api_client(answer(200, body))
     with pytest.raises(APIError, match="not a Scrydex answer"):
         await get_card(client)
+
+
+def test_an_answer_endpoint_cannot_read_is_the_apis_failure():
+    error = translate_failure(PATH, ResponseError("not JSON"))
+    assert type(error) is APIError
+    assert str(error) == f"GET {PATH} -> not JSON"
 
 
 # ── Retries ──────────────────────────────────────────────────────────────────

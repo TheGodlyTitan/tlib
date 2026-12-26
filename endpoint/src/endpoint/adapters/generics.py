@@ -4,16 +4,19 @@ from typing import (
     TYPE_CHECKING,
     get_type_hints,
     get_origin,
+    get_args,
     TypeVarTuple,
     Annotated,
-    get_args,
     Literal,
     TypeVar,
     Unpack,
     Union,
 )
 from functools import lru_cache
-from types import SimpleNamespace, UnionType
+from types import (
+    SimpleNamespace, 
+    UnionType
+)
 import sys
 
 from endpoint.errors import DefinitionError

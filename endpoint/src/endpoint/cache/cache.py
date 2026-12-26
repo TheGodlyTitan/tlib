@@ -1,5 +1,8 @@
 from __future__ import annotations
-from typing import runtime_checkable, Protocol
+from typing import (
+    runtime_checkable, 
+    Protocol,
+)
 
 
 __all__ = (

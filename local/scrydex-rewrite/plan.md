@@ -73,11 +73,11 @@ scrydex-rewrite/
 
 | | Feature | Endpoint | How | Stage |
 |---|---|---|---|---|
-| [ ] | `Scrydex` with `pokemon`, `mtg`, `lorcana`, `one_piece`, `gundam`, `riftbound` | ✅ | Mounts under plain namespaces | 7 |
-| [ ] | `PokemonClient`, `MTGClient`, `LorcanaClient`, `OnePieceClient`, `GundamClient`, `RiftboundClient`: client and namespace in one | ❌ | Composition, GAP-07 | 4, 7 |
-| [ ] | `LocalScrydex`: no session, no credentials | — | No Endpoint client is created | 7 |
+| [x] | `Scrydex` with `pokemon`, `mtg`, `lorcana`, `one_piece`, `gundam`, `riftbound` | ✅ | Mounts under plain namespaces | 7 |
+| [x] | `PokemonClient`, `MTGClient`, `LorcanaClient`, `OnePieceClient`, `GundamClient`, `RiftboundClient`: client and namespace in one | ❌ | Composition, GAP-07 | 4, 7 |
+| [x] | `LocalScrydex`: no session, no credentials | — | An Endpoint client that never sends | 7 |
 | [x] | `async with`, `start()`, `close()`; entry reads the plan and proves the credentials | ✅ | Wraps `AsyncClient.close` | 2 |
-| [ ] | `run()`, `config`, `plan`, `storage`, `account`, `images` | — | Scrydex | 2–9 |
+| [x] | `run()`, `config`, `plan`, `storage`, `account`, `images` | — | Scrydex | 2–9 |
 | [x] | `require(*features)`, `PlanAccessError` and `UnknownPlanError` before sending | — | In the fetcher | 2 |
 
 ### HTTP
@@ -101,18 +101,18 @@ scrydex-rewrite/
 | [x] | `get_card`, `get_expansion` with `pop_reports`, `raw_prices`, `graded_prices` where they apply | ✅ | Operation plus fetcher | 4 |
 | [x] | `get_all_cards`, `get_all_expansions`, `get_expansion_cards`, `limit` | 🟡 | GAP-06 | 4 |
 | [x] | A whole page is stored before any record is yielded | ❌ | GAP-01, GAP-03 | 4 |
-| [ ] | `search_cards`, `search_expansions` with `local=`, `limit=` | ✅ | `q` is an ordinary parameter | 5 |
-| [ ] | `sync_cards`, `sync_expansions`, `sync_catalog`, `max_age`, `SyncResult` | — | Scrydex | 6 |
-| [ ] | `get_product`, `get_all_products`, `get_expansion_products`, `search_products`, `sync_products` (Pokémon, One Piece) | ✅ | Mounted only where served | 6 |
-| [ ] | `UnsupportedResourceError`, `UnsupportedLanguageError` | — | Scrydex | 6 |
-| [ ] | Typed search keywords per game | — | `Unpack[...Params]` stubs | 5, 7 |
+| [x] | `search_cards`, `search_expansions` with `local=`, `limit=` | ✅ | `q` is an ordinary parameter | 5 |
+| [x] | `sync_cards`, `sync_expansions`, `sync_catalog`, `max_age`, `SyncResult` | — | Scrydex | 6 |
+| [x] | `get_product`, `get_all_products`, `get_expansion_products`, `search_products`, `sync_products` (Pokémon, One Piece) | ✅ | Mounted only where served | 6 |
+| [x] | `UnsupportedResourceError`, `UnsupportedLanguageError` | — | Scrydex | 6 |
+| [x] | Typed search keywords per game | — | `Unpack[...Params]` stubs | 5, 7 |
 
 ### Pokémon only
 
 | | Feature | Endpoint | How | Stage |
 |---|---|---|---|---|
-| [ ] | `en` and `ja` path segment | 🟡 | A second mount, GAP-10 | 6 |
-| [ ] | `get_listings`, `discover_listings`, `refresh_listings`, `ListingSort` | ✅ | Operation plus snapshots | 6 |
+| [x] | `en` and `ja` path segment | 🟡 | A second mount, GAP-10 | 6 |
+| [x] | `get_listings`, `discover_listings`, `refresh_listings`, `ListingSort` | ✅ | Operation plus snapshots | 6 |
 
 ### Storage and query
 
@@ -122,10 +122,10 @@ scrydex-rewrite/
 | [x] | Card, expansion, product, price, pop report, listing and coverage rows; `get_prices`, `get_pop_reports` | — | Scrydex | 3 |
 | [x] | `stats`, `coverage`, `prune`, `reindex`, `clear`, `vacuum` | — | Scrydex | 3 |
 | [x] | API-version check, single writer, lazy open; one schema, with migrations deferred until there is a second | — | Scrydex | 3 |
-| [ ] | `exact startswith endswith contains gt gte lt lte between after before any_of none_of has_all exists missing term` | — | Scrydex | 5 |
-| [ ] | Rendering to `q` and to SQL; `QueryError` suggestions | — | Scrydex | 5 |
-| [ ] | `SearchResults`: `source`, `total_count`, `as_of`, `complete`, `to_list`, `first` | — | Scrydex | 5 |
-| [ ] | `local=None` routing by coverage | — | Scrydex | 5 |
+| [x] | `exact startswith endswith contains gt gte lt lte between after before any_of none_of has_all exists missing term` | — | Scrydex | 5 |
+| [x] | Rendering to `q` and to SQL; `QueryError` suggestions | — | Scrydex | 5 |
+| [x] | `SearchResults`: `source`, `total_count`, `as_of`, `complete`, `to_list`, `first` | — | Scrydex | 5 |
+| [x] | `local=None` routing by coverage | — | Scrydex | 5 |
 
 ### Account, webhooks, images
 
@@ -136,8 +136,8 @@ scrydex-rewrite/
 | [x] | Receiver: size, time and connection limits, repeated deliveries | — | Belongs in the SDK, not Endpoint | 8 |
 | [x] | `event(...)`, `dispatch`, the six `on_*` handlers, `tcg=` and `expansion_ids=` filters | — | Scrydex | 8 |
 | [x] | Rows marked stale before handlers run | — | Scrydex | 8 |
-| [ ] | `images.get_bytes`, `download`, `prune`, `aclose`, also on `LocalScrydex` | ✅ | A second client without credentials; `AsyncStream` | 9 |
-| [ ] | Image host check, redirects included | ✅ | `on_request` sees every hop; tested | 9 |
+| [x] | `images.get_bytes`, `download`, `prune`, `aclose`, also on `LocalScrydex` | ✅ | A second client without credentials; `AsyncStream` | 9 |
+| [x] | Image host check, redirects included | ✅ | `on_request` sees every hop; tested | 9 |
 
 ### Shared types
 
@@ -147,7 +147,7 @@ scrydex-rewrite/
 | [x] | `scrydex.vision` response models | — | Scrydex | 1 |
 | [x] | `ScrydexConfig` and sections, `from_dict`, `from_json`, `generate_json`, `credentials`, environment and `.env` | — | Scrydex | 1 |
 | [x] | Every exception class and its attributes | 🟡 | GAP-04 | 1, 2 |
-| [ ] | `setup_logging`, every name in `scrydex.__all__` | — | Checked by a surface test | 1, 10 |
+| [x] | `setup_logging`, every name in `scrydex.__all__` | — | Checked by a surface test | 1, 10 |
 
 ## 4. Build stages
 
@@ -192,7 +192,32 @@ Each stage ends with its tests passing, `gaps.md` updated and a review by a sepa
 - **Slashes around an ID are kept.** The old SDK strips them, so `/me1-1/` found the card. Here it is another ID, sent encoded.
 - **An event marks its game's rows whichever client receives it.** The old SDK ignores games the client does not serve, although the rows can share a file.
 - **A malformed `Content-Length` is answered 400.** A missing one is still 411.
-- **`transport=` is a new keyword on the clients**, for tests.
+- **A sync stores without validating.** The old one stops at the first record the models reject. Reading that record is what reports it now.
+- **Tasks that want the same answer buy it once.** The others wait for it. Cancelling one does not end the request, unless nobody is left who wants it.
+- **A sync buys for itself, and reads that come meanwhile wait for it.** Syncs with a `max_age` that run at once buy once, and all but one return 0.
+- **A delivery is answered once its rows are marked stale.** If that fails the answer is 500, so Scrydex delivers it again. A repeat that arrives meanwhile gets 503.
+- **`start()` opens the port before `on_ready` runs**, and closes the client if no secret is configured. A signature with two timestamps is refused. `scrydex.events.PAYLOAD_FREE_EVENTS`, never exported, is gone.
+- **The database runs in WAL mode**, so a client that reads does not block another that writes. SQLite's refusals are raised as `StorageError`.
+- **Known limit, as before:** if one record leaves a collection and another joins it between two pages, the total is unchanged and a record can be missed.
+- **An image over 32 MiB is refused.** The old SDK has no limit.
+- **An image URL may not name another port or a login**, and neither may a redirect. The timeout covers the whole image, not each read. Tasks that want one image download it once. A transport given to `ImageClient` stays open, and the caller closes it.
+- **`Migration` is no longer exported.** There is one schema and nothing to migrate. Decided by the owner on 2026-12-26.
+- **Also different, found in review:** a coverage date is that of its oldest page, not its last. A sync counts distinct rows held, not every record read, and skips a record without an ID. Listing order can be given as text, and an unknown one raises `ValueError`. `client.images` raises `LibraryError` after `close`. A lost image connection raises `ConnectionFailedError`, not an `httpx` error. `:`, `\`, a trailing dot or space, and unprintable characters are refused in image URLs on every system.
+- **`transport=` is a new keyword on the clients**, for tests. The images use it too, so a client with a mock never contacts the real image host.
+- **A failure is shared like an answer.** Everyone waiting for one request gets its failure, and nobody sends it again. A refusal by the plan is each task's own.
+- **A walk that finds a collection not to be whole ends that it counts as held.** The next read buys what is missing. A slow, older reading never replaces a later one.
+- **Marks of stale data are in the file**, in `scrydex_marks`, so a client that takes the events and another that buys the cards agree.
+- **An ID that is not text cannot be a row.** SQLite would turn a number into text, and no read would find it.
+- **`limit` and `n` must be whole numbers.** Anything else raises `TypeError` before a request.
+- **A single record that a sync paid for and cannot store raises.** The old SDK returns 1.
+
+### Decided by the owner on 2026-12-26
+
+1. `Migration` is dropped from the exports.
+2. `max_age` spares a sync by age alone, also after an event has marked prices stale. It is the caller's limit on spending. A price handler that wants fresh rows leaves it out, and the docs say so.
+3. An image whose cache write fails is still returned, with a warning in the log. `download` raises if the caller's own file cannot be written.
+4. A collection with a record that cannot be a row counts as recently read, in `scrydex_reads`, so `max_age` spares it. It never counts as held whole, so no search calls itself complete on it.
+5. Image names that differ only by letter case, or by a Windows short name, never share a cached file.
 
 ## 5. Unimplemented design notes
 

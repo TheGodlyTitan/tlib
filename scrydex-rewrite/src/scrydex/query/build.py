@@ -10,6 +10,7 @@ from scrydex.errors import QueryError
 from .clause import Clause
 from .field_path import resolve
 from .op import LOCAL_ONLY, Op
+from .operands import read_operands
 from .terms import term
 
 if TYPE_CHECKING:
@@ -56,6 +57,7 @@ def clause_of(model: type[BaseModel], key: str, value: Any) -> Clause:
     asked = term(value)
     check_values(asked, key)
     check_vocabulary(field, asked, key)
+    asked = read_operands(field, asked)
     warn_loose_expansion_id(field, asked)
     return Clause(field, asked)
 
@@ -110,7 +112,7 @@ def warn_loose_expansion_id(field: Field, asked: SearchTerm) -> None:
     """
     if field.path != EXPANSION_ID or asked.op is not Op.EQ:
         return
-    if not asked.values or isinstance(asked.values[0], Enum):
+    if isinstance(asked.values[0], Enum):
         return
     LOG.warning(
         "expansion.id=%r is a loose match, so it bounds the query to no "

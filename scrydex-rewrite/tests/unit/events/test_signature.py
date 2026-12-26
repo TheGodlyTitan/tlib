@@ -1,5 +1,7 @@
 """What proves a delivery genuine, and what does not."""
 from __future__ import annotations
+from contextlib import nullcontext
+from datetime import UTC, datetime
 from functools import partial
 import time
 
@@ -99,3 +101,29 @@ def test_an_empty_secret_is_refused():
     # SDK-16: anyone could sign with it.
     with pytest.raises(ConfigError):
         WebhookReceiver("", "/scrydex", None)
+
+
+@pytest.mark.parametrize("header, reason", [
+    # Right, but not under the one name that counts.
+    (f"t={NOW},v0={DIGEST}", "not t="),
+    (f"t={NOW},{DIGEST}", "not t="),
+    (f"t={NOW},v1=", "not t="),
+    (f"t={NOW},v0={DIGEST},v1={"0" * 64}", "does not match"),
+])
+def test_only_a_v1_digest_counts(header: str, reason: str):
+    with pytest.raises(WebhookSignatureError, match=reason):
+        verify(BODY, {"X-Scrydex-Signature": header})
+
+
+@pytest.mark.parametrize("age, passes", [
+    (300, True), (301, False), (-300, True), (-301, False),
+])
+def test_a_delivery_is_good_for_five_minutes_either_way(
+    monkeypatch: pytest.MonkeyPatch, age: int, passes: bool,
+):
+    now = datetime.fromtimestamp(int(NOW), UTC)
+    monkeypatch.setattr("scrydex.events.signature.utcnow", lambda: now)
+    timestamp = str(int(NOW) - age)
+    signature = f"t={timestamp},v1={digest(BODY, timestamp)}"
+    with nullcontext() if passes else pytest.raises(WebhookSignatureError):
+        verify(BODY, {"X-Scrydex-Signature": signature})

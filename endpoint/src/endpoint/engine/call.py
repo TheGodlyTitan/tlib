@@ -22,6 +22,15 @@ def accepts_any_2xx(status_code: int) -> bool:
     return 200 <= status_code < 300
 
 
+def strip_credentials(request: Request) -> Request:
+    """Return `request` marked foreign, `CREDENTIAL_HEADERS` removed."""
+    headers = {
+        name: value for name, value in request.headers.items()
+        if name.lower() not in CREDENTIAL_HEADERS
+    }
+    return replace(request, headers=headers, is_foreign=True)
+
+
 @dataclass(frozen=True, slots=True)
 class Call:
     """One logical call, however many attempts it takes.
@@ -72,12 +81,3 @@ class Call:
         """Return this call unsigned, its credential headers removed."""
         bare = strip_credentials(self.request)
         return replace(self, request=bare, signed=False)
-
-
-def strip_credentials(request: Request) -> Request:
-    """Return `request` marked foreign, `CREDENTIAL_HEADERS` removed."""
-    headers = {
-        name: value for name, value in request.headers.items()
-        if name.lower() not in CREDENTIAL_HEADERS
-    }
-    return replace(request, headers=headers, is_foreign=True)

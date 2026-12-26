@@ -66,6 +66,14 @@ def served() -> dict[str, Any]:
         {**card, "id": f"me1-{n}", "expansion_sort_order": n}
         for n in range(1, 151)
     ]
+    products  = [
+        {**payload("product"), "id": f"p{n}", "expansion": expansion}
+        for n in range(1, 131)
+    ]
+    listings  = [
+        {**payload("listing"), "id": f"00000000-0000-4000-8000-{n:012}"}
+        for n in range(1, 111)
+    ]
     bare      = {**without_includes(card), "expansion_sort_order": 900}
     return {
         f"{BASE}/cards":                cards,
@@ -78,6 +86,12 @@ def served() -> dict[str, Any]:
         f"{BASE}/expansions/me1":       expansion,
         f"{BASE}/expansions/me2":       {**expansion, "id": "me2"},
         f"{BASE}/expansions/me1/cards": cards,
+        f"{BASE}/expansions/me1/sealed": products[:3],
+        f"{BASE}/sealed":               products,
+        f"{BASE}/sealed/p1":            products[0],
+        f"{BASE}/ja/cards":             cards[:120],
+        f"{BASE}/ja/expansions":        [expansion],
+        f"{BASE}/cards/me1-1/listings": listings,
     }
 
 
@@ -146,6 +160,17 @@ def test_searches(both: Callable[[str], tuple[Steps, Steps]]):
     assert old["api, limit 101"]["returned"]["complete"] is True
     assert new["api, limit 101"]["returned"]["complete"] is False
     assert any("q" in dict(query) for _, query in new["several terms"]["requests"])
+
+
+def test_syncs(both: Callable[[str], tuple[Steps, Steps]]):
+    old, new = both("syncs")
+    # SDK-03: the old one takes a language for a kind of record.
+    assert differing(old, new).keys() == {"rows held"}
+    held = [each["rows held"]["returned"] for each in (old, new)]
+    assert held[0]["tables"] == held[1]["tables"]
+    assert ["pokemon", "ja", "expansions", 1, []] in held[0]["coverage"]
+    assert ["pokemon", "expansions", "", 1, []] in held[1]["coverage"]
+    assert new["everything"]["returned"] == [150, 120, 0]
 
 
 def test_events(both: Callable[[str], tuple[Steps, Steps]]):

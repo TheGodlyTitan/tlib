@@ -13,14 +13,16 @@ from .manager import StorageManager
 from .repositories import (
     CardRepository,
     CoverageRepository,
+    MarkRepository,
     Repository,
     ResponseRepository,
+    database_errors,
 )
 from .schema import prepare_schema
 from .tables import table_prefix
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncIterator, Sequence
+    from collections.abc import AsyncIterator, Collection, Sequence
     from pathlib import Path
     from scrydex.account import Feature
     from scrydex.lib import TCG
@@ -36,6 +38,10 @@ LOG = logging.getLogger(__name__)
 
 API_VERSION = "v1"
 """The API version the stored bodies were answered by."""
+
+LOCK_TIMEOUT = 30.0
+"""Seconds to wait for another process to finish writing. An answer that
+cannot be stored is a credit lost."""
 
 
 class ScrydexStorage(Repository):
@@ -62,6 +68,8 @@ class ScrydexStorage(Repository):
         Which collections were read whole.
     manage : `StorageManager`
         What a caller reaches as ``client.storage``.
+    marks : `MarkRepository`
+        When data was marked stale.
     """
 
     def __init__(
@@ -75,13 +83,14 @@ class ScrydexStorage(Repository):
         self.path       = path
         self._max_bytes = max_response_bytes
         self._conn: aiosqlite.Connection | None = None
-        self._closed    = False
+        self._closed = False
         # Two callers must not both open the file.
         self._opening  = asyncio.Lock()
         # One connection is one transaction, so writers take turns.
         self._writing  = asyncio.Lock()
         self.responses = ResponseRepository(self.connection)
         self.coverage  = CoverageRepository(self.connection, local=local)
+        self.marks     = MarkRepository(self.connection)
         self.manage    = StorageManager(self)
 
     async def connection(self) -> aiosqlite.Connection:
@@ -91,6 +100,8 @@ class ScrydexStorage(Repository):
         ------
         `StorageMigrationError`
             If the file is not one this release can use.
+        `StorageError`
+            If the file cannot be opened.
         `LibraryError`
             If the storage was closed.
         """
@@ -100,7 +111,8 @@ class ScrydexStorage(Repository):
         async with self._opening:
             self._check_open()
             if self._conn is None:
-                self._conn = await self._open()
+                with database_errors():
+                    self._conn = await self._open()
                 if self._max_bytes is not None:
                     await self.manage.prune(max_bytes=self._max_bytes)
             return self._conn
@@ -112,10 +124,12 @@ class ScrydexStorage(Repository):
 
     async def _open(self) -> aiosqlite.Connection:
         LOG.debug("opening database %s", self.path)
-        conn = await aiosqlite.connect(self.path)
+        conn = await aiosqlite.connect(self.path, timeout=LOCK_TIMEOUT)
         try:
             conn.row_factory = aiosqlite.Row
             await prepare_schema(conn)
+            # A client still reading then blocks no other client's writes.
+            await conn.execute("PRAGMA journal_mode = WAL")
             await self._stamp_versions(conn)
         except BaseException:
             await conn.close()
@@ -149,7 +163,7 @@ class ScrydexStorage(Repository):
         open a second transaction, which would wait for itself.
         """
         conn = await self.connection()
-        async with self._writing:
+        async with self._writing, self.translated():
             self._check_open()
             # `BEGIN` is inside too: a caller cancelled while it runs leaves
             # a transaction behind otherwise.
@@ -172,8 +186,10 @@ class ScrydexStorage(Repository):
         `int`
             How many cards were marked.
         """
-        cards = CardRepository[Any](self.connection, table_prefix(tcg))
+        prefix = table_prefix(tcg)
+        cards  = CardRepository[Any](self.connection, prefix)
         async with self.transaction():
+            await self.marks.add(prefix, expansion_ids, feature)
             marked = await cards.mark_stale(expansion_ids, (feature,))
             await self.coverage.mark_stale(tcg, expansion_ids, (feature,))
         LOG.debug(
@@ -181,10 +197,29 @@ class ScrydexStorage(Repository):
         )
         return marked
 
+    async def apply_marks(
+        self, prefix: str, ids: Collection[str], since: int,
+    ) -> None:
+        """Mark cards just written with what went stale after a mark.
+
+        An answer can be built before an event and arrive after it, and
+        would then count as up to date.
+
+        Parameters
+        ----------
+        prefix : `str`
+            What the game's tables are named with.
+        since : `int`
+            The newest mark when the request was sent.
+        """
+        cards = CardRepository[Any](self.connection, prefix)
+        for expansion_id, feature in await self.marks.since(prefix, since):
+            await cards.mark_stale([expansion_id], (feature,), ids)
+
     async def vacuum(self) -> None:
         """Rewrite the file without its free pages, as the only writer."""
         conn = await self.connection()
-        async with self._writing:
+        async with self._writing, self.translated():
             self._check_open()
             await conn.execute("VACUUM")
 

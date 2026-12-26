@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING, Any
 import json
 
 from scrydex.storage import Repository, oldest_fresh
-from scrydex.utils import validate_model
+from scrydex.utils import utcnow, validate_model
 
 from .enums import ListingSort
 from .models import ListingSnapshot
@@ -38,6 +38,15 @@ class ListingRepository(Repository):
             "data":   json.loads(row["data"]),
         })
 
+    async def tried_at(self, card_id: str, sort: ListingSort) -> str | None:
+        """Return when a snapshot was last bought or asked for, as stored."""
+        row = await self.fetchone(
+            "SELECT tried_at FROM scrydex_pokemon_listings "
+            "WHERE card_id = ? AND sort = ?",
+            (card_id, sort),
+        )
+        return None if row is None else str(row["tried_at"])
+
     async def upsert(
         self,
         card_id:    str,
@@ -55,21 +64,37 @@ class ListingRepository(Repository):
         """
         await self.execute(
             "INSERT OR REPLACE INTO scrydex_pokemon_listings "
-            "(card_id, sort, params, data, updated_at) "
-            "VALUES (?, ?, ?, ?, ?)",
+            "(card_id, sort, params, data, updated_at, tried_at) "
+            "VALUES (?, ?, ?, ?, ?, ?)",
             (
                 card_id,
                 sort,
                 json.dumps(params),
                 json.dumps(listings),
                 updated_at.isoformat(),
+                updated_at.isoformat(),
             ),
+        )
+
+    async def note_try(self, card_id: str, sort: ListingSort) -> None:
+        """Record that a snapshot could not be replaced just now.
+
+        It would otherwise stay the oldest, and be tried first every time.
+        """
+        await self.execute(
+            "UPDATE scrydex_pokemon_listings SET tried_at = ? "
+            "WHERE card_id = ? AND sort = ?",
+            (utcnow().isoformat(), card_id, sort),
         )
 
     async def oldest(
         self, card_id: str | None, min_age: float | None, limit: int,
-    ) -> list[tuple[str, ListingSort, int]]:
-        """Return the card, order and size of the oldest snapshots.
+    ) -> list[tuple[str, ListingSort, int, str]]:
+        """Return which snapshots to buy again.
+
+        Each is its card, order, size and `tried_at`.
+
+        The one left alone longest is first.
 
         The listings are not read, so one the models reject can still be
         replaced.
@@ -79,22 +104,28 @@ class ListingRepository(Repository):
         card_id : `str` | `None`
             Only this card's.
         min_age : `float` | `None`
-            Only those older than this many seconds.
+            Only those left alone for this many seconds.
         """
         where, binds = ["1"], list[Any]()
         if card_id is not None:
             where.append("card_id = ?")
             binds.append(card_id)
         if min_age is not None:
-            where.append("updated_at < ?")
+            where.append("tried_at < ?")
             binds.append(oldest_fresh(min_age))
         rows = await self.fetchall(
-            "SELECT card_id, sort, json_extract(params, '$.n') AS n "
+            "SELECT card_id, sort, json_extract(params, '$.n') AS n, "
+            "tried_at "
             f"FROM scrydex_pokemon_listings WHERE {" AND ".join(where)} "
-            "ORDER BY updated_at LIMIT ?",
+            "ORDER BY tried_at LIMIT ?",
             (*binds, limit),
         )
         return [
-            (row["card_id"], ListingSort(row["sort"]), row["n"])
+            (
+                row["card_id"],
+                ListingSort(row["sort"]),
+                row["n"],
+                row["tried_at"],
+            )
             for row in rows
         ]

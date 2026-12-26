@@ -1,10 +1,13 @@
 from __future__ import annotations
-from typing import TYPE_CHECKING, Self
+from typing import TYPE_CHECKING, ClassVar, Self
+from functools import cached_property
 import asyncio
 import logging
 
 from scrydex.config import ScrydexConfig
+from scrydex.errors import LibraryError
 from scrydex.events import EventHub
+from scrydex.images import ImageClient
 from scrydex.utils import setup_logging
 
 from .runtime import Runtime
@@ -14,8 +17,7 @@ if TYPE_CHECKING:
     from types import TracebackType
     from endpoint import AsyncTransport
     from scrydex.account import AccountNamespace, Feature, Plan
-    from scrydex.events import Event
-    from scrydex.events.registration import EventCallback
+    from scrydex.events import EventCallback, Event
     from scrydex.lib import TCG
     from scrydex.storage import StorageManager
 
@@ -40,15 +42,22 @@ class BaseClient:
         The settings. `None` reads them from the environment and the
         defaults.
     transport : `AsyncTransport` | `None`
-        What sends the requests, for tests. `None` uses Endpoint's own.
+        What sends the requests, those for images too. It is for tests, and
+        `None` uses Endpoint's own. Closing the client closes it too.
 
     Raises
     ------
     `ConfigError`
         If the API key or the team ID is missing.
     `ValueError`
-        If a method starts with ``on_`` and names no event.
+        If a method starts with ``on_`` and names no event, or does not take
+        what the event is called with.
+    `TypeError`
+        If such a method is not an ``async def``.
     """
+
+    LOCAL: ClassVar[bool] = False
+    """Whether the database is the client's only source."""
 
     def __init__(
         self,
@@ -56,7 +65,9 @@ class BaseClient:
         *,
         transport: AsyncTransport | None = None,
     ) -> None:
-        self._runtime = Runtime(config or ScrydexConfig(), transport=transport)
+        self._runtime = Runtime(
+            config or ScrydexConfig(), transport=transport, local=self.LOCAL,
+        )
         self._events  = EventHub(
             self.config.webhook,
             self._runtime.storage,
@@ -84,6 +95,24 @@ class BaseClient:
         """The account's plan, or `None` until it is first needed."""
         return self._runtime.access.plan
 
+    @cached_property
+    def images(self) -> ImageClient:
+        """The image downloader and its cache, built on first use.
+
+        Images cost no credits and are sent no credentials.
+
+        Raises
+        ------
+        `LibraryError`
+            If the client was closed before an image was asked for.
+        """
+        # Built now, its session would never be closed.
+        if self._runtime.api.closed:
+            raise LibraryError("the client is closed; build a new one")
+        return ImageClient(
+            self.config.images, transport=self._runtime.transport,
+        )
+
     async def require(self, *features: Feature) -> None:
         """Raise unless the plan includes every named feature.
 
@@ -91,7 +120,10 @@ class BaseClient:
         ------
         `PlanAccessError`
             If the plan lacks one or more of them.
+        `LibraryError`
+            If the client is closed.
         """
+        self._runtime.api.require_runtime()
         await self._runtime.access.require(*features)
 
     # ── Events ───────────────────────────────────────────────────────────────
@@ -149,7 +181,8 @@ class BaseClient:
         """Return the event of a delivery, once proved genuine.
 
         For an application with its own web server. Pass the result to
-        `dispatch`. `run` does both.
+        `dispatch`. `run` does both, and leaves out repeated deliveries,
+        which this does not.
 
         Parameters
         ----------
@@ -189,8 +222,8 @@ class BaseClient:
     async def start(self) -> None:
         """Read the plan, then listen for webhooks until cancelled.
 
-        For an event loop that is already running. The client is closed when
-        this ends.
+        For an event loop that is already running. ``on_ready`` is called
+        once the port is open, and the client is closed when this ends.
 
         Raises
         ------
@@ -200,9 +233,15 @@ class BaseClient:
             If the API rejects the key or the team ID.
         `LocalOnlyError`
             If the client has no API session.
+        `LibraryError`
+            If the client is closed.
+        `OSError`
+            If the port cannot be opened.
         """
+        # Outside the `try`: an offline client stays open.
+        self._runtime.api.require_session("webhooks")
+        self._runtime.api.require_runtime()
         try:
-            self._runtime.api.require_session("webhooks")
             # Raises before anything is sent if no secret is configured.
             _ = self._events.receiver
             await self._runtime.access.read()
@@ -250,11 +289,22 @@ class BaseClient:
     # ── Lifetime ─────────────────────────────────────────────────────────────
 
     async def close(self) -> None:
-        """Close the session and the database. A second call does nothing."""
-        await self._runtime.close()
+        """Close the sessions and the database. A second call does nothing."""
+        # Read off the instance: the property would build one to close it.
+        images = vars(self).get("images")
+        try:
+            if images is not None:
+                await images.aclose()
+        finally:
+            await self._runtime.close()
 
     async def __aenter__(self) -> Self:
-        """Read the plan, which proves the credentials, for no credit."""
+        """Read the plan, for no credit.
+
+        That also proves the credentials, unless the plan is configured and
+        nothing has to be sent.
+        """
+        self._runtime.api.require_runtime()
         # `__aexit__` does not run if this raises.
         try:
             await self._runtime.access.read()

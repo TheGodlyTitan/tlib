@@ -1,11 +1,15 @@
 """The public image client: a URL in, bytes or a file out."""
 from __future__ import annotations
 from typing import TYPE_CHECKING
+from collections import deque
 from pathlib import Path
+from weakref import WeakValueDictionary
+import logging
 
 from scrydex.config import ImagesConfig
+from scrydex.utils import SharedCalls
 
-from .cache import write_atomic, ImageCache
+from .cache import run_file_work, write_atomic, ImageCache
 from .session import ImageSession
 from .url import check_url
 
@@ -17,6 +21,9 @@ if TYPE_CHECKING:
 __all__ = (
     "ImageClient",
 )
+
+
+LOG = logging.getLogger(__name__)
 
 
 class ImageClient:
@@ -31,7 +38,8 @@ class ImageClient:
     config : `ImagesConfig` | `None`
         Cache and transport settings. `None` takes every default.
     transport : `AsyncTransport` | `None`
-        What sends the requests, for tests. `None` uses Endpoint's own.
+        What sends the requests, for tests, and is left open for the caller
+        to close. `None` uses Endpoint's own.
     """
 
     def __init__(
@@ -50,41 +58,66 @@ class ImageClient:
         # The cap is applied before the first fetch, which `__init__` cannot
         # await.
         self._pruned = False
+        self._calls  = SharedCalls()
+        # The bytes of each image, for as long as a task is asking for it.
+        self._held   = WeakValueDictionary[str, deque[bytes]]()
 
     async def get_bytes(self, url: str | HttpUrl) -> bytes:
         """Return the image bytes, using a fresh cached copy when available.
+
+        Tasks that ask for one image at the same time share one download. An
+        image that cannot be cached is returned all the same, with a warning
+        in the log.
 
         Raises
         ------
         `ImageError`
             If the URL is not a Scrydex image URL, or the host answered with
-            a failure, with something that is not an image or is too large,
-            or with a redirect to another host.
+            a failure, with something that is not an image, is empty,
+            compressed or too large, or with a redirect to another host.
         `ConnectionFailedError`
-            If the connection is lost before the whole image arrives.
+            If the connection is lost, or `ImagesConfig.timeout` passes,
+            before the whole image arrives.
         `LibraryError`
-            If a fetch is needed and the client is closed.
+            If a fetch is needed and the client is closed, or closes before
+            the fetch ends.
         """
         url = str(url)
 
-        if self._cache is None:
+        cache = self._cache
+        path  = None
+        if cache is None:
             check_url(url)
-            return await self._session.fetch(url)
+        else:
+            path = cache.path_for(url)
+            if not self._pruned:
+                # Set first, so a second task does not start another walk.
+                self._pruned = True
+                await self.prune()
 
-        path = self._cache.path_for(url)
+        key  = url if path is None else str(path)
+        held = self._held.setdefault(key, deque(maxlen=1))
 
-        if not self._pruned:
-            # Set first, so a second task does not start another walk.
-            self._pruned = True
-            await self.prune()
+        async def find() -> bytes | None:
+            if held:
+                return held[0]
+            if cache is None or path is None:
+                return None
+            return await run_file_work(cache.read, path)
 
-        cached = self._cache.read(path)
-        if cached is not None:
-            return cached
+        async def fetch() -> bytes:
+            data = await self._session.fetch(url)
+            if cache is not None and path is not None:
+                try:
+                    await run_file_work(cache.write, path, data)
+                except OSError as exc:
+                    # As text: a handler that keeps the error would keep the
+                    # image with it.
+                    LOG.warning("%s was not cached: %s", url, str(exc))
+            held.append(data)
+            return data
 
-        data = await self._session.fetch(url)
-        write_atomic(path, data)
-        return data
+        return await self._calls.run(key, find, fetch)
 
     async def download(self, url: str | HttpUrl, path: str | Path) -> Path:
         """Write one image to a file and return its path.
@@ -96,11 +129,13 @@ class ImageClient:
         ------
         `ImageError`
             On the same terms as `get_bytes`, as are the other errors.
+        `OSError`
+            If `path` cannot be written.
         """
         data = await self.get_bytes(url)
 
         path = Path(path)
-        write_atomic(path, data)
+        await run_file_work(write_atomic, path, data)
         return path
 
     async def prune(self, max_bytes: int | None = None) -> int:

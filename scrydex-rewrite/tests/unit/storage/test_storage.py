@@ -39,6 +39,8 @@ async def test_a_new_file_holds_every_table(storage: ScrydexStorage):
         "scrydex_metadata",
         "scrydex_responses",
         "scrydex_coverage",
+        "scrydex_marks",
+        "scrydex_reads",
         "scrydex_pokemon_products",
         "scrydex_pokemon_listings",
         "scrydex_one_piece_products",
@@ -130,6 +132,33 @@ async def test_a_file_of_another_kind_is_refused_unchanged(
     path.unlink()
 
 
+async def test_a_damaged_file_raises_a_storage_error(tmp_path: Path):
+    path    = tmp_path / "test.db"
+    storage = ScrydexStorage(path)
+    await keep(storage, *(body(f"{CARDS}/{n}", {}) for n in range(200)))
+    await storage.close()
+    held = path.read_bytes()
+    # The first page still says that this is a database.
+    path.write_bytes(held[:4096] + b"\xff" * (len(held) - 4096))
+
+    storage = ScrydexStorage(path)
+    try:
+        with pytest.raises(StorageError, match="malformed"):
+            await storage.responses.totals()
+    finally:
+        await storage.close()
+
+
+async def test_a_broken_constraint_is_not_a_storage_error(
+    storage: ScrydexStorage,
+):
+    # `EntityRepository.store` tells an unusable record by it.
+    with pytest.raises(sqlite3.IntegrityError):
+        await storage.execute(
+            "INSERT INTO scrydex_metadata (id) VALUES (2)",
+        )
+
+
 async def test_an_interrupted_creation_leaves_a_file_that_opens(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ):
@@ -139,7 +168,7 @@ async def test_an_interrupted_creation_leaves_a_file_that_opens(
             "scrydex.storage.schema.render_schema",
             lambda: "CREATE TABLE scrydex_metadata (id); NONSENSE;",
         )
-        with pytest.raises(sqlite3.OperationalError):
+        with pytest.raises(StorageError, match="syntax error"):
             await ScrydexStorage(path).connection()
 
     storage = ScrydexStorage(path)

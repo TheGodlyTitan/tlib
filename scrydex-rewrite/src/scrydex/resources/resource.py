@@ -1,19 +1,25 @@
 from __future__ import annotations
-from typing import TYPE_CHECKING, ClassVar
+from typing import TYPE_CHECKING, Any, ClassVar, Literal
 from contextlib import aclosing
+from operator import index
 
 from pydantic import BaseModel
 
-from scrydex.errors import NotFoundError, QueryError
+from scrydex.errors import NotFoundError, QueryError, StorageError
 from scrydex.api import ApiPath
 from scrydex.fetch import PageWalk
 from scrydex.query import SearchProgress, SearchResults, Source
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncGenerator, Collection
-    from typing import Any
+    from collections.abc import AsyncGenerator, Collection, Coroutine
+    from datetime import timedelta
     from scrydex.account import Feature
-    from scrydex.api import PagesAPI, RecordsAPI
+    from scrydex.api import (
+        ApiRequest,
+        PagesAPI,
+        RecordsAPI,
+        ScrydexResponse,
+    )
     from scrydex.fetch import Fetcher
     from scrydex.query import SearchQuery
     from scrydex.storage import EntityRepository, ScrydexStorage
@@ -22,6 +28,10 @@ if TYPE_CHECKING:
 __all__ = (
     "Resource",
 )
+
+
+type Purchase = tuple[ScrydexResponse, dict[str, bool]]
+"""An answer that was bought, and its rows, as `Fetcher.buy` returns them."""
 
 
 class Resource[EntityT: BaseModel]:
@@ -38,6 +48,9 @@ class Resource[EntityT: BaseModel]:
     INCLUDE: ClassVar[str | None] = None
     """What every request asks for besides the record. It costs nothing, so
     one stored answer serves every caller."""
+
+    ROUTED: ClassVar[bool] = True
+    """Whether a search may choose the database by itself."""
 
     LOCAL_COMPLETE: ClassVar[bool] = False
     """Whether rows that routing chose can be the whole match."""
@@ -64,40 +77,43 @@ class Resource[EntityT: BaseModel]:
         `NotFoundError`
             If the API has no such record, or an offline client holds none.
         """
-        held = await self._repository.get(id, features=features)
-        if held is not None:
-            return held
-
         request = self._api.record_request(id, self.INCLUDE)
-        if self._fetcher.offline:
-            path = ApiPath.parse(request.path)
-            raise NotFoundError(path.tcg, path.resource, id)
 
-        stored = await self._fetcher.find(request)
-        if stored is not None:
-            async with self._storage.transaction():
-                ids = await self._repository.store(stored, replayed=True)
-            if not ids:
-                # It cannot be a row, and buying it again would not help.
-                return self._repository.decode_record(stored, stored.data)
-            # Under the ID the API gave, which need not be the one asked for.
-            held = await self._repository.get(*ids, features=features)
+        async def find() -> EntityT | None:
+            held = await self._repository.get(id, features=features)
             if held is not None:
                 return held
-        return await self.buy(id, features=features)
+            stored = await self._fetcher.find(request)
+            if stored is not None:
+                async with self._storage.transaction():
+                    ids = await self._repository.store(stored, replayed=True)
+                if len(ids) != 1:
+                    # It cannot be a row, and buying it again would not help.
+                    return self._repository.decode_record(stored, stored.data)
+                # Under the ID the API gave, which can differ from the one
+                # asked for.
+                held = await self._repository.get(*ids, features=features)
+                if held is not None:
+                    return held
+            if self._fetcher.offline:
+                path = ApiPath.parse(request.path)
+                raise NotFoundError(path.tcg, path.resource, id)
+            return None
 
-    async def buy(
-        self, id: str, *, features: Collection[Feature] = (),
-    ) -> EntityT:
-        """Return one record from the API, whatever is held."""
-        response = await self._fetcher.buy(
-            self._api.record_request(id, self.INCLUDE), features,
+        found = await self._fetcher.calls.run(
+            request.key, find, lambda: self._purchase(request, features),
         )
-        async with self._storage.transaction():
-            await self._repository.store(
-                response, served=self._fetcher.served,
-            )
-        return self._repository.decode_record(response, response.data)
+        if isinstance(found, tuple):
+            # Read by the task itself: a sync may be waiting for the same
+            # answer, and needs no model to accept it.
+            response, _ = found
+            return self._repository.decode_record(response, response.data)
+        return found
+
+    def _purchase(
+        self, request: ApiRequest, features: Collection[Feature],
+    ) -> Coroutine[Any, Any, Purchase]:
+        return self._fetcher.buy(request, features, self._repository)
 
     async def get_all(
         self,
@@ -114,6 +130,84 @@ class Resource[EntityT: BaseModel]:
         async with aclosing(records):
             async for record in records:
                 yield record
+
+    # ── Syncs ────────────────────────────────────────────────────────────────
+
+    async def sync_record(
+        self,
+        id:       str,
+        max_age:  timedelta | None,
+        features: Collection[Feature] = (),
+    ) -> int:
+        """Buy one record again, and return how many rows were written.
+
+        That is none if the row is younger than `max_age`.
+
+        Raises
+        ------
+        `ModelValidationError`
+            If the record cannot be kept as a row. Its body is stored.
+        """
+        request = self._api.record_request(id, self.INCLUDE)
+
+        bought  = False
+
+        async def buy() -> Purchase:
+            nonlocal bought
+            bought = True
+            return await self._purchase(request, features)
+
+        async def spared() -> Literal[True] | None:
+            assert max_age is not None
+            age = max_age.total_seconds()
+            return await self._repository.is_fresh(id, age) or None
+
+        if max_age is None:
+            answer, rows = await self._fetcher.calls.offer(request.key, buy)
+        else:
+            found = await self._fetcher.calls.run(
+                request.key, spared, buy, take=True,
+            )
+            if found is True:
+                return 0
+            answer, rows = found
+        if not rows:
+            # Says what is wrong with it, if the models know.
+            self._repository.decode_record(answer, answer.data)
+            raise StorageError(f"{request.path} cannot be kept as a row")
+        return len(rows) if bought else 0
+
+    async def sync_pages(
+        self,
+        pages:    PagesAPI,
+        max_age:  timedelta | None,
+        features: Collection[Feature] = (),
+    ) -> int:
+        """Buy a collection again, and return how many rows were written.
+
+        That is none if every page was read within `max_age`.
+        """
+        walk = self._walk(pages, features, replay=False)
+        if max_age is None:
+            return await walk.store()
+        path    = pages.page_request(1, 1).path
+        age     = max_age.total_seconds()
+        written = 0
+
+        async def buy() -> int:
+            nonlocal written
+            written = await walk.store()
+            return written
+
+        async def spared() -> int | None:
+            read = await self._storage.coverage.was_read(path, age)
+            return 0 if read else None
+
+        # A page's key has a query, so this one cannot be mistaken for it.
+        await self._fetcher.calls.run(path, spared, buy, take=True)
+        return written
+
+    # ── Searches ─────────────────────────────────────────────────────────────
 
     def search(
         self,
@@ -156,7 +250,7 @@ class Resource[EntityT: BaseModel]:
             local = True
 
         progress = SearchProgress()
-        if local is None:
+        if local is None and self.ROUTED:
             walk, source = self._routed(query, progress, limit), None
         elif local:
             walk   = self._search_stored(query, progress, limit)
@@ -253,10 +347,26 @@ class Resource[EntityT: BaseModel]:
         features:     Collection[Feature],
         expansion_id: str | None = None,
     ) -> bool:
+        """Return whether the rows are the whole collection.
+
+        Parameters
+        ----------
+        features
+            What every row must be up to date in. Offline it is not asked,
+            since nothing better can be had.
+        """
+        rows = self._repository
+        held = await rows.count(expansion_id)
+        if features and not self._fetcher.offline:
+            # The collection may have had what a card bought since lacks.
+            if await rows.count(expansion_id, features=features) < held:
+                return False
         return await self._storage.coverage.is_complete(
             pages.page_request(1, 1).path,
-            await self._repository.count(expansion_id),
-            features=features,
+            held,
+            features = features,
+            # Fresh rows of other cards could make up the number otherwise.
+            max_age  = rows.ttl,
         )
 
     def _walk(
@@ -265,6 +375,7 @@ class Resource[EntityT: BaseModel]:
         features: Collection[Feature],
         *,
         q:        str | None            = None,
+        replay:   bool                  = True,
         progress: SearchProgress | None = None,
     ) -> PageWalk[EntityT]:
         return PageWalk(
@@ -275,11 +386,16 @@ class Resource[EntityT: BaseModel]:
             q        = q,
             include  = self.INCLUDE,
             features = features,
+            replay   = replay,
             progress = progress,
         )
 
 
 def check_limit(limit: int | None) -> None:
-    """Raise `ValueError` for a limit that asks for nothing."""
-    if limit is not None and limit < 1:
+    """Raise `ValueError` for a limit that asks for nothing.
+
+    One that is no whole number would never be reached, so it raises
+    `TypeError`.
+    """
+    if limit is not None and index(limit) < 1:
         raise ValueError(f"limit must be at least 1, got {limit}")

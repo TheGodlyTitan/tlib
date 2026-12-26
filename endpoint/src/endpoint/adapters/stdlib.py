@@ -7,7 +7,10 @@ from endpoint.errors import (
     RequestEncodingError,
 )
 
-from .structure import REFUSALS, build_value
+from .structure import (
+    REFUSALS, 
+    build_value
+)
 from .dumping import plain_value
 from .parsing import parse_json
 

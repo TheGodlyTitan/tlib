@@ -1,8 +1,9 @@
 """A Python SDK for the Scrydex API, rewritten on Endpoint.
 
-Pre-alpha. So far one game has a client, `PokemonClient`. A game's own models
-and enums come from its own package, because several enum names are used by
-more than one game.
+Pre-alpha. `Scrydex` reaches every game, `LocalScrydex` reads only what is
+stored, and each game's package has a client of its own. A game's own models
+and enums come from that package, because several enum names are used by more
+than one game.
 """
 __title__     = "scrydex-rewrite"
 __author__    = "DevTommy"
@@ -17,17 +18,32 @@ from .__about__ import __version__ as __version__
 from .errors import *
 from .account import AccountUsage, DailyUsage, Feature, Plan
 from .config import *
+# Named: a star import would bind the backend repositories here.
+from .storage import (
+    ResponseRepository,
+    CoverageRepository,
+    StorageManager,
+    StorageStats,
+    PruneReport,
+    Coverage,
+    ScrydexStorage,
+)
 from .utils import setup_logging
 from .lib import *
 from .models import *  # naming: ignore[VIS010] -- is_tcg_base is backend
+from .images import ImageClient
+from .api import StoredResponse
+from .clients import Scrydex, LocalScrydex
 
 # The query surface, bound as a name so `scrydex.query` resolves without a
 # second import. Not flattened: `contains` and `before` are too general.
 from . import query
 
+# Bound as a name, since `Event` and the like are too general to flatten.
+from . import events
+
 # The public game packages, bound as names so `scrydex.pokemon`
 # resolves without a second import.
-from .pokemon import PokemonClient
 from . import (
     riftbound,
     one_piece,
@@ -37,9 +53,15 @@ from . import (
     mtg,
 )
 
+from .riftbound import RiftboundClient
+from .one_piece import OnePieceClient
+from .lorcana import LorcanaClient
+from .pokemon import PokemonClient
+from .gundam import GundamClient
+from .mtg import MTGClient
+
 
 __all__ = (
-    "PokemonClient",
     "setup_logging",
     "ScrydexException",
     "ConfigError",
@@ -79,6 +101,17 @@ __all__ = (
     "TTL",
     "Port",
     "URLPath",
+    "ResponseRepository",
+    "CoverageRepository",
+    "StorageManager",
+    "StorageStats",
+    "PruneReport",
+    "Coverage",
+    "ScrydexStorage",
+    "StoredResponse",
+    "Scrydex",
+    "LocalScrydex",
+    "ImageClient",
     "ScrydexEnum",
     "StrList",
     "ListOrEmpty",
@@ -115,7 +148,14 @@ __all__ = (
     "CardVariant",
     "AccountUsage",
     "DailyUsage",
+    "RiftboundClient",
+    "OnePieceClient",
+    "LorcanaClient",
+    "PokemonClient",
+    "GundamClient",
+    "MTGClient",
     "query",
+    "events",
     "riftbound",
     "one_piece",
     "lorcana",

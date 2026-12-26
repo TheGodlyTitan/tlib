@@ -7,13 +7,16 @@ if TYPE_CHECKING:
     from scrydex.lib import TCG
     from .event import Event
 
-    # `...`, because ``on_ready`` takes no argument.
-    EventCallback = Callable[..., Coroutine[Any, Any, None]]
-
 
 __all__ = (
+    "EventCallback",
     "Registration",
 )
+
+
+# `...`, because ``on_ready`` takes no argument.
+type EventCallback = Callable[..., Coroutine[Any, Any, None]]
+"""An event handler: an ``async def`` that returns nothing."""
 
 
 @dataclass(frozen=True, slots=True)

@@ -1,5 +1,9 @@
 from __future__ import annotations
-from typing import TYPE_CHECKING, runtime_checkable, Protocol
+from typing import (
+    runtime_checkable,
+    TYPE_CHECKING, 
+    Protocol
+)
 
 if TYPE_CHECKING:
     from typing import Any

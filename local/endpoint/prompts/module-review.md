@@ -1,3 +1,6 @@
+---
+note: legacy - No longer works as the skill intends
+---
 # Module review: one report per module
 
 Package: `endpoint/src/endpoint`

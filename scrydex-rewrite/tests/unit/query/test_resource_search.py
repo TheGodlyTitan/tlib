@@ -134,7 +134,7 @@ async def test_an_expansion_search_writes_no_coverage_row(namespace):
 
 async def test_auto_serves_a_young_expansion_list_for_free(namespace):
     """Use a recent expansion sweep for automatic routing."""
-    built, api, _ = await namespace(age=timedelta(hours=1))
+    built, api, _ = await namespace(age=timedelta(hours=23))
 
     results = built.search_expansions(id=exact("base1"), local=None)
     await results.to_list()
@@ -145,7 +145,7 @@ async def test_auto_serves_a_young_expansion_list_for_free(namespace):
 
 
 @pytest.mark.parametrize(
-    "age", [timedelta(days=3), None], ids=["old", "never"],
+    "age", [timedelta(hours=25), None], ids=["old", "never"],
 )
 async def test_auto_buys_an_old_or_unswept_expansion_list(namespace, age):
     """Use the API when the expansion sweep is old or missing."""
@@ -165,6 +165,19 @@ async def test_auto_buys_when_the_stored_expansions_have_expired(namespace):
     })
 
     results = built.search_expansions(id=exact("base1"), local=None)
+    await results.to_list()
+
+    assert api.paths == [EXPANSIONS_PATH]
+    assert results.source is Source.API
+
+
+async def test_auto_buys_an_expansion_search_the_api_may_read_otherwise(
+    namespace,
+):
+    """Send a loose match to the API, however recent the sweep."""
+    built, api, _ = await namespace()
+
+    results = built.search_expansions(name="Base", local=None)
     await results.to_list()
 
     assert api.paths == [EXPANSIONS_PATH]

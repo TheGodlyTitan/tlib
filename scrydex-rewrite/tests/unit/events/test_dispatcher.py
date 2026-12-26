@@ -1,5 +1,6 @@
 """Who may handle an event, and who is called with what."""
 from __future__ import annotations
+import asyncio
 
 import pytest
 
@@ -150,3 +151,69 @@ async def test_a_handler_that_raises_does_not_stop_the_others(caplog):
     await handlers.dispatch(parse_event(delivery(id="evt_7")))
     assert ran == ["evt_7"]
     assert "'broken' raised on event evt_7" in caplog.text
+
+
+async def test_a_handler_whose_own_task_was_cancelled_stops_no_other(caplog):
+    ran, handlers = [], EventDispatcher()
+
+    @handlers.event
+    async def on_event(event):
+        task = asyncio.create_task(asyncio.sleep(5))
+        task.cancel()
+        await task
+
+    @handlers.event("on_event")
+    async def after(event):
+        ran.append(event.id)
+
+    await handlers.dispatch(parse_event(delivery()))
+    assert ran == ["evt_1"]
+    assert "'on_event' raised" in caplog.text
+
+
+async def test_cancelling_a_dispatch_ends_it():
+    handlers = EventDispatcher()
+
+    @handlers.event
+    async def on_event(event):
+        await asyncio.sleep(5)
+
+    task = asyncio.create_task(handlers.dispatch(parse_event(delivery())))
+    await asyncio.sleep(0)
+    task.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await task
+
+
+async def test_an_event_that_does_not_match_calls_no_handler():
+    called = []
+
+    async def record(event): called.append(event)
+
+    handlers = EventDispatcher()
+    handlers.add("on_price_update", record, tcg=TCG.MTG)
+    handlers.add("on_price_update", record, expansion_ids="base2")
+    await handlers.dispatch(parse_event(delivery(RAW_PRICES, "base1")))
+    assert called == []
+
+
+async def test_expansions_given_once_are_kept_for_every_event():
+    called = []
+
+    async def record(event): called.append(event.expansion_ids)
+
+    handlers = EventDispatcher()
+    handlers.add("on_price_update", record, expansion_ids=iter(["base1"]))
+    for _ in range(2):
+        await handlers.dispatch(parse_event(delivery(RAW_PRICES, "base1")))
+    assert called == [["base1"]] * 2
+
+
+@pytest.mark.parametrize("name, takes", [
+    ("on_ready", "no argument$"), ("on_event", "one argument: the event$"),
+])
+def test_a_refused_handler_is_told_what_it_must_take(name: str, takes: str):
+    async def two(event, more): ...
+
+    with pytest.raises(ValueError, match=takes):
+        EventDispatcher().add(name, two)

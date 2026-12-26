@@ -26,6 +26,7 @@ from scrydex.pokemon import (
 from scrydex.query import (
     contains,
     missing,
+    any_of,
     before,
     Source,
     exact,
@@ -287,6 +288,15 @@ async def test_an_offline_client_searches_locally_whatever_is_asked(
     assert results.source is Source.LOCAL
     assert await _ids(results) == ["jan-1"]
     assert api.requests == []
+
+
+async def test_an_offline_client_takes_what_the_api_has_no_form_for(client):
+    """Ignore `local=False` where there is no API to refuse the filter."""
+    results = client.search_cards(
+        name=any_of("Charizard", "Blastoise"), local=False,
+    )
+
+    assert await _ids(results) == ["dec-1", "jan-1"]
 
 
 async def test_local_true_without_a_database_searches_what_is_in_memory(api):

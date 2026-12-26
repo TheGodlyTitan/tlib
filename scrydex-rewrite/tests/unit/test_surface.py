@@ -9,9 +9,11 @@ at runtime. The vision response models use four games for VisionSupertype.
 The module is importable without a client or a promised root export.
 """
 from __future__ import annotations
-from typing import TYPE_CHECKING, get_args
+from typing import get_args
 from importlib.util import resolve_name
 from importlib import import_module
+from types import ModuleType
+from datetime import date
 from pathlib import Path
 import subprocess
 import ast
@@ -27,9 +29,6 @@ from scrydex.models import (
 import scrydex.errors
 import scrydex.lib
 import scrydex
-
-if TYPE_CHECKING:
-    from types import ModuleType
 
 
 ROOT = Path(scrydex.__file__).parent
@@ -90,7 +89,77 @@ def _owned(annotation: object) -> set[type]:
     return found
 
 
-@pytest.mark.parametrize("package", PACKAGES)
+# The current SDK's root list, with `ConnectionFailedError` added and
+# `Migration` removed. An added or removed export must be made here too.
+ROOT_NAMES = """
+    APIError AccountUsage ApiDate AuthenticationError AuthorizationError
+    CardCondition CardEntity CardImage CardMarketplace CardPrice CardVariant
+    ConfigError ConfigModel ConnectionFailedError Coverage CoverageRepository
+    CreditCapError CurrencyCode DailyUsage EntityModel ExpansionEntity
+    Feature GradeCount GradeValue GradingCompany GundamClient HTTPConfig
+    ImageClient ImageError ImageSize ImageType ImagesConfig LegalityStatus
+    LibraryError ListOrEmpty ListingEntity LocalOnlyError LocalScrydex
+    LorcanaClient MTGClient Marketplace ModelError ModelValidationError
+    NotFoundError OnePieceClient Plan PlanAccessError PokemonClient
+    PopulationReport Port PriceTrend PriceType ProductCondition ProductEntity
+    PruneReport QueryError RateLimitError ResponseRepository RiftboundClient
+    Scrydex ScrydexConfig ScrydexEnum ScrydexException ScrydexModel
+    ScrydexStorage Seconds ServerError SharedModel StorageConfig StorageError
+    StorageManager StorageMigrationError StorageRequiredError StorageStats
+    StoredResponse StrList SyncResult TCG TCGModel TTL TrendPeriod URLPath
+    UnknownPlanError UnsupportedLanguageError UnsupportedResourceError
+    WebhookConfig WebhookError WebhookSignatureError default_cache_db
+    default_cache_dir events get_env_fallback gundam lorcana mtg one_piece
+    pokemon query riftbound setup_logging
+""".split()
+
+SURFACES = (*PACKAGES, "scrydex.query", "scrydex.events")
+
+# `Annotated` aliases and constants carry no name of their own.
+UNNAMED = {"ApiDate", "StrList", "EVENT_NAMES", "SIGNATURE_HEADER"}
+
+
+def test_the_root_exports_exactly_these() -> None:
+    assert sorted(scrydex.__all__) == sorted(ROOT_NAMES)
+
+
+@pytest.mark.parametrize("package", SURFACES)
+def test_no_name_is_exported_twice(package: str) -> None:
+    exported = import_module(package).__all__
+    assert len(exported) == len(set(exported))
+
+
+@pytest.mark.parametrize("package", SURFACES)
+def test_every_export_is_what_it_is_called(package: str) -> None:
+    module = import_module(package)
+    wrong  = []
+    for name in module.__all__:
+        value = getattr(module, name)
+        # A shared model scoped to a game is named by its subscription.
+        if name in UNNAMED or getattr(value, "__scope__", None) is not None:
+            continue
+        if isinstance(value, ModuleType):
+            expected = f"{package}.{name}"
+        else:
+            expected = name
+            origin   = getattr(value, "__module__", "")
+            if not origin.startswith("scrydex"):
+                wrong.append(f"{name} comes from {origin!r}")
+        if getattr(value, "__name__", None) != expected:
+            wrong.append(f"{name} is {value!r}")
+    assert not wrong, f"{package}: {wrong}"
+
+
+def test_the_unnamed_exports_are_what_they_say() -> None:
+    from scrydex import events
+
+    assert get_args(scrydex.ApiDate)[0] is date
+    assert get_args(scrydex.StrList)[0].__origin__ is scrydex.ListOrEmpty
+    assert "on_price_update" in events.EVENT_NAMES
+    assert events.SIGNATURE_HEADER == "x-scrydex-signature"
+
+
+@pytest.mark.parametrize("package", SURFACES)
 def test_every_exported_name_is_bound(package: str) -> None:
     module  = import_module(package)
     missing = [name for name in module.__all__ if not hasattr(module, name)]
@@ -203,11 +272,12 @@ def test_every_shared_model_is_a_shared_model_scoped_by_tcg() -> None:
     """Each concrete shared model has one shape, scoped to a game.
 
     A model whose *shape* varies by game belongs in that game's package. A
-    type parameter means something else here. `CardMarketplace` once carried a `[DomainT]` its body never used and
-    four of six games never supplied; a `SharedModel`'s first parameter is
-    not that. It is the game the shape is scoped to, it bounds on
-    `TCGModel`, and it is what makes the marketplaces on a Pokemon card
-    `PokemonModel` instances without a `PokemonCardMarketplace` existing.
+    type parameter means something else here. `CardMarketplace` once carried a
+    `[DomainT]` its body never used and four of six games never supplied; a
+    `SharedModel`'s first parameter is not that. It is the game the shape is
+    scoped to, it bounds on `TCGModel`, and it is what makes the marketplaces
+    on a Pokemon card `PokemonModel` instances without a
+    `PokemonCardMarketplace` existing.
 
     So the mechanical half of the rule is now the positive one: every shared
     model is a `SharedModel`, and its first type parameter is the game.
