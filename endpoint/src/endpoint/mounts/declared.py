@@ -223,12 +223,14 @@ class Mount[CompT: BaseComponent](Declaration):
             bound: dict[str, object] = dict(obj.bound)
             fixed:   frozenset[str]                  = frozenset()
             lineage: tuple[type[BaseComponent], ...] = ()
+            name = self.name
         elif isinstance(obj, BaseComponent):
             runtime = obj.require_runtime()
             parent  = obj.prefix
             bound   = dict(obj.bound)
             fixed   = obj.fixed
             lineage = obj.lineage
+            name    = f"{obj.mount_name}.{self.name}"
         else:
             raise DefinitionError(
                 f"@mount {self.name!r} is declared on "
@@ -244,17 +246,17 @@ class Mount[CompT: BaseComponent](Declaration):
                 f"@mount {self.name!r} fixes {sorted(unknown)}, which "
                 f"no path beneath it names",
             )
-        for name, value in self.statics.items():
-            if name not in bound:
+        for param, value in self.statics.items():
+            if param not in bound:
                 continue
             try:
-                same = same_segment(bound[name], value)
+                same = same_segment(bound[param], value)
             except RequestValidationError:  # It has no text to compare.
                 same = False
             if not same:
                 raise DefinitionError(
-                    f"@mount {self.name!r} fixes {name} to {value!r}, "
-                    f"but {bound[name]!r} is already bound above it",
+                    f"@mount {self.name!r} fixes {param} to {value!r}, "
+                    f"but {bound[param]!r} is already bound above it",
                 )
 
         instance = child()
@@ -264,6 +266,7 @@ class Mount[CompT: BaseComponent](Declaration):
             bound   = {**bound, **self.statics},
             fixed   = fixed | self.statics.keys(),
             lineage = lineage,
+            name    = name,
         )
         return instance
 

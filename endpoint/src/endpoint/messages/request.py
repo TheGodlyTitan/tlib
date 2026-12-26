@@ -16,8 +16,13 @@ from .headers import merge_headers
 from .origins import hide_credentials
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence, Mapping
-    from typing import Any
+    from collections.abc import (
+        AsyncIterable,
+        Iterator,
+        Sequence,
+        Mapping,
+    )
+    from typing import Any, BinaryIO
 
 
 __all__ = (
@@ -40,8 +45,9 @@ class Request:
         pairs rather than a mapping, so a repeated key survives.
     headers : `Mapping[str, str]`
         Read-only. `with_headers` returns a copy that carries more.
-    content : `bytes` | `None`
-        The serialised body. `None` sends no body at all, which is not
+    content : `bytes` | `BinaryIO` | `Iterator` | `AsyncIterable` | `None`
+        The serialised body. A file or an iterator of `bytes` is read as it
+        is sent, so only once. `None` sends no body at all, which is not
         the same as an empty one.
     files : `tuple[tuple[str, Any], ...]` | `None`
         Multipart parts as ordered pairs, so a repeated name survives.
@@ -57,6 +63,9 @@ class Request:
         credential headers were removed. An HTTPX transport that made its
         own client also sends none of that client's cookies, ``auth``,
         params or credential headers with it.
+    expires : `float` | `None`
+        When the call's deadline passes, in seconds on the clock of
+        `time.monotonic`. `None` where it has none.
 
     Raises
     ------
@@ -73,11 +82,14 @@ class Request:
     url:     str
     params:  tuple[tuple[str, str], ...] = ()
     headers: Mapping[str, str]           = field(default_factory=dict)
-    content: bytes | None                = None
+    content: (
+        bytes | BinaryIO | Iterator[bytes] | AsyncIterable[bytes] | None
+    ) = None
     files:   tuple[tuple[str, Any], ...] | None = None
     timeout: float | None                = None
     idempotency_key: str | None          = None
     is_foreign: bool                     = False
+    expires: float | None                = field(default=None, compare=False)
 
     def __post_init__(self) -> None:
         check_headers(self.headers)
@@ -93,10 +105,10 @@ class Request:
     def is_replayable(self) -> bool:
         """Return whether the body can be sent a second time.
 
-        False where a multipart part is an open file, which the first
-        attempt leaves read to its end.
+        False where the body or a multipart part is an open file or an
+        iterator, which the first attempt leaves read to its end.
         """
-        return all(
+        return isinstance(self.content, (bytes, type(None))) and all(
             isinstance(item, (str, bytes, dict, type(None)))
             for _, part in self.files or ()
             for item in (part if isinstance(part, tuple) else (part,))

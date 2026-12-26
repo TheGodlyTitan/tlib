@@ -5,6 +5,7 @@ from urllib.parse import parse_qsl, urlsplit
 import re
 
 from endpoint.errors import ConfigurationError, RequestValidationError
+from endpoint.transports import read_upload
 from endpoint.messages import (
     hide_credentials,
     is_complete,
@@ -119,6 +120,10 @@ class MockRouter:
                 f"http:// or https://, so no transport could send it",
             )
         check_sendable(request)
+        content = request.content
+        if not isinstance(content, (bytes, type(None))):
+            # Read to its end, as sending it would leave it.
+            content = b"".join(read_upload(request))
         split  = split_url(request)
         inline = tuple(parse_qsl(split.query, keep_blank_values=True))
 
@@ -128,7 +133,7 @@ class MockRouter:
             path    = split.path,
             query   = (*inline, *request.params),
             headers = SentHeaders(request.headers),
-            content = request.content,
+            content = content,
             files   = request.files,
             timeout = request.timeout,
         )

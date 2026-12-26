@@ -125,7 +125,23 @@ In a multipart body, `bytes`, files open in binary mode and
 out, and a list repeats its name. The `Content-Type` is written for you, with
 the boundary between the parts; one you set is used only if it is
 `multipart/form-data` and names a boundary. A body no codec writes must be
-passed as `bytes`.
+passed as `bytes`, an open file or an iterator of `bytes`.
+
+An open binary file as the whole body is sent as it is under any other type, with
+its length and without loading it. An iterator is too where no codec writes the
+type, in chunks of unknown length:
+
+```python
+@operation.put("/imports/{import_id}/data")
+def upload(
+    self,
+    import_id: str,
+    body:      Annotated[BinaryIO, Body(media_type="application/x-ndjson")],
+) -> Import: ...
+```
+
+An `AsyncClient` also takes an async iterator. It reads a file on the event loop,
+64 KB at a time. Neither a file nor an iterator is sent a second time.
 
 A model in a multipart body is read as its adapter writes it to JSON, so its
 `bytes` fields are not files. Pass a mapping to upload one.

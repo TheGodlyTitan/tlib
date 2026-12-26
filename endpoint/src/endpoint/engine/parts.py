@@ -14,6 +14,7 @@ if TYPE_CHECKING:
 
 
 __all__ = (
+    "is_open_file",
     "encode_part",
     "is_file",
 )
@@ -71,6 +72,29 @@ def is_file(part: Any) -> bool:
     return isinstance(
         part, (bytes, bytearray, memoryview, tuple),
     ) or hasattr(part, "read")
+
+
+def is_open_file(value: Any) -> bool:
+    """Return whether a whole body is a file to read as it is sent.
+
+    One with an awaited `read` is not, nor is a model with a `read` field.
+
+    Raises
+    ------
+    `RequestEncodingError`
+        If it is open for text.
+    """
+    if isinstance(value, TextIOBase):
+        raise RequestEncodingError(
+            "the body is a file open for text; open it in binary mode",
+        )
+    read = getattr(value, "read", None)
+    return (
+        callable(read)
+        and callable(getattr(value, "close", None))
+        and not isinstance(value, type)
+        and not iscoroutinefunction(read)
+    )
 
 
 def check_file(name: str, part: Any) -> None:

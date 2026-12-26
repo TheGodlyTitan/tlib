@@ -22,6 +22,22 @@ limit too, since a Windows socket cannot hold it.
 An attempt that ran out of its own `timeout` raises `EndpointTimeoutError`.
 One the deadline cut short raises `DeadlineExceededError`.
 
+`timeout` limits each network operation, such as one read, so a server that
+keeps sending a little at a time never reaches it. Set a `deadline` to limit
+the whole call:
+
+- An `AsyncClient` stops at the deadline, whatever the server is doing and
+  whichever transport sends.
+- A blocking `Client` cannot interrupt a read. It checks as each part of a body
+  arrives or is sent, so it may end late by one network wait, which is never
+  longer than what was left when the attempt began. Response headers that
+  trickle in are not checked. A transport of your own has to check
+  `request.expires` itself.
+- Renewing a token is not interrupted, and neither is a call waiting for
+  another to renew it. Neither is a cache.
+- An operation that returns a stream is limited until the stream is handed over.
+  Reading it is not.
+
 ## Retries
 
 ```python
@@ -56,7 +72,7 @@ What may be repeated is decided before the policy is asked:
 | `GET`, `HEAD`, `PUT`, `DELETE`, `OPTIONS`, `QUERY` | Yes |
 | `POST`, `PATCH` | Only with an idempotency key, or `retry=True` on the operation |
 | Any with `retry=False` on the operation | Not by a policy |
-| Any uploading an open file | Never, since the file is already read |
+| Any uploading an open file or an iterator | Never, since it is already read |
 
 A 401 is separate: see [Renewing a token](authentication.md#renewing-a-token).
 
@@ -88,7 +104,8 @@ mutation is never sent twice. An operation declaring `status=302` is given that
 response, not what it leads to.
 
 A `GET` or `HEAD` that uploads from a reader that can be read only once is not
-sent again, so it fails with the redirect's status. A redirect to another
+sent again, so it fails with the redirect's status. So does one whose whole
+body is a file or an iterator. A redirect to another
 origin leaves out a `Host` header you set.
 
 This setting alone decides. An `httpx2` client you pass in keeps its own

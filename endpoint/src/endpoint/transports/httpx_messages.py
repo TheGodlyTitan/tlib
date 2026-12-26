@@ -14,6 +14,12 @@ from endpoint.errors import (
 )
 from endpoint.messages import CREDENTIAL_HEADERS, Headers, Response
 
+from .uploads import (
+    read_upload_async,
+    upload_length,
+    read_upload,
+)
+
 if TYPE_CHECKING:
     from collections.abc import Iterator
     from typing import Any
@@ -290,7 +296,20 @@ def build_call(
     """
     import httpx2
 
-    built   = client.build_request(**send_kwargs(request))
+    kwargs = send_kwargs(request)
+    if not isinstance(request.content, (bytes, type(None))):
+        is_async = isinstance(client, httpx2.AsyncClient)
+        read     = read_upload_async if is_async else read_upload
+
+        kwargs["content"] = read(request)
+        # HTTPX cannot measure what it is given, and sends it in chunks then.
+        size  = upload_length(request.content)
+        given = Headers(request.headers)
+        if (size is not None and "content-length" not in given
+                and "transfer-encoding" not in given):
+            kwargs["headers"]["Content-Length"] = str(size)
+
+    built   = client.build_request(**kwargs)
     is_away = owned and request.is_foreign
     if client.params:
         named = httpx2.URL(complete_url(request)).params

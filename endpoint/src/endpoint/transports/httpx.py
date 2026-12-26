@@ -108,8 +108,13 @@ class HTTPXTransport:
             raw = self.client.send(
                 build_call(self.client, request, self.owns_client),
                 auth             = choose_auth(request, self.owns_client),
+                stream           = request.expires is not None,
                 follow_redirects = False,
             )
+            if request.expires is not None:
+                from .limited_body import read_limited
+
+                read_limited(raw, request)
         return build_response(raw, request)
 
     def stream(self, request: Request) -> Stream:

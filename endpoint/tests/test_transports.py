@@ -6,6 +6,7 @@ server sets none.
 """
 from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
+from http.cookiejar import CookieJar, DefaultCookiePolicy
 from threading import Thread
 import functools
 import asyncio
@@ -895,3 +896,68 @@ def test_a_refused_url_does_not_show_its_credentials(mode, url):
 def test_a_url_httpx_cannot_send_is_refused(send):
     with pytest.raises(RequestValidationError, match="not sendable"):
         send("GET", "https://library.test:port/")
+
+
+# ── What the guides recommend ────────────────────────────────────────────────
+
+@pytest.mark.parametrize("path", ["/cache", "/flaky/traced"])
+def test_a_trace_header_added_by_httpx_is_sent_and_keeps_the_cache(
+    mode, server, path,
+):
+    sent = []
+
+    def inject(request):
+        request.headers["traceparent"] = f"00-{len(sent)}"
+        sent.append(dict(request.headers))
+
+    async def inject_async(request):
+        inject(request)
+
+    is_blocking = mode is BLOCKING
+    hook        = inject if is_blocking else inject_async
+    kind        = HTTPXTransport if is_blocking else AsyncHTTPXTransport
+    api         = mode.client(
+        host      = server.url,
+        transport = kind(event_hooks={"request": [hook]}),
+        retry     = RetryPolicy(base_delay=0.0),
+        cache     = MemoryCache(),
+    )
+    server.failures.clear()
+
+    async def go():
+        async with api:
+            return [await api.request("GET", path, dict) for _ in range(2)]
+
+    if is_blocking:
+        with api:
+            found = [api.request("GET", path, dict) for _ in range(2)]
+    else:
+        found = asyncio.run(go())
+    assert [each["traceparent"] for each in sent] == [
+        f"00-{number}" for number in range(len(sent))
+    ]
+    if path == "/cache":
+        assert found == [{"cached": True}] * 2
+        assert sent[1]["if-none-match"] == '"v1"'
+    else:
+        assert len(sent) == 4
+
+
+def test_clients_sharing_a_pool_close_apart_and_share_no_cookie(server):
+    jar = CookieJar(DefaultCookiePolicy(allowed_domains=[]))
+    with httpx2.Client(cookies=jar) as pool:
+        def client(name):
+            return BLOCKING.client(
+                host      = server.url,
+                auth      = BearerAuth(name),
+                transport = HTTPXTransport(pool),
+            )
+
+        first, second = client("first"), client("second")
+        before = server.connections
+        first.request("GET", "/set-cookie", bytes)
+        first.close()
+        echo = second.request("GET", "/get", dict)
+        assert echo["headers"]["Authorization"] == "Bearer second"
+        assert "Cookie" not in echo["headers"]
+        assert server.connections == before + 1

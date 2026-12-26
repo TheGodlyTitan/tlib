@@ -18,6 +18,7 @@ from endpoint.messages import (
 from .log import LOG
 from .reply import head_of
 from .hops import follow_hops
+from .limits import read_until
 from .failures import with_decoder
 
 if TYPE_CHECKING:
@@ -76,7 +77,9 @@ def open_attempts(
             timeout is None or expires - time.monotonic() <= timeout
         )
         try:
-            reply = yield from follow_hops(runtime, call, expires)
+            reply = yield from follow_hops(
+                runtime, call, expires, next(call.numbers),
+            )
         except TransportError as exc:
             failure = exc
 
@@ -115,7 +118,8 @@ def open_attempts(
                         or call.accepts(head.status_code)):
                     return reply
                 try:
-                    return (yield reply.read)  # type: ignore[no-any-return]
+                    whole = yield partial(read_until, reply, expires)
+                    return whole  # type: ignore[no-any-return]
                 except TransportError as exc:
                     failure = exc
                     now     = time.monotonic()

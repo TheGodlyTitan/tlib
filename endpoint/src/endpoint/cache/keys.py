@@ -30,5 +30,6 @@ def request_key(request: Request) -> str:
     headers = sorted((k.lower(), v) for k, v in request.headers.items())
     raw     = json.dumps([request.method, request.url, params, headers])
     digest  = sha256(raw.encode("utf-8"))
-    digest.update(request.content or b"")
+    if isinstance(request.content, bytes):
+        digest.update(request.content)
     return digest.hexdigest()

@@ -56,6 +56,28 @@ the event loop.
   the time taken but does not interrupt `refresh`.
 - A 401 from another origin renews nothing.
 
+### Before it expires
+
+Waiting for the 401 costs a refused request at every expiry, and at the first
+call. Add `needs_refresh` to renew first, and accept a `response` of `None`:
+
+```python
+class OAuth:
+    token   = ""
+    expires = 0.0
+
+    def needs_refresh(self) -> bool:
+        return time.monotonic() > self.expires - 30
+
+    def refresh(self, response: Response | None) -> bool:
+        ...
+```
+
+It is asked before every signed request, so it must be quick and do no I/O.
+`refresh` then runs under the rules above, once for all the calls that need it,
+and before the request is sent, so an upload can still be. If it returns `False`
+the request goes out with the token there is. A 401 is still renewed as before.
+
 ## Turning it off
 
 `auth=False` on an operation, or `AUTH = False` on a component, sends no

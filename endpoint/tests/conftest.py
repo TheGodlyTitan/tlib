@@ -3,7 +3,8 @@ from __future__ import annotations
 
 import pytest
 
-from endpoint.engine import attempts, drivers, exchange, hops
+from endpoint.engine import attempts, drivers, exchange, hops, limits
+from endpoint.transports import expiry
 
 from library import AWAITED, BLOCKING
 
@@ -37,7 +38,7 @@ def clock(monkeypatch):
     async def pause(seconds):
         Clock.sleep(seconds)
 
-    for module in (attempts, drivers, exchange, hops):
+    for module in (attempts, drivers, exchange, expiry, hops, limits):
         monkeypatch.setattr(module, "time", Clock)
     monkeypatch.setattr(drivers.asyncio, "sleep", pause)
     return Clock

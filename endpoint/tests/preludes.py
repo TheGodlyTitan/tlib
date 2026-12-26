@@ -126,6 +126,12 @@ class Scrydex(Client): ...
 class Congress(Client):
     def __init__(self, api_key, **options):
         super().__init__(auth=ApiKeyAuth(api_key), **options)
+
+class Corvid(Client): ...
+class AsyncCorvid(AsyncClient): ...
+
+class metrics:
+    observe = print
 """,
     "docs/operations.md": SERVERS + """
 from typing import Generic, TypeVar
@@ -142,6 +148,8 @@ client = AsyncMinecraft()
 transport = client.transport
 """,
     "docs/guides/authentication.md": """
+import time
+
 def sign(request, secret):
     return "signature"
 """,
@@ -157,6 +165,9 @@ class Page:
 class Bills(AsyncResource[Model]):
     @operation.get("/")
     def list(self) -> Model: ...
+
+class Account(Model): ...
+class Corvid(Client): ...
 
 api  = Client()
 page = Page()
@@ -300,6 +311,12 @@ class Shown(Client):
 api = Shown()
 """,
     "docs/guides/testing.md": """
+import json
+import re
+
+def open(name, encoding):
+    return io.StringIO('{"paths": {"/items/{id}": {"get": {}, "summary": ""}}}')
+
 class Item(Model): ...
 
 class Items(Resource[Item]):

@@ -1,11 +1,13 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
 from dataclasses import dataclass, field, replace
+from itertools import count
+from uuid import uuid4
 
 from endpoint.messages import CREDENTIAL_HEADERS
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping
+    from collections.abc import Callable, Iterator, Mapping
     from endpoint.errors import ErrorRule
     from endpoint.messages import Request
 
@@ -57,6 +59,15 @@ class Call:
     reached : `list[str]` | `None`
         Where the engine leaves the URL it last requested, after any redirect
         and before signing. `None` keeps none.
+    operation : `str` | `None`
+        The operation's attribute path from the client. `None` where no
+        operation declares the call.
+    template : `str` | `None`
+        That operation's whole path template.
+    call_id : `str`
+        Names this call to a hook. `renamed` gives another.
+    numbers : `Iterator[int]`
+        The numbers of the attempts still to be made.
     """
 
     request:   Request
@@ -76,6 +87,22 @@ class Call:
         repr    = False,
         compare = False,
     )
+
+    operation: str | None = None
+    template:  str | None = None
+    call_id:   str           = field(
+        default_factory = lambda: uuid4().hex,
+        compare         = False,
+    )
+    numbers:   Iterator[int] = field(
+        default_factory = lambda: count(1),
+        repr            = False,
+        compare         = False,
+    )
+
+    def renamed(self) -> Call:
+        """Return this call as another one, its attempts not yet counted."""
+        return replace(self, call_id=uuid4().hex, numbers=count(1))
 
     def without_credentials(self) -> Call:
         """Return this call unsigned, its credential headers removed."""

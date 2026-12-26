@@ -1,6 +1,6 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
-from collections.abc import Mapping
+from collections.abc import AsyncIterable, Iterator, Mapping
 import json
 
 from endpoint.errors import RequestEncodingError
@@ -11,7 +11,7 @@ from endpoint.messages import (
 )
 from endpoint.codecs import find_codec
 
-from .parts import encode_part, is_file
+from .parts import encode_part, is_file, is_open_file
 
 if TYPE_CHECKING:
     from typing import Any
@@ -30,10 +30,12 @@ def encode_body(
     runtime: Runtime,
     value:   object,
     label:   str,
-) -> tuple[bytes | None, tuple[tuple[str, Any], ...] | None]:
-    """Return one body as its bytes or its multipart parts.
+) -> tuple[Any, tuple[tuple[str, Any], ...] | None]:
+    """Return one body as its content or its multipart parts.
 
-    Exactly one is set, and neither is where `value` is `None`.
+    Exactly one is set, and neither is where `value` is `None`. The content
+    is `bytes`, but for an open file, or an iterator where nothing writes the
+    format. Those are returned as they are, to be read as they are sent.
 
     Parameters
     ----------
@@ -44,15 +46,15 @@ def encode_body(
     Raises
     ------
     `RequestEncodingError`
-        If the body cannot be written in its format, or no codec writes
-        that format.
+        If the body cannot be written in its format, no codec writes that
+        format, or a file is open for text.
     """
     if value is None:
         return None, None
     media = bare_media(label)
     if media == "multipart/form-data":
         return None, encode_parts(runtime, value)
-    if isinstance(value, bytes):
+    if isinstance(value, bytes) or is_open_file(value):
         return value, None
 
     codec   = find_codec(runtime.codecs, media)
@@ -67,9 +69,11 @@ def encode_body(
             return content, None
         if media.endswith(("/json", "+json")):
             return runtime.adapter.encode(value), None
+        if isinstance(value, (Iterator, AsyncIterable)):
+            return value, None
         raise RequestEncodingError(
-            f"no codec writes {media}; pass the body as bytes, or add one "
-            f"to CODECS",
+            f"no codec writes {media}; pass the body as bytes, an open file "
+            f"or an iterator of bytes, or add one to CODECS",
         )
     except (UnicodeEncodeError, UnicodeDecodeError) as exc:
         raise RequestEncodingError(

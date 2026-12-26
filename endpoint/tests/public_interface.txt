@@ -15,7 +15,7 @@ class endpoint.AsyncCache(Protocol)(*args, **kwargs)
     endpoint.AsyncCache.delete(self, key: str) -> None
     endpoint.AsyncCache.get(self, key: str) -> bytes | None
     endpoint.AsyncCache.set(self, key: str, value: bytes, ttl: int | None = None) -> None
-class endpoint.AsyncClient(BaseClient)(host: str | None = None, auth: Auth | None = None, adapter: ResponseAdapter | None = None, transport: Any = None, headers: Mapping[str, str] | None = None, params: Mapping[str, str] | None = None, timeout: float | None = None, cache: Cache | AsyncCache | None = None, bound: Mapping[str, object] | None = None, on_response: ResponseObserver | None = None, on_request: RequestObserver | None = None, retry: RetryPolicy | None = None, deadline: float | None = None) -> None
+class endpoint.AsyncClient(BaseClient)(host: str | None = None, auth: Auth | None = None, adapter: ResponseAdapter | None = None, transport: Any = None, headers: Mapping[str, str] | None = None, params: Mapping[str, str] | None = None, timeout: float | None = None, cache: Cache | AsyncCache | None = None, bound: Mapping[str, object] | None = None, on_response: ResponseObserver | None = None, on_request: RequestObserver | None = None, retry: RetryPolicy | None = None, deadline: float | None = None, on_attempt: AttemptObserver | None = None, before_send: BeforeSend | None = None) -> None
     endpoint.AsyncClient.ADAPTER
     endpoint.AsyncClient.CODECS
     endpoint.AsyncClient.ERRORS
@@ -50,7 +50,7 @@ class endpoint.AsyncResource(AsyncComponent, Generic)(runtime: Runtime | None = 
     endpoint.AsyncResource.HOST
     endpoint.AsyncResource.MODEL
     endpoint.AsyncResource.PATH
-    endpoint.AsyncResource.attach(self, runtime: Runtime, prefix: PathTemplate, bound: Mapping[str, object], fixed: frozenset[str] = frozenset(), lineage: tuple[type[BaseComponent], ...] = ()) -> None
+    endpoint.AsyncResource.attach(self, runtime: Runtime, prefix: PathTemplate, bound: Mapping[str, object], fixed: frozenset[str] = frozenset(), lineage: tuple[type[BaseComponent], ...] = (), name: str = ) -> None
     endpoint.AsyncResource.bind(self: SelfT, **params: object) -> SelfT
     endpoint.AsyncResource.declared_host(self) -> str | None
     endpoint.AsyncResource.declared_params(cls, seen: frozenset[type] = frozenset()) -> frozenset[str]
@@ -70,6 +70,12 @@ class endpoint.AsyncStream(object)(response: Response, chunks: AsyncIterable[byt
 class endpoint.AsyncTransport(Protocol)(*args, **kwargs)
     endpoint.AsyncTransport.close(self) -> None
     endpoint.AsyncTransport.send(self, request: Request) -> Response
+class endpoint.AttemptEvent(object)(call: CallContext, status: int | None, error: TransportError | None, elapsed: float) -> None
+    endpoint.AttemptEvent.call
+    endpoint.AttemptEvent.elapsed
+    endpoint.AttemptEvent.error
+    endpoint.AttemptEvent.status
+TypeAliasType endpoint.AttemptObserver = AttemptObserver
 class endpoint.Auth(Protocol)(*args, **kwargs)
     endpoint.Auth.apply(self, request: Request) -> Request
 class endpoint.AuthenticationError(HTTPStatusError)(message: str, response: Response) -> None
@@ -88,6 +94,7 @@ class endpoint.BearerAuth(object)(token: str, scheme: str = Bearer) -> None
     endpoint.BearerAuth.apply(self, request: Request) -> Request
     endpoint.BearerAuth.scheme
     endpoint.BearerAuth.token
+TypeAliasType endpoint.BeforeSend = BeforeSend
 class endpoint.Body(Param)(alias: str | None = None, media_type: str = application/json, *, encoder: Callable[[Any], str] | None = None) -> None
     endpoint.Body.alias
     endpoint.Body.encoder
@@ -103,7 +110,13 @@ class endpoint.Cache(Protocol)(*args, **kwargs)
     endpoint.Cache.delete(self, key: str) -> None
     endpoint.Cache.get(self, key: str) -> bytes | None
     endpoint.Cache.set(self, key: str, value: bytes, ttl: int | None = None) -> None
-class endpoint.Client(BaseClient)(host: str | None = None, auth: Auth | None = None, adapter: ResponseAdapter | None = None, transport: Any = None, headers: Mapping[str, str] | None = None, params: Mapping[str, str] | None = None, timeout: float | None = None, cache: Cache | AsyncCache | None = None, bound: Mapping[str, object] | None = None, on_response: ResponseObserver | None = None, on_request: RequestObserver | None = None, retry: RetryPolicy | None = None, deadline: float | None = None) -> None
+class endpoint.CallContext(object)(operation: str | None, template: str | None, call_id: str, attempt: int, request: Request) -> None
+    endpoint.CallContext.attempt
+    endpoint.CallContext.call_id
+    endpoint.CallContext.operation
+    endpoint.CallContext.request
+    endpoint.CallContext.template
+class endpoint.Client(BaseClient)(host: str | None = None, auth: Auth | None = None, adapter: ResponseAdapter | None = None, transport: Any = None, headers: Mapping[str, str] | None = None, params: Mapping[str, str] | None = None, timeout: float | None = None, cache: Cache | AsyncCache | None = None, bound: Mapping[str, object] | None = None, on_response: ResponseObserver | None = None, on_request: RequestObserver | None = None, retry: RetryPolicy | None = None, deadline: float | None = None, on_attempt: AttemptObserver | None = None, before_send: BeforeSend | None = None) -> None
     endpoint.Client.ADAPTER
     endpoint.Client.CODECS
     endpoint.Client.ERRORS
@@ -143,6 +156,10 @@ class endpoint.DictAdapter(object)()
 class endpoint.EndpointError(Exception)
 class endpoint.EndpointTimeoutError(TransportError)
 TypeAliasType endpoint.ErrorRule = ErrorRule
+class endpoint.ExpiringAuth(RenewableAuth, Protocol)(*args, **kwargs)
+    endpoint.ExpiringAuth.apply(self, request: Request) -> Request
+    endpoint.ExpiringAuth.needs_refresh(self) -> bool
+    endpoint.ExpiringAuth.refresh(self, response: Response | None) -> bool | Awaitable[bool]
 str endpoint.FORM_MEDIA = 'application/x-www-form-urlencoded'
 class endpoint.ForbiddenError(HTTPStatusError)(message: str, response: Response) -> None
     endpoint.ForbiddenError.body
@@ -289,8 +306,9 @@ class endpoint.RateLimitTracker(object)(*, limit: str = x-ratelimit-limit, remai
 class endpoint.RenewableAuth(Auth, Protocol)(*args, **kwargs)
     endpoint.RenewableAuth.apply(self, request: Request) -> Request
     endpoint.RenewableAuth.refresh(self, response: Response) -> bool | Awaitable[bool]
-class endpoint.Request(object)(method: str, url: str, params: tuple[tuple[str, str], ...] = (), headers: Mapping[str, str] = ..., content: bytes | None = None, files: tuple[tuple[str, Any], ...] | None = None, timeout: float | None = None, idempotency_key: str | None = None, is_foreign: bool = False) -> None
+class endpoint.Request(object)(method: str, url: str, params: tuple[tuple[str, str], ...] = (), headers: Mapping[str, str] = ..., content: bytes | BinaryIO | Iterator[bytes] | AsyncIterable[bytes] | None = None, files: tuple[tuple[str, Any], ...] | None = None, timeout: float | None = None, idempotency_key: str | None = None, is_foreign: bool = False, expires: float | None = None) -> None
     endpoint.Request.content
+    endpoint.Request.expires
     endpoint.Request.files
     endpoint.Request.headers
     endpoint.Request.idempotency_key
@@ -319,7 +337,7 @@ class endpoint.Resource(SyncComponent, Generic)(runtime: Runtime | None = None, 
     endpoint.Resource.HOST
     endpoint.Resource.MODEL
     endpoint.Resource.PATH
-    endpoint.Resource.attach(self, runtime: Runtime, prefix: PathTemplate, bound: Mapping[str, object], fixed: frozenset[str] = frozenset(), lineage: tuple[type[BaseComponent], ...] = ()) -> None
+    endpoint.Resource.attach(self, runtime: Runtime, prefix: PathTemplate, bound: Mapping[str, object], fixed: frozenset[str] = frozenset(), lineage: tuple[type[BaseComponent], ...] = (), name: str = ) -> None
     endpoint.Resource.bind(self: SelfT, **params: object) -> SelfT
     endpoint.Resource.declared_host(self) -> str | None
     endpoint.Resource.declared_params(cls, seen: frozenset[type] = frozenset()) -> frozenset[str]
@@ -374,10 +392,11 @@ class endpoint.RetryPolicy(object)(max_attempts: int = 3, base_delay: float = 0.
     endpoint.RetryPolicy.should_retry(self, response: Response) -> bool
     endpoint.RetryPolicy.should_retry_error(self, response: Response, error: type[HTTPStatusError]) -> bool
     endpoint.RetryPolicy.statuses
-class endpoint.Runtime(object)(transport: Any, base_url: str, adapter: ResponseAdapter, auth: Auth | None = None, headers: Mapping[str, str] = ..., query_params: tuple[tuple[str, str], ...] = (), timeout: float | None = None, cache: Cache | AsyncCache | None = None, on_response: ResponseObserver | None = None, errors: Mapping[int, ErrorRule] = ..., error_base: type[HTTPStatusError] | None = None, on_request: RequestObserver | None = None, retry: RetryPolicy | None = None, deadline: float | None = None, max_redirects: int = 0, idempotency_header: str | None = None, codecs: Mapping[str, Codec] = ..., error_message: Callable[[Any], str | None] | None = None, renewal: Renewal = ..., plans: dict[Any, Any] = ..., called: set[Any] = ...) -> None
+class endpoint.Runtime(object)(transport: Any, base_url: str, adapter: ResponseAdapter, auth: Auth | None = None, headers: Mapping[str, str] = ..., query_params: tuple[tuple[str, str], ...] = (), timeout: float | None = None, cache: Cache | AsyncCache | None = None, on_response: ResponseObserver | None = None, errors: Mapping[int, ErrorRule] = ..., error_base: type[HTTPStatusError] | None = None, on_request: RequestObserver | None = None, retry: RetryPolicy | None = None, deadline: float | None = None, max_redirects: int = 0, idempotency_header: str | None = None, codecs: Mapping[str, Codec] = ..., error_message: Callable[[Any], str | None] | None = None, renewal: Renewal = ..., plans: dict[Any, Any] = ..., called: set[Any] = ..., on_attempt: AttemptObserver | None = None, before_send: BeforeSend | None = None) -> None
     endpoint.Runtime.adapter
     endpoint.Runtime.auth
     endpoint.Runtime.base_url
+    endpoint.Runtime.before_send
     endpoint.Runtime.cache
     endpoint.Runtime.called
     endpoint.Runtime.codecs
@@ -389,6 +408,7 @@ class endpoint.Runtime(object)(transport: Any, base_url: str, adapter: ResponseA
     endpoint.Runtime.idempotency_header
     endpoint.Runtime.is_own_origin(self, url: str) -> bool
     endpoint.Runtime.max_redirects
+    endpoint.Runtime.on_attempt
     endpoint.Runtime.on_request
     endpoint.Runtime.on_response
     endpoint.Runtime.plans

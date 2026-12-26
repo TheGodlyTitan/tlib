@@ -23,7 +23,8 @@ operation(args)
   exchange         one logical call, under one deadline
     attempt          repeated by the retry policy
       hop              repeated by a redirect
-        on_request -> sign -> transport -> on_response
+        before_send -> renew early -> on_request -> sign
+          -> transport -> on_attempt -> on_response
   process_response judge the status, pick a codec, build the model
 ```
 
@@ -91,5 +92,6 @@ Model libraries are imported only inside the adapter that needs them, and
 | XML cannot be encoded | Pass the body as bytes |
 | `CSVCodec` returns text | Convert columns in the SDK |
 | Caching is revalidation only | Every call still sends a request; use `hishel` for RFC 9111 |
-| Multipart bodies are built in memory | Very large uploads need a presigned URL and `httpx2` |
-| No proactive throttling | `RateLimitTracker` reports a budget and does not enforce it |
+| An upload is sent once | A file or an iterator is not retried; resume it in the SDK |
+| No rate limiter | `RateLimitTracker` reports a budget; enforce one with `before_send` |
+| A blocking read cannot be interrupted | A `Client` may pass its deadline by one network wait; see [Reliability](guides/reliability.md#timeouts-and-deadlines) |

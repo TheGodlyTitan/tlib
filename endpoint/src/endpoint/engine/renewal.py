@@ -1,5 +1,5 @@
 from __future__ import annotations
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 from contextvars import ContextVar
 from functools import partial
 from inspect import iscoroutine
@@ -40,7 +40,7 @@ class Renewal:
     def renew(
         self,
         auth:     RenewableAuth,
-        response: Response,
+        response: Response | None,
         seen:     int,
     ) -> Steps[bool]:
         """Return whether there are other credentials to send again with.
@@ -50,8 +50,11 @@ class Renewal:
 
         Parameters
         ----------
+        response
+            The 401. `None` where they are renewed ahead of one.
         seen
-            `count` when the refused request was signed.
+            `count` when the refused request was signed, or when the
+            credentials were found to need it.
 
         Raises
         ------
@@ -67,7 +70,8 @@ class Renewal:
         try:
             if self.count != seen:
                 return True
-            renewed = yield partial(auth.refresh, response)
+            # Only an `ExpiringAuth` is given `None`, which it accepts.
+            renewed = yield partial(cast("Any", auth).refresh, response)
             if iscoroutine(renewed):
                 renewed.close()
                 raise ConfigurationError(

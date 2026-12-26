@@ -6,6 +6,13 @@ Not published. Changes since the first pre-alpha state:
 
 ### Changed, and may break existing code
 
+- A deadline ends a call whose response is still arriving, with
+  `DeadlineExceededError`. It only shortened each read before, so a slow server
+  could hold a call for many times its deadline. An awaited call ends at once,
+  with any transport, and a blocking one within one network wait.
+- `Request.content` may be a file or an iterator, where the caller passed one. A
+  transport or an `apply` that reads it has to allow for that.
+- `mount_name` is a reserved name on a component.
 - `PydanticAdapter()` and `MsgspecAdapter()` raise `ConfigurationError` where
   their library is missing, naming the extra to install. `PydanticAdapter`
   raised `ModuleNotFoundError`, and `MsgspecAdapter` did so at its first use.
@@ -253,6 +260,15 @@ Not published. Changes since the first pre-alpha state:
 
 ### Added
 
+- `on_attempt=` on a client, called with an `AttemptEvent` for each request
+  sent, timeouts and lost connections included. Its `CallContext` names the
+  operation, path template, call and attempt.
+- `before_send=` on a client, which may wait before each request, or refuse it.
+  An `AsyncClient` awaits it, and the wait counts towards the deadline.
+- `needs_refresh` on credentials, typed by `ExpiringAuth`, renews them before the
+  API refuses them.
+- An open file or an iterator of `bytes` as a request body, read as it is sent.
+- `Request.expires`, when the deadline of its call passes.
 - `iter_lines()` on `Stream` and `AsyncStream`.
 - `RenewableAuth`: credentials with a `refresh` method are renewed after a 401,
   once for all the calls refused together, and the request is sent again.

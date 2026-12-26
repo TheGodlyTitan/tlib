@@ -24,7 +24,9 @@ class Body(Param):
         JSON; ``multipart/form-data`` sends it as parts, which are files
         or plain fields; any type with a registered codec goes through
         that. A `bytes` value is sent as it is under every type but
-        multipart.
+        multipart, and so is an open binary file. An iterator of `bytes`
+        is, under a type that nothing encodes. Files and iterators are read
+        as they are sent, and never sent twice.
     """
 
     media_type: str = JSON_MEDIA

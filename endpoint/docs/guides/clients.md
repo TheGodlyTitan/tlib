@@ -37,9 +37,10 @@ an error body. See [Errors](errors.md#the-apis-explanation).
 ## Constructor arguments
 
 `host`, `auth`, `adapter`, `transport`, `headers`, `params`, `timeout`,
-`deadline`, `retry`, `cache`, `bound`, `on_request` and `on_response`.
+`deadline`, `retry`, `cache`, `bound`, `before_send`, `on_request`,
+`on_attempt` and `on_response`.
 [Reliability](reliability.md) covers the policies and
-[Observers](../observers.md) covers the two hooks.
+[Observers](../observers.md) covers the four hooks.
 
 A setting that could never work raises `ConfigurationError` when the client is
 made: a host that is not an `http` URL, `ERRORS` keyed by text, a time limit
@@ -100,6 +101,38 @@ your own `httpx2.Client`, which keeps them. Its pages are then not cached; see
 
 Certificates are checked against the operating system's list. Where it has
 none, as in a minimal container, set `SSL_CERT_FILE` or `SSL_CERT_DIR`.
+
+### One pool, many clients
+
+An SDK acting for many accounts makes a client for each, which is cheap, and
+shares one pool. Lend the same session to a transport per client:
+
+```python
+from http.cookiejar import CookieJar, DefaultCookiePolicy
+
+no_cookies = CookieJar(DefaultCookiePolicy(allowed_domains=[]))
+pool       = httpx2.Client(timeout=30, cookies=no_cookies)
+
+def client_for(account: Account) -> Corvid:
+    return Corvid(auth=account.auth, transport=HTTPXTransport(pool))
+```
+
+- Closing one of these clients leaves the others working. Close `pool` yourself,
+  last.
+- Do not share a transport made without a session. The first client to close
+  closes it for all of them.
+- Keep the empty cookie jar. A session otherwise keeps what a server sets, and
+  sends one account's cookie with another's calls.
+
+### Threads and tasks
+
+| Shared | Safe? |
+|---|---|
+| A `Client` between threads | Yes, over HTTP/1.1, the default. With `http2=True`, give each thread its own client and session |
+| An `AsyncClient` between tasks | Yes, in one event loop |
+| An `AsyncClient` or its session between event loops | No |
+| `RetryBudget`, `MemoryCache` and `SQLiteCache` | Yes, between threads and clients |
+| Your hooks, and `apply` and `needs_refresh` | Called from every thread or task, so guard what they change. `refresh` runs once at a time in each client |
 
 ## Calls nothing declares
 

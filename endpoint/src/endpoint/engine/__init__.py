@@ -11,8 +11,12 @@ afresh at every hop.
 """
 from .observers import (
     ResponseObserver,
+    AttemptObserver,
     RequestObserver,
+    BeforeSend,
 )
+from .call_context import CallContext
+from .attempt_event import AttemptEvent
 from .reply import Reply
 from .call import (
     accepts_any_2xx,
@@ -44,6 +48,7 @@ __all__ = (
     "check_response",
     "plain_model",
     "ResponseObserver",
+    "AttemptObserver",
     "RequestObserver",
     "accepts_any_2xx",
     "status_failure",
@@ -53,6 +58,9 @@ __all__ = (
     "follow_call",
     "to_builtins",
     "build_call",
+    "AttemptEvent",
+    "CallContext",
+    "BeforeSend",
     "is_stream",
     "run_async",
     "run_sync",

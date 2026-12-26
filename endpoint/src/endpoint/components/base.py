@@ -116,6 +116,8 @@ class BaseComponent:
         self.bound: dict[str, object] = dict(bound or {})
         self.fixed   = fixed
         self.lineage = (*lineage, type(self))
+        # The attribute path from the client, for a hook to read.
+        self.mount_name = ""
 
     # ── Declaration ──────────────────────────────────────────────────────────
 
@@ -197,6 +199,7 @@ class BaseComponent:
         bound:   Mapping[str, object],
         fixed:   frozenset[str]                  = frozenset(),
         lineage: tuple[type[BaseComponent], ...] = (),
+        name:    str                             = "",
     ) -> None:
         """Give this component the runtime and mount context of its parent.
 
@@ -208,12 +211,16 @@ class BaseComponent:
             Names in `bound` a mount set, which nothing may rebind.
         lineage
             The component classes above this one, outermost first.
+        name
+            The attribute path that leads here from the client.
         """
         self.runtime = runtime
         self.prefix  = prefix
         self.bound   = dict(bound)
         self.fixed   = fixed
         self.lineage = (*lineage, type(self))
+
+        self.mount_name = name
 
     def require_runtime(self) -> Runtime:
         """Return this component's runtime.

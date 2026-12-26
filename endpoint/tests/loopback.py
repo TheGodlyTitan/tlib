@@ -135,6 +135,8 @@ class Handler(BaseHTTPRequestHandler):
         match name, rest:
             case ("get" | "post" | "put" | "patch" | "delete"), []:
                 self.reply_json(self.echo(body), X_Served_By="loopback")
+            case "set-cookie", []:
+                self.reply(Set_Cookie="session=first; Path=/")
             case "status", [code]:
                 self.reply(int(code))
             case "redirect", [times]:

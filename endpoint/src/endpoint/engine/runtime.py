@@ -34,7 +34,9 @@ if TYPE_CHECKING:
     from endpoint.retry import RetryPolicy
     from .observers import (
         ResponseObserver,
+        AttemptObserver,
         RequestObserver,
+        BeforeSend,
     )
 
 
@@ -79,6 +81,11 @@ class Runtime:
     on_request : `RequestObserver` | `None`
         Called with every request before it is signed and sent. Raising
         refuses it.
+    on_attempt : `AttemptObserver` | `None`
+        Called with how each request ended, failures included.
+    before_send : `BeforeSend` | `None`
+        Called, and awaited where it needs it, before each request is
+        signed. Raising refuses it.
     retry : `RetryPolicy` | `None`
         When to repeat a failed attempt. `None` never does.
     deadline : `float` | `None`
@@ -147,6 +154,9 @@ class Runtime:
         repr            = False,
         compare         = False,
     )
+
+    on_attempt:   AttemptObserver | None       = None
+    before_send:  BeforeSend | None            = None
 
     def url_for(self, path: str) -> str:
         """Return the absolute URL for one already-rendered path.

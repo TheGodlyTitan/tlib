@@ -71,7 +71,8 @@ def exchange(
     started = time.monotonic()
 
     if (cache is None or call.is_stream or request.method != HTTPMethod.GET
-            or request.files is not None or "if-none-match" in names):
+            or request.files is not None or not request.is_replayable
+            or "if-none-match" in names):
         return (yield from open_attempts(runtime, call, sleep, started))
 
     # Keyed as signed: two users may hold the same ETag for different bodies.

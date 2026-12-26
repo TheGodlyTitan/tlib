@@ -12,7 +12,9 @@ if TYPE_CHECKING:
     from endpoint.retry import RetryPolicy
     from endpoint.engine import (
         ResponseObserver,
+        AttemptObserver,
         RequestObserver,
+        BeforeSend,
     )
 
 
@@ -45,5 +47,7 @@ class ClientOptions(TypedDict, total=False):
     cache:       Cache | AsyncCache | None
     on_response: ResponseObserver | None
     on_request:  RequestObserver | None
+    on_attempt:  AttemptObserver | None
+    before_send: BeforeSend | None
     retry:       RetryPolicy | None
     deadline:    float | None

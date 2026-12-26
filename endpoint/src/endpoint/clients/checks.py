@@ -79,7 +79,7 @@ def check_auth(auth: object) -> None:
     ------
     `ConfigurationError`
         If they have no `apply`, are a class instead of an instance, or
-        `apply` is a coroutine function.
+        `apply` or `needs_refresh` is a coroutine function.
     """
     if auth is None:
         return
@@ -90,15 +90,25 @@ def check_auth(auth: object) -> None:
             f"auth= needs an object with an apply() method, such as "
             f"BearerAuth(token); got {kind}",
         )
-    if iscoroutinefunction(getattr(auth, "apply", None)):
-        raise ConfigurationError(
-            f"{type(auth).__name__}.apply() is a coroutine function; it is "
-            f"never awaited, so write it with def",
-        )
+    for name in ("apply", "needs_refresh"):
+        if iscoroutinefunction(getattr(auth, name, None)):
+            raise ConfigurationError(
+                f"{type(auth).__name__}.{name}() is a coroutine function; it "
+                f"is never awaited, so write it with def",
+            )
 
 
-def check_observer(name: str, observer: object) -> None:
-    """Raise if an observer is neither `None` nor a plain function.
+def check_observer(
+    name:      str,
+    observer:  object,
+    may_await: bool = False,
+) -> None:
+    """Raise if a hook is neither `None` nor a function that can be called.
+
+    Parameters
+    ----------
+    may_await
+        Whether the client awaits this hook.
 
     Raises
     ------
@@ -111,7 +121,7 @@ def check_observer(name: str, observer: object) -> None:
     awaited = iscoroutinefunction(observer) or iscoroutinefunction(
         type(observer).__call__ if callable(observer) else None,
     )
-    if awaited or not callable(observer):
+    if awaited and not may_await or not callable(observer):
         raise ConfigurationError(
             f"{name}= needs a function written with def; it is called, "
             f"never awaited",

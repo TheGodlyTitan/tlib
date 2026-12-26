@@ -64,6 +64,30 @@ of a component counts apart, and so does each of an operation's `formats`. Pass 
 together. `list_operations` returns the name, method and path of every
 operation, to compare with an API's own list.
 
+## Drift from an OpenAPI document
+
+Where an API publishes one, compare the two so a new or removed operation fails
+a test. The names of path parameters may differ, so they are left out:
+
+```python
+def shape(method: str, path: str) -> tuple[str, str]:
+    return method.upper(), re.sub(r"{[^}]*}", "{}", path).rstrip("/")
+
+def test_the_client_matches_the_document():
+    with open("openapi.json", encoding="utf-8") as file:
+        document = json.load(file)
+    published = {
+        shape(method, path)
+        for path, item in document["paths"].items() for method in item
+        if method in {"get", "put", "post", "delete", "patch", "head", "options"}
+    }
+    declared = {shape(op.method, op.path) for op in list_operations(MyClient)}
+    assert declared == published
+```
+
+It compares methods and paths only, not parameters or models. Where `HOST` ends
+in a prefix the document writes in its paths, add it to one side.
+
 ## A whole API
 
 `from_manifest` builds a transport from a JSON index of operations and

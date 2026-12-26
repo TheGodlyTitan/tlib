@@ -22,6 +22,10 @@ from .checks import (
     require_sync,
     sends_coroutine,
 )
+from .uploads import (
+    read_upload_async,
+    read_upload,
+)
 
 
 __all__ = (
@@ -29,7 +33,9 @@ __all__ = (
     "AsyncTransport",
     "HTTPXTransport",
     "SyncTransport",
+    "read_upload_async",
     "sends_coroutine",
     "require_async",
+    "read_upload",
     "require_sync",
 )

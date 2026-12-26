@@ -8,10 +8,11 @@ nothing to register or inherit.
 | A transport | `send(request) -> Response`, `close()`; optionally `stream(request)` | `transport=` |
 | A model library | `decode(content, target)`, `encode(value)`; `convert(value, target)` for non-JSON | `ADAPTER` |
 | A wire format | `decode(content, charset)`, `encode(value)` | `CODECS` |
-| Credentials | `apply(request) -> Request` | `auth=` |
+| Credentials | `apply(request) -> Request`; optionally `refresh(response)` and `needs_refresh()` | `auth=` |
 | A cache | `get`, `set`, `delete`, `clear` | `cache=` |
 | A retry rule | Subclass `RetryPolicy` | `retry=` |
-| A hook | A function of a `Request` or a `Response` | `on_request=`, `on_response=` |
+| A hook | A function of a `Request`, an `AttemptEvent` or a `Response` | `on_request=`, `on_attempt=`, `on_response=` |
+| A wait before sending | A function of a `CallContext`, which may be async | `before_send=` |
 
 ## What each must uphold
 
@@ -24,7 +25,10 @@ connection when that runs. If it adds a cookie or another credential the
 cache may give one user's page to another. To change a request before
 passing it on, use `with_headers`, `with_params` or `dataclasses.replace`. A new
 `Request` built by hand loses `is_foreign`, which tells the HTTPX transport to
-keep its own cookies and credentials from another host.
+keep its own cookies and credentials from another host. `content` may be an open
+file or an iterator of `bytes`, to be read as it is sent. A blocking `send`
+should stop once `time.monotonic()` reaches `expires`; an awaited one is
+cancelled then.
 
 **Adapter.** Raise `ResponseDecodingError` for bytes that do not parse and
 `ResponseValidationError` for values that do not fit. Never read headers.
@@ -32,10 +36,12 @@ keep its own cookies and credentials from another host.
 
 **Codec.** Return dictionaries, lists and scalars. Never build a model.
 
-**Auth.** Return a new request; `Request` is frozen. Do no I/O. With a
+**Auth.** Return a new request; `Request` is frozen. Do no I/O in `apply` or
+`needs_refresh`. A signature over the body finds a file or an iterator in
+`content` where the caller passed one. With a
 cache, `apply` also runs once to find the entry, and nothing is sent then.
 
-**Hooks.** They run synchronously in both modes. `on_request` may raise to
+**Hooks.** All but `before_send` run synchronously in both modes. `on_request` may raise to
 refuse a call before it costs anything.
 
 ## Generating the blocking tree

@@ -53,7 +53,9 @@ if TYPE_CHECKING:
     from endpoint.retry import RetryPolicy
     from endpoint.engine import (
         ResponseObserver,
+        AttemptObserver,
         RequestObserver,
+        BeforeSend,
         Call,
     )
 
@@ -109,7 +111,7 @@ class BaseClient:
         that is not positive, a default query parameter with no text form,
         a name in `bound` that no path beneath the client declares, an
         observer or `apply` that would need awaiting, or an async `refresh`
-        on a blocking client.
+        or `before_send` on a blocking client.
     """
 
     HOST:         ClassVar[str | None]                    = None
@@ -138,6 +140,8 @@ class BaseClient:
         on_request:  RequestObserver | None       = None,
         retry:       RetryPolicy | None           = None,
         deadline:    float | None                 = None,
+        on_attempt:  AttemptObserver | None       = None,
+        before_send: BeforeSend | None            = None,
     ) -> None:
         resolved = host if host is not None else type(self).HOST
         if not resolved:
@@ -155,6 +159,7 @@ class BaseClient:
         check_adapter(adapter)
         check_observer("on_request", on_request)
         check_observer("on_response", on_response)
+        check_observer("on_attempt", on_attempt)
         timeout  = check_seconds("timeout", timeout)
         deadline = check_seconds("deadline", deadline)
         check_bound(type(self), bound or {})
@@ -216,6 +221,7 @@ class BaseClient:
         self.bound: dict[str, object] = dict(bound or {})
 
         lock = asyncio.Lock() if sends_coroutine(self.transport) else None
+        check_observer("before_send", before_send, may_await=lock is not None)
         if lock is None and iscoroutinefunction(getattr(auth, "refresh", None)):
             raise ConfigurationError(
                 f"{type(auth).__name__}.refresh() is a coroutine function, "
@@ -233,6 +239,8 @@ class BaseClient:
             cache              = cache,
             on_response        = on_response,
             on_request         = on_request,
+            on_attempt         = on_attempt,
+            before_send        = before_send,
             errors             = errors,
             error_base         = type(self).ERROR_BASE,
             retry              = retry,

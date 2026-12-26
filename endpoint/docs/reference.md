@@ -77,6 +77,7 @@ parameters, errors and examples: `python -m pydoc endpoint.RetryPolicy`.
 | `Auth` | Applies credentials to a request. |
 | `BasicAuth` | Sends a username and password as HTTP basic authentication. |
 | `BearerAuth` | Sends a token as `Authorization: Bearer <token>`. |
+| `ExpiringAuth` | Credentials that know when to be renewed before the API refuses them. |
 | `RenewableAuth` | Credentials that can be renewed when the API refuses them. |
 | `NoAuth` | Applies nothing, for a client that needs no credential. An operation or component turns credentials off with `auth=False` or `AUTH = False`. |
 
@@ -85,6 +86,10 @@ parameters, errors and examples: `python -m pydoc endpoint.RetryPolicy`.
 | Name | Purpose |
 |---|---|
 | `AsyncCache` | The awaited twin of `Cache`, for a store reached over a socket. |
+| `AttemptEvent` | How one request that was sent ended. |
+| `AttemptObserver` | A function called with how each request ended, failures included. |
+| `BeforeSend` | A function that may wait before each request is sent. |
+| `CallContext` | Which call one request belongs to. |
 | `Cache` | Stores response bytes against a key, blocking on each call. |
 | `integer_header` | Return one header as an integer, or `None` if absent or not a number. |
 | `MemoryCache` | Holds entries in a dictionary for the life of the process. |

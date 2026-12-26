@@ -92,6 +92,7 @@ from .adapters import (
 )
 from .auth import (
     RenewableAuth,
+    ExpiringAuth,
     ApiKeyAuth,
     BearerAuth,
     BasicAuth,
@@ -134,7 +135,11 @@ from .pagination import (
 from .binding import type_argument
 from .engine import (
     ResponseObserver,
+    AttemptObserver,
     RequestObserver,
+    AttemptEvent,
+    CallContext,
+    BeforeSend,
     Runtime,
 )
 from .clients import (
@@ -204,7 +209,11 @@ __all__ = (
 
     # Execution
     "ResponseObserver",
+    "AttemptObserver",
     "RequestObserver",
+    "AttemptEvent",
+    "CallContext",
+    "BeforeSend",
     "RateLimitTracker",
     "RateLimitReset",
     "integer_header",
@@ -241,6 +250,7 @@ __all__ = (
 
     # Authentication
     "RenewableAuth",
+    "ExpiringAuth",
     "ApiKeyAuth",
     "BearerAuth",
     "BasicAuth",

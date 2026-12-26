@@ -70,7 +70,7 @@ def url_call(first: Call, url: str, key_header: str | None) -> Call:
     """
     request = first.request
     target  = urljoin(request.url, url)
-    call    = replace(first, request=replace(
+    call    = replace(first.renamed(), request=replace(
         request,
         method          = str(HTTPMethod.GET),
         url             = target,
@@ -91,14 +91,16 @@ def page_token(request: Request, key_header: str | None) -> Hashable:
     An idempotency key is left out, since each call may generate one. A
     query reads the same inside the URL as beside it, and in any order.
     """
-    split = urlsplit(request.url)
-    query = [*parse_qsl(split.query, keep_blank_values=True), *request.params]
+    split   = urlsplit(request.url)
+    content = request.content
+    query   = [*parse_qsl(split.query, keep_blank_values=True), *request.params]
     return (
         request.method,
         split._replace(query="", fragment="").geturl(),
         tuple(sorted(query, key=lambda pair: pair[0])),
         frozenset(headers_without(request, key_header).items()),
-        request.content,
+        # A body read as it is sent has no value to compare.
+        content if isinstance(content, (bytes, type(None))) else id(content),
         repr(request.files),
     )
 

@@ -1,9 +1,11 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
+from collections.abc import AsyncIterable
 from dataclasses import replace
 
 from endpoint.errors import TransportError
 from endpoint.messages import AsyncStream
+from endpoint.transports import read_upload_async
 
 from .chunks import chunk_body
 from .router import MockRouter
@@ -41,7 +43,7 @@ class AsyncMockTransport(MockRouter):
 
     async def send(self, request: Request) -> Response:
         """Return the canned response for `request`."""
-        return self.resolve(request)
+        return self.resolve(await read_body(request))
 
     async def stream(self, request: Request) -> AsyncStream:
         """Return the canned response as an open stream.
@@ -49,7 +51,7 @@ class AsyncMockTransport(MockRouter):
         Every one is kept in `streams`, so a test can assert it was
         closed.
         """
-        full = self.resolve(request)
+        full = self.resolve(await read_body(request))
 
         def refuse_closed() -> None:
             if opened.closed:
@@ -71,3 +73,11 @@ class AsyncMockTransport(MockRouter):
 
     async def close(self) -> None:
         """Do nothing; a mock transport holds no connections."""
+
+
+async def read_body(request: Request) -> Request:
+    """Return `request` with a body it had to await read into bytes."""
+    if not isinstance(request.content, AsyncIterable):
+        return request
+    chunks = [chunk async for chunk in read_upload_async(request)]
+    return replace(request, content=b"".join(chunks))

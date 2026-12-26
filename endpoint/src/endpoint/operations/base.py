@@ -338,6 +338,12 @@ class BaseOperation[OwnerT: BaseComponent, **P, T](Declaration):
         call    = plan_call(
             plan, runtime, component.bound, component.fixed, args, kwargs,
         )
+        path  = plan.path
+        call  = replace(
+            call,
+            operation = f"{component.mount_name}.{self.name}",
+            template  = path.template,
+        )
         fixed = {name: component.bound[name] for name in component.fixed}
         runtime.called.add((
             self.call_key(component.prefix, component.lineage),
