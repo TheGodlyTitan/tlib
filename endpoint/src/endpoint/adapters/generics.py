@@ -74,7 +74,9 @@ def type_arguments(owner: type, declaring: type) -> dict[Any, Any]:
             origin, args = made["origin"], made["args"]
         if not issubclass(origin, declaring):
             continue
-        given = bind_defaults(origin, own_parameters(origin), args, owner)
+        given = bind_defaults(
+            origin, own_parameters(origin), args, owner, origin is not base,
+        )
         if origin is not declaring:
             given = {
                 parameter: fill_parameters(argument, given)
@@ -88,10 +90,18 @@ def type_arguments(owner: type, declaring: type) -> dict[Any, Any]:
 def bind_arguments(
     parameters: tuple[Any, ...],
     args:       tuple[Any, ...],
+    is_named:   bool = False,
 ) -> dict[Any, Any]:
-    """Pair type parameters with arguments, a ``*Ts`` taking several."""
+    """Pair type parameters with arguments, a ``*Ts`` taking several.
+
+    Parameters
+    ----------
+    is_named
+        Whether arguments were written. ``Row[()]`` fills its ``*Ts`` with
+        no types, where a bare ``Row`` leaves it open.
+    """
     for at, parameter in enumerate(parameters):
-        if isinstance(parameter, TypeVarTuple) and args:
+        if isinstance(parameter, TypeVarTuple) and (args or is_named):
             stop = len(args) - (len(parameters) - at - 1)
             return {
                 **dict(zip(parameters[:at], args)),
@@ -106,6 +116,7 @@ def bind_defaults(
     parameters: tuple[Any, ...],
     args:       tuple[Any, ...],
     owner:      type | None = None,
+    is_named:   bool        = False,
 ) -> dict[Any, Any]:
     """Pair the parameters of `kind` with arguments, or else their defaults.
 
@@ -120,13 +131,15 @@ def bind_defaults(
     owner
         The class that wrote `args` in a base, where those written as text
         are read. `None` leaves them as they are.
+    is_named
+        Whether arguments were written, as `bind_arguments` reads it.
 
     Raises
     ------
     `DefinitionError`
         If an argument names something not importable at runtime.
     """
-    given = bind_arguments(parameters, args)
+    given = bind_arguments(parameters, args, is_named)
     # ``Pair[int]`` writes the default of ``B = list[A]`` as it is.
     unfilled = [each for each in parameters if takes_default(each, given)]
     for parameter in unfilled:

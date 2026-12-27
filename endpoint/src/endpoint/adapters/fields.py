@@ -57,7 +57,9 @@ def member_types(target: Any, kind: type) -> dict[str, Any]:
     parameters = getattr(kind, "__parameters__", ())
     if not parameters and not getattr(kind, "__orig_bases__", None):
         return dict(declared_types(kind))
-    filled = bind_defaults(kind, parameters, get_args(target))
+    filled = bind_defaults(
+        kind, parameters, get_args(target), is_named=target is not kind,
+    )
     return {
         name: fill_type(hint, filled)
         for name, hint in declared_types(kind).items()
@@ -95,6 +97,7 @@ def declared_types(kind: type) -> Mapping[str, Any]:
             if is_typeddict(origin):
                 filled = bind_defaults(
                     origin, own_parameters(origin), get_args(base), kind,
+                    origin is not base,
                 )
                 hints.update({
                     name: fill_type(hint, filled)

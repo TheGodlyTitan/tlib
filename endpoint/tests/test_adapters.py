@@ -3114,3 +3114,47 @@ class HoldsKeyed:
 def test_a_union_member_is_named_past_an_untyped_argument(data):
     made = StdlibAdapter().convert({"pair": {"data": data, "key": 2}}, HoldsKeyed)
     assert made.pair.__orig_class__ == Keyed[Any, int]
+
+
+@dataclass
+class Cells[*Ts]:
+    cells: tuple[*Ts]
+
+
+@dataclass
+class NoCells(Cells[()]):
+    """Says that it has none."""
+
+
+@dataclass
+class PassedOn[*Ts](Cells[*Ts]):
+    """Leaves its own open."""
+
+
+class CellsDict[*Ts](TypedDict):
+    cells: tuple[*Ts]
+
+
+@dataclass
+class HoldsNone:
+    row: Cells[()]
+
+
+@pytest.mark.parametrize("target", [Cells[()], NoCells, PassedOn[()], CellsDict[()]])
+def test_a_variadic_model_named_with_no_types_takes_no_items(target):
+    adapter = StdlibAdapter()
+    made    = adapter.convert({"cells": []}, target)
+    assert (made["cells"] if isinstance(made, dict) else made.cells) == ()
+    with pytest.raises(ResponseValidationError, match=r"expected 0 item\(s\)"):
+        adapter.convert({"cells": [1]}, target)
+
+
+def test_a_field_naming_a_variadic_model_with_no_types_takes_no_items():
+    with pytest.raises(ResponseValidationError, match=r"expected 0 item\(s\)"):
+        StdlibAdapter().convert({"row": {"cells": [1]}}, HoldsNone)
+
+
+@pytest.mark.parametrize("target", [Cells, PassedOn, CellsDict])
+def test_a_bare_variadic_model_takes_any_items(target):
+    made = StdlibAdapter().convert({"cells": [1, "a"]}, target)
+    assert (made["cells"] if isinstance(made, dict) else made.cells) == (1, "a")
