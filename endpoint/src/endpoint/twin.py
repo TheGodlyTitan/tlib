@@ -185,6 +185,7 @@ def changed_text(source: str, name: str) -> list[str]:
     bound = bound_names(nodes)
     return [
         *renamed_text(source, nodes, name),
+        *spaced_names(source, nodes, name),
         *shadowed_calls(source, nodes, name, bound),
         *captured_calls(source, nodes, name, bound),
     ]
@@ -231,6 +232,26 @@ def renamed_text(source: str, nodes: list[ast.AST], name: str) -> list[str]:
                 continue
         if SUFFIXED.search(text):
             found.append(f"{name}:{line}: the twin would rename {text!r}")
+    return found
+
+
+def spaced_names(source: str, nodes: list[ast.AST], name: str) -> list[str]:
+    """Return each attribute the twin would misread for a space at its dot.
+
+    The rewrite of ``t . Awaitable[int]`` would leave ``t . int``.
+    """
+    found: list[str] = []
+    for node in nodes:
+        match node:
+            case ast.Subscript(
+                value=ast.Attribute(attr="Awaitable", lineno=line) as dotted,
+            ):
+                written = ast.get_source_segment(source, dotted) or ""
+                if re.search(r"\s\.|\.\s", written):
+                    found.append(
+                        f"{name}:{line}: Awaitable after a space at its dot "
+                        f"has no blocking form",
+                    )
     return found
 
 

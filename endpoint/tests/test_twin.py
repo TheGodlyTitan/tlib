@@ -435,3 +435,19 @@ def test_a_rewrite_that_reaches_out_of_a_literal_is_refused(source, line, held):
 ])
 def test_an_awaitable_that_ends_where_it_starts_is_opened(source, written):
     assert write_twin(source, "aio.py").endswith(f"\n{written}")
+
+
+@pytest.mark.parametrize("source, line", [
+    ("import typing as t\nx: t . Awaitable[int]\n", 2),
+    ("import typing as t\nx: t. Awaitable[int]\n", 2),
+    ("def f(\n    x: abc.\n    Awaitable[int],\n): ...\n", 2),
+])
+def test_a_dotted_awaitable_with_a_space_at_the_dot_is_refused(source, line):
+    said = f"^aio.py:{line}: Awaitable after a space at its dot has no blocking form$"
+    with pytest.raises(ValueError, match=said):
+        write_twin(source, "aio.py")
+
+
+def test_prose_before_an_awaitable_is_kept():
+    body = write_twin('"""Reads it. Awaitable[int] is what it gives."""\n', "aio.py")
+    assert body.endswith('"""Reads it. int is what it gives."""\n')
