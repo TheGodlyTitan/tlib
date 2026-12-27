@@ -1,7 +1,7 @@
 """Covers the rarer shapes a type takes when a response is built from it."""
 from __future__ import annotations
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 from types import SimpleNamespace
 from typing import (
@@ -147,7 +147,8 @@ def test_the_keys_of_a_pydantic_dataclass_follow_its_aliases():
         name:  str
         code:  str = Field(validation_alias=AliasChoices("code", "id"))
         place: str = Field(validation_alias=AliasPath("at", "x"))
-        made:  str = Field(init=False, default="x")
+        # Not Pydantic's own `Field`, whose `init` 2.4.2 does not have.
+        made:  str = field(init=False, default="x")
 
     assert pydantic_keys(Card) == {"name", "code", "id", "at"}
 
