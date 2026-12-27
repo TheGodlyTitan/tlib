@@ -42,6 +42,7 @@ msgspec  = ["msgspec>=0.18.4"]
 dev = [
   "pytest>=8.0",
   "pytest-cov>=5.0",
+  "coverage>=7.9",  # The first to read `core`.
   "pytest-randomly>=3.15",
   "hypothesis>=6.100",
   "ruff>=0.14",
@@ -131,6 +132,9 @@ addopts = "-p no:asyncio"
 [tool.coverage.run]
 source = ["src/endpoint"]
 branch = true
+# On Python 3.14 the default, `sysmon`, can leave one test's RecursionError as
+# the context of the next test's error.
+core = "ctrace"
 
 # Each is imported only under TYPE_CHECKING, so none of its lines can run.
 omit = [
