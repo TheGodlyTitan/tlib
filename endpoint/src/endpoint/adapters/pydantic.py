@@ -97,7 +97,9 @@ class PydanticAdapter:
             raise ResponseValidationError(
                 f"response does not satisfy {target!r}: {exc}",
             ) from exc
-        except REFUSALS as exc:
+        except NotImplementedError:
+            raise
+        except (RuntimeError, *REFUSALS) as exc:
             raise ResponseValidationError(
                 f"response does not satisfy {target!r}: {exc}",
             ) from exc
@@ -111,7 +113,9 @@ class PydanticAdapter:
             return adapter.validate_python(value)
         except (PydanticUserError, PydanticUndefinedAnnotation) as exc:
             raise unbuildable(target, exc) from exc     # A type built late.
-        except (RecursionError, *REFUSALS) as exc:      # ValidationError too.
+        except NotImplementedError:
+            raise
+        except (RuntimeError, *REFUSALS) as exc:        # ValidationError too.
             raise ResponseValidationError(
                 f"response does not satisfy {target!r}: {exc}",
             ) from exc

@@ -3008,3 +3008,87 @@ def test_a_list_with_its_own_iteration_is_read_through_it():
 def test_a_refusal_says_where_and_what_is_missing(value, target, message):
     with pytest.raises(ResponseValidationError, match=re.escape(message)):
         StdlibAdapter().convert(value, target)
+
+
+# ── Model code that raises RuntimeError ──────────────────────────────────────
+
+def raise_runtime_error(*args):
+    raise RuntimeError("boom")
+
+
+def raise_not_implemented(*args):
+    raise NotImplementedError("later")
+
+
+@dataclass
+class FailingData:
+    x: int
+
+    __post_init__ = raise_runtime_error
+
+
+class FailingStruct(msgspec.Struct):
+    x: int
+
+    __post_init__ = raise_runtime_error
+
+
+class FailingModel(pydantic.BaseModel):
+    x: int
+
+    @pydantic.field_validator("x")
+    @classmethod
+    def check(cls, value):
+        raise RuntimeError("boom")
+
+
+class FailingEnum(Enum):
+    ONE = 1
+
+    @classmethod
+    def _missing_(cls, value):
+        raise RuntimeError("boom")
+
+
+class FailingList(list):
+    __init__ = raise_runtime_error
+
+
+@dataclass
+class Fallback:
+    x: int
+
+
+@pytest.mark.parametrize("adapter, target, body", [
+    (StdlibAdapter, FailingData, {"x": 1}),
+    (StdlibAdapter, dict[str, FailingData], {"a": {"x": 1}}),
+    (StdlibAdapter, FailingEnum, 3),
+    (StdlibAdapter, FailingList, [1]),
+    (PydanticAdapter, FailingData, {"x": 1}),
+    (PydanticAdapter, FailingModel, {"x": 1}),
+    (MsgspecAdapter, FailingData, {"x": 1}),
+    (MsgspecAdapter, FailingStruct, {"x": 1}),
+])
+def test_a_runtime_error_from_a_models_code_is_a_validation_error(
+    adapter, target, body,
+):
+    with pytest.raises(ResponseValidationError, match="boom"):
+        adapter().decode(json.dumps(body).encode(), target)
+    with pytest.raises(ResponseValidationError, match="boom"):
+        adapter().convert(body, target)
+
+
+def test_a_member_whose_code_raises_leaves_the_union_to_the_next():
+    made = StdlibAdapter().convert({"x": 1}, FailingData | Fallback)
+    assert made == Fallback(1)
+
+
+@pytest.mark.parametrize("adapter", [StdlibAdapter, PydanticAdapter])
+def test_a_models_own_not_implemented_error_is_left_as_it_is(adapter):
+    kind = dataclass(type("Later", (), {
+        "__annotations__": {"x": int}, "__post_init__": raise_not_implemented,
+    }))
+    with pytest.raises(NotImplementedError, match="later"):
+        adapter().decode(b'{"x": 1}', kind)
+    with pytest.raises(NotImplementedError, match="later"):
+        adapter().convert({"x": 1}, kind)

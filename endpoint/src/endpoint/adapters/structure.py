@@ -73,6 +73,7 @@ __all__ = (
     "build_items",
     "build_union",
     "build_value",
+    "PASSED_ON",
     "REFUSALS",
     "PARSED",
 )
@@ -108,6 +109,9 @@ type FieldPlan = tuple[str, str, Any, bool, bool]
 
 REFUSALS = (ValueError, TypeError, ArithmeticError, AttributeError, LookupError)
 """What a model, enum or collection raises when it cannot take a value."""
+
+PASSED_ON = (NotImplementedError, RecursionError)
+"""Each kind of `RuntimeError` that is not a model refusing its value."""
 
 
 def build_value(value: Any, target: Any, at: str = "$") -> Any:
@@ -189,7 +193,7 @@ def build_dataclass(
     ------
     `Mismatch`
         If a field with no default is absent, or ``__post_init__`` raises
-        one of `REFUSALS`.
+        one of `REFUSALS` or a `RuntimeError` not in `PASSED_ON`.
 
     Notes
     -----
@@ -226,7 +230,9 @@ def build_dataclass(
         raise Mismatch(f"{at}: {kind.__name__} is missing {listed}")
     try:
         made = kind(**built)
-    except REFUSALS as exc:
+    except PASSED_ON:
+        raise
+    except (RuntimeError, *REFUSALS) as exc:
         raise Mismatch(f"{at}: {kind.__name__} refused it: {exc}") from exc
     return remember_type(made, target)
 
@@ -649,7 +655,9 @@ def build_items(value: Any, target: Any, kind: type, at: str) -> Any:
         return built
     try:
         return kind(built)
-    except REFUSALS as exc:
+    except PASSED_ON:
+        raise
+    except (RuntimeError, *REFUSALS) as exc:
         raise Mismatch(f"{at}: {exc}") from exc
 
 
@@ -740,7 +748,9 @@ def build_scalar(value: Any, kind: type, at: str) -> Any:
             return kind(value)
         if kind in PARSED:
             return kind(str(value))
-    except REFUSALS as exc:
+    except PASSED_ON:
+        raise
+    except (RuntimeError, *REFUSALS) as exc:
         raise Mismatch(f"{at}: {exc}") from exc
 
     try:

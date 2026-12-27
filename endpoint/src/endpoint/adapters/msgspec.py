@@ -67,7 +67,7 @@ class MsgspecAdapter:
         except NotImplementedError:
             check_type(target)
             raise
-        except REFUSALS as exc:
+        except (RuntimeError, *REFUSALS) as exc:
             check_type(target)
             raise ResponseValidationError(
                 f"response does not satisfy {target!r}: {exc}",
@@ -86,7 +86,7 @@ class MsgspecAdapter:
             raise
         except (
             # msgspec 0.18.4 raises the last for an int too large for a float.
-            msgspec.ValidationError, RecursionError, *REFUSALS, SystemError,
+            msgspec.ValidationError, RuntimeError, *REFUSALS, SystemError,
         ) as exc:
             check_type(target)
             raise ResponseValidationError(
