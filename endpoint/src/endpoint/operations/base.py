@@ -111,6 +111,11 @@ class BaseOperation[OwnerT: BaseComponent, **P, T](Declaration):
         self.others: dict[Format[Any], Self] = {}
 
         check_errors(self.errors)
+        if page_limit < 1:
+            raise DefinitionError(
+                f"{fn.__qualname__!r} declares page_limit={page_limit}; a "
+                f"walk yields at least 1 page",
+            )
 
         # Copied rather than via update_wrapper, which types its target as
         # a callable and a descriptor is not one.

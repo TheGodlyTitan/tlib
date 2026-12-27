@@ -31,10 +31,12 @@ def paginate[PageT, TokenT: Hashable](
     fetch
         Returns the page one token names.
     limit
-        Pages to yield at most.
+        Pages to yield at most, 1 or more.
 
     Raises
     ------
+    `ConfigurationError`
+        If `limit` is below 1, when the first page is asked for.
     `PaginationError`
         If a page names one already visited, or more than `limit` exist.
         The token of `first` is not known, so a page that names `first`

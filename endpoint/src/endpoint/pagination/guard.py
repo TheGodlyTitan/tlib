@@ -1,7 +1,7 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
 
-from endpoint.errors import PaginationError
+from endpoint.errors import ConfigurationError, PaginationError
 
 if TYPE_CHECKING:
     from collections.abc import Hashable
@@ -18,9 +18,19 @@ PAGE_CEILING = 1000
 
 
 class PageGuard:
-    """Refuses a walk that revisits a page or passes its ceiling."""
+    """Refuses a walk that revisits a page or passes its ceiling.
+
+    Raises
+    ------
+    `ConfigurationError`
+        If the ceiling is below 1, as the first page is always yielded.
+    """
 
     def __init__(self, limit: int) -> None:
+        if limit < 1:
+            raise ConfigurationError(
+                f"a walk needs a limit of at least 1 page, not {limit}",
+            )
         self.limit = limit
         self.pages = 1
         self.seen: set[Hashable] = set()

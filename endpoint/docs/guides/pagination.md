@@ -103,7 +103,8 @@ first page's is sent without credentials.
 Stop iterating to read fewer pages. A walk raises `PaginationError` when an API
 names a page it already named, the first included, when `next_page` fails or
 returns something else, or after `page_limit=` pages, 1,000 by default.
-Set `page_limit=` on an operation whose walks are longer.
+Set `page_limit=` on an operation whose walks are longer. A limit below 1 is
+refused: there is no value for no limit.
 
 `.pages` or `.items` on an operation without `next_page=` raises `DefinitionError`. A type
 checker cannot catch that.

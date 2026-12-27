@@ -4,7 +4,12 @@ import asyncio
 
 import pytest
 
-from endpoint import PaginationError, paginate, paginate_async
+from endpoint import (
+    ConfigurationError,
+    PaginationError,
+    paginate_async,
+    paginate,
+)
 
 
 @pytest.fixture(params=["blocking", "awaited"])
@@ -47,6 +52,19 @@ def test_a_walk_yields_no_more_than_its_limit(walk):
     assert walk({0: 1, 1: 2}, limit=3)[0] == [0, 1, 2]
     with pytest.raises(PaginationError, match=r"after 1000 page\(s\)"):
         walk(endless)
+
+
+@pytest.mark.parametrize("limit", [0, -1])
+def test_a_limit_no_walk_can_keep_is_refused_before_a_page(walk, limit):
+    with pytest.raises(ConfigurationError, match=f"at least 1 page, not {limit}"):
+        walk({}, limit=limit)
+    assert walk.fetched == []
+
+
+def test_a_limit_of_one_page_allows_no_other(walk):
+    assert walk({}, limit=1) == ([0], [])
+    with pytest.raises(PaginationError, match=r"after 1 page\(s\)"):
+        walk({0: 1}, limit=1)
 
 
 def test_an_empty_token_ends_a_walk(walk):

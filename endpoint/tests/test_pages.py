@@ -241,6 +241,13 @@ def test_a_walk_ends_at_its_page_limit(api):
     assert len(seen) == len(api.transport.calls) == 3
 
 
+@pytest.mark.parametrize("limit", [0, -1])
+def test_a_page_limit_no_walk_can_keep_is_refused_where_declared(limit):
+    with pytest.raises(DefinitionError, match=f"list'.*page_limit={limit};"):
+        @operation.get("/", next_page=lambda page, sent: None, page_limit=limit)
+        def list(self) -> dict: ...
+
+
 @pytest.mark.parametrize("url", ["", "/items/linked?kind=a", "?kind=a"])
 def test_a_first_page_that_leads_back_to_itself_is_read_once(api, url):
     api.transport.script(*answer({"next": url}))
