@@ -3,7 +3,7 @@ id: TYPING-0004
 title: "Type checkers reject `HTTPXTransport(timeout=httpx2.Timeout(...))`, which works"
 type: typing
 severity: low
-status: unverified
+status: fixed
 where: "src/endpoint/transports/httpx.py:67"
 symbol: "HTTPXTransport.__init__"
 files:
@@ -20,7 +20,8 @@ known_as:
 question: ""
 answer: ""
 note: "Found by the refactoring review of 2026-12-25, as B9."
-commits: []
+commits:
+  - "20a25ef5376c4643a50cab72a62a7aa1ad7b4f9e"
 duplicate_of: ""
 ---
 
@@ -76,3 +77,7 @@ Annotate it with what HTTPX takes. The transports already import `httpx2` for ty
 In `tests/typing/accepted.py`: both forms, on both transports. Regenerate `tests/public_interface.txt`.
 
 ## Verified
+
+2026-12-26: confirmed from the evidence at f513489.
+
+2026-12-26, branch endpoint-issues. mypy and pyright rejected the lines added to tests/typing/accepted.py before the change and accept them after it. The suite passes on Python 3.14.3 and 3.12.10 with current dependencies, and 3.12.10 with httpx2 2.0.0, pydantic 2.4.2 and msgspec 0.18.4. Checked by the session that made the change, not by a separate checker.

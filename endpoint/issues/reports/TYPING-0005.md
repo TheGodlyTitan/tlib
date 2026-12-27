@@ -3,7 +3,7 @@ id: TYPING-0005
 title: "`Request.params` is typed as text alone, though a value may be `bytes`"
 type: typing
 severity: low
-status: unverified
+status: fixed
 where: "src/endpoint/messages/request.py:83"
 symbol: "Request.params"
 files:
@@ -18,7 +18,8 @@ known_as:
 question: ""
 answer: ""
 note: "The fix is in the working tree, not committed. Found by the refactoring review of 2026-12-25, in its item 11."
-commits: []
+commits:
+  - "dad3762bb560a629d6f7368a9f85ef9ec4ef6d2f"
 duplicate_of: ""
 ---
 
@@ -71,3 +72,7 @@ Annotate the values `str | bytes`, as the working tree does.
 Both type checkers over the package, and the script above.
 
 ## Verified
+
+2026-12-26: the claim was read and accepted; see the next line.
+
+2026-12-26: already in main at this commit. mypy --strict rejects the evidence at b7a9598 and accepts it now. Checked by the session that made the change, not by a separate checker.

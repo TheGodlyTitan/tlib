@@ -3,7 +3,7 @@ id: CONTRACT-0086
 title: "`type_argument` refuses `Row[*tuple[int]]`, which names exactly one type"
 type: contract
 severity: low
-status: unverified
+status: rejected
 where: "src/endpoint/binding/generics.py:98"
 symbol: "type_argument"
 files:
@@ -14,8 +14,8 @@ after: []
 known_as:
   - "submission/ep17-type-argument-one-item-tuple"
 question: "`Row[*tuple[int]]` means `Row[int]`. Give `int` (a), or leave the `DefinitionError` (b)? Recommended: (b), nobody writes a tuple of one type there, and `Row[int]` works"
-answer: ""
-note: "Found while checking CONTRACT-0068. Before it, the answer was `*tuple[int]`, which decodes a list and not an int"
+answer: "Accept the recommendation. (Owner, 2026-12-26)"
+note: "The owner chose to leave this as it is, as recommended."
 commits: []
 duplicate_of: ""
 ---
@@ -66,3 +66,5 @@ Open an unpacked tuple of a fixed length before counting what fills `*Ts`.
 In `endpoint/tests/test_adapters.py`, beside the variadic cases: `Linked[*tuple[int]]()` gives `int`.
 
 ## Verified
+
+2026-12-26: the evidence still gives the reported output. The owner accepted it as intended.

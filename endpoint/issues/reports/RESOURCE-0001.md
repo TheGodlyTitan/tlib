@@ -3,7 +3,7 @@ id: RESOURCE-0001
 title: "A blocking client that refuses an awaited `refresh` or `before_send` leaves its HTTPX client open"
 type: resource
 severity: low
-status: unverified
+status: fixed
 where: "src/endpoint/clients/base.py:211"
 symbol: "BaseClient.__init__"
 files:
@@ -18,7 +18,8 @@ known_as:
 question: ""
 answer: ""
 note: "The fix is in the working tree, not committed. Found by the refactoring review of 2026-12-25, as B2."
-commits: []
+commits:
+  - "dad3762bb560a629d6f7368a9f85ef9ec4ef6d2f"
 duplicate_of: ""
 ---
 
@@ -96,3 +97,7 @@ Refuse every setting before the default transport is made. The working tree does
 `test_a_refused_setting_leaves_no_transport_open` in `tests/test_client.py`, in the working tree. It fails at b7a9598.
 
 ## Verified
+
+2026-12-26: the claim was read and accepted; see the next line.
+
+2026-12-26: already in main at this commit. Undoing the change makes test_a_refused_setting_leaves_no_transport_open fail. Checked by the session that made the change, not by a separate checker.

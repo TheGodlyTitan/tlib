@@ -3,7 +3,7 @@ id: PERFORMANCE-0019
 title: "A relative path with a query is matched slowly before it is parsed"
 type: performance
 severity: low
-status: unverified
+status: fixed
 where: "src/endpoint/messages/addresses.py:35"
 symbol: "LITERAL"
 files:
@@ -16,7 +16,8 @@ known_as:
 question: ""
 answer: ""
 note: "Found by the independent check of PERFORMANCE-0018, which introduced it."
-commits: []
+commits:
+  - "df329ebc149211705ee119aaf94920d88e435303"
 duplicate_of: ""
 ---
 
@@ -54,3 +55,7 @@ Use a possessive match: `LITERAL = re.compile(r"/(?:[^{}?#]++(?<!//))?")`. The c
 Compare both patterns over short generated strings, and time a long path with a query against f0d0d80.
 
 ## Verified
+
+2026-12-26: confirmed from the evidence at f513489.
+
+2026-12-26, branch endpoint-issues. Best of 25 alternating rounds on 3.14.3, old and new pattern in microseconds: 64 characters with a query 11.1 to 8.9, 305 characters 26.4 to 15.4, literal paths of 6 and 64 characters unchanged (0.55 and 0.52, 0.77 and 0.75). A test compares both patterns on every string of up to 6 characters from `/a{?` and a line break. The suite passes on Python 3.14.3 and 3.12.10 with current dependencies, and 3.12.10 with httpx2 2.0.0, pydantic 2.4.2 and msgspec 0.18.4. Checked by the session that made the change, not by a separate checker.

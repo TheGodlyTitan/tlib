@@ -3,7 +3,7 @@ id: TYPING-0006
 title: "`from_manifest` is typed as a base class that a client's `transport=` refuses"
 type: typing
 severity: low
-status: unverified
+status: fixed
 where: "src/endpoint/testing/manifest.py:24"
 symbol: "from_manifest"
 files:
@@ -16,7 +16,8 @@ known_as:
 question: ""
 answer: ""
 note: "The fix is in the working tree, not committed. Found by the refactoring review of 2026-12-25."
-commits: []
+commits:
+  - "dad3762bb560a629d6f7368a9f85ef9ec4ef6d2f"
 duplicate_of: ""
 ---
 
@@ -74,3 +75,7 @@ Overload it on `is_async`, as the working tree does.
 In `tests/typing/accepted.py`: the two assignments above.
 
 ## Verified
+
+2026-12-26: the claim was read and accepted; see the next line.
+
+2026-12-26: already in main at this commit. mypy --strict rejects the evidence at b7a9598 and accepts it now. Checked by the session that made the change, not by a separate checker.

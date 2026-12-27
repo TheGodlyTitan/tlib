@@ -3,7 +3,7 @@ id: CONTRACT-0084
 title: "`type_argument` returns a type that still names an unfilled `*Ts`"
 type: contract
 severity: low
-status: unverified
+status: fixed
 where: "src/endpoint/binding/generics.py:116"
 symbol: "type_argument"
 files:
@@ -14,9 +14,10 @@ after: []
 known_as:
   - "submission/ep17/generics/type-argument-nested-variadic"
 question: "Today `type_argument` gives `tuple[*Ts]` where nothing filled `*Ts`, and a value then decodes untyped. Raise `DefinitionError` as for an unfilled `T` (a), or leave it (b)? Recommended: (a), in type_argument alone, since the docstring promises a raise"
-answer: ""
+answer: "Apply the recommendation. (Owner, 2026-12-26)"
 note: "Found while fixing CONTRACT-0068, which covers a `*Ts` that is the argument itself and not one inside another type"
-commits: []
+commits:
+  - "668f782665ab8ffea41f73cfd4e2814edca25ad5"
 duplicate_of: ""
 ---
 
@@ -78,3 +79,7 @@ In `type_argument` alone, also refuse a `found` that holds a `TypeVarTuple` belo
 In `endpoint/tests/test_adapters.py`, beside the variadic cases: `Row()` and `Rows()` raise `DefinitionError`, and `Row[int, str]()` still gives `tuple[int, str]`.
 
 ## Verified
+
+2026-12-26: confirmed from the evidence at f513489.
+
+2026-12-26, branch endpoint-issues. Reproduced from the evidence at f513489. The new test failed before the change and passes after it on Python 3.14.3 and 3.12.10 with current dependencies, and 3.12.10 with httpx2 2.0.0, pydantic 2.4.2 and msgspec 0.18.4. The full suite, mypy, pyright, ruff, the coverage gate and the package check pass on the finished branch, but for TEST-0119 with the oldest dependencies. Checked by the session that made the change, not by a separate checker.

@@ -3,7 +3,7 @@ id: CONTRACT-0081
 title: "With `PydanticAdapter` or `MsgspecAdapter`, a standard `Reference[Species]` forgets what it leads to"
 type: contract
 severity: low
-status: unverified
+status: fixed
 where: "src/endpoint/binding/generics.py:44"
 symbol: "type_argument"
 files:
@@ -17,7 +17,8 @@ known_as:
 question: ""
 answer: ""
 note: "Found while checking BUG-0135. Base 52ba996 does the same. BUG-0135 at 037555d brings it to `StdlibAdapter`, for a reference behind `| None`, a list or a dict in a Pydantic dataclass, which is that fix's own regression"
-commits: []
+commits:
+  - "95ddfcff241c4bd7fc7814a79146d0ec0bc76e39"
 duplicate_of: ""
 ---
 
@@ -80,3 +81,7 @@ None if only the docs change.
 ## Verified
 
 Not independently verified.
+
+2026-12-26: confirmed from the evidence at f513489.
+
+2026-12-26, branch endpoint-issues. The evidence is unchanged, as recommended: the models guide and the docstring now name the limit. Checked by the session that made the change, not by a separate checker.

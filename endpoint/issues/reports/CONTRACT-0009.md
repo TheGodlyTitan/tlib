@@ -3,7 +3,7 @@ id: CONTRACT-0009
 title: "A class's own parameter defaults are ignored"
 type: contract
 severity: low
-status: blocked
+status: stale
 where: "src/endpoint/adapters/generics.py:37-38"
 symbol: "type_arguments"
 files:
@@ -18,7 +18,7 @@ known_as:
   - "HUNT-001/adapters.generics-03"
 question: ""
 answer: ""
-note: "Failed twice and was reverted. Structs, slots and frozen dataclasses, and dataclasses decoded by Pydantic or msgspec do not record the type they were given, so type_argument returned the wrong model. Try next: apply only a mounted component's own default, in fill_response, and keep raising for instances"
+note: "A component mounted bare now uses its own type parameter's default. type_argument refusing a bare instance is deliberate, as a default would be a guess."
 commits: []
 duplicate_of: ""
 ---
@@ -117,3 +117,7 @@ The hunt named no test file. `endpoint/tests/test_adapters.py` is where tests of
 ## Verified
 
 revised -- the two errors reproduce on 3.14, but the fix as written makes `type_argument(V[int](), V)` return the default `Card` instead of `int`, with no error
+
+2026-12-26: read again at f513489 for the change of status.
+
+2026-12-26: on Python 3.14.3, a mounted `Open[D = Card]` decodes to Card, a dataclass field with a default is filled, and type_argument(V(), V) raises DefinitionError by design. Checked by the session that made the change, not by a separate checker.

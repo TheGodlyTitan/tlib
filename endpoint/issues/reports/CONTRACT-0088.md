@@ -3,7 +3,7 @@ id: CONTRACT-0088
 title: "No client hook reports a request that got no response, such as a timeout"
 type: contract
 severity: low
-status: unverified
+status: fixed
 where: "src/endpoint/engine/observers.py:19"
 symbol: "ResponseObserver"
 files:
@@ -18,7 +18,8 @@ known_as:
 question: ""
 answer: ""
 note: "Found by the adoption review `local/endpoint/adoptions/01-corvid-freight.md`, Improvement 2, and listed as B10 of the refactoring review of 2026-12-25. Fixed in b7a9598, not yet checked independently."
-commits: []
+commits:
+  - "b7a95982bbb430de350f84ea71cc1107ea9d7bf3"
 duplicate_of: ""
 ---
 
@@ -87,3 +88,7 @@ Add a hook for every attempt. b7a9598 adds `on_attempt=`, called with an `Attemp
 `tests/test_hooks.py`, added by b7a9598.
 
 ## Verified
+
+2026-12-26: the claim was read and accepted; see the next line.
+
+2026-12-26: already in main at this commit. Undoing the change makes test_hooks.py fail. Checked by the session that made the change, not by a separate checker.

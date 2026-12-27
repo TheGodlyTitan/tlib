@@ -3,7 +3,7 @@ id: CONTRACT-0082
 title: "A transport takes `inf`, NaN or a negative timeout, and the blocking one then fails with a raw error"
 type: contract
 severity: low
-status: unverified
+status: fixed
 where: "src/endpoint/transports/httpx.py:97"
 symbol: "HTTPXTransport.__init__"
 files:
@@ -16,9 +16,10 @@ after:
 known_as:
   - "submission/ep17/sessions/transport-timeout-unchecked"
 question: "Should a transport read its timeout as a client does? Recommended: read `math.inf` as no limit (HTTPX `None`), and refuse zero, negative and NaN numbers with `ConfigurationError`. It refuses a transport that is made today but cannot complete a blocking call."
-answer: ""
+answer: "Apply the recommendation. (Owner, 2026-12-26)"
 note: ""
-commits: []
+commits:
+  - "155ff1a9204681d42725cd80b7eb393982b692e3"
 duplicate_of: ""
 ---
 
@@ -61,3 +62,7 @@ Not tried.
 In `tests/test_sessions.py`, both transports: `math.inf` waits without limit, and `-1` and NaN are refused.
 
 ## Verified
+
+2026-12-26: confirmed from the evidence at f513489.
+
+2026-12-26, branch endpoint-issues. Reproduced from the evidence at f513489. The new test failed before the change and passes after it on Python 3.14.3 and 3.12.10 with current dependencies, and 3.12.10 with httpx2 2.0.0, pydantic 2.4.2 and msgspec 0.18.4. The full suite, mypy, pyright, ruff, the coverage gate and the package check pass on the finished branch, but for TEST-0119 with the oldest dependencies. Checked by the session that made the change, not by a separate checker.

@@ -3,7 +3,7 @@ id: TYPING-0002
 title: "Type checkers reject `ERRORS = {404: None}`, which components and operations accept"
 type: typing
 severity: low
-status: unverified
+status: fixed
 where: "src/endpoint/errors/rules.py:47"
 symbol: "ErrorRule"
 files:
@@ -17,7 +17,8 @@ known_as:
 question: ""
 answer: ""
 note: "Found by the refactoring review of 2026-12-25, as B3."
-commits: []
+commits:
+  - "40b79a86c2d2fb6057889dcd1749724d9cc6c2e8"
 duplicate_of: ""
 ---
 
@@ -74,3 +75,7 @@ Add `None` to `ErrorRule`. That is true of a client's `ERRORS` only if the clien
 In `tests/typing/accepted.py`, which both checkers read: a component and an operation with `{404: None}`.
 
 ## Verified
+
+2026-12-26: confirmed from the evidence at f513489.
+
+2026-12-26, branch endpoint-issues. mypy and pyright rejected the lines added to tests/typing/accepted.py before the change and accept them after it. The suite passes on Python 3.14.3 and 3.12.10 with current dependencies, and 3.12.10 with httpx2 2.0.0, pydantic 2.4.2 and msgspec 0.18.4. Checked by the session that made the change, not by a separate checker.

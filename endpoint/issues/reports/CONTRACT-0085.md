@@ -3,7 +3,7 @@ id: CONTRACT-0085
 title: "A mount on an operation or a property fails with a raw `AttributeError` or `TypeError`"
 type: contract
 severity: low
-status: unverified
+status: fixed
 where: "src/endpoint/mounts/declared.py:68"
 symbol: "Mount.__init__"
 files:
@@ -16,7 +16,8 @@ known_as:
 question: ""
 answer: ""
 note: "Found while checking CONTRACT-0070, which gave the operation a stricter test than the mount"
-commits: []
+commits:
+  - "067d67ff20f655b83a3f6e2163ce6a188b5225f2"
 duplicate_of: ""
 ---
 
@@ -77,3 +78,7 @@ In `Mount.__init__`, also refuse a `Declaration` and a `property`.
 In `endpoint/tests/test_declarations.py`, beside the other refused declarations: a mount on an operation and on a property raises `DefinitionError`.
 
 ## Verified
+
+2026-12-26: confirmed from the evidence at f513489.
+
+2026-12-26, branch endpoint-issues. Reproduced from the evidence at f513489. The new test failed before the change and passes after it on Python 3.14.3 and 3.12.10 with current dependencies, and 3.12.10 with httpx2 2.0.0, pydantic 2.4.2 and msgspec 0.18.4. The full suite, mypy, pyright, ruff, the coverage gate and the package check pass on the finished branch, but for TEST-0119 with the oldest dependencies. Checked by the session that made the change, not by a separate checker.

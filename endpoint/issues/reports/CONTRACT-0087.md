@@ -3,7 +3,7 @@ id: CONTRACT-0087
 title: "A client cannot undo an inherited `ERRORS` entry with `None`, though a component and an operation can"
 type: contract
 severity: low
-status: unverified
+status: fixed
 where: "src/endpoint/clients/base.py:156"
 symbol: "BaseClient.__init__"
 files:
@@ -17,7 +17,8 @@ known_as:
 question: "Should `ERRORS = {404: None}` on a client restore Endpoint's own class? Today it is refused with `ConfigurationError`. Accepting it lets a client subclass undo an inherited entry; refusing it keeps a mistaken `None` visible there. Recommended: accept it, since components and operations allow it and nothing that works today changes."
 answer: "Your recommendations are approved. (Owner, 2026-12-26)"
 note: "Found by the refactoring review of 2026-12-25, as B4."
-commits: []
+commits:
+  - "b8348bf82f2c2b3592063dc966a1bdff10c85dd2"
 duplicate_of: ""
 ---
 
@@ -86,3 +87,7 @@ Have `check_errors` accept `None`, which also removes the replacement in the com
 In `tests/test_client.py`: a client with an inherited entry set to `None` raises `NotFoundError` for a 404, in both modes. A value such as `1` is still refused.
 
 ## Verified
+
+2026-12-26: confirmed from the evidence at f513489.
+
+2026-12-26, branch endpoint-issues. Reproduced from the evidence at f513489. The new test failed before the change and passes after it on Python 3.14.3 and 3.12.10 with current dependencies, and 3.12.10 with httpx2 2.0.0, pydantic 2.4.2 and msgspec 0.18.4. The full suite, mypy, pyright, ruff, the coverage gate and the package check pass on the finished branch, but for TEST-0119 with the oldest dependencies. Checked by the session that made the change, not by a separate checker.

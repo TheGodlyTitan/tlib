@@ -3,7 +3,7 @@ id: CONTRACT-0083
 title: "Python 3.12 fails with a raw `AttributeError` for an operation or mount on a builtin"
 type: contract
 severity: low
-status: unverified
+status: fixed
 where: "src/endpoint/binding/hints.py:245"
 symbol: "written_annotations"
 files:
@@ -16,7 +16,8 @@ known_as:
 question: ""
 answer: ""
 note: "Found while fixing CONTRACT-0070, whose files do not include hints.py"
-commits: []
+commits:
+  - "faa165fd3d0713f6417ed6d1d90d82241de3fe3d"
 duplicate_of: ""
 ---
 
@@ -86,3 +87,7 @@ DefinitionError | @mount 'other' has no return annotation; it must name the comp
 In `endpoint/tests/test_declarations.py`: a mount on `len` raises `DefinitionError` naming the missing return annotation, and an operation on `len` under a component with `MODEL` answers.
 
 ## Verified
+
+2026-12-26: confirmed from the evidence at f513489.
+
+2026-12-26, branch endpoint-issues. Reproduced from the evidence at f513489. The new test failed before the change and passes after it on Python 3.14.3 and 3.12.10 with current dependencies, and 3.12.10 with httpx2 2.0.0, pydantic 2.4.2 and msgspec 0.18.4. The full suite, mypy, pyright, ruff, the coverage gate and the package check pass on the finished branch, but for TEST-0119 with the oldest dependencies. Checked by the session that made the change, not by a separate checker.
