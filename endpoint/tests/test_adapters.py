@@ -65,6 +65,7 @@ from endpoint.adapters import (
     fill_parameters,
     type_arguments,
     open_alias,
+    libraries,
     structure,
     fields,
 )
@@ -231,6 +232,25 @@ def test_a_validation_error_names_the_target_and_keeps_its_cause(
     with pytest.raises(ResponseValidationError, match=r"list\[int\]") as caught:
         getattr(kind(), method)(value, list[int])
     assert caught.value.__cause__ is not None
+
+
+def test_the_registry_looks_each_class_up_once_for_a_body(monkeypatch):
+    class Item(msgspec.Struct):
+        id: int
+
+    seen = []
+    look = libraries.model_libraries
+
+    def spy(kind):
+        seen.append(kind)
+        return look(kind)
+
+    monkeypatch.setattr(libraries, "model_libraries", spy)
+    rows = [Item(1), Item(2), {"more": [Item(3)]}]
+    for _ in range(2):
+        seen.clear()
+        assert AdapterRegistry().encode(rows) == msgspec.json.encode(rows)
+        assert seen == [Item]
 
 
 # ── Optional Libraries ───────────────────────────────────────────────────────
