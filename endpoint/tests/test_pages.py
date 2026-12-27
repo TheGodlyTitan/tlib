@@ -24,6 +24,7 @@ from endpoint import (
     Client,
     mount,
 )
+from endpoint.messages import query
 from endpoint.testing import AsyncMockTransport, MockTransport, Route
 from endpoint.twin import write_twin
 
@@ -127,6 +128,20 @@ def test_an_iterator_in_options_is_sent_with_every_page_and_call(api):
 def test_options_holding_no_iterator_keep_their_mapping():
     params = MappingProxyType({"a": "1", "b": None, "c": {"d": (1,)}})
     assert RequestOptions(params=params).params is params
+
+
+def test_flat_text_parameters_are_not_searched(monkeypatch):
+    seen   = []
+    search = query.replace_iterators
+    monkeypatch.setattr(
+        query, "replace_iterators", lambda value: seen.append(value) or search(value),
+    )
+    params = {"a": "1", "b": None, "c": "3"}
+    assert RequestOptions(params=params).params is params
+    assert seen == [params]
+
+    mixed = RequestOptions(params={"a": "1", "b": iter("xy")})
+    assert mixed.params == {"a": "1", "b": ["x", "y"]}
 
 
 def test_an_iterator_added_to_made_options_is_refused(api):

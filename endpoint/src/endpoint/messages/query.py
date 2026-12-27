@@ -190,6 +190,14 @@ def read_iterators(value: object) -> object:
 
 def replace_iterators(value: object) -> object:
     """Return `value` as `read_iterators` does, one level at a time."""
+    # Most parameters are flat text, which holds nothing to read.
+    if type(value) is dict:
+        for item in value.values():
+            if type(item) is not str and item is not None:
+                break
+        else:
+            return value
+
     if isinstance(value, Mapping):
         entries = [
             (key, item, replace_iterators(item)) for key, item in value.items()
