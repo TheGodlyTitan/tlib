@@ -8,6 +8,7 @@ from http.cookiejar import CookieJar
 from fractions import Fraction
 from decimal import Decimal
 import pickle
+import math
 import copy
 
 import httpx2
@@ -15,6 +16,7 @@ import pytest
 
 from endpoint import (
     DeadlineExceededError,
+    ConfigurationError,
     AsyncHTTPXTransport,
     HTTPStatusError,
     HTTPXTransport,
@@ -558,7 +560,22 @@ def test_a_number_a_socket_refuses_reaches_httpx_as_a_float(wire, seconds):
 
 
 @pytest.mark.parametrize("given", [
-    httpx2.Timeout(3, connect=1), (1, 3, 3, 3), 10**400,
+    httpx2.Timeout(3, connect=1), (1, 3, 3, 3), 2.5, 2_147_483,
 ])
 def test_any_other_timeout_reaches_httpx_as_given(wire, given):
     assert wire(timeout=given).client.timeout == httpx2.Timeout(given)
+
+
+@pytest.mark.parametrize("given", [
+    math.inf, Decimal("inf"), 10**400, 10**20, 2_147_484,
+])
+def test_a_transport_timeout_longer_than_a_socket_holds_is_none(wire, given):
+    assert wire(timeout=given).client.timeout == httpx2.Timeout(None)
+
+
+@pytest.mark.parametrize("given", [
+    0, -1, -0.5, math.nan, -math.inf, -(10**400), Decimal("nan"), Fraction(-1, 2),
+])
+def test_a_transport_timeout_no_call_could_keep_is_refused(wire, given):
+    with pytest.raises(ConfigurationError, match="timeout= must be a positive"):
+        wire(timeout=given)

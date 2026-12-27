@@ -1,12 +1,10 @@
 from __future__ import annotations
-from typing import (
-    TYPE_CHECKING,
-    cast,
-)
-from contextlib import suppress
+from typing import TYPE_CHECKING
 
 from endpoint.errors import ConfigurationError
+from endpoint.messages import read_seconds, show_seconds
 
+from .httpx_messages import LONGEST_TIMEOUT
 from .sent_cookies import fixed_jar
 
 if TYPE_CHECKING:
@@ -35,12 +33,13 @@ def read_client_options(
     kind
         The HTTPX class `client` must be an instance of.
     timeout
-        Seconds a new client waits. `None` is 30.
+        Seconds a new client waits. `None` is 30, and infinity no limit.
 
     Raises
     ------
     `ConfigurationError`
-        If `client` is not a `kind`, or comes with a timeout or options.
+        If `client` is not a `kind`, or comes with a timeout or options, or
+        `timeout` is a number that is zero, negative or NaN.
     """
     if client is not None:
         given = type(client)
@@ -59,14 +58,19 @@ def read_client_options(
             )
         return {}
 
-    # A socket refuses a `Fraction` or a `Decimal`, which convert.
-    if not isinstance(timeout, (int, float)) and hasattr(
-        type(timeout), "__float__",
-    ):
-        with suppress(TypeError, ValueError, OverflowError):
-            timeout = float(cast("Any", timeout))
+    waits: Any = 30.0 if timeout is None else timeout
+    # HTTPX reads its own `Timeout` and a tuple, which are not numbers.
+    if hasattr(type(waits), "__float__") or hasattr(type(waits), "__index__"):
+        seconds = read_seconds(waits)
+        if not seconds > 0:
+            raise ConfigurationError(
+                f"timeout= must be a positive number of seconds, got "
+                f"{show_seconds(waits, seconds)}",
+            )
+        # HTTPX writes no limit as `None`, and a socket refuses infinity.
+        waits = None if seconds > LONGEST_TIMEOUT else seconds
     return {
         **options,
-        "timeout": 30.0 if timeout is None else timeout,
+        "timeout": waits,
         "cookies": fixed_jar(options.get("cookies")),
     }

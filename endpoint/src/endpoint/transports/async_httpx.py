@@ -43,7 +43,7 @@ class AsyncHTTPXTransport:
         transport does not close a client it was given.
 
     timeout
-        Seconds a new client waits. `None` is 30.
+        Seconds a new client waits. `None` is 30, and infinity no limit.
     options
         Passed to the new client. ``cookies``, ``auth``, ``params`` and
         credential ``headers`` go to the client's own origin and a
@@ -56,7 +56,8 @@ class AsyncHTTPXTransport:
     ------
     `ConfigurationError`
         If `client` is not an ``httpx2.AsyncClient``, or comes with a
-        timeout or options, which belong to the client itself. Also when a
+        timeout or options, which belong to the client itself. If `timeout`
+        is a number that is zero, negative or NaN. Also when a
         request is sent after a lent client was closed.
     """
 
