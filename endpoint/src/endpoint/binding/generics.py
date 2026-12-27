@@ -117,7 +117,11 @@ def type_argument(value: object, generic: type) -> Any:
             ) from exc
         found = hints["annotation"]
 
-    if open_parameters(found, ()):
+    # A mount may leave a ``*Ts`` open, so `open_parameters` counts none.
+    if open_parameters(found, ()) or (get_origin(found) is not None and any(
+        isinstance(each, TypeVarTuple)
+        for each in getattr(found, "__parameters__", ())
+    )):
         raise unfilled(kind, generic, parameter)
     return found
 

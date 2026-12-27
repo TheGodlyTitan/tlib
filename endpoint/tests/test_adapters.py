@@ -3158,3 +3158,26 @@ def test_a_field_naming_a_variadic_model_with_no_types_takes_no_items():
 def test_a_bare_variadic_model_takes_any_items(target):
     made = StdlibAdapter().convert({"cells": [1, "a"]}, target)
     assert (made["cells"] if isinstance(made, dict) else made.cells) == (1, "a")
+
+
+class LinkOf[T]: ...
+class RowOf[*Ts](LinkOf[tuple[*Ts]]): ...
+class RowsOf[*Ts](RowOf[*Ts]): ...
+class DeepOf[*Ts](LinkOf[dict[str, list[tuple[int, *Ts]]]]): ...
+
+
+@pytest.mark.parametrize("value", [RowOf(), RowsOf(), DeepOf()])
+def test_a_variadic_left_open_inside_a_type_is_refused(value):
+    with pytest.raises(DefinitionError, match="does not say what fills LinkOf"):
+        type_argument(value, LinkOf)
+
+
+@pytest.mark.parametrize("value, target", [
+    (RowOf[int, str](), tuple[int, str]),
+    (RowsOf[int](), tuple[int]),
+    (DeepOf[str](), dict[str, list[tuple[int, str]]]),
+    (LinkOf[RowOf](), RowOf),
+    (LinkOf[list[RowOf]](), list[RowOf]),
+])
+def test_a_variadic_that_is_filled_or_bare_is_kept(value, target):
+    assert type_argument(value, LinkOf) == target
