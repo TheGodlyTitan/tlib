@@ -806,6 +806,20 @@ def test_each_transport_adds_the_log_filter(kind):
         asyncio.run(closed)
 
 
+@pytest.mark.parametrize("make, own, other", [
+    (HTTPXTransport, httpx2.Client, httpx2.AsyncClient),
+    (AsyncHTTPXTransport, httpx2.AsyncClient, httpx2.Client),
+])
+def test_a_lent_client_is_the_right_kind_and_comes_alone(make, own, other):
+    lent = own()
+    with pytest.raises(ConfigurationError, match="given with http2, timeout,"):
+        make(lent, timeout=1.0, http2=True)
+    with pytest.raises(ConfigurationError, match=rf"not an httpx2\.{own.__name__};"):
+        make(other())
+    transport = make(lent)
+    assert transport.client is lent and not transport.owns_client
+
+
 def test_many_transports_add_one_log_filter():
     logger = logging.getLogger("httpx2")
     HTTPXTransport().close()

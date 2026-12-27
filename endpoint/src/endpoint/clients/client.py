@@ -15,16 +15,20 @@ from endpoint.engine import (
 )
 
 from .base import BaseClient
+from .checks import check_observer
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
     from types import TracebackType
     from typing import Any
     from endpoint.messages import RequestOptions
+    from endpoint.auth import Auth
     from endpoint.cache import (
         AsyncCache,
         Cache,
     )
+    from endpoint.transports import SyncTransport
+    from endpoint.engine import BeforeSend
 
 
 __all__ = (
@@ -46,31 +50,41 @@ class Client(BaseClient):
             page = congress.bills.list(limit=50)
     """
 
-    def default_transport(self) -> Any:
+    transport: SyncTransport
+
+    def default_transport(self) -> SyncTransport:
         """Return a new blocking HTTPX transport."""
         return HTTPXTransport()
 
-    def check_transport(self, transport: Any) -> Any:
+    def check_transport(self, transport: Any) -> SyncTransport:
         """Return `transport` if its `send` does not need awaiting."""
         return require_sync(transport)
 
-    def check_cache(
+    def check_awaited(
         self,
-        cache: Cache | AsyncCache | None,
-    ) -> Cache | AsyncCache | None:
-        """Return `cache` if its `get` does not need awaiting.
+        auth:        Auth | None,
+        cache:       Cache | AsyncCache | None,
+        before_send: BeforeSend | None,
+    ) -> None:
+        """Raise if a setting needs awaiting, which nothing here can do.
 
         Raises
         ------
         `ConfigurationError`
-            If it does, since nothing here can await it.
+            If `before_send`, the `get` of `cache` or the `refresh` of
+            `auth` is a coroutine function.
         """
+        check_observer("before_send", before_send)
+        if iscoroutinefunction(getattr(auth, "refresh", None)):
+            raise ConfigurationError(
+                f"{type(auth).__name__}.refresh() is a coroutine function, "
+                f"which a blocking client cannot await",
+            )
         if iscoroutinefunction(getattr(cache, "get", None)):
             raise ConfigurationError(
                 f"{type(cache).__name__}.get() is a coroutine function; a "
                 f"blocking client needs a cache satisfying Cache",
             )
-        return cache
 
     def close(self) -> None:
         """Close the transport and mark this client unusable.
@@ -153,7 +167,7 @@ class Client(BaseClient):
             media_type, options,
         )
         reply = run_sync(runtime, call)
-        return decode_result(runtime, reply, response, runtime.errors)
+        return decode_result(runtime, call, reply, response)
 
     @overload
     def follow[T](self, url: str, response: type[T]) -> T: ...
@@ -185,7 +199,7 @@ class Client(BaseClient):
         runtime = self.require_runtime()
         call    = follow_call(runtime, url, response)
         reply   = run_sync(runtime, call)
-        return decode_result(runtime, reply, response, runtime.errors)
+        return decode_result(runtime, call, reply, response)
 
     def __enter__(self) -> Self:
         return self

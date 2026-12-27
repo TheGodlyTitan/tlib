@@ -1,39 +1,50 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING, Any
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from dataclasses import replace
 from inspect import getgeneratorstate, GEN_CLOSED
 from types import GeneratorType
 from urllib.parse import parse_qsl, urlsplit, urljoin
 from uuid import uuid4
 
-from endpoint.errors import DefinitionError
+from endpoint.errors import (
+    DefinitionError,
+    PaginationError,
+    EndpointError,
+)
 from endpoint.messages import (
+    headers_without,
     RequestOptions,
     same_origin,
     HTTPMethod,
     Headers,
     Result,
 )
+from endpoint.pagination import PageGuard
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Hashable, Iterable, Mapping, Sequence
+    from collections.abc import (
+        Generator,
+        Callable,
+        Hashable,
+        Iterable,
+        Sequence,
+    )
     from endpoint.binding import ArgumentSpec
-    from endpoint.engine import Call
+    from endpoint.components import BaseComponent
+    from endpoint.engine import (
+        Runtime,
+        Call,
+    )
     from endpoint.messages import Request
+    from .base import BaseOperation
+    from .plan import RequestPlan
 
 
 __all__ = (
-    "open_generators",
-    "restore_headers",
-    "headers_without",
-    "used_headers",
-    "page_token",
+    "page_calls",
     "page_items",
-    "renew_key",
-    "url_call",
     "NextPage",
-    "tracked",
 )
 
 
@@ -42,6 +53,114 @@ type NextPage = Callable[
     Mapping[str, object] | str | None,
 ]
 """Reads what follows one page, given the arguments that fetched it."""
+
+
+def page_calls(
+    operation: BaseOperation[Any, ..., Any],
+    component: BaseComponent,
+    args:      tuple[object, ...],
+    kwargs:    Mapping[str, object],
+) -> Generator[tuple[RequestPlan, Runtime, Call], Any, None]:
+    """Yield the call for each page, and be sent the page it returned.
+
+    Raises
+    ------
+    `DefinitionError`
+        If the operation declares no `next_page`.
+    `PaginationError`
+        If `next_page` fails or returns something else, a page names
+        one already visited, or `page_limit` is reached.
+    """
+    if operation.next_page is None:
+        raise DefinitionError(
+            f"{operation.fn.__qualname__!r} declares no next_page=, so it has "
+            f"no pages to walk",
+        )
+    # Every page is sent these, so an iterator is read once and kept.
+    binding = operation.plan_for(component).binding
+    sent    = binding.arguments(args, kwargs, component.bound)
+    for spec in binding.query:
+        value = sent[spec.name]
+        if isinstance(value, Iterator):
+            sent[spec.name] = [*value]
+    # A header's encoder is handed a generator itself, so one it reads to
+    # the end for the first page has nothing left for the next.
+    for spec in binding.headers:
+        if spec.marker.encoder is not None:
+            sent[spec.name] = tracked(sent[spec.name])
+    unread  = open_generators(binding.headers, sent)
+    options = sent.get(binding.options or "")
+    plan, runtime, first = operation.prepare(component, (), sent)
+    used    = used_headers(first, unread)
+
+    header = runtime.idempotency_header
+    # A key covers the first page, so a spent one is not sent again.
+    for spec, value in unread:
+        if (header is not None and spec.wire.lower() == header.lower()
+                and getgeneratorstate(value) == GEN_CLOSED):
+            sent[spec.name] = None
+
+    guard  = PageGuard(operation.page_limit)
+    guard.start(page_token(first.request, header))
+    call = replace(first, reached=[])
+    page = yield plan, runtime, call
+    while page is not None:
+        following = read_next(operation, page, sent)
+        if following is None or following == "":
+            return
+        if isinstance(following, str):
+            assert call.reached
+            try:
+                # Relative to the URL that answered, which a redirect may
+                # have changed.
+                target = urljoin(call.reached[0], following)
+                call   = url_call(first, target, header)
+            except ValueError:
+                raise PaginationError(
+                    f"{operation.fn.__qualname__!r} was given a next page "
+                    f"that is not a URL",
+                ) from None
+        else:
+            sent = {**sent, **following}
+            call = operation.prepare(component, (), sent)[2]
+            # Either page's options may set the header themselves.
+            given = (options, sent.get(binding.options or ""))
+            call  = restore_headers(call, used, sent, given)
+            call  = renew_key(call, first, header)
+        guard.admit(page_token(call.request, header))
+        call = replace(call, reached=[])
+        page = yield plan, runtime, call
+
+
+def read_next(
+    operation: BaseOperation[Any, ..., Any],
+    page:      Any,
+    sent:      Mapping[str, Any],
+) -> Mapping[str, object] | str | None:
+    """Return what `next_page` reads from one page.
+
+    Raises
+    ------
+    `PaginationError`
+        If it raises, or returns anything but a mapping, text or
+        `None`. An Endpoint exception it raises is left as it is.
+    """
+    assert operation.next_page is not None
+    try:
+        following: object = operation.next_page(page, sent)
+    except EndpointError:
+        raise
+    except Exception as exc:
+        raise PaginationError(
+            f"{operation.fn.__qualname__!r} could not read its next page: "
+            f"{type(exc).__name__}",
+        ) from exc
+    if following is None or isinstance(following, (str, Mapping)):
+        return following
+    raise PaginationError(
+        f"{operation.fn.__qualname__!r} has a next_page returning "
+        f"{type(following).__name__}; return a mapping, a URL or None",
+    )
 
 
 def url_call(first: Call, url: str, key_header: str | None) -> Call:
@@ -200,15 +319,6 @@ def restore_headers(
         if sent[name] is value and wire.lower() not in named
     }
     return replace(call, request=call.request.with_headers(kept))
-
-
-def headers_without(request: Request, *names: str | None) -> dict[str, str]:
-    """Return a request's headers without the ones named, in any case."""
-    dropped = {name.lower() for name in names if name is not None}
-    return {
-        name: value for name, value in request.headers.items()
-        if name.lower() not in dropped
-    }
 
 
 def renew_key(call: Call, first: Call, key_header: str | None) -> Call:

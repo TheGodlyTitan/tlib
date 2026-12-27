@@ -22,6 +22,7 @@ import ast
 import sys
 
 from endpoint.errors import DefinitionError
+from endpoint.adapters import UNRESOLVED
 
 if sys.version_info >= (3, 14):
     from annotationlib import (
@@ -47,10 +48,6 @@ __all__ = (
     "UNRESOLVED",
     "type_hints",
 )
-
-
-UNRESOLVED = (NameError, TypeError, AttributeError, SyntaxError)
-"""What evaluating an annotation raises where it cannot be resolved."""
 
 
 def type_hints(

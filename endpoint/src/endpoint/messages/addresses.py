@@ -5,11 +5,13 @@ import re
 
 from endpoint.errors import (
     RequestValidationError,
+    ConfigurationError,
     DefinitionError,
 )
 
 from .origins import (
     USER_INFORMATION,
+    check_late_password,
     hide_credentials,
 )
 from .template import PathTemplate, check_query
@@ -22,6 +24,7 @@ __all__ = (
     "fill_address",
     "is_complete",
     "is_sendable",
+    "check_host",
 )
 
 
@@ -53,6 +56,35 @@ def is_sendable(host: str) -> bool:
         return False
     name = split.hostname or ""
     return is_complete(host) and bool(name) and " " not in name
+
+
+def check_host(setting: str, host: str) -> str:
+    """Return a client's or a component's host without its trailing slash.
+
+    Parameters
+    ----------
+    setting
+        What the host was given as, for the error.
+
+    Raises
+    ------
+    `ConfigurationError`
+        If `is_sendable` refuses it, or it has a query or a fragment. Also
+        if it may hold a password with an unencoded ``/``.
+    """
+    check_late_password(setting, host)
+    shown = hide_credentials(host)
+    if not is_sendable(host):
+        raise ConfigurationError(
+            f"{setting} {shown!r} is not a URL such as "
+            f"https://api.example.com",
+        )
+    if "?" in host or "#" in host:
+        raise ConfigurationError(
+            f"{setting} {shown!r} has a query or a fragment; set "
+            f"QUERY_PARAMS or params= on the client instead",
+        )
+    return host.rstrip("/")
 
 
 def fill_address(

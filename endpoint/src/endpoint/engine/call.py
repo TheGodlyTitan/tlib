@@ -4,7 +4,7 @@ from dataclasses import dataclass, field, replace
 from itertools import count
 from uuid import uuid4
 
-from endpoint.messages import CREDENTIAL_HEADERS
+from endpoint.messages import CREDENTIAL_HEADERS, headers_without
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator, Mapping
@@ -26,10 +26,7 @@ def accepts_any_2xx(status_code: int) -> bool:
 
 def strip_credentials(request: Request) -> Request:
     """Return `request` marked foreign, `CREDENTIAL_HEADERS` removed."""
-    headers = {
-        name: value for name, value in request.headers.items()
-        if name.lower() not in CREDENTIAL_HEADERS
-    }
+    headers = headers_without(request, *CREDENTIAL_HEADERS)
     return replace(request, headers=headers, is_foreign=True)
 
 

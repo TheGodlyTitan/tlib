@@ -9,7 +9,6 @@ from endpoint.errors import RequestValidationError
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Sequence
-    from typing import Any
 
 
 __all__ = (
@@ -84,7 +83,9 @@ def encode_query(
     return [(name, render_named(name, value, text))]
 
 
-def encode_params(params: Mapping[str, object]) -> list[tuple[str, str]]:
+def encode_params(
+    params: Mapping[str, object],
+) -> list[tuple[str, str | bytes]]:
     """Return a mapping of query parameters as pairs, `None` left out.
 
     Each value is written as `encode_query` writes it, repeating the name
@@ -95,7 +96,7 @@ def encode_params(params: Mapping[str, object]) -> list[tuple[str, str]]:
     `RequestValidationError`
         If a value has no text form.
     """
-    pairs: list[tuple[str, Any]] = []
+    pairs: list[tuple[str, str | bytes]] = []
     for name, value in params.items():
         if isinstance(value, bytes):
             pairs.append((name_text(name), value))

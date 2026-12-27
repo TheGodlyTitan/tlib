@@ -4,23 +4,23 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 
 | Status | Count |
 |---|---:|
-| unverified | 26 |
+| unverified | 42 |
 | open | 12 |
 | blocked | 1 |
 | deferred | 1 |
-| Total | 40 |
+| Total | 56 |
 
 | Type | Serious | High | Medium | Low | Total |
 |---|---:|---:|---:|---:|---:|
-| bug | 0 | 0 | 0 | 19 | 19 |
-| contract | 0 | 0 | 0 | 7 | 7 |
+| bug | 0 | 0 | 0 | 26 | 26 |
+| contract | 0 | 0 | 0 | 9 | 9 |
 | security | 0 | 0 | 0 | 1 | 1 |
 | concurrency | 0 | 0 | 0 | 0 | 0 |
-| resource | 0 | 0 | 0 | 0 | 0 |
+| resource | 0 | 0 | 0 | 1 | 1 |
 | performance | 0 | 0 | 0 | 12 | 12 |
 | compatibility | 0 | 0 | 0 | 0 | 0 |
-| typing | 0 | 0 | 0 | 0 | 0 |
-| test | 0 | 0 | 0 | 1 | 1 |
+| typing | 0 | 0 | 0 | 5 | 5 |
+| test | 0 | 0 | 0 | 2 | 2 |
 | docs | 0 | 0 | 0 | 0 | 0 |
 | simplicity | 0 | 0 | 0 | 0 | 0 |
 | boundary | 0 | 0 | 0 | 0 | 0 |
@@ -49,14 +49,30 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 | [BUG-0198](reports/BUG-0198.md) | The converter merges a variable with its `_async` form, and the copy returns another value | bug | low | Found by generated modules while checking BUG-0168. Older than that fix: base 913e693 does the same. |
 | [BUG-0199](reports/BUG-0199.md) | A complete response whose body does not decompress is a lost connection, and is retried | bug | low | Found while building a client for an API that charges for each request. |
 | [BUG-0200](reports/BUG-0200.md) | A CSV header with two unnamed columns silently loses values | bug | low | Found while refactoring CSVCodec.decode. |
+| [BUG-0201](reports/BUG-0201.md) | With a cache, a `bytes` query value fails the call with a raw `TypeError` | bug | low | Found by the refactoring review of 2026-12-25, as B1. |
+| [BUG-0202](reports/BUG-0202.md) | A page limit of 0 or less still yields a page, then says it stopped after 0 pages | bug | low | Found by the refactoring review of 2026-12-25, as B6. |
+| [BUG-0203](reports/BUG-0203.md) | `type_argument` leaves a model named as text inside another type, as in `list["Card"]`, unresolved | bug | low | Found by the refactoring review of 2026-12-25, as B7. |
+| [BUG-0204](reports/BUG-0204.md) | A `RuntimeError` from a Pydantic model's own code escapes `PydanticAdapter.encode` raw | bug | low | Found by the refactoring review of 2026-12-25, as B8. |
+| [BUG-0205](reports/BUG-0205.md) | `type_argument` drops the metadata of a target written as text, as in `"Annotated[User, ...]"` | bug | low | The fix is in the working tree, not committed. Found by the refactoring review of 2026-12-25, as the |
+| [BUG-0206](reports/BUG-0206.md) | A `RuntimeError` from a model's own code while decoding escapes every adapter raw | bug | low | Found on 2026-12-26 while reproducing BUG-0204. |
+| [BUG-0207](reports/BUG-0207.md) | A response that trickles in outlasts the call's deadline, and the call succeeds | bug | low | Found by the adoption review `local/endpoint/adoptions/01-corvid-freight.md`, Improvement 1, and lis |
 | [CONTRACT-0081](reports/CONTRACT-0081.md) | With `PydanticAdapter` or `MsgspecAdapter`, a standard `Reference[Species]` forgets what it leads to | contract | low | Found while checking BUG-0135. Base 52ba996 does the same. BUG-0135 at 037555d brings it to `StdlibA |
 | [CONTRACT-0082](reports/CONTRACT-0082.md) | A transport takes `inf`, NaN or a negative timeout, and the blocking one then fails with a raw error | contract | low |  |
 | [CONTRACT-0083](reports/CONTRACT-0083.md) | Python 3.12 fails with a raw `AttributeError` for an operation or mount on a builtin | contract | low | Found while fixing CONTRACT-0070, whose files do not include hints.py |
 | [CONTRACT-0084](reports/CONTRACT-0084.md) | `type_argument` returns a type that still names an unfilled `*Ts` | contract | low | Found while fixing CONTRACT-0068, which covers a `*Ts` that is the argument itself and not one insid |
 | [CONTRACT-0085](reports/CONTRACT-0085.md) | A mount on an operation or a property fails with a raw `AttributeError` or `TypeError` | contract | low | Found while checking CONTRACT-0070, which gave the operation a stricter test than the mount |
 | [CONTRACT-0086](reports/CONTRACT-0086.md) | `type_argument` refuses `Row[*tuple[int]]`, which names exactly one type | contract | low | Found while checking CONTRACT-0068. Before it, the answer was `*tuple[int]`, which decodes a list an |
+| [CONTRACT-0087](reports/CONTRACT-0087.md) | A client cannot undo an inherited `ERRORS` entry with `None`, though a component and an operation can | contract | low | Found by the refactoring review of 2026-12-25, as B4. |
+| [CONTRACT-0088](reports/CONTRACT-0088.md) | No client hook reports a request that got no response, such as a timeout | contract | low | Found by the adoption review `local/endpoint/adoptions/01-corvid-freight.md`, Improvement 2, and lis |
+| [RESOURCE-0001](reports/RESOURCE-0001.md) | A blocking client that refuses an awaited `refresh` or `before_send` leaves its HTTPX client open | resource | low | The fix is in the working tree, not committed. Found by the refactoring review of 2026-12-25, as B2. |
 | [SECURITY-0012](reports/SECURITY-0012.md) | A value filled into the end of a host name can send the request to another host | security | low |  |
 | [TEST-0115](reports/TEST-0115.md) | Three adapter tests fail on Pydantic 2.7 to 2.13, which the compatibility page supports | test | low | Found while checking ep17/adapters; the same at base 52ba996. Not run on 2.6, 2.8 or 2.9 |
+| [TEST-0116](reports/TEST-0116.md) | Endpoint's tests cannot start where `pytest-asyncio` is installed | test | low | Found on 2026-12-26 while installing httpx2 in the workspace's environment. |
+| [TYPING-0002](reports/TYPING-0002.md) | Type checkers reject `ERRORS = {404: None}`, which components and operations accept | typing | low | Found by the refactoring review of 2026-12-25, as B3. |
+| [TYPING-0003](reports/TYPING-0003.md) | Type checkers reject `None` in `CODECS`, which switches a built-in codec off | typing | low | Found by the refactoring review of 2026-12-25, as B5. |
+| [TYPING-0004](reports/TYPING-0004.md) | Type checkers reject `HTTPXTransport(timeout=httpx2.Timeout(...))`, which works | typing | low | Found by the refactoring review of 2026-12-25, as B9. |
+| [TYPING-0005](reports/TYPING-0005.md) | `Request.params` is typed as text alone, though a value may be `bytes` | typing | low | The fix is in the working tree, not committed. Found by the refactoring review of 2026-12-25, in its |
+| [TYPING-0006](reports/TYPING-0006.md) | `from_manifest` is typed as a base class that a client's `transport=` refuses | typing | low | The fix is in the working tree, not committed. Found by the refactoring review of 2026-12-25. |
 
 ## Open
 

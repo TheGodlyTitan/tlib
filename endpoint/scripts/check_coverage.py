@@ -34,6 +34,7 @@ COMPLETE = (
     "messages/segments.py",
     "transports/httpx.py",
     "transports/async_httpx.py",
+    "transports/client_options.py",
     "transports/httpx_messages.py",
     "transports/log_filter.py",
 )

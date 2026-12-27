@@ -11,14 +11,12 @@ from endpoint.errors import (
     check_errors,
 )
 from endpoint.messages import (
-    check_late_password,
-    hide_credentials,
     same_segment,
     fill_address,
     PathTemplate,
     check_fixed,
     is_complete,
-    is_sendable,
+    check_host,
     ROOT_PATH,
 )
 from endpoint.binding import declared_params
@@ -73,10 +71,9 @@ class BaseComponent:
         When a subclass is defined, if its `ERRORS` is keyed by anything
         but integers or names something that cannot be called. A value of
         `None` restores the framework's own class for that status. Also if
-        its `HOST` is not an ``http`` or ``https`` URL, names a port that is
-        not a number up to 65535, has a space in its host name or at an
-        end, or a control character, has a query or a fragment, or may hold
-        a password with an unencoded ``/``.
+        its `HOST` is not an ``http`` or ``https`` URL that a request can be
+        sent to, has a query or a fragment, or may hold a password with an
+        unencoded ``/``.
     """
 
     PATH:   ClassVar[str]                     = "/"
@@ -92,16 +89,8 @@ class BaseComponent:
             status: HTTPStatusError if rule is None else rule
             for status, rule in cls.error_map().items()
         })
-        host = cls.HOST
-        if host is not None:
-            check_late_password(f"{cls.__name__}.HOST", host)
-        if host is not None and (
-            not is_sendable(host) or "?" in host or "#" in host
-        ):
-            raise ConfigurationError(
-                f"{cls.__name__}.HOST {hide_credentials(host)!r} is not a URL "
-                f"such as https://api.example.com, without a query",
-            )
+        if cls.HOST is not None:
+            check_host(f"{cls.__name__}.HOST", cls.HOST)
 
     def __init__(
         self,
@@ -278,18 +267,16 @@ class BaseComponent:
         body:        object,
         media_type:  str,
         options:     RequestOptions | None,
-    ) -> tuple[Runtime, Call, dict[int, ErrorRule]]:
-        """Return what sends one undeclared request, and its error map."""
+    ) -> tuple[Runtime, Call]:
+        """Return what sends one undeclared request."""
         runtime = self.require_runtime()
         url     = self.url_for(path, path_params or {})
         host    = self.declared_host()
         scoped  = runtime if host is None else replace(runtime, base_url=host)
-        errors  = self.merged_errors()
-        call    = direct_call(
+        return scoped, direct_call(
             scoped, method, url, response, params, headers, body, media_type,
-            options, self.sends_auth(), errors,
+            options, self.sends_auth(), self.merged_errors(),
         )
-        return scoped, call, errors
 
     def declared_host(self) -> str | None:
         """Return the nearest `HOST` declared in this component's lineage."""

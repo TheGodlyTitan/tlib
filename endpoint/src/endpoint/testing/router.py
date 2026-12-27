@@ -5,7 +5,10 @@ from urllib.parse import parse_qsl, urlsplit
 import re
 
 from endpoint.errors import ConfigurationError, RequestValidationError
-from endpoint.transports import read_upload
+from endpoint.transports import (
+    check_sendable,
+    read_upload,
+)
 from endpoint.messages import (
     hide_credentials,
     is_complete,
@@ -13,12 +16,10 @@ from endpoint.messages import (
 )
 
 from .recorded_call import RecordedCall
-from .sendable import check_sendable
 from .sent_headers import SentHeaders
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
-    from typing import Any
     from urllib.parse import SplitResult
     from endpoint.messages import (
         AsyncStream,
@@ -64,7 +65,7 @@ class MockRouter:
         self.fallback = fallback
         self.calls:   list[RecordedCall]                = []
         self.streams: list[Stream | AsyncStream]        = []
-        self.queues:  dict[tuple[str, str], list[Any]]  = {}
+        self.queues:  dict[tuple[str, str], list[Route | Exception]] = {}
 
     # ── Routing ──────────────────────────────────────────────────────────────
 
@@ -158,7 +159,7 @@ class MockRouter:
         keys   = ((method, f"{origin}{call.path}"), (method, call.path))
         # A scripted answer comes before any plain route, the host's included.
         queue = next((found for key in keys if (found := self.queues.get(key))), None)
-        route: Any = queue.pop(0) if queue else next(
+        route = queue.pop(0) if queue else next(
             (plain for key in keys if (plain := self.routes.get(key))), None,
         )
         if isinstance(route, Exception):
@@ -181,7 +182,7 @@ class MockRouter:
 
         return Response(
             status_code = route.status,
-            headers     = {k.lower(): v for k, v in route.headers.items()},
+            headers     = route.headers,
             content     = route.content,
             request     = request,
         )

@@ -38,6 +38,7 @@ from .addresses import (
     fill_address,
     is_complete,
     is_sendable,
+    check_host,
 )
 from .origins import (
     CREDENTIAL_HEADERS,
@@ -50,7 +51,10 @@ from .headers import (
     merge_headers,
     Headers,
 )
-from .request import Request
+from .request import (
+    headers_without,
+    Request,
+)
 from .options import (
     RequestOptions,
     read_seconds,
@@ -71,6 +75,7 @@ __all__ = (
     "check_late_password",
     "IDEMPOTENT_METHODS",
     "hide_credentials",
+    "headers_without",
     "RequestOptions",
     "read_seconds",
     "show_seconds",
@@ -93,6 +98,7 @@ __all__ = (
     "decode_text",
     "is_complete",
     "is_sendable",
+    "check_host",
     "name_text",
     "same_origin",
     "JSON_MEDIA",

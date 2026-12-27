@@ -27,6 +27,7 @@ if TYPE_CHECKING:
 
 
 __all__ = (
+    "UNRESOLVED",
     "type_arguments",
     "bind_arguments",
     "bind_defaults",

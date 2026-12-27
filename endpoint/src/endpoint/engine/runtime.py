@@ -62,7 +62,7 @@ class Runtime:
     base_url : `str`
         The scheme and host, with no trailing slash. Path templates are
         appended to it.
-    query_params : `tuple[tuple[str, str], ...]`
+    query_params : `tuple[tuple[str, str | bytes], ...]`
         Client-level query parameters added to every request, such as
         Congress.gov's ``format=json``.
     cache : `Cache` | `AsyncCache` | `None`
@@ -124,7 +124,10 @@ class Runtime:
         default_factory = dict,
         repr            = False,
     )
-    query_params: tuple[tuple[str, str], ...]  = field(default=(), repr=False)
+    query_params: tuple[tuple[str, str | bytes], ...] = field(
+        default = (),
+        repr    = False,
+    )
     timeout:      float | None                 = None
     cache:        Cache | AsyncCache | None    = None
     on_response:  ResponseObserver | None      = None

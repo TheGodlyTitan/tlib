@@ -4,11 +4,8 @@ from inspect import getattr_static, iscoroutinefunction
 
 from endpoint.errors import ConfigurationError
 from endpoint.messages import (
-    check_late_password,
-    hide_credentials,
     read_seconds,
     show_seconds,
-    is_sendable,
 )
 
 
@@ -18,33 +15,7 @@ __all__ = (
     "check_adapter",
     "check_seconds",
     "check_auth",
-    "check_host",
 )
-
-
-def check_host(host: str) -> str:
-    """Return a client's host without its trailing slash.
-
-    Raises
-    ------
-    `ConfigurationError`
-        If it is not an ``http`` or ``https`` URL, names a port that is
-        not a number up to 65535, has a space in its host name or at an
-        end, or a control character, or has a query or a fragment. Also if
-        it may hold a password with an unencoded ``/``.
-    """
-    check_late_password("host", host)
-    shown = hide_credentials(host)
-    if not is_sendable(host):
-        raise ConfigurationError(
-            f"host {shown!r} is not a URL such as https://api.example.com",
-        )
-    if "?" in host or "#" in host:
-        raise ConfigurationError(
-            f"host {shown!r} has a query or a fragment; set QUERY_PARAMS or "
-            f"params= instead",
-        )
-    return host.rstrip("/")
 
 
 def check_methods(setting: str, value: object, *names: str) -> None:

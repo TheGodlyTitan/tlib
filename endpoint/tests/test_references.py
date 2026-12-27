@@ -1,7 +1,7 @@
 """Covers reading back which model a decoded generic value was made for."""
 from __future__ import annotations
 from dataclasses import dataclass
-from typing import Any
+from typing import Annotated, Any
 import json
 
 import msgspec
@@ -191,3 +191,22 @@ class Pair[A, B]:
 def test_a_class_with_two_parameters_is_refused():
     with pytest.raises(DefinitionError, match="one type parameter"):
         type_argument(Pair[int, str](), Pair)
+
+
+def test_a_target_written_as_text_reads_as_one_that_is_not():
+    noted = Annotated[ModelUser, "note"]
+    assert type_argument(Link["Annotated[ModelUser, 'note']"]("/1"), Link) == noted
+    assert type_argument(Link[noted]("/1"), Link) == noted
+
+
+class Owner:
+    """Shares its name with the type parameter of `Shadowing`."""
+
+
+@dataclass
+class Shadowing[Owner]:
+    url: str
+
+
+def test_a_target_written_as_text_is_not_the_classs_own_parameter():
+    assert type_argument(Shadowing["Owner"]("/1"), Shadowing) is Owner

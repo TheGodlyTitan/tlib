@@ -1,5 +1,5 @@
 from __future__ import annotations
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, overload
 import json
 
 from .route import Route
@@ -8,7 +8,7 @@ from .async_transport import AsyncMockTransport
 
 if TYPE_CHECKING:
     from pathlib import Path as FilePath
-    from .router import MockRouter
+    from typing import Literal
 
 
 __all__ = (
@@ -16,12 +16,34 @@ __all__ = (
 )
 
 
+@overload
+def from_manifest(
+    manifest:     FilePath,
+    base_path:    str             = "",
+    is_async:     Literal[False]  = False,
+    fixture_root: FilePath | None = None,
+) -> MockTransport: ...
+@overload
+def from_manifest(
+    manifest:  FilePath,
+    base_path: str = "",
+    *,
+    is_async:     Literal[True],
+    fixture_root: FilePath | None = None,
+) -> AsyncMockTransport: ...
+@overload
 def from_manifest(
     manifest:     FilePath,
     base_path:    str             = "",
     is_async:     bool            = False,
     fixture_root: FilePath | None = None,
-) -> MockRouter:
+) -> MockTransport | AsyncMockTransport: ...
+def from_manifest(
+    manifest:     FilePath,
+    base_path:    str             = "",
+    is_async:     bool            = False,
+    fixture_root: FilePath | None = None,
+) -> MockTransport | AsyncMockTransport:
     """Return a transport serving every operation a manifest indexes.
 
     The manifest is the machine-readable operation index a reference API

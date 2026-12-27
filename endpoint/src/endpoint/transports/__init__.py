@@ -26,6 +26,7 @@ from .uploads import (
     read_upload_async,
     read_upload,
 )
+from .sendable import check_sendable
 
 
 __all__ = (
@@ -35,6 +36,7 @@ __all__ = (
     "SyncTransport",
     "read_upload_async",
     "sends_coroutine",
+    "check_sendable",
     "require_async",
     "read_upload",
     "require_sync",

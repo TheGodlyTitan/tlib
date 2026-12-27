@@ -1,18 +1,13 @@
 from __future__ import annotations
-from typing import (
-    TYPE_CHECKING,
-    cast,
-)
-from contextlib import suppress
+from typing import TYPE_CHECKING
 
-from endpoint.errors import ConfigurationError
 from endpoint.messages import Stream
 
 from .log_filter import (
     hide_queries,
     watch_log,
 )
-from .sent_cookies import fixed_jar
+from .client_options import read_client_options
 from .httpx_messages import (
     translate_errors,
     build_response,
@@ -74,32 +69,10 @@ class HTTPXTransport:
     ) -> None:
         import httpx2
 
-        if client is not None and not isinstance(client, httpx2.Client):
-            kind = type(client)
-            raise ConfigurationError(
-                f"{kind.__module__}.{kind.__qualname__} is not an "
-                f"httpx2.Client; its errors and log would bypass Endpoint",
-            )
-        if client is not None and (timeout is not None or options):
-            if timeout is not None:
-                options["timeout"] = timeout
-            listed = ", ".join(sorted(options))
-            raise ConfigurationError(
-                f"a client was given with {listed}, which "
-                f"only a new client takes; set them on the client itself",
-            )
-        if client is None:
-            options["cookies"] = fixed_jar(options.get("cookies"))
+        made = read_client_options(client, httpx2.Client, timeout, options)
         watch_log()
-        # A socket refuses a `Fraction` or a `Decimal`, which convert.
-        if not isinstance(timeout, (int, float)) and hasattr(
-            type(timeout), "__float__",
-        ):
-            with suppress(TypeError, ValueError, OverflowError):
-                timeout = float(cast("Any", timeout))
         self.owns_client = client is None
-        timeout          = 30.0 if timeout is None else timeout
-        self.client      = client or httpx2.Client(timeout=timeout, **options)
+        self.client      = client or httpx2.Client(**made)
 
     def send(self, request: Request) -> Response:
         """Return the response to `request`."""

@@ -87,9 +87,9 @@ class SyncComponent(BaseComponent):
 
             self.request("GET", "/{id}", Item, {"id": 1})
         """
-        runtime, call, errors = self._direct_call(
+        runtime, call = self._direct_call(
             method, path, response, path_params, params, headers, body,
             media_type, options,
         )
         reply = run_sync(runtime, call)
-        return decode_result(runtime, reply, response, errors)
+        return decode_result(runtime, call, reply, response)

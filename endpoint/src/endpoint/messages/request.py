@@ -26,6 +26,7 @@ if TYPE_CHECKING:
 
 
 __all__ = (
+    "headers_without",
     "Request",
 )
 
@@ -40,9 +41,10 @@ class Request:
         The absolute URL, path parameters already substituted and
         encoded. One an API or a caller supplied keeps the query it came
         with.
-    params : `tuple[tuple[str, str], ...]`
+    params : `tuple[tuple[str, str | bytes], ...]`
         Query parameters to send after any already in `url`. Ordered
-        pairs rather than a mapping, so a repeated key survives.
+        pairs rather than a mapping, so a repeated key survives. A value
+        given as `bytes` is kept as it is.
     headers : `Mapping[str, str]`
         Read-only. `with_headers` returns a copy that carries more.
     content : `bytes` | `BinaryIO` | `Iterator` | `AsyncIterable` | `None`
@@ -80,8 +82,8 @@ class Request:
 
     method:  str
     url:     str
-    params:  tuple[tuple[str, str], ...] = ()
-    headers: Mapping[str, str]           = field(default_factory=dict)
+    params:  tuple[tuple[str, str | bytes], ...] = ()
+    headers: Mapping[str, str]                   = field(default_factory=dict)
     content: (
         bytes | BinaryIO | Iterator[bytes] | AsyncIterable[bytes] | None
     ) = None
@@ -128,7 +130,7 @@ class Request:
         check_headers(extra)
         return replace(self, headers=merge_headers(self.headers, extra))
 
-    def with_params(self, extra: Sequence[tuple[str, str]]) -> Request:
+    def with_params(self, extra: Sequence[tuple[str, str | bytes]]) -> Request:
         """Return a copy with `extra` query pairs appended.
 
         Appended rather than merged: a repeated key is a valid encoding
@@ -147,6 +149,15 @@ class Request:
         values = {spec.name: getattr(self, spec.name) for spec in fields(self)}
         values["headers"] = dict(self.headers)
         return type(self), tuple(values.values())
+
+
+def headers_without(request: Request, *names: str | None) -> dict[str, str]:
+    """Return a request's headers without the ones named, in any case."""
+    dropped = {name.lower() for name in names if name is not None}
+    return {
+        name: value for name, value in request.headers.items()
+        if name.lower() not in dropped
+    }
 
 
 def check_headers(headers: Mapping[str, str]) -> None:

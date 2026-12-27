@@ -25,11 +25,11 @@ class endpoint.AsyncClient(BaseClient)(host: str | None = None, auth: Auth | Non
     endpoint.AsyncClient.IDEMPOTENCY_HEADER
     endpoint.AsyncClient.MAX_REDIRECTS
     endpoint.AsyncClient.QUERY_PARAMS
-    endpoint.AsyncClient.check_cache(self, cache: Cache | AsyncCache | None) -> Cache | AsyncCache | None
-    endpoint.AsyncClient.check_transport(self, transport: Any) -> Any
+    endpoint.AsyncClient.check_awaited(self, auth: Auth | None, cache: Cache | AsyncCache | None, before_send: BeforeSend | None) -> None
+    endpoint.AsyncClient.check_transport(self, transport: Any) -> AsyncTransport
     endpoint.AsyncClient.close(self) -> None
     endpoint.AsyncClient.default_adapter(self) -> ResponseAdapter
-    endpoint.AsyncClient.default_transport(self) -> Any
+    endpoint.AsyncClient.default_transport(self) -> AsyncTransport
     endpoint.AsyncClient.error_map(self) -> dict[int, ErrorRule]
     endpoint.AsyncClient.error_message(body: Any) -> str | None
     endpoint.AsyncClient.follow(self, url: str, response: Any) -> Any
@@ -126,11 +126,11 @@ class endpoint.Client(BaseClient)(host: str | None = None, auth: Auth | None = N
     endpoint.Client.IDEMPOTENCY_HEADER
     endpoint.Client.MAX_REDIRECTS
     endpoint.Client.QUERY_PARAMS
-    endpoint.Client.check_cache(self, cache: Cache | AsyncCache | None) -> Cache | AsyncCache | None
-    endpoint.Client.check_transport(self, transport: Any) -> Any
+    endpoint.Client.check_awaited(self, auth: Auth | None, cache: Cache | AsyncCache | None, before_send: BeforeSend | None) -> None
+    endpoint.Client.check_transport(self, transport: Any) -> SyncTransport
     endpoint.Client.close(self) -> None
     endpoint.Client.default_adapter(self) -> ResponseAdapter
-    endpoint.Client.default_transport(self) -> Any
+    endpoint.Client.default_transport(self) -> SyncTransport
     endpoint.Client.error_map(self) -> dict[int, ErrorRule]
     endpoint.Client.error_message(body: Any) -> str | None
     endpoint.Client.follow(self, url: str, response: Any) -> Any
@@ -234,11 +234,9 @@ class endpoint.Operation(BaseOperation, Generic)(method: str, path: str, fn: Cal
     endpoint.Operation.fill_response(self, model: Any, component: type[Any]) -> Any
     endpoint.Operation.in_format(self, form: Format[Any]) -> Self
     endpoint.Operation.open_result(self, decoded: Any) -> Any
-    endpoint.Operation.page_calls(self, component: BaseComponent, args: tuple[object, ...], kwargs: Mapping[str, object]) -> Generator[tuple[RequestPlan, Runtime, Call], Any, None]
     endpoint.Operation.placeholders(self, seen: frozenset[type]) -> frozenset[str]
     endpoint.Operation.plan_for(self, component: BaseComponent) -> RequestPlan
     endpoint.Operation.prepare(self, component: BaseComponent, args: tuple[object, ...], kwargs: Mapping[str, object]) -> tuple[RequestPlan, Runtime, Call]
-    endpoint.Operation.read_next(self, page: Any, sent: Mapping[str, Any]) -> Mapping[str, object] | str | None
     endpoint.Operation.resolve_response(self) -> Any
 class endpoint.PagedCall(Protocol)(*args, **kwargs)
     endpoint.PagedCall.items(self, *args: Any, **kwargs: Any) -> Iterator[Any]
@@ -306,7 +304,7 @@ class endpoint.RateLimitTracker(object)(*, limit: str = x-ratelimit-limit, remai
 class endpoint.RenewableAuth(Auth, Protocol)(*args, **kwargs)
     endpoint.RenewableAuth.apply(self, request: Request) -> Request
     endpoint.RenewableAuth.refresh(self, response: Response) -> bool | Awaitable[bool]
-class endpoint.Request(object)(method: str, url: str, params: tuple[tuple[str, str], ...] = (), headers: Mapping[str, str] = ..., content: bytes | BinaryIO | Iterator[bytes] | AsyncIterable[bytes] | None = None, files: tuple[tuple[str, Any], ...] | None = None, timeout: float | None = None, idempotency_key: str | None = None, is_foreign: bool = False, expires: float | None = None) -> None
+class endpoint.Request(object)(method: str, url: str, params: tuple[tuple[str, str | bytes], ...] = (), headers: Mapping[str, str] = ..., content: bytes | BinaryIO | Iterator[bytes] | AsyncIterable[bytes] | None = None, files: tuple[tuple[str, Any], ...] | None = None, timeout: float | None = None, idempotency_key: str | None = None, is_foreign: bool = False, expires: float | None = None) -> None
     endpoint.Request.content
     endpoint.Request.expires
     endpoint.Request.files
@@ -320,7 +318,7 @@ class endpoint.Request(object)(method: str, url: str, params: tuple[tuple[str, s
     endpoint.Request.timeout
     endpoint.Request.url
     endpoint.Request.with_headers(self, extra: Mapping[str, str]) -> Request
-    endpoint.Request.with_params(self, extra: Sequence[tuple[str, str]]) -> Request
+    endpoint.Request.with_params(self, extra: Sequence[tuple[str, str | bytes]]) -> Request
 class endpoint.RequestEncodingError(RequestError)
 class endpoint.RequestError(EndpointError)
 TypeAliasType endpoint.RequestObserver = RequestObserver
@@ -392,7 +390,7 @@ class endpoint.RetryPolicy(object)(max_attempts: int = 3, base_delay: float = 0.
     endpoint.RetryPolicy.should_retry(self, response: Response) -> bool
     endpoint.RetryPolicy.should_retry_error(self, response: Response, error: type[HTTPStatusError]) -> bool
     endpoint.RetryPolicy.statuses
-class endpoint.Runtime(object)(transport: Any, base_url: str, adapter: ResponseAdapter, auth: Auth | None = None, headers: Mapping[str, str] = ..., query_params: tuple[tuple[str, str], ...] = (), timeout: float | None = None, cache: Cache | AsyncCache | None = None, on_response: ResponseObserver | None = None, errors: Mapping[int, ErrorRule] = ..., error_base: type[HTTPStatusError] | None = None, on_request: RequestObserver | None = None, retry: RetryPolicy | None = None, deadline: float | None = None, max_redirects: int = 0, idempotency_header: str | None = None, codecs: Mapping[str, Codec] = ..., error_message: Callable[[Any], str | None] | None = None, renewal: Renewal = ..., plans: dict[Any, Any] = ..., called: set[Any] = ..., on_attempt: AttemptObserver | None = None, before_send: BeforeSend | None = None) -> None
+class endpoint.Runtime(object)(transport: Any, base_url: str, adapter: ResponseAdapter, auth: Auth | None = None, headers: Mapping[str, str] = ..., query_params: tuple[tuple[str, str | bytes], ...] = (), timeout: float | None = None, cache: Cache | AsyncCache | None = None, on_response: ResponseObserver | None = None, errors: Mapping[int, ErrorRule] = ..., error_base: type[HTTPStatusError] | None = None, on_request: RequestObserver | None = None, retry: RetryPolicy | None = None, deadline: float | None = None, max_redirects: int = 0, idempotency_header: str | None = None, codecs: Mapping[str, Codec] = ..., error_message: Callable[[Any], str | None] | None = None, renewal: Renewal = ..., plans: dict[Any, Any] = ..., called: set[Any] = ..., on_attempt: AttemptObserver | None = None, before_send: BeforeSend | None = None) -> None
     endpoint.Runtime.adapter
     endpoint.Runtime.auth
     endpoint.Runtime.base_url
@@ -487,7 +485,7 @@ class endpoint.testing.OperationInfo(object)(name: str, method: str, path: str) 
     endpoint.testing.OperationInfo.method
     endpoint.testing.OperationInfo.name
     endpoint.testing.OperationInfo.path
-class endpoint.testing.RecordedCall(object)(method: str, url: str, path: str, query: tuple[tuple[str, str], ...], headers: Mapping[str, str], content: bytes | None, files: tuple[tuple[str, Any], ...] | None = None, timeout: float | None = None) -> None
+class endpoint.testing.RecordedCall(object)(method: str, url: str, path: str, query: tuple[tuple[str, str | bytes], ...], headers: Mapping[str, str], content: bytes | None, files: tuple[tuple[str, Any], ...] | None = None, timeout: float | None = None) -> None
     endpoint.testing.RecordedCall.content
     endpoint.testing.RecordedCall.files
     endpoint.testing.RecordedCall.headers
@@ -509,6 +507,6 @@ class endpoint.testing.Route(object)(method: str, path: str, status: int = 200, 
     endpoint.testing.Route.status
 def endpoint.testing.check_operations(client: BaseClient) -> None
 def endpoint.testing.chunk_body(content: bytes) -> list[bytes]
-def endpoint.testing.from_manifest(manifest: FilePath, base_path: str = , is_async: bool = False, fixture_root: FilePath | None = None) -> MockRouter
+def endpoint.testing.from_manifest(manifest: FilePath, base_path: str = , is_async: bool = False, fixture_root: FilePath | None = None) -> MockTransport | AsyncMockTransport
 def endpoint.testing.list_operations(client: BaseClient | type[BaseClient]) -> list[OperationInfo]
 def endpoint.testing.uncalled_operations(client: BaseClient, *others: BaseClient) -> list[OperationInfo]

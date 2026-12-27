@@ -15,6 +15,7 @@ from endpoint.errors import (
 )
 from endpoint.auth import ExpiringAuth, RenewableAuth
 from endpoint.messages import (
+    headers_without,
     AsyncStream,
     same_origin,
     HTTPMethod,
@@ -195,10 +196,8 @@ def follow_hops(
             signed    = False
             following = strip_credentials(following)
             # It names the first server, not the one asked next.
-            following = replace(following, headers={
-                name: value for name, value in following.headers.items()
-                if name.lower() != "host"
-            })
+            headers   = headers_without(following, "Host")
+            following = replace(following, headers=headers)
         request    = following
         remaining -= 1
 
@@ -257,16 +256,12 @@ def redirect_request(request: Request, response: Response) -> Request | None:
     if response.status_code != 303:
         return None
 
-    headers = {
-        name: value for name, value in request.headers.items()
-        if name.lower() not in BODY_HEADERS
-    }
     return replace(
         request,
         method  = HTTPMethod.GET,
         url     = url,
         params  = (),
-        headers = headers,
+        headers = headers_without(request, *BODY_HEADERS),
         content = None,
         files   = None,
     )

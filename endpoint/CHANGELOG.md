@@ -12,7 +12,10 @@ Not published. Changes since the first pre-alpha state:
   with any transport, and a blocking one within one network wait.
 - `Request.content` may be a file or an iterator, where the caller passed one. A
   transport or an `apply` that reads it has to allow for that.
-- `mount_name` is a reserved name on a component.
+- `mount_name` is a reserved name on a component, and `check_awaited` on a
+  client. `check_cache` is free again.
+- `Request.params` and `RecordedCall.query` are typed as holding `bytes` too,
+  which a query value may be. They were typed as text alone.
 - `PydanticAdapter()` and `MsgspecAdapter()` raise `ConfigurationError` where
   their library is missing, naming the extra to install. `PydanticAdapter`
   raised `ModuleNotFoundError`, and `MsgspecAdapter` did so at its first use.
@@ -488,3 +491,8 @@ Not published. Changes since the first pre-alpha state:
   `HTTPStatusError`. It raised `RequestValidationError`.
 - A Pydantic dataclass inside a standard dataclass keeps its aliased values,
   both read and sent. They were lost with no error.
+- A blocking `Client` that refuses an awaited `refresh` or `before_send` makes no
+  transport first. It left one open.
+- `type_argument` keeps the metadata of a target written as text, such as
+  `Link["Annotated[User, ...]"]`. It was lost.
+- `from_manifest` is typed as the mock transport it returns.

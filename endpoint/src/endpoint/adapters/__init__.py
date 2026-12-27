@@ -20,6 +20,7 @@ from .generics import (
     bind_arguments,
     own_parameters,
     bind_defaults,
+    UNRESOLVED,
 )
 from .fields import open_alias
 from .base import ResponseAdapter
@@ -44,5 +45,6 @@ __all__ = (
     "MsgspecAdapter",
     "StdlibAdapter",
     "DictAdapter",
+    "UNRESOLVED",
     "open_alias",
 )

@@ -10,7 +10,7 @@ from endpoint.engine import run_async
 
 from .results import process_response
 from .described import DescribedWalk
-from .pages import page_items
+from .pages import page_calls, page_items
 
 if TYPE_CHECKING:
     from collections.abc import Generator
@@ -77,7 +77,7 @@ class AsyncCaller[**P, T]:
 
     def walk(self, *args: P.args, **kwargs: P.kwargs) -> AsyncIterator[T]:
         """Return an iterator over every page, its arguments checked now."""
-        calls = self.op.page_calls(self.obj, args, kwargs)
+        calls = page_calls(self.op, self.obj, args, kwargs)
         return self.send_pages(calls, next(calls))
 
     def walk_items(self, *args: P.args, **kwargs: P.kwargs) -> AsyncIterator[Any]:

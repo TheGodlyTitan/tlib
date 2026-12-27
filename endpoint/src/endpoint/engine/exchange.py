@@ -4,7 +4,7 @@ from dataclasses import replace
 from functools import partial
 import time
 
-from endpoint.messages import HTTPMethod
+from endpoint.messages import headers_without, HTTPMethod
 from endpoint.cache import request_key
 
 from .log import LOG
@@ -26,12 +26,12 @@ if TYPE_CHECKING:
 
 
 __all__ = (
-    "BODY_HEADERS",
+    "STORED_BODY_HEADERS",
     "exchange",
 )
 
 
-BODY_HEADERS: frozenset[str] = frozenset({
+STORED_BODY_HEADERS: frozenset[str] = frozenset({
     "content-encoding",
     "content-length",
     "content-type",
@@ -50,9 +50,9 @@ def exchange(
     itself: the stored validator is sent, and the stored body is used
     only when the API replies 304. A caller sending its own
     ``If-None-Match`` bypasses the cache and sees the 304. A 304's headers
-    replace the stored ones, except those in `BODY_HEADERS`. A store that
-    raises is logged and treated as empty. Time spent in it counts towards
-    the deadline.
+    replace the stored ones, except those in `STORED_BODY_HEADERS`. A store
+    that raises is logged and treated as empty. Time spent in it counts
+    towards the deadline.
 
     Notes
     -----
@@ -101,7 +101,7 @@ def exchange(
             return (yield from open_attempts(runtime, fresh, sleep, started))
         updated = {
             name: value for name, value in head.headers.items()
-            if name not in BODY_HEADERS
+            if name not in STORED_BODY_HEADERS
         }
         return replace(
             saved,
@@ -125,9 +125,6 @@ def answers_key(key: str, sent: Request) -> bool:
     another caller's. A validator added to `sent` does not count.
     """
     # Not `merge_headers`, which would also join other names differing in case.
-    headers = {
-        name: value for name, value in sent.headers.items()
-        if name.lower() != "if-none-match"
-    }
+    headers = headers_without(sent, "If-None-Match")
     # Signing again would prove nothing: an auth may pick another key.
     return request_key(replace(sent, headers=headers)) == key

@@ -77,6 +77,18 @@ def test_a_module_keeps_to_its_layer_and_one_class(path):
     assert package == "errors" or len(classes) <= 1, classes
 
 
+def test_only_a_transport_imports_httpx2():
+    found = {
+        path.parent.name for path in MODULES
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8")))
+        if (isinstance(node, ast.Import)
+            and any(name.name.partition(".")[0] == "httpx2" for name in node.names))
+        or (isinstance(node, ast.ImportFrom)
+            and (node.module or "").partition(".")[0] == "httpx2")
+    }
+    assert found == {"transports"}
+
+
 def test_a_test_file_defines_each_name_once():
     twice = {}
     for path in TESTS:

@@ -19,6 +19,7 @@ if TYPE_CHECKING:
     from types import TracebackType
     from typing import Any
     from endpoint.messages import RequestOptions
+    from endpoint.transports import AsyncTransport
 
 
 __all__ = (
@@ -41,11 +42,13 @@ class AsyncClient(BaseClient):
             page = await mc.servers.list(limit=20)
     """
 
-    def default_transport(self) -> Any:
+    transport: AsyncTransport
+
+    def default_transport(self) -> AsyncTransport:
         """Return a new awaiting HTTPX transport."""
         return AsyncHTTPXTransport()
 
-    def check_transport(self, transport: Any) -> Any:
+    def check_transport(self, transport: Any) -> AsyncTransport:
         """Return `transport` if its `send` needs awaiting."""
         return require_async(transport)
 
@@ -130,7 +133,7 @@ class AsyncClient(BaseClient):
             media_type, options,
         )
         reply = await run_async(runtime, call)
-        return decode_result(runtime, reply, response, runtime.errors)
+        return decode_result(runtime, call, reply, response)
 
     @overload
     async def follow[T](self, url: str, response: type[T]) -> T: ...
@@ -162,7 +165,7 @@ class AsyncClient(BaseClient):
         runtime = self.require_runtime()
         call    = follow_call(runtime, url, response)
         reply   = await run_async(runtime, call)
-        return decode_result(runtime, reply, response, runtime.errors)
+        return decode_result(runtime, call, reply, response)
 
     async def __aenter__(self) -> Self:
         return self

@@ -105,7 +105,11 @@ def type_argument(value: object, generic: type) -> Any:
     if isinstance(found, ForwardRef | str):
         scope = vars(sys.modules[kind.__module__])
         try:
-            hints = get_type_hints(NamedAnnotation(found), globalns=scope)
+            hints = get_type_hints(
+                NamedAnnotation(found),
+                globalns       = scope,
+                include_extras = True,
+            )
         except UNRESOLVED as exc:
             raise DefinitionError(
                 f"{kind.__name__} names a type that cannot be resolved at "

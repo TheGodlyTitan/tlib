@@ -61,9 +61,9 @@ class RateLimit:
         cls,
         response:  Response,
         *,
-        limit:     str = "x-ratelimit-limit",
-        remaining: str = "x-ratelimit-remaining",
-        reset:     str = "x-ratelimit-reset",
+        limit:     str = LIMIT_HEADER,
+        remaining: str = REMAINING_HEADER,
+        reset:     str = RESET_HEADER,
     ) -> RateLimit:
         """Return the allowance one response reports.
 

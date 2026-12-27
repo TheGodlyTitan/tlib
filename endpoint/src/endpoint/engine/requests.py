@@ -32,7 +32,7 @@ from .responses import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence, Mapping
+    from collections.abc import Callable, Sequence, Mapping
     from typing import Any
     from endpoint.errors import ErrorRule
     from .runtime import Runtime
@@ -54,7 +54,7 @@ def build_call(
     body:      object                      = None,
     media:     str                         = JSON_MEDIA,
     options:   RequestOptions | None       = None,
-    accepts:   Any                         = accepts_any_2xx,
+    accepts:   Callable[[int], bool]       = accepts_any_2xx,
     signed:    bool                        = True,
     retry:     bool | None                 = None,
     is_stream: bool                        = False,

@@ -19,7 +19,7 @@ class RecordedCall:
 
     Attributes
     ----------
-    query : `tuple[tuple[str, str], ...]`
+    query : `tuple[tuple[str, str | bytes], ...]`
         Every query pair the request carried, those inside `url` first
         and those from `Request.params` after. Order is preserved within
         each, so a test can assert a repeated key survived.
@@ -28,16 +28,16 @@ class RecordedCall:
     method:  str
     url:     str
     path:    str
-    query:   tuple[tuple[str, str], ...]
+    query:   tuple[tuple[str, str | bytes], ...]
     headers: Mapping[str, str]
     content: bytes | None
     files:   tuple[tuple[str, Any], ...] | None = None
     timeout: float | None                       = None
 
     @property
-    def query_map(self) -> dict[str, list[str]]:
+    def query_map(self) -> dict[str, list[str | bytes]]:
         """Return the query pairs grouped by key."""
-        grouped: dict[str, list[str]] = {}
+        grouped: dict[str, list[str | bytes]] = {}
         for key, value in self.query:
             grouped.setdefault(key, []).append(value)
         return grouped

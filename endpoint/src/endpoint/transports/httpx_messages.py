@@ -62,7 +62,7 @@ def build_response(raw: httpx2.Response, request: Request) -> Response:
     """Return one framework response built from an HTTPX response."""
     return Response(
         status_code = raw.status_code,
-        headers     = {k.lower(): v for k, v in raw.headers.items()},
+        headers     = raw.headers,
         content     = raw.content,
         request     = request,
         raw         = raw,
@@ -113,7 +113,7 @@ def build_head(raw: httpx2.Response, request: Request) -> Response:
     """Return the framework response of a stream, its body unread."""
     return Response(
         status_code = raw.status_code,
-        headers     = {k.lower(): v for k, v in raw.headers.items()},
+        headers     = raw.headers,
         request     = request,
         raw         = raw,
     )

@@ -126,6 +126,33 @@ def test_a_blocking_client_refuses_an_awaited_cache():
         BLOCKING.library(BLOCKING.mock(), {"cache": Awaited()})
 
 
+async def later(*args):
+    pass
+
+
+class AsyncToken(BearerAuth):
+    async def refresh(self, response): ...
+
+
+class AsyncStore:
+    async def get(self, key): ...
+    async def set(self, key, value): ...
+
+
+@pytest.mark.parametrize("options", [
+    {"auth": AsyncToken("t")}, {"before_send": later}, {"cache": AsyncStore()},
+    {"headers": ["X-Version"]},
+])
+def test_a_refused_setting_leaves_no_transport_open(monkeypatch, options):
+    made = []
+    monkeypatch.setattr(
+        "endpoint.clients.client.HTTPXTransport", lambda: made.append(1),
+    )
+    with pytest.raises((ConfigurationError, AttributeError)):
+        Client(HOST, **options)
+    assert not made
+
+
 def test_an_awaited_client_accepts_a_blocking_cache():
     cache   = MemoryCache()
     first   = Route.json("GET", "/books/1", {"id": 1}, headers={"ETag": "a"})

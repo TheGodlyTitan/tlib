@@ -1,15 +1,12 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING, Concatenate, Self
-from collections.abc import Iterator, Mapping
+from collections.abc import Mapping
 from copy import copy
 from dataclasses import replace
-from inspect import getgeneratorstate, GEN_CLOSED
-from urllib.parse import urljoin
 
 from endpoint.errors import (
     ResponseValidationError,
     DefinitionError,
-    PaginationError,
     EndpointError,
     RequestValidationError,
     HTTPStatusError,
@@ -41,22 +38,12 @@ from endpoint.components import (
     BaseComponent,
 )
 from endpoint.clients import BaseClient
-from endpoint.pagination import PageGuard
 
 from .plan import RequestPlan
 from .arguments import plan_call
-from .pages import (
-    open_generators,
-    restore_headers,
-    used_headers,
-    page_token,
-    renew_key,
-    url_call,
-    tracked,
-)
 
 if TYPE_CHECKING:
-    from collections.abc import Generator, Callable
+    from collections.abc import Callable
     from typing import Any
     from endpoint.errors import ErrorRule
     from endpoint.engine import (
@@ -350,112 +337,6 @@ class BaseOperation[OwnerT: BaseComponent, **P, T](Declaration):
             fixed_key(fixed),
         ))
         return plan, runtime, call
-
-    def page_calls(
-        self,
-        component: BaseComponent,
-        args:      tuple[object, ...],
-        kwargs:    Mapping[str, object],
-    ) -> Generator[tuple[RequestPlan, Runtime, Call], Any, None]:
-        """Yield the call for each page, and be sent the page it returned.
-
-        Raises
-        ------
-        `DefinitionError`
-            If the operation declares no `next_page`.
-        `PaginationError`
-            If `next_page` fails or returns something else, a page names
-            one already visited, or `page_limit` is reached.
-        """
-        if self.next_page is None:
-            raise DefinitionError(
-                f"{self.fn.__qualname__!r} declares no next_page=, so it has "
-                f"no pages to walk",
-            )
-        # Every page is sent these, so an iterator is read once and kept.
-        binding = self.plan_for(component).binding
-        sent    = binding.arguments(args, kwargs, component.bound)
-        for spec in binding.query:
-            value = sent[spec.name]
-            if isinstance(value, Iterator):
-                sent[spec.name] = [*value]
-        # A header's encoder is handed a generator itself, so one it reads to
-        # the end for the first page has nothing left for the next.
-        for spec in binding.headers:
-            if spec.marker.encoder is not None:
-                sent[spec.name] = tracked(sent[spec.name])
-        unread  = open_generators(binding.headers, sent)
-        options = sent.get(binding.options or "")
-        plan, runtime, first = self.prepare(component, (), sent)
-        used    = used_headers(first, unread)
-
-        header = runtime.idempotency_header
-        # A key covers the first page, so a spent one is not sent again.
-        for spec, value in unread:
-            if (header is not None and spec.wire.lower() == header.lower()
-                    and getgeneratorstate(value) == GEN_CLOSED):
-                sent[spec.name] = None
-
-        guard  = PageGuard(self.page_limit)
-        guard.start(page_token(first.request, header))
-        call = replace(first, reached=[])
-        page = yield plan, runtime, call
-        while page is not None:
-            following = self.read_next(page, sent)
-            if following is None or following == "":
-                return
-            if isinstance(following, str):
-                assert call.reached
-                try:
-                    # Relative to the URL that answered, which a redirect may
-                    # have changed.
-                    target = urljoin(call.reached[0], following)
-                    call   = url_call(first, target, header)
-                except ValueError:
-                    raise PaginationError(
-                        f"{self.fn.__qualname__!r} was given a next page "
-                        f"that is not a URL",
-                    ) from None
-            else:
-                sent = {**sent, **following}
-                call = self.prepare(component, (), sent)[2]
-                # Either page's options may set the header themselves.
-                given = (options, sent.get(binding.options or ""))
-                call  = restore_headers(call, used, sent, given)
-                call  = renew_key(call, first, header)
-            guard.admit(page_token(call.request, header))
-            call = replace(call, reached=[])
-            page = yield plan, runtime, call
-
-    def read_next(
-        self,
-        page: Any,
-        sent: Mapping[str, Any],
-    ) -> Mapping[str, object] | str | None:
-        """Return what `next_page` reads from one page.
-
-        Raises
-        ------
-        `PaginationError`
-            If it raises, or returns anything but a mapping, text or
-            `None`. An Endpoint exception it raises is left as it is.
-        """
-        assert self.next_page is not None
-        try:
-            following: object = self.next_page(page, sent)
-        except EndpointError:
-            raise
-        except Exception as exc:
-            raise PaginationError(
-                f"{self.fn.__qualname__!r} could not read its next page: "
-                f"{type(exc).__name__}",
-            ) from exc
-        if following is None or isinstance(following, (str, Mapping)):
-            return following
-        raise PaginationError(
-            f"{self.fn.__qualname__!r} has a next_page returning "
-            f"{type(following).__name__}; return a mapping, a URL or None",
-        )
 
     def open_result(self, decoded: Any) -> Any:
         """Return what a call returns, given the model its body became.

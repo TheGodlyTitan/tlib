@@ -1,6 +1,5 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING, ClassVar
-from inspect import iscoroutinefunction
 import asyncio
 
 from endpoint.errors import (
@@ -15,6 +14,7 @@ from endpoint.messages import (
     fill_address,
     PathTemplate,
     bare_media,
+    check_host,
 )
 from endpoint.adapters import StdlibAdapter
 from endpoint.codecs import DEFAULT_CODECS
@@ -32,7 +32,6 @@ from .checks import (
     check_adapter,
     check_seconds,
     check_auth,
-    check_host,
 )
 
 if TYPE_CHECKING:
@@ -151,7 +150,7 @@ class BaseClient:
             )
 
         # Checked before a transport is made, which would be left open.
-        host    = check_host(resolved)
+        host    = check_host("host", resolved)
         errors  = self.error_map()
         adapter = adapter if adapter is not None else self.default_adapter()
         check_errors(errors)
@@ -160,6 +159,7 @@ class BaseClient:
         check_observer("on_request", on_request)
         check_observer("on_response", on_response)
         check_observer("on_attempt", on_attempt)
+        check_observer("before_send", before_send, may_await=True)
         timeout  = check_seconds("timeout", timeout)
         deadline = check_seconds("deadline", deadline)
         check_bound(type(self), bound or {})
@@ -171,7 +171,7 @@ class BaseClient:
                     f"retry= was given {type(retry).__name__}, which has no "
                     f"budget; subclass RetryPolicy, or set budget = None",
                 )
-        cache = self.check_cache(cache)
+        self.check_awaited(auth, cache, before_send)
         if cache is not None:
             check_methods("cache=", cache, "get", "set")
 
@@ -208,32 +208,25 @@ class BaseClient:
         except RequestValidationError as exc:
             raise ConfigurationError(f"params= or QUERY_PARAMS: {exc}") from exc
 
+        merged: dict[str, str] = {}
+        for each in (*inherited_maps(kind, "HEADERS"), headers or {}):
+            merged = merge_headers(merged, each)
+
         chosen = transport if transport is not None else (
             self.default_transport()
         )
-        declared: dict[str, str] = {}
-        for each in inherited_maps(kind, "HEADERS"):
-            declared = merge_headers(declared, each)
-
         self.host      = host
         self.closed    = False
         self.transport = self.check_transport(chosen)
         self.bound: dict[str, object] = dict(bound or {})
 
         lock = asyncio.Lock() if sends_coroutine(self.transport) else None
-        check_observer("before_send", before_send, may_await=lock is not None)
-        if lock is None and iscoroutinefunction(getattr(auth, "refresh", None)):
-            raise ConfigurationError(
-                f"{type(auth).__name__}.refresh() is a coroutine function, "
-                f"which a blocking client cannot await",
-            )
-
         self.runtime = Runtime(
             transport          = self.transport,
             base_url           = self.host,
             adapter            = adapter,
             auth               = auth,
-            headers            = merge_headers(declared, headers or {}),
+            headers            = merged,
             query_params       = query_params,
             timeout            = timeout,
             cache              = cache,
@@ -313,12 +306,16 @@ class BaseClient:
         """
         raise NotImplementedError
 
-    def check_cache(
+    def check_awaited(
         self,
-        cache: Cache | AsyncCache | None,
-    ) -> Cache | AsyncCache | None:
-        """Return `cache` if this client's execution mode can use it."""
-        return cache
+        auth:        Auth | None,
+        cache:       Cache | AsyncCache | None,
+        before_send: BeforeSend | None,
+    ) -> None:
+        """Raise if a setting needs awaiting and this client's mode cannot.
+
+        Override is not expected; each mode supplies its own.
+        """
 
     # ── Runtime ──────────────────────────────────────────────────────────────
 

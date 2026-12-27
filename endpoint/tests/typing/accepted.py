@@ -6,6 +6,7 @@ from __future__ import annotations
 from collections.abc import AsyncIterator, Iterator
 from dataclasses import dataclass
 from operator import attrgetter
+from pathlib import Path
 from typing import Annotated, Unpack, assert_type
 
 from endpoint import (
@@ -29,7 +30,7 @@ from endpoint import (
     RetryPolicy,
     Stream,
 )
-from endpoint.testing import MockTransport
+from endpoint.testing import AsyncMockTransport, from_manifest, MockTransport
 
 
 @dataclass
@@ -243,3 +244,12 @@ Library(
     timeout   = 1.0,
 )
 Library("token", transport=MockTransport())
+
+
+def manifests(path: Path, is_async: bool) -> None:
+    assert_type(from_manifest(path), MockTransport)
+    assert_type(from_manifest(path, is_async=True), AsyncMockTransport)
+    assert_type(
+        from_manifest(path, is_async=is_async),
+        MockTransport | AsyncMockTransport,
+    )

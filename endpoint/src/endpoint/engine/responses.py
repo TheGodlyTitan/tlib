@@ -22,9 +22,8 @@ from .call import accepts_any_2xx
 from .failures import status_failure
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
     from typing import Any
-    from endpoint.errors import ErrorRule
+    from .call import Call
     from .reply import Reply
     from .runtime import Runtime
 
@@ -81,9 +80,9 @@ def check_response(model: Any) -> None:
 
 def decode_result(
     runtime: Runtime,
+    call:    Call,
     reply:   Reply,
     model:   Any,
-    errors:  Mapping[int, ErrorRule],
 ) -> Any:
     """Return an undeclared call's result, or raise for a rejected status.
 
@@ -98,7 +97,7 @@ def decode_result(
     if not isinstance(reply, Response):
         return reply
     if not accepts_any_2xx(reply.status_code):
-        raise status_failure(runtime, reply, errors)
+        raise status_failure(runtime, reply, call.errors)
     return decode_body(runtime, reply, model)
 
 
