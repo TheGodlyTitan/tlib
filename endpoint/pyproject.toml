@@ -124,6 +124,9 @@ norecursedirs = [
   "{arch}", "live",
 ]
 filterwarnings = ["error"]
+# These tests do not use pytest-asyncio, whose own warning would stop them
+# where another project's tools are installed too.
+addopts = "-p no:asyncio"
 
 [tool.coverage.run]
 source = ["src/endpoint"]
