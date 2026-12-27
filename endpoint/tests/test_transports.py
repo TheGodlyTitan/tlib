@@ -425,6 +425,41 @@ def test_a_deadline_ends_a_call_the_timeout_would_allow(send):
         send("GET", "/delay/9", options=RequestOptions(deadline=0.05))
 
 
+@pytest.mark.parametrize("streamed", [False, True], ids=["whole", "stream"])
+@pytest.mark.parametrize("deadline", [None, 9.0])
+def test_a_body_that_does_not_decompress_is_asked_for_once(
+    mode, streamed, deadline,
+):
+    sent, seen = [], []
+
+    def answer(request):
+        sent.append(request)
+        return httpx2.Response(
+            200, headers={"Content-Encoding": "gzip"},
+            stream=httpx2.ByteStream(b"not gzip"),
+        )
+
+    library = mode.library(wire_of(mode, answer), {
+        "retry":      RetryPolicy(max_attempts=3, base_delay=0.0),
+        "deadline":   deadline,
+        "on_attempt": seen.append,
+    })
+
+    def ask():
+        if streamed:
+            return mode.read(lambda: library.request("GET", "/x", mode.stream))
+        return mode.run(lambda: library.request("GET", "/x", bytes))
+
+    with pytest.raises(ResponseDecodingError, match="Content-Encoding") as caught:
+        ask()
+    assert isinstance(caught.value.__cause__, httpx2.DecodingError)
+    assert (len(sent), len(seen)) == (1, 1)
+    # A stream is reported when it opens.
+    assert (seen[0].status, seen[0].error) == (
+        (200, None) if streamed else (None, caught.value)
+    )
+
+
 # ── Redirects ────────────────────────────────────────────────────────────────
 
 FOLLOWING = {"MAX_REDIRECTS": 3}

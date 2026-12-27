@@ -6,6 +6,7 @@ from inspect import iscoroutine
 import time
 
 from endpoint.errors import (
+    ResponseDecodingError,
     DeadlineExceededError,
     ConfigurationError,
     TransportError,
@@ -198,7 +199,7 @@ def send_observed(
         reply: Reply = yield partial(
             run_until, partial(send, outgoing), expires,
         )
-    except TransportError as exc:
+    except (TransportError, ResponseDecodingError) as exc:
         LOG.debug("%s failed: %s", context.request, type(exc).__name__)
         if runtime.on_attempt is not None:
             elapsed = time.monotonic() - started

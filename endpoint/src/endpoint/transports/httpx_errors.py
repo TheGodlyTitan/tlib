@@ -6,6 +6,7 @@ from traceback import walk_tb
 
 from endpoint.errors import (
     RequestValidationError,
+    ResponseDecodingError,
     EndpointTimeoutError,
     TransportError,
 )
@@ -35,6 +36,8 @@ def translate_errors(request: Request) -> Iterator[None]:
         If a network operation timed out.
     `TransportError`
         If the request failed in any other way.
+    `ResponseDecodingError`
+        If the body is not compressed as its ``Content-Encoding`` says.
     `RequestValidationError`
         If the URL or a header cannot be sent at all, or, over HTTP/1.1, the
         body does not match a ``Content-Length`` header.
@@ -73,6 +76,12 @@ def translate_errors(request: Request) -> Iterator[None]:
             f"{request} failed: it was redirected to an address that is not "
             f"valid",
         ) from None
+    except httpx2.DecodingError as exc:
+        # All of it arrived, so another attempt would only ask again.
+        raise ResponseDecodingError(
+            f"{request} was answered with a body that does not match its "
+            f"Content-Encoding: {exc}",
+        ) from exc
     except (httpx2.HTTPError, httpx2.StreamError) as exc:
         # A URL with no scheme has its username quoted as one.
         if isinstance(exc, httpx2.UnsupportedProtocol) and "@" in request.url:

@@ -10,7 +10,7 @@ Every exception derives from `EndpointError`.
 | `TransportError`, `EndpointTimeoutError` | No usable response arrived. Over HTTP/2 that includes a `Content-Length` that does not match the body, where the server refuses it |
 | `DeadlineExceededError` | The whole call ran out of time |
 | `HTTPStatusError` and its subclasses | The status was not accepted |
-| `ResponseDecodingError` | The body is not valid in its format, or is the wrong format |
+| `ResponseDecodingError` | The body is not valid in its format, is the wrong format, or does not match its `Content-Encoding`. It is not asked for again |
 | `ResponseValidationError` | The body does not fit the model |
 | `PaginationError` | A page walk could not continue |
 
