@@ -514,3 +514,18 @@ def test_a_nested_class_sees_the_name_its_outer_class_made_global():
     )
     with pytest.raises(ValueError, match="^aio.py:5: the twin would call your"):
         write_twin(source, "aio.py")
+
+
+@pytest.mark.parametrize("source, line", [
+    ("def f():\n    x_async = 1\n    global x\n    x = 2\n", 3),
+    ("X = 1\ndef f(AsyncKind, Kind): ...\n", 2),
+    ("def f():\n    AsyncX = 1\n    global X\n    X = 2\n", 3),
+])
+def test_a_twin_that_does_not_compile_is_refused_with_its_line(source, line):
+    compile(source, "aio.py", "exec")
+    with pytest.raises(ValueError, match=f"^aio.py:{line}: "):
+        write_twin(source, "aio.py")
+
+
+def test_checking_a_twin_warns_of_nothing_new():
+    write_twin("def f():\n    try: ...\n    finally: return 1\n", "aio.py")

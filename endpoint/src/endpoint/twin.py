@@ -31,6 +31,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from pathlib import Path
 from keyword import kwlist
+import warnings
 import argparse
 import ast
 import re
@@ -123,7 +124,23 @@ def write_twin(source: str, name: str) -> str:
     ]
     refuse(left)
     refuse(crossed_literals(before, tree, name))
+    check_scopes(tree, name)
     return BANNER.format(source=name) + source
+
+
+def check_scopes(tree: ast.Module, name: str) -> None:
+    """Raise `ValueError` if a twin parses but does not compile.
+
+    A name used before its ``global`` statement is only found then.
+    """
+    try:
+        # What Python warns of here, it warns of in the source too.
+        with warnings.catch_warnings(action="ignore"):
+            compile(tree, name, "exec", dont_inherit=True)
+    except SyntaxError as exc:
+        raise ValueError(
+            f"{name}:{exc.lineno}: the twin is not valid Python: {exc.msg}",
+        ) from exc
 
 
 def rewritten(
