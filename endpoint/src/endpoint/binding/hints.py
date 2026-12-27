@@ -92,7 +92,8 @@ def type_hints(
         hints = get_type_hints(
             source, localns=scope or None, include_extras=True,
         )
-    except UNRESOLVED:
+    except (*UNRESOLVED, RuntimeError):
+        # Pydantic raises the last for a model of a member of the class.
         pass
     else:
         if not any(names_member(hint) for hint in hints.values()):
@@ -136,6 +137,11 @@ def type_hints(
                     include_extras = True,
                 )["annotation"]
             except UNRESOLVED:
+                continue
+            except RuntimeError:
+                # The text names no member, so Pydantic refuses the model.
+                if written is text:
+                    raise
                 continue
             if not names_member(hint):
                 resolved[name] = hint
@@ -231,7 +237,9 @@ def names_member(hint: Any) -> bool:
     """
     if hasattr(type(hint), "__get__"):
         return True
-    given = get_args(hint)
+    # A Pydantic generic is a class, which `get_args` finds nothing in.
+    made  = getattr(hint, "__pydantic_generic_metadata__", None) or {}
+    given = get_args(hint) or made.get("args", ())
     if get_origin(hint) is Annotated:
         given = given[:1]
     return any(names_member(item) for item in given)

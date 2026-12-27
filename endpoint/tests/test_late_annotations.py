@@ -12,9 +12,12 @@ from typing import TYPE_CHECKING, Annotated, Any, get_type_hints
 import pydoc
 import sys
 
+from pydantic import BaseModel
+from pydantic.errors import PydanticSchemaGenerationError
 import pytest
 
 from endpoint import (
+    PydanticAdapter,
     DefinitionError,
     ConfigurationError,
     AsyncResource,
@@ -302,3 +305,52 @@ def test_a_transport_class_is_read_without_its_annotations(mode):
     assert mode.run(lambda: api.request("GET", "/", bytes)) == b""
     with pytest.raises(ConfigurationError, match="Plain is a class"):
         mode.client(host="https://a.test", transport=Plain)
+
+
+class Rows[T](BaseModel):
+    rows: list[T]
+
+
+def declare_dates():
+    class ByOperation(Resource):
+        @operation.get("/today")
+        def date(self) -> int: ...
+
+        @operation.get("/")
+        def all(self) -> Rows[date]: ...
+
+    class ByMethod(Resource):
+        def date(self): ...
+
+        @operation.get("/")
+        def all(self) -> Rows[date]: ...
+
+        @operation.get("/nested")
+        def nested(self) -> Rows[Rows[date]]: ...
+
+    return ByOperation, ByMethod
+
+
+@pytest.mark.skipif(sys.version_info < (3, 14), reason="evaluated at once")
+def test_a_member_is_not_the_argument_of_a_pydantic_model():
+    for kind in declare_dates():
+        api = serve(kind, b'{"rows": ["2020-01-01"]}', adapter=PydanticAdapter())
+        assert api.c.all() == Rows[date](rows=[date(2020, 1, 1)])
+    api = serve(
+        kind, b'{"rows": [{"rows": ["2020-01-01"]}]}', adapter=PydanticAdapter(),
+    )
+    assert api.c.nested().rows[0].rows == [date(2020, 1, 1)]
+
+
+class Opaque:
+    """A class Pydantic has no schema for."""
+
+
+@pytest.mark.skipif(sys.version_info < (3, 14), reason="evaluated at once")
+def test_a_model_pydantic_refuses_keeps_pydantics_own_error():
+    class Items(Resource):
+        @operation.get("/")
+        def all(self) -> Rows[Opaque]: ...
+
+    with pytest.raises(PydanticSchemaGenerationError, match="Opaque"):
+        serve(Items).c.all()
