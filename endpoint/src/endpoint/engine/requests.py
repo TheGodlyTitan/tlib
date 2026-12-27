@@ -102,9 +102,9 @@ def build_call(
     elif content is not None:
         typed = {"Content-Type": media}
     merged = resolve_headers(runtime, typed, media, headers, options)
-    label  = Headers(merged).get("Content-Type")
+    label  = Headers(merged).get("Content-Type") if files else None
     # One that is not text is left for `Request` to refuse.
-    if files and isinstance(label, str) and not names_boundary(label):
+    if isinstance(label, str) and not names_boundary(label):
         merged = merge_headers(merged, {"Content-Type": None})
 
     key = resolve_key(runtime, method, merged, options)
@@ -152,8 +152,11 @@ def resolve_headers(
         merged = merge_headers(typed, runtime.headers)
     else:
         merged = merge_headers(runtime.headers, typed)
-    merged = merge_headers(merged, headers)
-    return merge_headers(merged, options.headers)
+    # Most calls name none, and merging nothing still reads every header.
+    for named in (headers, options.headers):
+        if type(named) is not dict or named:
+            merged = merge_headers(merged, named)
+    return merged
 
 
 def resolve_key(

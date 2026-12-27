@@ -54,6 +54,7 @@ from endpoint import (
     Stream,
     Body,
 )
+from endpoint.engine import requests
 from endpoint.testing import AsyncMockTransport, MockTransport, Route
 
 from library import BLOCKING
@@ -863,6 +864,39 @@ def test_an_option_replaces_the_default_its_enum_name_stands_for(call):
 
     _, transport = call(Api, [OK], operate, params={"lte": "1"})
     assert transport.last.query == (("lte", "2"),)
+
+
+# ── Request Headers ──────────────────────────────────────────────────────────
+
+def test_a_call_naming_no_header_merges_them_once(call, monkeypatch):
+    seen  = []
+    merge = requests.merge_headers
+
+    def spy(base, extra):
+        seen.append(extra)
+        return merge(base, extra)
+
+    monkeypatch.setattr(requests, "merge_headers", spy)
+    _, transport = call(Api, [OK], get_one, headers={"X-Team": "a"})
+    assert transport.last.headers["X-Team"] == "a"
+    assert len(seen) == 1
+
+
+def test_a_header_named_later_wins_and_none_leaves_it_out(call):
+    options = RequestOptions(headers={"x-team": "c", "X-Gone": None})
+
+    def operate(client):
+        return client.request(
+            "GET", "/items/1", dict, headers={"X-TEAM": "b"}, options=options,
+        )
+
+    _, transport = call(
+        Api, [OK], operate, headers={"X-Team": "a", "x-gone": "1"},
+    )
+    names = list(transport.last.headers)
+    assert "x-team" in names and "X-TEAM" not in names and "X-Team" not in names
+    assert transport.last.headers["x-team"] == "c"
+    assert not {"x-gone", "X-Gone"} & set(names)
 
 
 # ── The Request Hook ─────────────────────────────────────────────────────────
