@@ -293,7 +293,7 @@ and `issues.py PROJECT show ID` says how to restore the report.
 | PERFORMANCE-0004 | Plain scalars go through the whole type dispatch | fixed | 547553ff0e7cecd44744b6210ab19c548c57c59e | HUNT-001/adapters.structure-07 |
 | PERFORMANCE-0005 | Every element's full text is joined, then usually thrown away | fixed | fb2a79b2c54683cbcfa9c8603ff6324db29c6681 | HUNT-001/codecs.xml_codec-03 |
 | PERFORMANCE-0006 | A hostile `Link` header makes `links` take seconds | fixed | bd1108ae7c39bbb57060e1ccf030cb6d3ee9529e d98386018a370681d86e64263b5f85f47688455c | HUNT-001/messages.response-02 |
-| [PERFORMANCE-0011](reports/PERFORMANCE-0011.md) | Client.url_for reparses the fixed root path on every imperative request | fixed | f0d0d8091e8a62da0491b7ad5b6564ab37304fc2 | submission/HUNT-003/clients.base-01 |
+| PERFORMANCE-0011 | Client.url_for reparses the fixed root path on every imperative request | fixed | f0d0d8091e8a62da0491b7ad5b6564ab37304fc2 | submission/HUNT-003/clients.base-01 |
 | SECURITY-0001 | Two users whose credentials are set on the HTTPX client can be given each other's cached pages | fixed | ae2f844e65733ee711e7645e3f06765384d8176a 0b56149377e5a171e126ce0f42c3d220ed1571c8 | HUNT-002/engine.exchange-01 |
 | SECURITY-0002 | With an auth that picks between several keys, one user's page can be cached as another's | fixed | b9fc1f0c6182dc4631c052542d190e6f2eceec22 0b56149377e5a171e126ce0f42c3d220ed1571c8 | HUNT-002/engine.exchange-02 |
 | SECURITY-0003 | A host whose password has an unencoded slash is accepted, and the password is printed | fixed | 6e587cfa17adb40ef2e4e3a72ebc31408863fa93 | HUNT-002/messages.origins-01 |

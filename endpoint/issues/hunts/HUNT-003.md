@@ -77,7 +77,7 @@ Five low-severity performance reports. Each report contains the benchmark, propo
 | [PERFORMANCE-0007](../reports/PERFORMANCE-0007.md) | Revalidate 1 MiB cache entry, synchronous mock 304 | 5.85 ms | 0.63 ms |
 | [PERFORMANCE-0008](../reports/PERFORMANCE-0008.md) | RequestOptions, 128 strings | 107.89 µs | 10.89 µs |
 | [PERFORMANCE-0009](../reports/PERFORMANCE-0009.md) | Parse 1,024 distinct placeholders | 12.09 ms | 0.39 ms |
-| [PERFORMANCE-0011](../reports/PERFORMANCE-0011.md) | Client.url_for, fixed root | 16.51 µs | 9.60 µs |
+| [PERFORMANCE-0011](../closed.md) | Client.url_for, fixed root | 16.51 µs | 9.60 µs |
 
 No duplicate or rejected submissions. PERFORMANCE-0004 already short-circuits scalar dispatch. PERFORMANCE-0010 avoids calling it per element and building the diagnostic path. PERFORMANCE-0009 and PERFORMANCE-0011 both touch template processing but have separate causes. There is no required dependency or preferred patch order.
 
