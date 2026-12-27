@@ -155,6 +155,35 @@ def test_what_follows_the_path_of_a_url_is_sent_as_given(path, sent):
     assert fill_address(PathTemplate.parse("/items"), path, {}, {}) == sent
 
 
+@pytest.mark.parametrize("path", ["/", "/cards", "/cards/", "/a//b", "/a:b@c"])
+def test_a_literal_path_under_the_root_is_not_parsed(path, monkeypatch):
+    monkeypatch.setattr(PathTemplate, "parse", None)
+    assert fill_address(ROOT_PATH, path, {}, {}) == path
+
+
+@pytest.mark.parametrize("path, sent", [
+    ("cards", "/cards"), ("", "/"), ("//", "/"), ("/a//", "/a/"),
+    ("/a//?b=//", "/a/?b=//"), ("/a#b", "/a#b"),
+])
+def test_a_path_not_written_as_it_is_sent_is_still_parsed(path, sent):
+    assert fill_address(ROOT_PATH, path, {}, {}) == sent
+
+
+@pytest.mark.parametrize("prefix, path, values", [
+    (ROOT_PATH, "/a", {"id": 1}),
+    (PathTemplate("/", frozenset({"x"})), "/", {}),
+])
+def test_a_literal_path_still_refuses_what_does_not_fit(prefix, path, values):
+    with pytest.raises(RequestValidationError):
+        fill_address(prefix, path, {}, values)
+
+
+@pytest.mark.parametrize("path", ["/a}", "/{", "/{a-b}"])
+def test_a_malformed_path_under_the_root_is_refused(path):
+    with pytest.raises(DefinitionError, match="malformed"):
+        fill_address(ROOT_PATH, path, {}, {})
+
+
 @pytest.mark.parametrize("path", ["/a?q={q}", "/a#{q}", "?q={q}"])
 def test_a_relative_path_takes_no_placeholder_in_its_query(path):
     with pytest.raises(DefinitionError, match=r"params="):

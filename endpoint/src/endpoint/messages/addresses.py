@@ -32,6 +32,10 @@ PORT = re.compile(r"https?://[^/]*:([^/:@\]]*)(?:/|$)", re.IGNORECASE)
 """Matches a complete URL up to the end of the port it is written with."""
 
 
+LITERAL = re.compile(r"/(?:[^{}?#]*[^{}?#/]/?)?")
+"""Matches a path sent as written: one slash first, and at most one last."""
+
+
 def is_complete(url: str) -> bool:
     """Return whether `url` names its own scheme and host."""
     return url.lower().startswith(("http://", "https://"))
@@ -114,6 +118,11 @@ def fill_address(
         If `values` names no placeholder of the path, or a placeholder has
         no value, or a value for a port holds ``@``.
     """
+    if (prefix.template == "/" and not prefix.params
+            and type(bound) is dict and not bound
+            and type(values) is dict and not values
+            and type(path) is str and LITERAL.fullmatch(path)):
+        return path
     start = re.search("[?#]", path)
     at    = len(path) if start is None else start.start()
     try:
