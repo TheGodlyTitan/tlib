@@ -22,6 +22,7 @@ from endpoint import (
     MemoryCache,
     Resource,
     mount,
+    NotFoundError,
     operation,
     paginate,
     Query,
@@ -253,3 +254,14 @@ def manifests(path: Path, is_async: bool) -> None:
         from_manifest(path, is_async=is_async),
         MockTransport | AsyncMockTransport,
     )
+
+
+class Restored(Resource[Book]):
+    ERRORS = {404: None}
+
+    @operation.get("/", errors={404: None, 409: NotFoundError})
+    def get(self) -> Book: ...
+
+
+class RestoredLibrary(Library):
+    ERRORS = {404: None}

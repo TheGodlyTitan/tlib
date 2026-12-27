@@ -47,8 +47,12 @@ STATUS_ERRORS: dict[int, type[HTTPStatusError]] = {
 type ErrorRule = (
     type[HTTPStatusError]
     | Callable[[Response], type[HTTPStatusError] | None]
+    | None
 )
-"""One status's exception, or a function choosing it from the response."""
+"""One status's exception, or a function choosing it from the response.
+
+`None` restores the framework's own class for that status.
+"""
 
 
 def check_errors(rules: Mapping[Any, Any]) -> None:
