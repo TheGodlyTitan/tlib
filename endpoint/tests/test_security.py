@@ -114,7 +114,38 @@ def test_a_port_value_cannot_name_another_host(mode, url, values):
     assert transport.calls == []
 
 
+@pytest.mark.parametrize("url, values", [
+    ("https://api.test{tail}/x", {"tail": "@evil.test"}),
+    ("https://api.test{tail}", {"tail": "@evil.test"}),
+    ("https://api.test{tail}?a=1", {"tail": "@evil.test"}),
+    ("https://api.test{tail}:443/x", {"tail": "@evil.test"}),
+    ("https://api.test{tail}:{port}/x", {"tail": "@evil.test", "port": 443}),
+    ("HTTPS://api.{tld}/x", {"tld": "test@evil.test"}),
+    ("https://api.{a}{b}/x", {"a": "test@evil", "b": ".test"}),
+    ("https://{sub}.test{tail}/x", {"sub": "api", "tail": "@evil.test"}),
+    ("https://[::1]{p}/x", {"p": "@evil.test"}),
+    (
+        "https://{user}:{password}@api.test{tail}/x",
+        {"user": "me", "password": SECRET, "tail": "@evil.test"},
+    ),
+])
+def test_a_value_that_ends_a_host_name_cannot_name_another(mode, url, values):
+    transport, fillers = url_fillers(mode)
+    for fill in fillers:
+        with pytest.raises(RequestValidationError, match="a host name cannot") as info:
+            fill(url, values)
+        assert "@evil" not in str(info.value)
+        assert SECRET not in str(info.value)
+        assert info.value.__cause__ is None
+    assert transport.calls == []
+
+
 @pytest.mark.parametrize("url, values, sent", [
+    ("https://{host}/x", {"host": "u:p@h.test"}, "https://u:p@h.test/x"),
+    ("https://{a}{b}/x", {"a": "u:p@h", "b": ".test"}, "https://u:p@h.test/x"),
+    ("https://{user}@{host}/x", {"user": "a", "host": "h.test"}, "https://a@h.test/x"),
+    ("https://api.{tld}/@{name}", {"tld": "test", "name": "a@b"},
+     "https://api.test/@a@b"),
     ("https://api.test:{port}/x", {"port": 8080}, "https://api.test:8080/x"),
     (
         "https://{user}:{password}@api.test:{port}/x",

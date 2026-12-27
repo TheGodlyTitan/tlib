@@ -32,6 +32,13 @@ PORT = re.compile(r"https?://[^/]*:([^/:@\]]*)(?:/|$)", re.IGNORECASE)
 """Matches a complete URL up to the end of the port it is written with."""
 
 
+HOST_END = re.compile(
+    r"https?://(?:[^/]*@)?[^/@]*?[^/@}]((?:\{[^{}/]*\})+)(?::[^/:@\]]*)?(?:/|$)",
+    re.IGNORECASE,
+)
+"""Matches a complete URL whose host name begins as text and ends as values."""
+
+
 LITERAL = re.compile(r"/(?:[^{}?#]*[^{}?#/]/?)?")
 """Matches a path sent as written: one slash first, and at most one last."""
 
@@ -116,7 +123,8 @@ def fill_address(
         `prefix`, or if a relative path has one in its query or fragment.
     `RequestValidationError`
         If `values` names no placeholder of the path, or a placeholder has
-        no value, or a value for a port holds ``@``.
+        no value, or a value for a port, or for the end of a host name
+        written in the path, holds ``@``.
     """
     if (prefix.template == "/" and not prefix.params
             and type(bound) is dict and not bound
@@ -165,10 +173,11 @@ def _fill_path(
     given  = {**bound, **values}
     filled = template.render(given)
     # An "@" there ends a user name, and the host is whatever follows it.
-    port = PORT.match(template.template)
-    if port and "@" in PathTemplate(port[1]).render(given):
-        raise RequestValidationError(
-            f"path {hide_credentials(template.template)!r} cannot be filled "
-            f"in: a port cannot hold '@'",
-        )
+    for part, pattern in (("port", PORT), ("host name", HOST_END)):
+        found = pattern.match(template.template)
+        if found and "@" in PathTemplate(found[1]).render(given):
+            raise RequestValidationError(
+                f"path {hide_credentials(template.template)!r} cannot be "
+                f"filled in: a {part} cannot hold '@'",
+            )
     return filled
