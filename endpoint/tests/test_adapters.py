@@ -2892,6 +2892,66 @@ def test_items_that_need_no_building_are_copied_at_once(value, target, monkeypat
     assert len(seen) == 1
 
 
+def test_the_fields_of_a_listed_dataclass_are_read_once(monkeypatch):
+    @dataclass
+    class Link[T]:
+        name: str
+        to:   T
+        note: str = field(default="none", metadata={"alias": "Note"})
+
+    seen = []
+    read = structure.member_types
+
+    def spy(target, kind):
+        seen.append(kind)
+        return read(target, kind)
+
+    monkeypatch.setattr(structure, "member_types", spy)
+    rows = [
+        {"name": "a", "to": "2025-01-02"},
+        {"Note": 5, "to": "2025-01-03", "name": "b", "extra": 1},
+    ]
+    for target in (list[Link[date]], tuple[Link[date], ...]):
+        seen.clear()
+        made = StdlibAdapter().convert(rows, target)
+        assert list(made) == [
+            Link("a", date(2025, 1, 2)), Link("b", date(2025, 1, 3), 5),
+        ]
+        assert all(link.__orig_class__ == Link[date] for link in made)
+        assert seen == [Link]
+
+    seen.clear()
+    assert StdlibAdapter().convert([], list[Link[date]]) == []
+    assert seen == []
+
+
+@pytest.mark.parametrize("rows, message", [
+    ([{"a": 1, "b": 2}, {"a": 1}], "$[1]: Paired is missing b"),
+    ([{"a": 1, "b": 2}, None], "$[1]: expected an object"),
+    ([None, {"a": 1}], "$[0]: expected an object"),
+])
+def test_a_later_row_that_does_not_fit_is_named(rows, message):
+    with pytest.raises(ResponseValidationError, match=re.escape(message)):
+        StdlibAdapter().convert(rows, list[Paired])
+
+
+def test_a_row_its_class_refuses_is_named_and_built_once():
+    made = []
+
+    @dataclass
+    class Positive:
+        n: int
+
+        def __post_init__(self):
+            made.append(self.n)
+            if self.n < 0:
+                raise ValueError("below zero")
+
+    with pytest.raises(ResponseValidationError, match=r"\$\[1\]: Positive refused"):
+        StdlibAdapter().convert([{"n": 1}, {"n": -1}], list[Positive])
+    assert made == [1, -1]
+
+
 def test_a_list_with_its_own_iteration_is_read_through_it():
     class Doubled(list):
         def __iter__(self):

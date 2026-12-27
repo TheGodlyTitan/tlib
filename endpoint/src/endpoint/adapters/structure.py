@@ -103,6 +103,9 @@ EMPTIES: dict[Any, type] = {
 }
 """What a `defaultdict` calls for a missing value of each type."""
 
+type FieldPlan = tuple[str, str, Any, bool, bool]
+"""A field's name, wire name and type, if it is unbuilt, and if required."""
+
 REFUSALS = (ValueError, TypeError, ArithmeticError, AttributeError, LookupError)
 """What a model, enum or collection raises when it cannot take a value."""
 
@@ -168,8 +171,19 @@ def build_value(value: Any, target: Any, at: str = "$") -> Any:
     return build_scalar(value, kind, at)
 
 
-def build_dataclass(value: Any, target: Any, kind: type, at: str) -> Any:
+def build_dataclass(
+    value:  Any,
+    target: Any,
+    kind:   type,
+    at:     str,
+    plan:   list[FieldPlan] | None = None,
+) -> Any:
     """Return a dataclass instance, its fields read by wire name.
+
+    Parameters
+    ----------
+    plan
+        What `plan_fields` gives for `target`, where the caller has it.
 
     Raises
     ------
@@ -193,18 +207,18 @@ def build_dataclass(value: Any, target: Any, kind: type, at: str) -> Any:
                 if "__orig_class__" not in getattr(item, "__dict__", {}):
                     remember_type(item, named)
         return made
-    members = member_types(target, kind)
+    if plan is None:
+        plan = plan_fields(target, kind)
     built:   dict[str, Any] = {}
     missing: list[str]      = []
 
-    for spec in fields(kind):
-        if not spec.init:
-            continue
-        name = wire_name(spec)
+    for attribute, name, member, unbuilt, required in plan:
         if name in source:
-            member          = members[spec.name]
-            built[spec.name] = build_value(source[name], member, f"{at}.{name}")
-        elif spec.default is MISSING and spec.default_factory is MISSING:
+            item = source[name]
+            built[attribute] = (
+                item if unbuilt else build_value(item, member, f"{at}.{name}")
+            )
+        elif required:
             missing.append(name)
 
     if missing:
@@ -215,6 +229,21 @@ def build_dataclass(value: Any, target: Any, kind: type, at: str) -> Any:
     except REFUSALS as exc:
         raise Mismatch(f"{at}: {kind.__name__} refused it: {exc}") from exc
     return remember_type(made, target)
+
+
+def plan_fields(target: Any, kind: type) -> list[FieldPlan]:
+    """Return how to build each field a dataclass is constructed with."""
+    members = member_types(target, kind)
+    return [
+        (
+            spec.name,
+            wire_name(spec),
+            members[spec.name],
+            is_unbuilt(members[spec.name]),
+            spec.default is MISSING and spec.default_factory is MISSING,
+        )
+        for spec in fields(kind) if spec.init
+    ]
 
 
 def generic_parts(
@@ -597,10 +626,21 @@ def build_items(value: Any, target: Any, kind: type, at: str) -> Any:
     plain  = type(value) is list or type(value) is tuple
     if kind is list and plain and is_unbuilt(member):
         return list(value)
-    built = [
-        build_value(item, member, f"{at}[{index}]")
-        for index, item in enumerate(value)
-    ]
+    record = get_origin(member) or member
+    # Its fields are read once here, not again for every row.
+    if (plain and value and isinstance(value[0], Mapping)
+            and isinstance(record, type) and is_dataclass(record)
+            and not is_pydantic_dataclass(record)):
+        plan  = plan_fields(member, record)
+        built = [
+            build_dataclass(item, member, record, f"{at}[{index}]", plan)
+            for index, item in enumerate(value)
+        ]
+    else:
+        built = [
+            build_value(item, member, f"{at}[{index}]")
+            for index, item in enumerate(value)
+        ]
     if kind in (Set, MutableSet):
         kind = set
     # Anything else stays a list: ``Sequence`` is one, and a class such as
