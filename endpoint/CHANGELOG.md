@@ -264,6 +264,25 @@ Not published. Changes since the first pre-alpha state:
   read sooner. Entries cached before are still read, but an older Endpoint
   sharing the store fetches the new ones again, and a store has to keep bytes
   that are not text.
+- A complete answer whose body does not match its `Content-Encoding` raises
+  `ResponseDecodingError` and is not sent for again. It was a `TransportError`,
+  which a retry policy repeats. `AttemptEvent.error` may hold either.
+- `HTTPXTransport(timeout=...)` and its awaited twin read a number as a client
+  does: infinity is no limit, and zero, a negative number and NaN raise
+  `ConfigurationError`. Calls failed with Python's own errors.
+- A page limit below 1 is refused: `page_limit=` with `DefinitionError` where it
+  is declared, and `paginate` and `paginate_async` with `ConfigurationError`.
+  One page was fetched and yielded first.
+- A value that ends a host name written in a URL, as in `https://api.{tld}/x`,
+  may not hold `@`. It could send the request to another host.
+- `type_argument` raises `DefinitionError` where the type found still has an open
+  `*Ts` in it. It returned the unfilled type.
+- `@mount` on an operation, another mount or a property raises `DefinitionError`
+  where it is declared.
+- A header with an empty name raises `RequestValidationError` when the request is
+  built. Over HTTP/2 it raised a raw `IndexError`.
+- `twin` refuses more modules it would convert wrongly, such as one where two
+  names of a scope become the same name.
 
 ### Added
 
@@ -500,3 +519,26 @@ Not published. Changes since the first pre-alpha state:
 - `type_argument` keeps the metadata of a target written as text, such as
   `Link["Annotated[User, ...]"]`. It was lost.
 - `from_manifest` is typed as the mock transport it returns.
+- `ERRORS = {404: None}` on a client restores Endpoint's own class, as it did on
+  a component or an operation. It was refused.
+- Type checkers accept `None` in `ERRORS` and `CODECS`, and an `httpx2.Timeout`
+  or a tuple as a transport's `timeout`.
+- A `Host` header in the options of a transport Endpoint made stays with the
+  client's own server. A redirect took it to another.
+- An HTTP/2 answer whose status is not a number raises `TransportError`. It
+  raised a raw `ValueError`.
+- A CSV value in a column with no name is no longer dropped where the header has
+  several such columns. It raises `ResponseDecodingError`.
+- A request with a query value of `bytes` works on a client with a cache. It
+  raised `TypeError`.
+- A query argument that is a collection which reads only once is sent with every
+  page of a walk. Later pages left it out.
+- `type_argument` resolves a model named as text at any depth, such as
+  `Link[list["Card"]]`.
+- A member named as the argument of a Pydantic model, as `date` in `Page[date]`,
+  no longer hides the type on Python 3.14.
+- The `repr` of a client whose setup failed no longer raises.
+- A `RuntimeError` that Pydantic raises for a body or a response is reported as
+  Endpoint's own error. A model's `NotImplementedError` still passes through.
+- `StdlibAdapter` fits any value to `Any` where a union names it among its
+  members, and refuses items for a `*Ts` model named with no types.
