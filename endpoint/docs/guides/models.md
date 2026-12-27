@@ -139,8 +139,10 @@ poke.resolve(pikachu.species)           # Species
 ```
 
 `follow` reads a relative URL from the client's host. A msgspec
-struct and a dataclass with `slots=True` cannot remember the argument. Give
-each target a subclass there: `class SpeciesLink(Reference[Species])`.
+struct and a dataclass with `slots=True` cannot remember the argument, and
+`PydanticAdapter` and `MsgspecAdapter` build any dataclass without it. Give
+each target a subclass there: `class SpeciesLink(Reference[Species])`. A
+Pydantic generic model remembers it.
 
 ## Skipping the model
 

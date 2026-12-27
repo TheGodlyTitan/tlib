@@ -61,8 +61,9 @@ def type_argument(value: object, generic: type) -> Any:
     ------
     `DefinitionError`
         If nothing fills the parameter, or the value did not keep it. A
-        msgspec struct and a dataclass with ``slots=True`` cannot, so give
-        each target a subclass: ``class SpeciesLink(Reference[Species])``.
+        msgspec struct and a dataclass with ``slots=True`` cannot, nor any
+        dataclass that `PydanticAdapter` or `MsgspecAdapter` built. Give each
+        target a subclass: ``class SpeciesLink(Reference[Species])``.
 
     Examples
     --------
