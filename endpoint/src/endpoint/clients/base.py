@@ -87,7 +87,7 @@ class BaseClient:
         Status-to-exception overrides for every operation under this
         client. An API answering an authentication failure with 403
         rather than 401 is corrected once here, instead of on every
-        component.
+        component. `None` restores the framework's own class.
     ERROR_BASE : `ClassVar[type[HTTPStatusError] | None]`
         The API's own error. Every status failure is an instance of it
         and of the class its status has, so a caller may catch either.

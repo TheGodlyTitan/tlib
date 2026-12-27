@@ -77,7 +77,8 @@ class Servers(Resource[Server]):
 ```
 
 Maps apply on a client, a component and an operation, the nearest winning.
-Any 5xx without an entry is an `InternalServerError`.
+Any 5xx without an entry is an `InternalServerError`. An entry of `None` goes
+back to Endpoint's own class, where a parent class or an outer map set another.
 
 Where one status means several things, map it to a function of the
 response. Returning `None` keeps the framework's own class:

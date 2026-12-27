@@ -9,7 +9,6 @@ from endpoint.errors import (
     DefinitionError,
     EndpointError,
     RequestValidationError,
-    HTTPStatusError,
     check_errors,
 )
 from endpoint.messages import (
@@ -111,11 +110,7 @@ class BaseOperation[OwnerT: BaseComponent, **P, T](Declaration):
         self.owner: type[Any] | None = None
         self.others: dict[Format[Any], Self] = {}
 
-        # A `None` restores the framework's own class for that status.
-        check_errors({
-            code: HTTPStatusError if rule is None else rule
-            for code, rule in self.errors.items()
-        })
+        check_errors(self.errors)
 
         # Copied rather than via update_wrapper, which types its target as
         # a callable and a descriptor is not one.

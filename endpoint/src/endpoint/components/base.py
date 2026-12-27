@@ -7,7 +7,6 @@ from endpoint.errors import (
     RequestValidationError,
     ConfigurationError,
     DefinitionError,
-    HTTPStatusError,
     check_errors,
 )
 from endpoint.messages import (
@@ -85,10 +84,7 @@ class BaseComponent:
     def __init_subclass__(cls, **kwargs: object) -> None:
         """Refuse a class setting that could never work."""
         super().__init_subclass__(**kwargs)
-        check_errors({
-            status: HTTPStatusError if rule is None else rule
-            for status, rule in cls.error_map().items()
-        })
+        check_errors(cls.error_map())
         if cls.HOST is not None:
             check_host(f"{cls.__name__}.HOST", cls.HOST)
 

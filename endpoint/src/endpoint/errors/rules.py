@@ -57,14 +57,16 @@ def check_errors(rules: Mapping[Any, Any]) -> None:
     Raises
     ------
     `ConfigurationError`
-        If a key is not an integer, or a value cannot be called.
+        If a key is not an integer, or a value is neither `None` nor
+        something that can be called.
     """
     for status, rule in rules.items():
         if not isinstance(status, int):
             raise ConfigurationError(
                 f"ERRORS names the status {status!r}; write it as an integer",
             )
-        if not callable(rule):
+        # `None` restores the framework's own class for that status.
+        if rule is not None and not callable(rule):
             raise ConfigurationError(
                 f"ERRORS maps {status} to {rule!r}, which is neither an "
                 f"exception class nor a function",

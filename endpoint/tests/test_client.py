@@ -13,6 +13,7 @@ from endpoint import (
     AsyncResource,
     RequestOptions,
     HTTPStatusError,
+    ConflictError,
     NotFoundError,
     ClientOptions,
     MemoryCache,
@@ -470,3 +471,28 @@ def test_a_limit_no_float_holds_is_no_limit(mode, name, per_call):
     held = transport.last.timeout
     # The transport writes an infinite one as no limit.
     assert held == float("inf")
+
+
+def test_a_client_undoes_an_inherited_error_with_none(mode):
+    class Base(mode.client):
+        HOST   = "https://h.test"
+        ERRORS = {404: ConflictError, 409: ConflictError}
+
+    class Sub(Base):
+        ERRORS = {404: None}
+
+    def ask(kind):
+        api = kind(transport=mode.mock(Route("GET", "/x", 404)))
+        mode.run(lambda: api.request("GET", "/x", dict))
+
+    with pytest.raises(ConflictError):
+        ask(Base)
+    with pytest.raises(NotFoundError):
+        ask(Sub)
+
+
+@pytest.mark.parametrize("rule", [1, "NotFoundError"])
+def test_an_error_rule_that_is_neither_none_nor_callable_is_refused(mode, rule):
+    kind = type("Api", (mode.client,), {"ERRORS": {404: rule}})
+    with pytest.raises(ConfigurationError, match="neither an exception class"):
+        kind("https://h.test", transport=mode.mock())
