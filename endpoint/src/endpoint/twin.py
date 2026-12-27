@@ -488,8 +488,8 @@ def bound_names(nodes: list[ast.AST]) -> frozenset[str]:
         match node:
             case ast.alias(name=text, asname=other):
                 bound.add(other or text.split(".")[0])
-            case ast.Global(names=names):
-                bound.update(names)
+            case ast.Global(names=declared):
+                bound.update(declared)
             case (
                 ast.arg(arg=text)
                 | ast.Name(id=text, ctx=ast.Store())
