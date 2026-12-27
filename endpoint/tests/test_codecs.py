@@ -15,6 +15,7 @@ from endpoint import (
 from endpoint.codecs import (
     DEFAULT_CODECS,
     find_codec,
+    csv_codec,
 )
 
 
@@ -69,6 +70,22 @@ def test_rows_survive_a_round_trip():
 def test_a_csv_cell_is_written_as_a_query_writes_it():
     encoded = CSVCodec().encode([{"a": True, "b": False, "c": None, "d": 1.5}])
     assert encoded == b"a,b,c,d\r\ntrue,false,,1.5\r\n"
+
+
+def test_a_csv_cell_that_is_text_needs_no_conversion(monkeypatch):
+    class Loud(str):
+        def __str__(self):
+            return self.upper()
+
+    seen  = []
+    write = csv_codec.query_scalar
+    monkeypatch.setattr(
+        csv_codec, "query_scalar", lambda value: seen.append(value) or write(value),
+    )
+    rows = [{"a": 'say "h\u00e9"', "b": "", "c": Loud("x"), "d": 1}]
+    sent = 'a,b,c,d\r\n"say ""h\u00e9""",,X,1\r\n'
+    assert CSVCodec().encode(rows) == sent.encode()
+    assert seen == ["x", 1]
 
 
 def test_a_csv_is_headed_by_the_keys_of_every_row():

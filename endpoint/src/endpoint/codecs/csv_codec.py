@@ -27,6 +27,8 @@ __all__ = (
 
 def cell_text(value: object) -> str:
     """Return one cell as its text, `None` as an empty cell."""
+    if type(value) is str:      # Most cells. A subclass may write its own.
+        return value
     return "" if value is None else query_scalar(value)
 
 
