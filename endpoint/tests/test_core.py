@@ -9,6 +9,7 @@ from typing import Annotated
 from datetime import datetime, timedelta, UTC
 from email.utils import format_datetime
 from urllib.parse import unquote
+from dataclasses import replace
 from functools import partial
 from time import process_time
 from enum import Enum
@@ -303,6 +304,27 @@ def test_every_underscore_of_a_name_is_a_hyphen_and_an_alias_is_kept():
 
     plan = plan_for(op)
     assert [spec.wire for spec in plan.headers] == ["x-api-key", "X_Tag"]
+
+
+def test_many_keywords_are_not_each_searched_for():
+    class Unsearched(tuple):
+        def __contains__(self, name):
+            raise AssertionError("searched one name at a time")
+
+    names  = [f"p{at}" for at in range(200)]
+    listed = ", ".join(names)
+    scope  = {}
+    exec(f"def op(self, *, {listed}): ...", scope)
+    plan  = plan_for(scope["op"])
+    given = dict.fromkeys(names, "x")
+    held  = replace(plan, accepted=Unsearched(plan.accepted))
+    assert held.arguments((), given) == given
+
+    with pytest.raises(RequestValidationError) as error:
+        plan.arguments((), {**given, "nope": 1})
+    assert str(error.value).endswith(
+        f"unexpected argument 'nope'; declared: {listed}",
+    )
 
 
 def test_var_positional_is_rejected():

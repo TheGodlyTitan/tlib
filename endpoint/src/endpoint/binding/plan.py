@@ -15,6 +15,10 @@ __all__ = (
 )
 
 
+FEW_KEYWORDS = 16
+"""How many keywords a call may give before a set is made to find them in."""
+
+
 @dataclass(frozen=True, slots=True)
 class BindingPlan:
     """Every argument of one operation, grouped by destination.
@@ -86,8 +90,12 @@ class BindingPlan:
 
         values: dict[str, object] = dict(zip(self.positional, args))
 
+        # A few names are found sooner in the tuple than a set is made.
+        few      = len(kwargs) <= FEW_KEYWORDS
+        accepted = self.accepted if few else frozenset(self.accepted)
         for name, value in kwargs.items():
-            if name not in self.accepted:
+            # Both, as a `str` subclass may hash unlike the name it equals.
+            if name not in accepted and name not in self.accepted:
                 known = ", ".join(self.accepted) or "none"
                 raise RequestValidationError(
                     f"{self.name}: unexpected argument {name!r}; declared: "
