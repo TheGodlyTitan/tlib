@@ -250,7 +250,8 @@ def written_annotations(fn: Callable[..., Any]) -> dict[str, Any]:
     """Return annotations as text where Python keeps it, or as they are."""
     if sys.version_info >= (3, 14):
         return get_annotations(fn, format=Format.STRING)
-    return dict(fn.__annotations__)
+    # A builtin has none.
+    return dict(getattr(fn, "__annotations__", {}))
 
 
 def evaluated_annotations(fn: Callable[..., Any]) -> dict[str, Any]:

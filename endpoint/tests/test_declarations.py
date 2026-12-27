@@ -37,7 +37,7 @@ from endpoint import (
 )
 from endpoint.testing import MockTransport, Route
 
-from library import BLOCKING
+from library import BLOCKING, serve
 
 
 class Color(Enum):
@@ -593,3 +593,19 @@ def test_a_scripted_failure_needs_a_route():
 
     with pytest.raises(ConfigurationError, match="ends with an exception"):
         MockTransport().script(ValueError())
+
+
+@pytest.mark.parametrize("given", [len, int, str.upper])
+def test_a_declaration_on_a_builtin_has_no_annotations(given):
+    class Counted(Resource):
+        PATH, MODEL = "/books", dict
+        count = operation.get("/count")(given)
+
+    class Api(Client):
+        HOST = "https://h.test"
+        other = mount()(given)
+
+    if given is len:
+        assert serve(Counted, b'{"n": 1}').c.count() == {"n": 1}
+    with pytest.raises(DefinitionError, match="has no return annotation"):
+        Api(transport=MockTransport()).other
