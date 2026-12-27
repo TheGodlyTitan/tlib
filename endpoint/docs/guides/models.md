@@ -38,8 +38,9 @@ with all it holds, whichever of `StdlibAdapter`, `PydanticAdapter` and
 keys apply, and its computed fields are sent. A typed field holding a subclass
 sends only the declared type's fields.
 
-The exception is an untyped field of a Pydantic dataclass: `Any`, `object`, a
-bare `list`, or a type parameter, even when named as in `Box[Price]`. Pydantic
+The exception is an untyped field of a Pydantic model or dataclass: `Any`,
+`object`, a bare `list`, or a type parameter, even when named as in
+`Box[Price]`. Pydantic
 sends a stdlib dataclass held there by its Python names, not its `metadata`
 alias, and with `null` for `None`. Name its class in the field's type to keep
 the alias. Newer Pydantic sends a NaN in such a field as `null`; 2.4.2 refuses it.
