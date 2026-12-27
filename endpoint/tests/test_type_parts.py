@@ -130,6 +130,13 @@ def test_a_dataclass_that_holds_itself_is_read_once():
     assert generic_parts(looped, Box[Box[Any]]) == [(looped, Box[Box[Any]])]
 
 
+@pytest.mark.parametrize("exact", [False, True])
+@pytest.mark.parametrize("value", [[1], {"a": 1}, BOX, date(2020, 1, 1), None])
+def test_any_value_fits_any(value, exact):
+    assert generic_parts(value, Any, exact) == []
+    assert generic_parts([value], list[Any], exact) == []
+
+
 def test_a_tag_is_not_judged_where_the_types_cannot_be_read():
     assert wrong_tag({"kind": "b"}, Tagged, "$") is None
     with pytest.raises(DefinitionError):

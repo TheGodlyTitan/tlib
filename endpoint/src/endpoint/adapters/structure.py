@@ -274,6 +274,8 @@ def generic_parts(
     if target in SCALARS:       # First, as most values are.
         return [] if isinstance(value, target) else None
     target = open_alias(target)
+    if target is Any:           # A class, which no list or dataclass extends.
+        return []
     origin = get_origin(target)
     args   = get_args(target)
     if origin in (Annotated, Final, Required, NotRequired):

@@ -3092,3 +3092,25 @@ def test_a_models_own_not_implemented_error_is_left_as_it_is(adapter):
         adapter().decode(b'{"x": 1}', kind)
     with pytest.raises(NotImplementedError, match="later"):
         adapter().convert({"x": 1}, kind)
+
+
+# Pydantic 2.4.2 reads no parameters written in brackets in a dataclass.
+DataT = TypeVar("DataT")  # typing: ignore[module-typevar] -- as above
+KeyT  = TypeVar("KeyT")   # typing: ignore[module-typevar] -- as above
+
+
+@pydantic.dataclasses.dataclass
+class Keyed(Generic[DataT, KeyT]):
+    data: DataT
+    key:  KeyT
+
+
+@pydantic.dataclasses.dataclass
+class HoldsKeyed:
+    pair: Keyed[Any, str] | Keyed[Any, int]
+
+
+@pytest.mark.parametrize("data", [[1], {"a": 1}, "text"])
+def test_a_union_member_is_named_past_an_untyped_argument(data):
+    made = StdlibAdapter().convert({"pair": {"data": data, "key": 2}}, HoldsKeyed)
+    assert made.pair.__orig_class__ == Keyed[Any, int]
