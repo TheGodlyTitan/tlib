@@ -102,7 +102,7 @@ def type_argument(value: object, generic: type) -> Any:
         ):
             raise unfilled(kind, generic, parameter)
     # Pydantic keeps ``Page["Card"]`` as the text itself.
-    if isinstance(found, ForwardRef | str):
+    if names_text(found):
         scope = vars(sys.modules[kind.__module__])
         try:
             hints = get_type_hints(
@@ -120,6 +120,20 @@ def type_argument(value: object, generic: type) -> Any:
     if open_parameters(found, ()):
         raise unfilled(kind, generic, parameter)
     return found
+
+
+def names_text(annotation: Any) -> bool:
+    """Return whether an annotation names a type as text, at any depth.
+
+    A `Literal` and what `Annotated` adds may hold text that names none.
+    """
+    if isinstance(annotation, ForwardRef | str):
+        return True
+    origin = get_origin(annotation)
+    if origin is Literal:
+        return False
+    given = get_args(annotation)
+    return any(map(names_text, given[:1] if origin is Annotated else given))
 
 
 def unfilled(kind: type, generic: type, parameter: Any) -> DefinitionError:

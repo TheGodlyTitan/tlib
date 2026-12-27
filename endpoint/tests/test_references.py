@@ -1,7 +1,7 @@
 """Covers reading back which model a decoded generic value was made for."""
 from __future__ import annotations
 from dataclasses import dataclass
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 import json
 
 import msgspec
@@ -210,3 +210,53 @@ class Shadowing[Owner]:
 
 def test_a_target_written_as_text_is_not_the_classs_own_parameter():
     assert type_argument(Shadowing["Owner"]("/1"), Shadowing) is Owner
+
+
+@dataclass
+class Named:
+    x: int
+
+
+@pytest.mark.parametrize("written, target", [
+    (list["Named"], list[Named]),
+    (dict[str, "Named"], dict[str, Named]),
+    (dict[str, list["Named"]], dict[str, list[Named]]),
+    (Link["Named"], Link[Named]),
+    (Annotated[list["Named"], "note"], Annotated[list[Named], "note"]),
+])
+def test_a_target_naming_a_model_as_text_one_level_down_is_resolved(written, target):
+    assert type_argument(Link[written]("/1"), Link) == target
+    assert type_argument(Link[target]("/1"), Link) == target
+
+
+def test_a_model_named_as_text_one_level_down_is_built():
+    model = type_argument(Link[list["Named"]]("/1"), Link)
+    for adapter in (StdlibAdapter(), PydanticAdapter()):
+        assert adapter.decode(b'[{"x": 1}]', model) == [Named(1)]
+
+
+def test_a_name_one_level_down_that_does_not_exist_is_refused():
+    with pytest.raises(DefinitionError, match="cannot be resolved at runtime"):
+        type_argument(Link[list["Nowhere"]]("/1"), Link)  # noqa: F821
+
+
+@pytest.mark.parametrize("target", [
+    Literal["Nowhere"], list[Literal["Nowhere"]], Annotated[int, "Nowhere"],
+])
+def test_text_that_names_no_type_is_left_as_it_is(target):
+    assert type_argument(Link[target]("/1"), Link) == target
+
+
+@dataclass
+class Shaded:
+    """Shares its name with the type parameter of `Shading`."""
+
+
+@dataclass
+class Shading[Shaded]:
+    url: str
+
+
+def test_text_one_level_down_is_not_the_classs_own_parameter():
+    found = type_argument(Shading[list["Shaded"]]("/1"), Shading)
+    assert found == list[Shaded]
