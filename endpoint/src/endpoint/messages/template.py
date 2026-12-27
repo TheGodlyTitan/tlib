@@ -8,6 +8,7 @@ one segment instead of silently becoming two.
 from __future__ import annotations
 from typing import TYPE_CHECKING
 from dataclasses import dataclass, field
+from collections import Counter
 import re
 
 from endpoint.errors import (
@@ -98,15 +99,16 @@ class PathTemplate:
 
         check_query(template)
 
-        duplicates = {name for name in names if names.count(name) > 1}
-        if duplicates:
-            listed = ", ".join(sorted(duplicates))
+        params = frozenset(names)
+        if len(params) != len(names):
+            counts = Counter(names)
+            listed = ", ".join(sorted(n for n in counts if counts[n] > 1))
             raise DefinitionError(
                 f"path {hide_credentials(template)!r} repeats the "
                 f"placeholder(s) {listed}; each may appear once",
             )
 
-        return cls(template=normalised, params=frozenset(names))
+        return cls(template=normalised, params=params)
 
     @staticmethod
     def _normalise(template: str) -> str:

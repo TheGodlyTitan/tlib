@@ -10,6 +10,7 @@ from datetime import datetime, timedelta, UTC
 from email.utils import format_datetime
 from urllib.parse import unquote
 from functools import partial
+from time import process_time
 from enum import Enum
 import inspect
 
@@ -94,6 +95,20 @@ def test_a_malformed_placeholder_is_rejected():
 def test_a_repeated_placeholder_is_rejected():
     with pytest.raises(DefinitionError, match="repeats the placeholder"):
         PathTemplate.parse("/a/{id}/b/{id}")
+
+
+def test_every_repeated_placeholder_is_listed_in_order():
+    with pytest.raises(DefinitionError, match=r"placeholder\(s\) b, z;"):
+        PathTemplate.parse("/{z}/{b}/{a}/{z}/{b}")
+
+
+def test_a_path_of_many_placeholders_is_parsed_at_once():
+    names = [f"p{at}" for at in range(20_000)]
+    path  = "".join(f"/{{{name}}}" for name in names)
+    start = process_time()
+    assert list(PathTemplate.parse(path)) == names
+    # Some 20 milliseconds, and several seconds if the time is quadratic.
+    assert process_time() - start < 1
 
 
 def test_joining_preserves_both_parameter_sets():
