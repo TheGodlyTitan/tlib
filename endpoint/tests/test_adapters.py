@@ -3127,7 +3127,7 @@ class NoCells(Cells[()]):
 
 
 @dataclass
-class PassedOn[*Ts](Cells[*Ts]):
+class LeftOpen[*Ts](Cells[*Ts]):
     """Leaves its own open."""
 
 
@@ -3140,7 +3140,7 @@ class HoldsNone:
     row: Cells[()]
 
 
-@pytest.mark.parametrize("target", [Cells[()], NoCells, PassedOn[()], CellsDict[()]])
+@pytest.mark.parametrize("target", [Cells[()], NoCells, LeftOpen[()], CellsDict[()]])
 def test_a_variadic_model_named_with_no_types_takes_no_items(target):
     adapter = StdlibAdapter()
     made    = adapter.convert({"cells": []}, target)
@@ -3154,7 +3154,7 @@ def test_a_field_naming_a_variadic_model_with_no_types_takes_no_items():
         StdlibAdapter().convert({"row": {"cells": [1]}}, HoldsNone)
 
 
-@pytest.mark.parametrize("target", [Cells, PassedOn, CellsDict])
+@pytest.mark.parametrize("target", [Cells, LeftOpen, CellsDict])
 def test_a_bare_variadic_model_takes_any_items(target):
     made = StdlibAdapter().convert({"cells": [1, "a"]}, target)
     assert (made["cells"] if isinstance(made, dict) else made.cells) == (1, "a")
