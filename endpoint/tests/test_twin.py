@@ -267,6 +267,10 @@ def test_the_twin_of_an_awaited_library_name_runs(source, result):
     ("match x:\n    case [*anext]: anext()\n", 2),
     ("match x:\n    case {**anext}: anext()\n", 2),
     ("def anext_async(queue): ...\nanext_async([1])\n", 2),
+    ("class C:\n    def anext(x): return 'mine'\n    y = anext(1)\n", 3),
+    ("class C:\n    def aiter(x): ...\n    def f(a=aiter(x)): ...\n", 3),
+    ("class C:\n    if x:\n        def anext(x): ...\n    y = [anext(x)]\n", 4),
+    ("class C:\n    def anext(x): ...\n    y = [a for a in anext(x)]\n", 3),
 ])
 def test_a_call_of_your_own_that_would_reach_the_builtin_is_refused(source, line):
     said = f"^aio.py:{line}: the twin would call the builtin, not your 'a(iter|next)"
@@ -471,3 +475,18 @@ def test_a_method_call_split_after_its_dot_is_refused(source, line, called):
 ])
 def test_a_method_the_rewrite_leaves_is_written(kept):
     assert write_twin(kept, "aio.py").endswith(f"\n{kept}")
+
+
+@pytest.mark.parametrize("line", [
+    "def go(self, q): return anext(q)",
+    "y = lambda q: anext(q)",
+    "y = [anext(q) for q in qs]",
+    "y = [1 for a in b for c in anext(q)]",
+    "y = {k: anext(q) for q in qs}",
+    "if x:\n        def go(self, q): return anext(q)",
+    "class Inner:\n        y = anext(q)",
+])
+def test_code_that_does_not_see_a_class_body_calls_the_builtin(line):
+    source = f"class C:\n    def anext(self): ...\n    {line}\n"
+    body   = write_twin(source, "aio.py")
+    assert body.endswith(f"\n{source.replace('anext(q)', 'next(q)')}")

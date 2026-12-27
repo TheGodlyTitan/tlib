@@ -274,19 +274,30 @@ def shadowed_calls(
 ) -> list[str]:
     """Return each call of the module's own ``aiter`` or ``anext``.
 
+    A class body's own counts for a call in that body, which sees it.
+
     Parameters
     ----------
     bound
         What `bound_names` found in `nodes`.
     """
-    own = BUILTINS & bound
+    own    = BUILTINS & bound
+    bodies = [
+        (BUILTINS & bound_names(list(ast.walk(ast.Module(node.body, [])))), node)
+        for node in nodes if isinstance(node, ast.ClassDef)
+    ]
+    # Methods count here, unlike elsewhere, as nothing marks them as such.
+    in_class = {
+        part: local for local, node in bodies if local
+        for item in node.body for part in class_scope(item)
+    }
     found: list[str] = []
     for node in nodes:
         match node:
             case (
                 ast.Call(func=ast.Name(id=text), lineno=line)
                 | ast.MatchClass(cls=ast.Name(id=text), lineno=line)
-            ) if text in own:
+            ) if text in own or text in in_class.get(node, ()):
                 # The rewrite leaves `(anext)(x)` and `anext (x)` alone.
                 called = ast.get_source_segment(source, node) or ""
                 if called.startswith(f"{text}("):
@@ -295,6 +306,31 @@ def shadowed_calls(
                         f"not your {text!r}",
                     )
     return found
+
+
+def class_scope(node: ast.AST) -> Iterator[ast.AST]:
+    """Yield the nodes of a class body's statement that see its names.
+
+    What a function, a lambda, a comprehension or a nested class holds does
+    not. Its decorators and defaults do, and what a comprehension is over.
+    """
+    yield node
+    hidden: list[ast.AST] = []
+    match node:
+        case ast.FunctionDef(body=body) | ast.AsyncFunctionDef(body=body):
+            hidden += body
+        case ast.ClassDef(body=body):
+            hidden += body
+        case ast.Lambda(body=result):
+            hidden.append(result)
+        case (
+            ast.ListComp() | ast.SetComp() | ast.DictComp() | ast.GeneratorExp()
+        ):
+            yield from class_scope(node.generators[0].iter)
+            return
+    for part in ast.iter_child_nodes(node):
+        if part not in hidden:
+            yield from class_scope(part)
 
 
 def captured_calls(
@@ -331,9 +367,10 @@ def captured_calls(
         match node:
             case ast.Call(
                 func=ast.Name(id="aiter" | "anext" as called), lineno=line,
-            ) if called not in bound:
-                # A module's own `aiter` or `anext` is refused already.
-                seen = bound | in_class.get(node, frozenset())
+            ) if called not in (
+                # One of your own is refused already.
+                seen := bound | in_class.get(node, frozenset())
+            ):
                 mine = seen & {called[1:], f"{called[1:]}_async"}
                 text = ast.get_source_segment(source, node) or ""
                 if mine and text.startswith(f"{called}("):
