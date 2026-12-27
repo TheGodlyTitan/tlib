@@ -22,7 +22,7 @@ from endpoint.engine import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence, Mapping
+    from collections.abc import Container, Sequence, Mapping
     from endpoint.engine import (
         Runtime,
         Call,
@@ -33,6 +33,7 @@ if TYPE_CHECKING:
 
 __all__ = (
     "encode_argument",
+    "fill_values",
     "plan_call",
 )
 
@@ -63,20 +64,12 @@ def plan_call(
     """
     supplied = plan.binding.arguments(args, kwargs, bound)
 
-    path_values: dict[str, object]     = dict(bound)
-    query:       list[tuple[str, str]] = []
-    headers:     dict[str, str]        = {}
-    body:        object                = None
-    media                              = JSON_MEDIA
+    path_values = fill_values(plan.binding.path, supplied, bound, fixed)
 
-    for spec in plan.binding.path:
-        held  = encode_path(spec, bound.get(spec.wire))
-        value = held
-        if spec.name in supplied:
-            value = encode_path(spec, supplied[spec.name])
-            if spec.wire in fixed:
-                check_fixed(spec.wire, held, value)
-        path_values[spec.wire] = value
+    query:   list[tuple[str, str]] = []
+    headers: dict[str, str]        = {}
+    body:    object                = None
+    media                          = JSON_MEDIA
 
     for spec in plan.binding.specs:
         if spec.location is Location.PATH or spec.name not in supplied:
@@ -131,6 +124,38 @@ def plan_call(
         is_stream = is_stream(plan.response),
         errors    = plan.errors,
     )
+
+
+def fill_values(
+    specs:    Sequence[ArgumentSpec],
+    supplied: Mapping[str, object],
+    bound:    Mapping[str, object],
+    fixed:    Container[str],
+) -> dict[str, object]:
+    """Return the value of each path placeholder, encoded by its marker.
+
+    A supplied value replaces a bound one, unless a mount fixed it.
+
+    Parameters
+    ----------
+    specs
+        The operation's path arguments.
+
+    Raises
+    ------
+    `RequestValidationError`
+        If a supplied value contradicts one in `fixed`.
+    """
+    values = dict(bound)
+    for spec in specs:
+        held  = encode_path(spec, bound.get(spec.wire))
+        value = held
+        if spec.name in supplied:
+            value = encode_path(spec, supplied[spec.name])
+            if spec.wire in fixed:
+                check_fixed(spec.wire, held, value)
+        values[spec.wire] = value
+    return values
 
 
 def encode_path(spec: ArgumentSpec, value: object) -> object:

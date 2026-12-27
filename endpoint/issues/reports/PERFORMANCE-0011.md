@@ -15,7 +15,7 @@ known_as:
   - "submission/HUNT-003/clients.base-01"
 question: ""
 answer: ""
-note: ""
+note: "The fix is in the working tree, not committed: url_for uses ROOT_PATH."
 commits: []
 duplicate_of: ""
 ---

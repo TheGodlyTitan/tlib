@@ -28,6 +28,7 @@ if TYPE_CHECKING:
 
 __all__ = (
     "EMPTY_STATUSES",
+    "read_relations",
     "read_http_date",
     "LINK_PATTERN",
     "LINK_PARAMETER",
@@ -160,12 +161,8 @@ class Response:
                 resolved = urljoin(base, url)
             except ValueError:
                 continue
-            for name, quoted, bare in LINK_PARAMETER.findall(parameters or ""):
-                # The first ``rel`` with a value counts.
-                if name.lower() == "rel" and (quoted or bare):
-                    for relation in (quoted or bare).lower().split():
-                        found.setdefault(relation, resolved)
-                    break
+            for relation in read_relations(parameters or ""):
+                found.setdefault(relation, resolved)
         return found
 
     def text(self, encoding: str | None = None) -> str:
@@ -234,6 +231,18 @@ class Response:
 
     def __str__(self) -> str:
         return f"<Response {self.status_code} {len(self.content)}b>"
+
+
+def read_relations(parameters: str) -> list[str]:
+    """Return the relations one ``Link`` entry's parameters name.
+
+    The first ``rel`` with a value counts, in lowercase.
+    """
+    for name, quoted, bare in LINK_PARAMETER.findall(parameters):
+        if name.lower() == "rel" and (quoted or bare):
+            relations: str = quoted or bare
+            return relations.lower().split()
+    return []
 
 
 def read_http_date(value: str) -> datetime | None:

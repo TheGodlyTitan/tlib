@@ -1,5 +1,6 @@
 """Refuses a client setting that no request could be sent with."""
 from __future__ import annotations
+from typing import TYPE_CHECKING
 from inspect import getattr_static, iscoroutinefunction
 
 from endpoint.errors import ConfigurationError
@@ -8,12 +9,17 @@ from endpoint.messages import (
     show_seconds,
 )
 
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+
 
 __all__ = (
     "check_observer",
     "check_methods",
     "check_adapter",
     "check_seconds",
+    "check_codecs",
+    "check_retry",
     "check_auth",
 )
 
@@ -41,6 +47,49 @@ def check_methods(setting: str, value: object, *names: str) -> None:
                 f"{setting} was given the class {value.__name__}; pass an "
                 f"instance",
             )
+
+
+def check_retry(retry: object) -> None:
+    """Raise if a retry policy cannot be asked what the engine asks one.
+
+    Raises
+    ------
+    `ConfigurationError`
+        If it lacks a method or its `budget`, or is a class.
+    """
+    if retry is None:
+        return
+    check_methods("retry=", retry, "next_delay", "should_retry_error")
+    # Read after every accepted response.
+    if not hasattr(retry, "budget"):
+        raise ConfigurationError(
+            f"retry= was given {type(retry).__name__}, which has no "
+            f"budget; subclass RetryPolicy, or set budget = None",
+        )
+
+
+def check_codecs(codecs: Mapping[str, object]) -> None:
+    """Raise if a codec can neither read a body nor write one.
+
+    One direction is enough, since a response may never be sent back. `None`
+    switches a built-in codec off.
+
+    Raises
+    ------
+    `ConfigurationError`
+        If one has neither method, or is a class.
+    """
+    for media, codec in codecs.items():
+        if codec is None:
+            continue
+        # Text and bytes have one of the two, and are no codec.
+        ways = ("decode", "encode")
+        used = [
+            way for way in ways
+            if callable(getattr(codec, way, None))
+            and not isinstance(codec, (str, bytes, bytearray))
+        ]
+        check_methods(f"CODECS[{media!r}]", codec, *(used or ways))
 
 
 def check_auth(auth: object) -> None:

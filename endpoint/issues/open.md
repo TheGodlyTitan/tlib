@@ -4,15 +4,15 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 
 | Status | Count |
 |---|---:|
-| unverified | 42 |
+| unverified | 45 |
 | open | 12 |
 | blocked | 1 |
 | deferred | 1 |
-| Total | 56 |
+| Total | 59 |
 
 | Type | Serious | High | Medium | Low | Total |
 |---|---:|---:|---:|---:|---:|
-| bug | 0 | 0 | 0 | 26 | 26 |
+| bug | 0 | 0 | 0 | 28 | 28 |
 | contract | 0 | 0 | 0 | 9 | 9 |
 | security | 0 | 0 | 0 | 1 | 1 |
 | concurrency | 0 | 0 | 0 | 0 | 0 |
@@ -20,7 +20,7 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 | performance | 0 | 0 | 0 | 12 | 12 |
 | compatibility | 0 | 0 | 0 | 0 | 0 |
 | typing | 0 | 0 | 0 | 5 | 5 |
-| test | 0 | 0 | 0 | 2 | 2 |
+| test | 0 | 0 | 0 | 3 | 3 |
 | docs | 0 | 0 | 0 | 0 | 0 |
 | simplicity | 0 | 0 | 0 | 0 | 0 |
 | boundary | 0 | 0 | 0 | 0 | 0 |
@@ -56,6 +56,8 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 | [BUG-0205](reports/BUG-0205.md) | `type_argument` drops the metadata of a target written as text, as in `"Annotated[User, ...]"` | bug | low | The fix is in the working tree, not committed. Found by the refactoring review of 2026-12-25, as the |
 | [BUG-0206](reports/BUG-0206.md) | A `RuntimeError` from a model's own code while decoding escapes every adapter raw | bug | low | Found on 2026-12-26 while reproducing BUG-0204. |
 | [BUG-0207](reports/BUG-0207.md) | A response that trickles in outlasts the call's deadline, and the call succeeds | bug | low | Found by the adoption review `local/endpoint/adoptions/01-corvid-freight.md`, Improvement 1, and lis |
+| [BUG-0208](reports/BUG-0208.md) | A list or dataclass under `Any` is said not to fit it, so a generic union member can be named wrongly | bug | low | Found by the refactoring review of 2026-12-26. |
+| [BUG-0209](reports/BUG-0209.md) | The `repr` of a client whose settings were refused raises `AttributeError` | bug | low | Found by the refactoring review of 2026-12-26. |
 | [CONTRACT-0081](reports/CONTRACT-0081.md) | With `PydanticAdapter` or `MsgspecAdapter`, a standard `Reference[Species]` forgets what it leads to | contract | low | Found while checking BUG-0135. Base 52ba996 does the same. BUG-0135 at 037555d brings it to `StdlibA |
 | [CONTRACT-0082](reports/CONTRACT-0082.md) | A transport takes `inf`, NaN or a negative timeout, and the blocking one then fails with a raw error | contract | low |  |
 | [CONTRACT-0083](reports/CONTRACT-0083.md) | Python 3.12 fails with a raw `AttributeError` for an operation or mount on a builtin | contract | low | Found while fixing CONTRACT-0070, whose files do not include hints.py |
@@ -68,6 +70,7 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 | [SECURITY-0012](reports/SECURITY-0012.md) | A value filled into the end of a host name can send the request to another host | security | low |  |
 | [TEST-0115](reports/TEST-0115.md) | Three adapter tests fail on Pydantic 2.7 to 2.13, which the compatibility page supports | test | low | Found while checking ep17/adapters; the same at base 52ba996. Not run on 2.6, 2.8 or 2.9 |
 | [TEST-0116](reports/TEST-0116.md) | Endpoint's tests cannot start where `pytest-asyncio` is installed | test | low | Found on 2026-12-26 while installing httpx2 in the workspace's environment. |
+| [TEST-0117](reports/TEST-0117.md) | A test of spread bytes fails at random on Python 3.14 under coverage | test | low | Found by the refactoring review of 2026-12-26. |
 | [TYPING-0002](reports/TYPING-0002.md) | Type checkers reject `ERRORS = {404: None}`, which components and operations accept | typing | low | Found by the refactoring review of 2026-12-25, as B3. |
 | [TYPING-0003](reports/TYPING-0003.md) | Type checkers reject `None` in `CODECS`, which switches a built-in codec off | typing | low | Found by the refactoring review of 2026-12-25, as B5. |
 | [TYPING-0004](reports/TYPING-0004.md) | Type checkers reject `HTTPXTransport(timeout=httpx2.Timeout(...))`, which works | typing | low | Found by the refactoring review of 2026-12-25, as B9. |
@@ -82,7 +85,7 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 | [PERFORMANCE-0008](reports/PERFORMANCE-0008.md) | RequestOptions walks every string parameter as a possible nested iterator | performance | low |  |
 | [PERFORMANCE-0009](reports/PERFORMANCE-0009.md) | PathTemplate.parse scans the full placeholder list for every name | performance | low |  |
 | [PERFORMANCE-0010](reports/PERFORMANCE-0010.md) | StdlibAdapter walks every item even when the response needs only a shallow copy | performance | low |  |
-| [PERFORMANCE-0011](reports/PERFORMANCE-0011.md) | Client.url_for reparses the fixed root path on every imperative request | performance | low |  |
+| [PERFORMANCE-0011](reports/PERFORMANCE-0011.md) | Client.url_for reparses the fixed root path on every imperative request | performance | low | The fix is in the working tree, not committed: url_for uses ROOT_PATH. |
 | [PERFORMANCE-0012](reports/PERFORMANCE-0012.md) | Reading streamed lines builds temporary lists even when a chunk completes no line | performance | low |  |
 | [PERFORMANCE-0013](reports/PERFORMANCE-0013.md) | Request construction rebuilds headers for empty overrides and looks up multipart metadata on GET | performance | low |  |
 | [PERFORMANCE-0014](reports/PERFORMANCE-0014.md) | AdapterRegistry repeats model library detection for every object of the same class | performance | low |  |

@@ -26,6 +26,7 @@ COMPLETE = (
     "engine/entries.py",
     "engine/exchange.py",
     "engine/hops.py",
+    "engine/redirects.py",
     "engine/requests.py",
     "engine/runtime.py",
     "messages/headers.py",
@@ -35,6 +36,7 @@ COMPLETE = (
     "transports/httpx.py",
     "transports/async_httpx.py",
     "transports/client_options.py",
+    "transports/httpx_errors.py",
     "transports/httpx_messages.py",
     "transports/log_filter.py",
 )

@@ -252,52 +252,73 @@ def generic_parts(
         return [] if isinstance(value, kind) else None
     if not isinstance(kind, type) or id(value) in above:
         return []
+    inner = member_pairs(value, target, kind, exact)
+    if inner is None:
+        return None
+
     found: list[tuple[Any, Any]] = []
-    inner: Iterable[tuple[Any, Any]]
     if is_dataclass(kind):
-        if type(value) is not kind:
-            return None
         if origin is not None:
             found.append((value, target))
         above = (*above, id(value))
-        inner = built_fields(value, target, kind)
-    elif is_typeddict(kind):
-        if not isinstance(value, dict):
-            return None
-        types = member_types(target, kind)
-        inner = [(value[name], types[name]) for name in types if name in value]
-    elif issubclass(kind, Mapping):
-        if not isinstance(value, Mapping):
-            return None
-        named, member = args if len(args) == 2 else (Any, Any)
-        inner = [
-            pair for key, item in value.items()
-            for pair in ((key, named), (item, member))
-        ]
-    elif (
-        issubclass(kind, Collection) and not issubclass(kind, (str, bytes, Enum))
-    ):
-        if not isinstance(value, Collection) or isinstance(value, (str, bytes)):
-            return None
-        if kind is tuple and args[-1:] != (Ellipsis,):
-            args = spread_members(args, len(value))
-            if exact and args and len(args) != len(value):
-                return None
-            inner = zip(value, args)
-        else:
-            inner = [(item, args[0]) for item in value] if args else []
-    else:
-        # Not followed. A `date` is no list, which another member may name.
-        listed = isinstance(value, Collection) and not isinstance(value, (str, bytes))
-        nested = listed or is_dataclass(value)
-        return None if nested and kind not in type(value).__mro__ else []
-
     for item, member in inner:
         parts = generic_parts(item, member, exact, above)
         if parts is None and exact:
             return None
         found += parts or []
     return found
+
+
+def member_pairs(
+    value:  Any,
+    target: Any,
+    kind:   type,
+    exact:  bool,
+) -> Iterable[tuple[Any, Any]] | None:
+    """Return what a built value holds, each part with the type named for it.
+
+    `None` means that `value` is not a `target`.
+
+    Parameters
+    ----------
+    kind
+        The class `target` names, without its arguments.
+    exact
+        Whether a tuple of another length is no match.
+    """
+    if is_dataclass(kind):
+        if type(value) is not kind:
+            return None
+        return built_fields(value, target, kind)
+    if is_typeddict(kind):
+        if not isinstance(value, dict):
+            return None
+        types = member_types(target, kind)
+        return [(value[name], types[name]) for name in types if name in value]
+
+    args = get_args(target)
+    if issubclass(kind, Mapping):
+        if not isinstance(value, Mapping):
+            return None
+        named, member = args if len(args) == 2 else (Any, Any)
+        return [
+            pair for key, item in value.items()
+            for pair in ((key, named), (item, member))
+        ]
+    if issubclass(kind, Collection) and not issubclass(kind, (str, bytes, Enum)):
+        if not isinstance(value, Collection) or isinstance(value, (str, bytes)):
+            return None
+        if kind is not tuple or args[-1:] == (Ellipsis,):
+            return [(item, args[0]) for item in value] if args else []
+        args = spread_members(args, len(value))
+        if exact and args and len(args) != len(value):
+            return None
+        return zip(value, args)
+
+    # Not followed. A `date` is no list, which another member may name.
+    listed = isinstance(value, Collection) and not isinstance(value, (str, bytes))
+    nested = listed or is_dataclass(value)
+    return None if nested and kind not in type(value).__mro__ else []
 
 
 def built_fields(value: Any, target: Any, kind: type) -> list[tuple[Any, Any]]:

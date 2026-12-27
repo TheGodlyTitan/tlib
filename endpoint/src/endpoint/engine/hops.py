@@ -1,12 +1,9 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
-from urllib.parse import urljoin, urlsplit
 from dataclasses import replace
-from ipaddress import IPv4Address, IPv6Address
 from functools import partial
 from inspect import iscoroutine
 import time
-import re
 
 from endpoint.errors import (
     DeadlineExceededError,
@@ -15,22 +12,22 @@ from endpoint.errors import (
 )
 from endpoint.auth import ExpiringAuth, RenewableAuth
 from endpoint.messages import (
-    headers_without,
     AsyncStream,
     same_origin,
-    HTTPMethod,
     Response,
     Stream,
 )
 
 from .log import LOG
 from .reply import head_of
-from .call import strip_credentials
 from .limits import read_until, run_until
 from .call_context import CallContext
 from .attempt_event import AttemptEvent
+from .redirects import leave_origin, redirect_request
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+    from typing import Any
     from endpoint.messages import Request
     from .steps import Steps
     from .reply import Reply
@@ -39,37 +36,10 @@ if TYPE_CHECKING:
 
 
 __all__ = (
-    "REDIRECT_STATUSES",
-    "redirect_request",
-    "BODY_HEADERS",
     "limit_timeout",
-    "reads_once",
     "follow_hops",
+    "is_refused",
 )
-
-
-REDIRECT_STATUSES: frozenset[int] = frozenset({301, 302, 303, 307, 308})
-"""Statuses whose ``Location`` names where to go instead."""
-
-BODY_HEADERS: frozenset[str] = frozenset({
-    "content-disposition",
-    "content-digest",
-    "content-encoding",
-    "content-language",
-    "content-length",
-    "content-location",
-    "content-md5",
-    "content-range",
-    "content-type",
-    "digest",
-    "last-modified",
-    "repr-digest",
-    "transfer-encoding",
-})
-"""Headers that describe a body, so a request without one sends none."""
-
-DOTTED = re.compile(r"[0-9]+(?:\.[0-9]+){3}")
-"""A host HTTPX reads as an IPv4 address."""
 
 
 def follow_hops(
@@ -121,24 +91,9 @@ def follow_hops(
     while True:
         if call.reached is not None:
             call.reached[:] = (request.url,)
-        if runtime.before_send is not None:
-            limited = limit_timeout(request, expires)
-            waited  = yield partial(
-                run_until,
-                partial(runtime.before_send, describe(call, attempt, limited)),
-                expires,
-            )
-            if iscoroutine(waited):
-                waited.close()
-                raise ConfigurationError(
-                    "before_send returned a coroutine, which a blocking "
-                    "client cannot await",
-                )
-        if signed and isinstance(runtime.auth, ExpiringAuth):
-            # Read first: another call may renew them in between.
-            seen = runtime.renewal.count
-            if runtime.auth.needs_refresh():
-                yield from runtime.renewal.renew(runtime.auth, None, seen)
+        yield from run_before_send(runtime, call, request, expires, attempt)
+        if signed:
+            yield from renew_early(runtime)
 
         outgoing = limit_timeout(request, expires)
         context  = describe(call, attempt, outgoing)
@@ -150,28 +105,12 @@ def follow_hops(
         if call.sent is not None:
             call.sent[:] = (outgoing,)
 
-        started = time.monotonic()
-        try:
-            reply = yield partial(run_until, partial(send, outgoing), expires)
-        except TransportError as exc:
-            LOG.debug("%s failed: %s", request, type(exc).__name__)
-            if runtime.on_attempt is not None:
-                elapsed = time.monotonic() - started
-                runtime.on_attempt(AttemptEvent(context, None, exc, elapsed))
-            raise
+        reply = yield from send_observed(
+            runtime, send, outgoing, context, expires,
+        )
+        head  = head_of(reply)
 
-        head    = head_of(reply)
-        elapsed = time.monotonic() - started
-        LOG.debug("%s -> %d in %.3fs", request, head.status_code, elapsed)
-        if runtime.on_attempt is not None:
-            runtime.on_attempt(
-                AttemptEvent(context, head.status_code, None, elapsed),
-            )
-        if runtime.on_response is not None:
-            runtime.on_response(head)
-
-        if (head.status_code == 401 and signed and not renewed
-                and not call.accepts(401) and request.is_replayable
+        if (signed and not renewed and is_refused(call, request, head)
                 and isinstance(runtime.auth, RenewableAuth)):
             if not isinstance(reply, Response):
                 reply = yield partial(read_until, reply, expires)
@@ -188,18 +127,103 @@ def follow_hops(
         if following is None:
             if isinstance(reply, Response) and not cacheable:
                 return replace(reply, cacheable=False)
-            return reply  # type: ignore[no-any-return]
+            return reply
 
         if isinstance(reply, (Stream, AsyncStream)):
             yield reply.close
         if not same_origin(request.url, following.url):
             signed    = False
-            following = strip_credentials(following)
-            # It names the first server, not the one asked next.
-            headers   = headers_without(following, "Host")
-            following = replace(following, headers=headers)
+            following = leave_origin(following)
         request    = following
         remaining -= 1
+
+
+def run_before_send(
+    runtime: Runtime,
+    call:    Call,
+    request: Request,
+    expires: float | None,
+    attempt: int,
+) -> Steps[None]:
+    """Run the client's `before_send`, where it has one, by the deadline.
+
+    Raises
+    ------
+    `ConfigurationError`
+        If a blocking client is given one that must be awaited.
+    """
+    if runtime.before_send is None:
+        return
+    limited = limit_timeout(request, expires)
+    waited  = yield partial(
+        run_until,
+        partial(runtime.before_send, describe(call, attempt, limited)),
+        expires,
+    )
+    if iscoroutine(waited):
+        waited.close()
+        raise ConfigurationError(
+            "before_send returned a coroutine, which a blocking "
+            "client cannot await",
+        )
+
+
+def renew_early(runtime: Runtime) -> Steps[None]:
+    """Renew credentials that say they need it before they are used."""
+    if not isinstance(runtime.auth, ExpiringAuth):
+        return
+    # Read first: another call may renew them in between.
+    seen = runtime.renewal.count
+    if runtime.auth.needs_refresh():
+        yield from runtime.renewal.renew(runtime.auth, None, seen)
+
+
+def send_observed(
+    runtime:  Runtime,
+    send:     Callable[[Request], Any],
+    outgoing: Request,
+    context:  CallContext,
+    expires:  float | None,
+) -> Steps[Reply]:
+    """Send one request, telling the client's hooks how it went.
+
+    Parameters
+    ----------
+    context
+        What `on_attempt` is told. Its request is logged, as `outgoing` may
+        hold a credential.
+    """
+    started = time.monotonic()
+    try:
+        reply: Reply = yield partial(
+            run_until, partial(send, outgoing), expires,
+        )
+    except TransportError as exc:
+        LOG.debug("%s failed: %s", context.request, type(exc).__name__)
+        if runtime.on_attempt is not None:
+            elapsed = time.monotonic() - started
+            runtime.on_attempt(AttemptEvent(context, None, exc, elapsed))
+        raise
+
+    head    = head_of(reply)
+    elapsed = time.monotonic() - started
+    LOG.debug("%s -> %d in %.3fs", context.request, head.status_code, elapsed)
+    if runtime.on_attempt is not None:
+        runtime.on_attempt(
+            AttemptEvent(context, head.status_code, None, elapsed),
+        )
+    if runtime.on_response is not None:
+        runtime.on_response(head)
+    return reply
+
+
+def is_refused(call: Call, request: Request, head: Response) -> bool:
+    """Return whether `request` was refused a login and can be sent again."""
+    return (
+        head.status_code == 401
+        and not call.accepts(401)
+        and request.is_replayable
+    )
 
 
 def describe(call: Call, attempt: int, request: Request) -> CallContext:
@@ -211,69 +235,6 @@ def describe(call: Call, attempt: int, request: Request) -> CallContext:
         attempt   = attempt,
         request   = request,
     )
-
-
-def redirect_request(request: Request, response: Response) -> Request | None:
-    """Return the request a redirect asks for, or `None` to stop here.
-
-    GET and HEAD follow every redirect status. Any other method follows
-    303 alone, as a GET, because the rest would send a mutation to an
-    address its caller never named. That GET has neither the body nor any
-    of `BODY_HEADERS`. An address that does not parse, whose port is not a
-    number or whose IP address cannot exist is not followed, nor is a GET
-    or HEAD whose body cannot be read again.
-    """
-    location = response.headers.get("location")
-    if location is None or response.status_code not in REDIRECT_STATUSES:
-        return None
-
-    try:
-        url  = urljoin(request.url, location)
-        host = urlsplit(url).netloc.rpartition("@")[2]
-        port = host.rpartition("]")[2].partition(":")[2]
-        if port:
-            # As HTTPX reads it, which takes ``+80`` and ``-1`` too.
-            int(port)
-        # HTTPX refuses these as the next request is built, where the error
-        # would blame the caller.
-        name = urlsplit(url).hostname or ""
-        if host.startswith("["):
-            IPv6Address(name)
-        elif DOTTED.fullmatch(name):
-            IPv4Address(name)
-    except ValueError:
-        return None
-    if not url.lower().startswith(("http://", "https://")):
-        return None
-    if request.method in (HTTPMethod.GET, HTTPMethod.HEAD):
-        if not isinstance(request.content, (bytes, type(None))) or any(
-            reads_once(item)
-            for _, part in request.files or ()
-            for item in (part if isinstance(part, tuple) else (part,))
-        ):
-            return None
-        return replace(request, url=url, params=())
-    if response.status_code != 303:
-        return None
-
-    return replace(
-        request,
-        method  = HTTPMethod.GET,
-        url     = url,
-        params  = (),
-        headers = headers_without(request, *BODY_HEADERS),
-        content = None,
-        files   = None,
-    )
-
-
-def reads_once(item: object) -> bool:
-    """Return whether `item` is a reader that cannot be rewound."""
-    if not hasattr(item, "read"):
-        return False
-    # A file object has `seek` even where it cannot be used.
-    seekable = getattr(item, "seekable", None)
-    return not (hasattr(item, "seek") if seekable is None else seekable())
 
 
 def limit_timeout(request: Request, expires: float | None) -> Request:

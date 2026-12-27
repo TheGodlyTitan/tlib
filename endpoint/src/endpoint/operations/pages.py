@@ -30,7 +30,7 @@ if TYPE_CHECKING:
         Iterable,
         Sequence,
     )
-    from endpoint.binding import ArgumentSpec
+    from endpoint.binding import ArgumentSpec, BindingPlan
     from endpoint.components import BaseComponent
     from endpoint.engine import (
         Runtime,
@@ -76,18 +76,10 @@ def page_calls(
             f"{operation.fn.__qualname__!r} declares no next_page=, so it has "
             f"no pages to walk",
         )
-    # Every page is sent these, so an iterator is read once and kept.
     binding = operation.plan_for(component).binding
-    sent    = binding.arguments(args, kwargs, component.bound)
-    for spec in binding.query:
-        value = sent[spec.name]
-        if isinstance(value, Iterator):
-            sent[spec.name] = [*value]
-    # A header's encoder is handed a generator itself, so one it reads to
-    # the end for the first page has nothing left for the next.
-    for spec in binding.headers:
-        if spec.marker.encoder is not None:
-            sent[spec.name] = tracked(sent[spec.name])
+    sent    = keep_iterators(
+        binding, binding.arguments(args, kwargs, component.bound),
+    )
     unread  = open_generators(binding.headers, sent)
     options = sent.get(binding.options or "")
     plan, runtime, first = operation.prepare(component, (), sent)
@@ -109,17 +101,7 @@ def page_calls(
         if following is None or following == "":
             return
         if isinstance(following, str):
-            assert call.reached
-            try:
-                # Relative to the URL that answered, which a redirect may
-                # have changed.
-                target = urljoin(call.reached[0], following)
-                call   = url_call(first, target, header)
-            except ValueError:
-                raise PaginationError(
-                    f"{operation.fn.__qualname__!r} was given a next page "
-                    f"that is not a URL",
-                ) from None
+            call = linked_call(operation, call, first, following, header)
         else:
             sent = {**sent, **following}
             call = operation.prepare(component, (), sent)[2]
@@ -130,6 +112,55 @@ def page_calls(
         guard.admit(page_token(call.request, header))
         call = replace(call, reached=[])
         page = yield plan, runtime, call
+
+
+def keep_iterators(
+    binding: BindingPlan,
+    given:   Mapping[str, object],
+) -> dict[str, object]:
+    """Return a walk's arguments, those read once made fit for every page.
+
+    A query argument is read into a list. A header's encoder is handed a
+    generator itself, so one it reads to the end for the first page has
+    nothing left for the next, which `open_generators` can then tell.
+    """
+    sent = dict(given)
+    for spec in binding.query:
+        value = sent[spec.name]
+        if isinstance(value, Iterator):
+            sent[spec.name] = [*value]
+    for spec in binding.headers:
+        if spec.marker.encoder is not None:
+            sent[spec.name] = tracked(sent[spec.name])
+    return sent
+
+
+def linked_call(
+    operation:  BaseOperation[Any, ..., Any],
+    call:       Call,
+    first:      Call,
+    link:       str,
+    key_header: str | None,
+) -> Call:
+    """Return the call for a next page `call`'s response linked to.
+
+    The link is relative to the URL that answered, which a redirect may have
+    changed.
+
+    Raises
+    ------
+    `PaginationError`
+        If the link is not a URL.
+    """
+    assert call.reached
+    try:
+        target = urljoin(call.reached[0], link)
+        return url_call(first, target, key_header)
+    except ValueError:
+        raise PaginationError(
+            f"{operation.fn.__qualname__!r} was given a next page "
+            f"that is not a URL",
+        ) from None
 
 
 def read_next(

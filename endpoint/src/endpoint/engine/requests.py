@@ -39,8 +39,11 @@ if TYPE_CHECKING:
 
 
 __all__ = (
+    "resolve_headers",
+    "resolve_params",
     "direct_call",
     "follow_call",
+    "resolve_key",
     "build_call",
 )
 
@@ -91,44 +94,128 @@ def build_call(
     options = options or RequestOptions()
 
     content, files = encode_body(runtime, body, media)
+
     typed: dict[str, str | None] = {}
     if files is not None:
         # The transport writes it, with the boundary the body needs.
         typed = {"Content-Type": None}
     elif content is not None:
         typed = {"Content-Type": media}
-    if media == JSON_MEDIA:
-        # A client may name its own kind of JSON.
-        merged = merge_headers(typed, runtime.headers)
-    else:
-        merged = merge_headers(runtime.headers, typed)
-    merged = merge_headers(merged, headers)
-    merged = merge_headers(merged, options.headers)
+    merged = resolve_headers(runtime, typed, media, headers, options)
     label  = Headers(merged).get("Content-Type")
     # One that is not text is left for `Request` to refuse.
     if files and isinstance(label, str) and not names_boundary(label):
         merged = merge_headers(merged, {"Content-Type": None})
 
-    key = options.idempotency_key
-    if runtime.idempotency_header is not None:
-        if key is None:
-            key = Headers(merged).get(runtime.idempotency_header)
-        if key is None and method.upper() not in IDEMPOTENT_METHODS:
-            key = uuid4().hex
-        if key == "":
-            raise RequestValidationError(
-                f"the idempotency key in {runtime.idempotency_header} is "
-                f"empty, so no API could recognise a repeat; give one, or "
-                f"None",
-            )
-        if key is not None:
-            merged = merge_headers(merged, {runtime.idempotency_header: key})
-    elif key is not None:
-        raise RequestValidationError(
-            "an idempotency key was given, but this client declares no "
-            "IDEMPOTENCY_HEADER to send it in",
-        )
+    key = resolve_key(runtime, method, merged, options)
+    if key is not None and runtime.idempotency_header is not None:
+        merged = merge_headers(merged, {runtime.idempotency_header: key})
 
+    params   = resolve_params(runtime, query, options, defaults)
+    timeout  = options.timeout
+    deadline = options.deadline
+
+    return Call(
+        request = Request(
+            method          = method,
+            url             = url,
+            params          = params,
+            headers         = merged,
+            content         = content,
+            files           = files,
+            timeout         = runtime.timeout if timeout is ... else timeout,
+            idempotency_key = key,
+        ),
+        accepts   = accepts,
+        signed    = signed,
+        retry     = retry,
+        deadline  = runtime.deadline if deadline is ... else deadline,
+        is_stream = is_stream,
+        errors    = runtime.errors if errors is None else errors,
+    )
+
+
+def resolve_headers(
+    runtime: Runtime,
+    typed:   Mapping[str, str | None],
+    media:   str,
+    headers: Mapping[str, str | None],
+    options: RequestOptions,
+) -> dict[str, str]:
+    """Return a call's headers, each from the source that wins it.
+
+    `options` wins over `headers`, and `headers` over the client's own. The
+    ``Content-Type`` in `typed` wins over the client's unless `media` is
+    `JSON_MEDIA`, as a client may name its own kind of JSON.
+    """
+    if media == JSON_MEDIA:
+        merged = merge_headers(typed, runtime.headers)
+    else:
+        merged = merge_headers(runtime.headers, typed)
+    merged = merge_headers(merged, headers)
+    return merge_headers(merged, options.headers)
+
+
+def resolve_key(
+    runtime: Runtime,
+    method:  str,
+    headers: Mapping[str, str],
+    options: RequestOptions,
+) -> str | None:
+    """Return a call's idempotency key, or `None` where it has none.
+
+    The one in `options` wins, then the one `headers` holds. One is
+    generated where a method that needs it was given neither.
+
+    Raises
+    ------
+    `RequestValidationError`
+        If the key is empty, or is given in `options` and the client
+        declares no header to carry it.
+    """
+    key = options.idempotency_key
+    if runtime.idempotency_header is None:
+        if key is not None:
+            raise RequestValidationError(
+                "an idempotency key was given, but this client declares no "
+                "IDEMPOTENCY_HEADER to send it in",
+            )
+        return None
+
+    if key is None:
+        key = Headers(headers).get(runtime.idempotency_header)
+    if key is None and method.upper() not in IDEMPOTENT_METHODS:
+        key = uuid4().hex
+    if key == "":
+        raise RequestValidationError(
+            f"the idempotency key in {runtime.idempotency_header} is "
+            f"empty, so no API could recognise a repeat; give one, or "
+            f"None",
+        )
+    return key
+
+
+def resolve_params(
+    runtime:  Runtime,
+    query:    Sequence[tuple[str, str]],
+    options:  RequestOptions,
+    defaults: bool,
+) -> tuple[tuple[str, str | bytes], ...]:
+    """Return a call's query parameters, each from the source that wins it.
+
+    `options` wins over `query`, and `query` over the client's defaults.
+
+    Parameters
+    ----------
+    defaults
+        Whether to add the client's defaults at all.
+
+    Raises
+    ------
+    `RequestValidationError`
+        If a parameter in `options` has no text form, or is an iterator
+        added after the options were made.
+    """
     named = {name for name, _ in query}
     base  = [
         pair for pair in runtime.query_params
@@ -144,27 +231,7 @@ def build_call(
     extra    = encode_params(options.params)
     replaced = {name_text(name) for name in options.params}
     declared = [pair for pair in (*base, *query) if pair[0] not in replaced]
-    timeout  = options.timeout
-    deadline = options.deadline
-
-    return Call(
-        request = Request(
-            method          = method,
-            url             = url,
-            params          = (*declared, *extra),
-            headers         = merged,
-            content         = content,
-            files           = files,
-            timeout         = runtime.timeout if timeout is ... else timeout,
-            idempotency_key = key,
-        ),
-        accepts   = accepts,
-        signed    = signed,
-        retry     = retry,
-        deadline  = runtime.deadline if deadline is ... else deadline,
-        is_stream = is_stream,
-        errors    = runtime.errors if errors is None else errors,
-    )
+    return (*declared, *extra)
 
 
 def names_boundary(label: str) -> bool:

@@ -8,8 +8,8 @@ from .log_filter import (
     watch_log,
 )
 from .client_options import read_client_options
+from .httpx_errors import translate_errors
 from .httpx_messages import (
-    translate_errors,
     build_response,
     choose_auth,
     build_call,

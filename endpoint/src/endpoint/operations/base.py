@@ -269,26 +269,8 @@ class BaseOperation[OwnerT: BaseComponent, **P, T](Declaration):
         if cached is not None:
             return cached
 
-        full     = component.prefix.join(self.declared)
-        declared = self.resolve_response()
-        model    = declared if declared is not None else type(component).MODEL
-        if model is None:
-            raise DefinitionError(
-                f"{self.fn.__qualname__!r} declares no response model; "
-                f"annotate its return, with -> None if it returns nothing, "
-                f"or set MODEL on {type(component).__name__}",
-            )
-        model = self.fill_response(model, type(component))
-        check_response(model)
-
-        is_async = isinstance(component, AsyncComponent)
-        plain    = plain_model(model)
-        if plain is (Stream if is_async else AsyncStream):
-            expected = "AsyncStream" if is_async else "Stream"
-            raise DefinitionError(
-                f"{self.fn.__qualname__!r} returns {plain.__name__}, which "
-                f"belongs to the other execution mode; use {expected}",
-            )
+        full  = component.prefix.join(self.declared)
+        model = resolve_model(self, component)
 
         # Most specific last: the client's map is the base, each component
         # overrides the one above it, and this operation overrides all.
@@ -386,3 +368,39 @@ def written(value: object) -> str:
         return encode_segment(value)
     except RequestValidationError:
         return repr(value)
+
+
+def resolve_model(
+    operation: BaseOperation[Any, ..., Any],
+    component: BaseComponent,
+) -> Any:
+    """Return the type an operation's response under `component` is built as.
+
+    Raises
+    ------
+    `DefinitionError`
+        If neither the declaration nor the component's `MODEL` names
+        one, or it cannot be built here: it names a type parameter the
+        component does not fill, the other mode's stream type or a
+        `Result` of nothing readable.
+    """
+    declared = operation.resolve_response()
+    model    = declared if declared is not None else type(component).MODEL
+    if model is None:
+        raise DefinitionError(
+            f"{operation.fn.__qualname__!r} declares no response model; "
+            f"annotate its return, with -> None if it returns nothing, "
+            f"or set MODEL on {type(component).__name__}",
+        )
+    model = operation.fill_response(model, type(component))
+    check_response(model)
+
+    is_async = isinstance(component, AsyncComponent)
+    plain    = plain_model(model)
+    if plain is (Stream if is_async else AsyncStream):
+        expected = "AsyncStream" if is_async else "Stream"
+        raise DefinitionError(
+            f"{operation.fn.__qualname__!r} returns {plain.__name__}, which "
+            f"belongs to the other execution mode; use {expected}",
+        )
+    return model

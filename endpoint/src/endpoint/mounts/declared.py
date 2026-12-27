@@ -10,7 +10,7 @@ from typing import (
 from types import new_class
 
 from endpoint.errors import (
-    RequestValidationError, 
+    RequestValidationError,
     DefinitionError,
 )
 from endpoint.messages import (
@@ -43,7 +43,7 @@ from endpoint.components import (
 
 if TYPE_CHECKING:
     from collections.abc import (
-        Callable, 
+        Callable,
         Mapping,
     )
     from typing import Any
@@ -117,38 +117,10 @@ class Mount[CompT: BaseComponent](Declaration):
         if self.child is not None:
             return self.child
 
-        hints      = type_hints(self.fn, self.owner)
-        annotation = hints.get("return")
-
-        written = written_annotations(self.fn).get("return")
-        if annotation is None and written is not None:
-            raise DefinitionError(
-                f"@mount {self.name!r} returns {written!r}, which cannot "
-                f"be resolved at runtime; declare the component at module "
-                f"level and import it outside TYPE_CHECKING",
-            )
-        if annotation is None:
-            raise DefinitionError(
-                f"@mount {self.name!r} has no return annotation; it "
-                f"must name the component class it mounts",
-            )
-        target = annotation
-        seen: set[object] = set()
-        # By name, since `typing_extensions` has an alias class of its own.
-        # One already seen names only itself, and is left to be refused.
-        while type(target).__name__ == "TypeAliasType" and target not in seen:
-            if target.__type_params__:
-                break
-            seen.add(target)
-            try:
-                target = target.__value__
-            except UNRESOLVED as exc:
-                raise DefinitionError(
-                    f"@mount {self.name!r} returns {annotation!r}, a `type` "
-                    f"alias which cannot be resolved at runtime: {exc}",
-                ) from exc
-        origin = get_origin(target)
-        named  = target if origin is None else origin
+        annotation = read_annotation(self)
+        target     = follow_alias(annotation, self.name)
+        origin     = get_origin(target)
+        named      = target if origin is None else origin
         if (
             type(named).__name__ == "TypeAliasType"
             and getattr(named, "__type_params__", None)
@@ -163,22 +135,8 @@ class Mount[CompT: BaseComponent](Declaration):
                 f"@mount {self.name!r} returns {annotation!r}, which is "
                 f"not a Resource or AsyncResource subclass",
             )
-
         if origin is not None:
-            # An alias in the arguments may name a parameter left open.
-            target = fill_parameters(target, {})
-            # Written again only for a default, since a component may give
-            # ``[]`` a meaning of its own.
-            if open_parameters(target, ()):
-                target = fill_defaults(named, get_args(target))
-            names = open_parameters(target, ())
-            if names:
-                listed = ", ".join(dict.fromkeys(names))
-                raise DefinitionError(
-                    f"@mount {self.name!r} mounts {named.__name__} with "
-                    f"{listed} left open; name a model for it",
-                )
-            target = new_class(named.__name__, (target,))
+            target = close_generic(named, target, self.name)
 
         child      = cast("type[CompT]", target)
         self.child = child
@@ -239,25 +197,8 @@ class Mount[CompT: BaseComponent](Declaration):
             )
         self.check_mode(type(obj), child)
 
-        prefix  = parent.join(self.template())
-        unknown = self.statics.keys() - prefix.params
-        if unknown and (unknown := unknown - child.declared_params()):
-            raise DefinitionError(
-                f"@mount {self.name!r} fixes {sorted(unknown)}, which "
-                f"no path beneath it names",
-            )
-        for param, value in self.statics.items():
-            if param not in bound:
-                continue
-            try:
-                same = same_segment(bound[param], value)
-            except RequestValidationError:  # It has no text to compare.
-                same = False
-            if not same:
-                raise DefinitionError(
-                    f"@mount {self.name!r} fixes {param} to {value!r}, "
-                    f"but {bound[param]!r} is already bound above it",
-                )
+        prefix = parent.join(self.template())
+        check_statics(self, child, prefix, bound)
 
         instance = child()
         instance.attach(
@@ -284,6 +225,135 @@ class Mount[CompT: BaseComponent](Declaration):
 
     def __repr__(self) -> str:
         return f"<Mount {self.name} {self.declared}>"
+
+
+def read_annotation(mount: Mount[Any]) -> Any:
+    """Return the return annotation of a mount's declaration.
+
+    Raises
+    ------
+    `DefinitionError`
+        If it is missing or cannot be resolved.
+    """
+    hints      = type_hints(mount.fn, mount.owner)
+    annotation = hints.get("return")
+    if annotation is not None:
+        return annotation
+
+    written = written_annotations(mount.fn).get("return")
+    if written is not None:
+        raise DefinitionError(
+            f"@mount {mount.name!r} returns {written!r}, which cannot "
+            f"be resolved at runtime; declare the component at module "
+            f"level and import it outside TYPE_CHECKING",
+        )
+    raise DefinitionError(
+        f"@mount {mount.name!r} has no return annotation; it "
+        f"must name the component class it mounts",
+    )
+
+
+def follow_alias(annotation: Any, name: str) -> Any:
+    """Return what a ``type`` alias names, or `annotation` if it is none.
+
+    A generic alias is returned as it is.
+
+    Raises
+    ------
+    `DefinitionError`
+        If an alias cannot be resolved.
+    """
+    target = annotation
+    seen: set[object] = set()
+    # By name, since `typing_extensions` has an alias class of its own.
+    # One already seen names only itself, and is left to be refused.
+    while type(target).__name__ == "TypeAliasType" and target not in seen:
+        if target.__type_params__:
+            break
+        seen.add(target)
+        try:
+            target = target.__value__
+        except UNRESOLVED as exc:
+            raise DefinitionError(
+                f"@mount {name!r} returns {annotation!r}, a `type` "
+                f"alias which cannot be resolved at runtime: {exc}",
+            ) from exc
+    return target
+
+
+def close_generic(
+    named:  type[Any],
+    target: Any,
+    name:   str,
+) -> type[Any]:
+    """Return a subclass of a generic component given its arguments.
+
+    Parameters
+    ----------
+    named
+        The component class without them.
+    name
+        The mount, for the error.
+
+    Raises
+    ------
+    `DefinitionError`
+        If a type parameter is left open.
+    """
+    # An alias in the arguments may name a parameter left open.
+    target = fill_parameters(target, {})
+    # Written again only for a default, since a component may give
+    # ``[]`` a meaning of its own.
+    if open_parameters(target, ()):
+        target = fill_defaults(named, get_args(target))
+    names = open_parameters(target, ())
+    if names:
+        listed = ", ".join(dict.fromkeys(names))
+        raise DefinitionError(
+            f"@mount {name!r} mounts {named.__name__} with "
+            f"{listed} left open; name a model for it",
+        )
+    return new_class(named.__name__, (target,))
+
+
+def check_statics(
+    mount:  Mount[Any],
+    child:  type[BaseComponent],
+    prefix: PathTemplate,
+    bound:  Mapping[str, object],
+) -> None:
+    """Raise if a value a mount fixes fills nothing, or is taken.
+
+    Parameters
+    ----------
+    prefix
+        The path that leads to `child`, its own included.
+    bound
+        The values bound above this mount.
+
+    Raises
+    ------
+    `DefinitionError`
+        If no path beneath names one, or another value is bound to it.
+    """
+    unknown = mount.statics.keys() - prefix.params
+    if unknown and (unknown := unknown - child.declared_params()):
+        raise DefinitionError(
+            f"@mount {mount.name!r} fixes {sorted(unknown)}, which "
+            f"no path beneath it names",
+        )
+    for param, value in mount.statics.items():
+        if param not in bound:
+            continue
+        try:
+            same = same_segment(bound[param], value)
+        except RequestValidationError:  # It has no text to compare.
+            same = False
+        if not same:
+            raise DefinitionError(
+                f"@mount {mount.name!r} fixes {param} to {value!r}, "
+                f"but {bound[param]!r} is already bound above it",
+            )
 
 
 def fill_defaults(kind: Any, args: tuple[Any, ...]) -> Any:

@@ -139,6 +139,19 @@ def changed_text(source: str, name: str) -> list[str]:
         nodes = list(ast.walk(ast.parse(source)))
     except SyntaxError:
         return []
+    bound = bound_names(nodes)
+    return [
+        *renamed_text(source, nodes, name),
+        *shadowed_calls(source, nodes, name, bound),
+        *captured_calls(source, nodes, name, bound),
+    ]
+
+
+def renamed_text(source: str, nodes: list[ast.AST], name: str) -> list[str]:
+    """Return each parameter, field or string the twin would change.
+
+    A docstring and ``__all__`` are left out.
+    """
     skipped: set[ast.AST] = set()
     for node in nodes:
         match node:
@@ -175,8 +188,21 @@ def changed_text(source: str, name: str) -> list[str]:
                 continue
         if SUFFIXED.search(text):
             found.append(f"{name}:{line}: the twin would rename {text!r}")
-    bound = bound_names(nodes)
-    own   = BUILTINS & bound
+    return found
+
+
+def shadowed_calls(
+    source: str, nodes: list[ast.AST], name: str, bound: frozenset[str],
+) -> list[str]:
+    """Return each call of the module's own ``aiter`` or ``anext``.
+
+    Parameters
+    ----------
+    bound
+        What `bound_names` found in `nodes`.
+    """
+    own = BUILTINS & bound
+    found: list[str] = []
     for node in nodes:
         match node:
             case (
@@ -190,7 +216,7 @@ def changed_text(source: str, name: str) -> list[str]:
                         f"{name}:{line}: the twin would call the builtin, "
                         f"not your {text!r}",
                     )
-    return found + captured_calls(source, nodes, name, bound)
+    return found
 
 
 def captured_calls(

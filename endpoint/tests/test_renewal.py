@@ -131,6 +131,21 @@ def test_an_open_file_is_not_sent_again(mode, tmp_path):
     assert auth.refused == []
 
 
+def test_a_401_after_an_upload_was_redirected_to_a_get_renews(mode):
+    # The body was sent once and is gone, but the GET after it has none.
+    transport = mode.mock(
+        Route("POST", "/up", 303, headers={"Location": "/books/1"}),
+        REFUSED, OK,
+    )
+    library = mode.library(transport, {"auth": Token()}, MAX_REDIRECTS=1)
+    found   = mode.run(lambda: library.request(
+        "POST", "/up", dict, body=iter([b"x"]), media_type="text/plain",
+    ))
+    assert found == {"id": 1}
+    assert [call.method for call in transport.calls] == ["POST", "GET", "GET"]
+    assert sent_tokens(transport) == ["Bearer 0", "Bearer 0", "Bearer 1"]
+
+
 def test_a_401_from_another_origin_renews_nothing(mode):
     auth      = Token()
     transport = mode.mock(

@@ -31,6 +31,7 @@ if TYPE_CHECKING:
 __all__ = (
     "annotated_marker",
     "check_wire_names",
+    "check_options",
     "resolve_marker",
     "open_members",
     "names_options",
@@ -85,25 +86,7 @@ def plan_binding(
         if parameter.kind is not Parameter.KEYWORD_ONLY:
             positional.append(name)
         if names_options(hints.get(name)):
-            if parameter.default is Parameter.empty:
-                raise DefinitionError(
-                    f"operation {fn.__qualname__!r} requires {name!r}; "
-                    f"request options must default to None",
-                )
-            default = parameter.default
-            if not (
-                default is None or default is ... or default == RequestOptions()
-            ):
-                raise DefinitionError(
-                    f"operation {fn.__qualname__!r} gives {name!r} a default "
-                    f"that is never applied; request options must default "
-                    f"to None",
-                )
-            if options is not None:
-                raise DefinitionError(
-                    f"operation {fn.__qualname__!r} declares request options "
-                    f"twice, as {options!r} and {name!r}",
-                )
+            check_options(fn.__qualname__, name, parameter.default, options)
             options = name
             continue
 
@@ -139,6 +122,47 @@ def plan_binding(
         body       = bodies[0] if bodies else None,
         options    = options,
     )
+
+
+def check_options(
+    qualname: str,
+    name:     str,
+    default:  Any,
+    earlier:  str | None,
+) -> None:
+    """Raise if an argument cannot carry an operation's request options.
+
+    Parameters
+    ----------
+    default
+        ``Parameter.empty`` where the argument has none.
+    earlier
+        The argument that already carries them, if one does.
+
+    Raises
+    ------
+    `DefinitionError`
+        If it is required, has a default that would be dropped, or is the
+        second.
+    """
+    if default is Parameter.empty:
+        raise DefinitionError(
+            f"operation {qualname!r} requires {name!r}; "
+            f"request options must default to None",
+        )
+    if not (
+        default is None or default is ... or default == RequestOptions()
+    ):
+        raise DefinitionError(
+            f"operation {qualname!r} gives {name!r} a default "
+            f"that is never applied; request options must default "
+            f"to None",
+        )
+    if earlier is not None:
+        raise DefinitionError(
+            f"operation {qualname!r} declares request options "
+            f"twice, as {earlier!r} and {name!r}",
+        )
 
 
 def resolve_marker(

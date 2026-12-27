@@ -12,9 +12,9 @@ from endpoint.messages import (
     encode_params,
     merge_headers,
     fill_address,
-    PathTemplate,
     bare_media,
     check_host,
+    ROOT_PATH,
 )
 from endpoint.adapters import StdlibAdapter
 from endpoint.codecs import DEFAULT_CODECS
@@ -31,6 +31,8 @@ from .checks import (
     check_methods,
     check_adapter,
     check_seconds,
+    check_codecs,
+    check_retry,
     check_auth,
 )
 
@@ -163,54 +165,17 @@ class BaseClient:
         timeout  = check_seconds("timeout", timeout)
         deadline = check_seconds("deadline", deadline)
         check_bound(type(self), bound or {})
-        if retry is not None:
-            check_methods("retry=", retry, "next_delay", "should_retry_error")
-            # Read after every accepted response.
-            if not hasattr(retry, "budget"):
-                raise ConfigurationError(
-                    f"retry= was given {type(retry).__name__}, which has no "
-                    f"budget; subclass RetryPolicy, or set budget = None",
-                )
+        check_retry(retry)
         self.check_awaited(auth, cache, before_send)
         if cache is not None:
             check_methods("cache=", cache, "get", "set")
 
-        # Within one class, a bare key wins over one with parameters, and
-        # one with no padding wins over one with it.
-        codecs = {
-            bare_media(media): codec
-            for mapping in inherited_maps(type(self), "CODECS")
-            for media, codec in sorted(
-                mapping.items(),
-                key=lambda item: (
-                    ";" not in str(item[0]),
-                    str(item[0]).lower() == bare_media(item[0]),
-                ),
-            )
-        }
-        for media, codec in codecs.items():
-            if codec is None:  # None switches a built-in codec off.
-                continue
-            # One direction is enough: a response may never be sent back.
-            # Text and bytes have one of the two, and are no codec.
-            ways = ("decode", "encode")
-            used = [
-                way for way in ways
-                if callable(getattr(codec, way, None))
-                and not isinstance(codec, (str, bytes, bytearray))
-            ]
-            check_methods(f"CODECS[{media!r}]", codec, *(used or ways))
+        kind   = type(self)
+        codecs = declared_codecs(kind)
+        check_codecs(codecs)
 
-        kind     = type(self)
-        defaults = {**merge_declared(kind, "QUERY_PARAMS"), **(params or {})}
-        try:
-            query_params = tuple(encode_params(defaults))
-        except RequestValidationError as exc:
-            raise ConfigurationError(f"params= or QUERY_PARAMS: {exc}") from exc
-
-        merged: dict[str, str] = {}
-        for each in (*inherited_maps(kind, "HEADERS"), headers or {}):
-            merged = merge_headers(merged, each)
+        query_params = default_params(kind, params or {})
+        merged       = default_headers(kind, headers or {})
 
         chosen = transport if transport is not None else (
             self.default_transport()
@@ -352,8 +317,7 @@ class BaseClient:
             If the client has been closed.
         """
         runtime = self.require_runtime()
-        root    = PathTemplate.parse("/")
-        return runtime.url_for(fill_address(root, path, self.bound, values))
+        return runtime.url_for(fill_address(ROOT_PATH, path, self.bound, values))
 
     def _direct_call(
         self,
@@ -430,3 +394,54 @@ def merge_declared(kind: type[BaseClient], name: str) -> dict[Any, Any]:
         for declared in inherited_maps(kind, name)
         for key, value in declared.items()
     }
+
+
+def declared_codecs(kind: type[BaseClient]) -> dict[str, Codec]:
+    """Return the codecs each class of `kind` declares, by bare media type.
+
+    Within one class, a bare key wins over one with parameters, and one
+    with no padding wins over one with it.
+    """
+    return {
+        bare_media(media): codec
+        for mapping in inherited_maps(kind, "CODECS")
+        for media, codec in sorted(
+            mapping.items(),
+            key=lambda item: (
+                ";" not in str(item[0]),
+                str(item[0]).lower() == bare_media(item[0]),
+            ),
+        )
+    }
+
+
+def default_params(
+    kind:  type[BaseClient],
+    given: Mapping[str, str],
+) -> tuple[tuple[str, str | bytes], ...]:
+    """Return the query parameters every call sends, `given` ones winning.
+
+    Raises
+    ------
+    `ConfigurationError`
+        If one has no text form.
+    """
+    defaults = {**merge_declared(kind, "QUERY_PARAMS"), **given}
+    try:
+        return tuple(encode_params(defaults))
+    except RequestValidationError as exc:
+        raise ConfigurationError(f"params= or QUERY_PARAMS: {exc}") from exc
+
+
+def default_headers(
+    kind:  type[BaseClient],
+    given: Mapping[str, str],
+) -> dict[str, str]:
+    """Return the headers every call sends, `given` ones winning.
+
+    A name replaces an inherited one whatever case either is written in.
+    """
+    merged: dict[str, str] = {}
+    for each in (*inherited_maps(kind, "HEADERS"), given):
+        merged = merge_headers(merged, each)
+    return merged

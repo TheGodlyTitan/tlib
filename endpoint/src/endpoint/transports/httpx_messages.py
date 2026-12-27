@@ -1,17 +1,10 @@
-"""Converts requests, responses and errors to and from HTTPX's own."""
+"""Converts requests and responses to and from HTTPX's own."""
 from __future__ import annotations
 from typing import TYPE_CHECKING
 from urllib.parse import urlencode, quote
-from contextlib import contextmanager
-from traceback import walk_tb
 from base64 import b64encode
 
-from endpoint.errors import (
-    ConfigurationError,
-    RequestValidationError,
-    EndpointTimeoutError,
-    TransportError,
-)
+from endpoint.errors import ConfigurationError
 from endpoint.messages import CREDENTIAL_HEADERS, Headers, Response
 
 from .uploads import (
@@ -21,7 +14,7 @@ from .uploads import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Sequence
     from typing import Any
     import httpx2
     from endpoint.messages import Request
@@ -29,11 +22,11 @@ if TYPE_CHECKING:
 
 __all__ = (
     "LONGEST_TIMEOUT",
-    "translate_errors",
     "build_response",
     "adds_credential",
     "complete_url",
     "read_elapsed",
+    "merge_query",
     "send_kwargs",
     "choose_auth",
     "build_call",
@@ -119,129 +112,6 @@ def build_head(raw: httpx2.Response, request: Request) -> Response:
     )
 
 
-@contextmanager
-def translate_errors(request: Request) -> Iterator[None]:
-    """Raise the framework's own error for any HTTPX raises inside.
-
-    Raises
-    ------
-    `EndpointTimeoutError`
-        If a network operation timed out.
-    `TransportError`
-        If the request failed in any other way.
-    `RequestValidationError`
-        If the URL or a header cannot be sent at all, or, over HTTP/1.1, the
-        body does not match a ``Content-Length`` header.
-
-    Notes
-    -----
-    HTTPX quotes a header it refuses, value included, so neither its text
-    nor its exception is passed on for those. Nor for a URL it refuses
-    that may hold a password, since it quotes the part it cannot read, nor
-    for a malformed response, since it quotes the line, which may hold a
-    cookie or a token.
-    """
-    import httpx2
-
-    wrong_length = (
-        f"{request} is not sendable: its body does not match its "
-        f"Content-Length header"
-    )
-    try:
-        yield
-    except httpx2.TimeoutException as exc:
-        raise EndpointTimeoutError(f"{request} timed out") from exc
-    except httpx2.LocalProtocolError as exc:
-        # HTTP/2 also raises this for a connection that ended, which may pass.
-        text = str(exc).lower()
-        if is_answer_fault(exc):
-            raise TransportError(
-                f"{request} failed: the answer is not valid HTTP/2",
-            ) from None
-        # h2 closes a connection at a bad answer, others still queued on it.
-        if text.startswith("invalid input connectioninputs."):
-            raise TransportError(
-                f"{request} failed: its connection had ended",
-            ) from None
-        # A refused header's value is quoted, and may hold the same words.
-        if "content-length" in text and "illegal" not in text:
-            raise RequestValidationError(wrong_length) from None
-        # h11 names neither word below, and no attempt could send it.
-        if text.startswith("only transfer-encoding"):
-            raise RequestValidationError(
-                f"{request} is not sendable: its Transfer-Encoding header "
-                f"may only be chunked",
-            ) from None
-        if "header" in text:
-            raise RequestValidationError(
-                f"{request} is not sendable: a header is not valid HTTP; "
-                f"check for a line break in its value",
-            ) from None
-        raise TransportError(f"{request} failed: it is not valid HTTP") from None
-    except UnicodeEncodeError:
-        raise RequestValidationError(
-            f"{request} is not sendable: a header may hold ASCII only, and a "
-            f"query text that UTF-8 can write",
-        ) from None
-    except ValueError as exc:
-        # HTTPX prepares the request a redirect asks for even when told not
-        # to follow it, and raises this where the address has no host.
-        if "to have an origin" not in str(exc):
-            raise
-        raise TransportError(
-            f"{request} failed: it was redirected to an address that is not "
-            f"valid",
-        ) from None
-    except (httpx2.HTTPError, httpx2.StreamError) as exc:
-        # A URL with no scheme has its username quoted as one.
-        if isinstance(exc, httpx2.UnsupportedProtocol) and "@" in request.url:
-            raise TransportError(
-                f"{request} failed: its protocol is not supported",
-            ) from None
-        # What the server sent is quoted after the colon.
-        kind = str(exc).partition(":")[0]
-        if kind.lower().startswith(("illegal ", "invalid url in location")):
-            raise TransportError(
-                f"{request} failed: the server sent an "
-                f"{kind[0].lower()}{kind[1:]}",
-            ) from None
-        raise TransportError(f"{request} failed: {exc}") from exc
-    except httpx2.InvalidURL as exc:
-        # What it cannot read as a port or a host may be part of a password.
-        if "@" in request.url:
-            raise RequestValidationError(
-                f"{request} is not sendable: its URL is not valid",
-            ) from None
-        raise RequestValidationError(f"{request} is not sendable: {exc}") from exc
-    except Exception as exc:
-        # HTTPX lets h11's own through while it writes a body, and h2's while
-        # it reads one. Known by module, since neither is always installed.
-        library = type(exc).__module__.partition(".")[0]
-        if library == "h2":
-            raise TransportError(
-                f"{request} failed: the answer is not valid HTTP/2",
-            ) from None
-        if library != "h11":
-            raise
-        raise RequestValidationError(wrong_length) from None
-
-
-def is_answer_fault(exc: Exception) -> bool:
-    """Return whether h2 refused what the server sent, not the request."""
-    # HTTPX raises from HTTPCore's error, which holds h2's. Its context may
-    # be an older error, which the caller was handling.
-    cause  = exc.__cause__
-    source = cause.args[0] if cause and cause.args else None
-    if source is None or type(source).__module__.partition(".")[0] != "h2":
-        return False
-    # h2 has one class for both faults and may quote a header in its text,
-    # but reads all a server sends in its `receive_data`.
-    return any(
-        frame.f_code.co_name == "receive_data"
-        for frame, _ in walk_tb(source.__traceback__)
-    )
-
-
 def complete_url(request: Request) -> str:
     """Return the request's URL with its parameters encoded into it.
 
@@ -312,21 +182,31 @@ def build_call(
     built   = client.build_request(**kwargs)
     is_away = owned and request.is_foreign
     if client.params:
-        named = httpx2.URL(complete_url(request)).params
-        extra = [
-            pair for pair in client.params.multi_items()
-            if not is_away and pair[0] not in named
-        ]
-        whole = httpx2.URL(complete_url(request.with_params(extra)))
-        # An empty query and none at all are different URLs.
-        query     = whole.query if b"?" in whole.raw_path else None
-        built.url = built.url.copy_with(query=query)
+        added     = () if is_away else client.params.multi_items()
+        built.url = built.url.copy_with(query=merge_query(request, added))
     if is_away:
         given = Headers(request.headers)
         for name in CREDENTIAL_HEADERS:
             if name not in given:
                 built.headers.pop(name, None)
     return built
+
+
+def merge_query(
+    request: Request,
+    added:   Sequence[tuple[str, str]],
+) -> bytes | None:
+    """Return the query of `request` with a client's parameters after its own.
+
+    One the request also names is left out. `None` is no query at all, which
+    is another URL than one with an empty query.
+    """
+    import httpx2
+
+    named = httpx2.URL(complete_url(request)).params
+    extra = [pair for pair in added if pair[0] not in named]
+    whole = httpx2.URL(complete_url(request.with_params(extra)))
+    return whole.query if b"?" in whole.raw_path else None
 
 
 def choose_auth(request: Request, owned: bool) -> Any:

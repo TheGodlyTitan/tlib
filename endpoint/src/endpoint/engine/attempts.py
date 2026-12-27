@@ -32,6 +32,7 @@ if TYPE_CHECKING:
 
 __all__ = (
     "open_attempts",
+    "retry_delay",
     "may_repeat",
 )
 
@@ -83,48 +84,28 @@ def open_attempts(
         except TransportError as exc:
             failure = exc
 
-        head  = None if reply is None else head_of(reply)
-        delay = None
+        head     = None if reply is None else head_of(reply)
         accepted = head is not None and call.accepts(head.status_code)
         if policy is not None and policy.budget is not None and (
             # A cache holds the body of a 304, so it is a success too.
             accepted or head is not None and head.status_code == 304
         ):
             policy.budget.earn()
-        if not accepted and policy is not None and may_repeat(call) and (
-            head is None or policy.should_retry_error(
-                head,
-                error_class(
-                    with_decoder(runtime, head),
-                    call.errors,
-                    runtime.error_base,
-                ),
-            )
-        ):
-            delay = policy.next_delay(attempt, head)
 
-        now = time.monotonic()
-        if delay is not None and expires is not None:
-            if now + delay >= expires:
-                delay = None
-        if delay is not None and policy is not None and (
-            policy.budget is not None and not policy.budget.spend()
-        ):
-            delay = None
-
+        delay = None if accepted else (
+            retry_delay(runtime, call, attempt, head, expires)
+        )
         if delay is None:
-            if reply is not None and head is not None:
-                if (isinstance(reply, Response)
-                        or call.accepts(head.status_code)):
+            if reply is not None:
+                if accepted or isinstance(reply, Response):
                     return reply
                 try:
                     whole = yield partial(read_until, reply, expires)
                     return whole  # type: ignore[no-any-return]
                 except TransportError as exc:
                     failure = exc
-                    now     = time.monotonic()
             if expires is not None and (
-                now >= expires
+                time.monotonic() >= expires
                 or is_cut and isinstance(failure, EndpointTimeoutError)
             ):
                 raise DeadlineExceededError(
@@ -140,6 +121,44 @@ def open_attempts(
             "retrying %s after attempt %d in %.2fs", call.request, attempt, delay,
         )
         yield partial(sleep, delay)
+
+
+def retry_delay(
+    runtime: Runtime,
+    call:    Call,
+    attempt: int,
+    head:    Response | None,
+    expires: float | None,
+) -> float | None:
+    """Return the seconds to wait before another attempt, or `None` to stop.
+
+    A wait that would reach the deadline is not begun. Allowing one spends
+    a retry from the policy's budget.
+
+    Parameters
+    ----------
+    attempt
+        The number of the attempt that failed, from one.
+    head
+        The rejected response, or `None` where none arrived.
+    """
+    policy = runtime.retry
+    if policy is None or not may_repeat(call):
+        return None
+    if head is not None:
+        readable = with_decoder(runtime, head)
+        error    = error_class(readable, call.errors, runtime.error_base)
+        if not policy.should_retry_error(head, error):
+            return None
+
+    delay = policy.next_delay(attempt, head)
+    if delay is None:
+        return None
+    if expires is not None and time.monotonic() + delay >= expires:
+        return None
+    if policy.budget is not None and not policy.budget.spend():
+        return None
+    return delay
 
 
 def may_repeat(call: Call) -> bool:

@@ -78,11 +78,7 @@ class PydanticAdapter:
         if content[:3] == BOM_UTF8:
             content = content[3:]
 
-        try:
-            adapter = self.adapter_for(target)
-        except (PydanticUserError, NameError, SyntaxError, *REFUSALS) as exc:
-            raise unbuildable(target, exc) from exc
-
+        adapter = checked_adapter(self, target)
         try:
             return adapter.validate_json(content)
         except (PydanticUserError, PydanticUndefinedAnnotation) as exc:
@@ -110,11 +106,7 @@ class PydanticAdapter:
         """Return plain values validated against `target`."""
         from pydantic import PydanticUndefinedAnnotation, PydanticUserError
 
-        try:
-            adapter = self.adapter_for(target)
-        except (PydanticUserError, NameError, SyntaxError, *REFUSALS) as exc:
-            raise unbuildable(target, exc) from exc
-
+        adapter = checked_adapter(self, target)
         try:
             return adapter.validate_python(value)
         except (PydanticUserError, PydanticUndefinedAnnotation) as exc:
@@ -162,6 +154,22 @@ class PydanticAdapter:
         # A NaN in an `Any` field arrives as `None`, as a null that a
         # serializer chose does, so it is sent.
         return dump(mode="json", by_alias=True, exclude_none=True)
+
+
+def checked_adapter(source: PydanticAdapter, target: Any) -> Any:
+    """Return a type's ``TypeAdapter``, or raise Endpoint's own error.
+
+    Raises
+    ------
+    `DefinitionError`
+        If Pydantic cannot build one.
+    """
+    from pydantic import PydanticUserError
+
+    try:
+        return source.adapter_for(target)
+    except (PydanticUserError, NameError, SyntaxError, *REFUSALS) as exc:
+        raise unbuildable(target, exc) from exc
 
 
 def finish_class(target: Any) -> None:
