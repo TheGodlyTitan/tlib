@@ -1,6 +1,6 @@
 """Covers the page walk an operation declares, in both execution modes."""
 from __future__ import annotations
-from collections.abc import AsyncIterator, Iterator
+from collections.abc import AsyncIterator, Collection, Iterator
 from pathlib import Path
 from types import MappingProxyType, ModuleType, SimpleNamespace
 from typing import TYPE_CHECKING, Any, get_type_hints
@@ -28,6 +28,7 @@ from endpoint.messages import query
 from endpoint.testing import AsyncMockTransport, MockTransport, Route
 from endpoint.twin import write_twin
 
+from library import BLOCKING, HOST
 import listings as awaited
 
 if TYPE_CHECKING:
@@ -239,6 +240,57 @@ def test_a_walk_ends_at_its_page_limit(api):
     with pytest.raises(PaginationError, match="3 page"):
         api.walk(api.items.endless, seen=seen)
     assert len(seen) == len(api.transport.calls) == 3
+
+
+class OneShot(Collection):
+    """A collection, not an iterator, which can be read only once."""
+
+    def __init__(self, *items):
+        self.left = iter(items)
+
+    def __iter__(self):
+        return self.left
+
+    def __len__(self):
+        return 2
+
+    def __contains__(self, item):
+        return False
+
+
+@pytest.mark.parametrize("make", [OneShot, lambda *items: (i for i in items)])
+def test_a_query_that_reads_once_is_sent_with_every_page(mode, make):
+    def following(page, sent):
+        return {"n": sent["n"] + 1} if sent["n"] < 3 else None
+
+    base = Resource if mode is BLOCKING else AsyncResource
+
+    class Things(base):
+        if mode is BLOCKING:
+            @operation.get("/x", next_page=following)
+            def search(self, q: Any, n: int = 1) -> dict[str, Any]: ...
+        else:
+            @operation.get("/x", next_page=following)
+            async def search(self, q: Any, n: int = 1) -> dict[str, Any]: ...
+
+    def c(self): ...
+
+    c.__annotations__ = {"return": Things}
+    transport = mode.mock(*[Route.json("GET", "/x", {})] * 3)
+    api       = type("Api", (mode.client,), {"HOST": HOST, "c": mount()(c)})(
+        transport=transport,
+    )
+
+    async def read():
+        return [page async for page in api.c.search.pages(make("a", "b"))]
+
+    if mode is BLOCKING:
+        list(api.c.search.pages(make("a", "b")))
+    else:
+        asyncio.run(read())
+    assert [call.query for call in transport.calls] == [
+        (("q", "a"), ("q", "b"), ("n", str(n))) for n in (1, 2, 3)
+    ]
 
 
 @pytest.mark.parametrize("limit", [0, -1])

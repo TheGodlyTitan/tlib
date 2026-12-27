@@ -15,6 +15,7 @@ from endpoint.errors import (
 from endpoint.messages import (
     headers_without,
     RequestOptions,
+    read_iterators,
     same_origin,
     HTTPMethod,
     Headers,
@@ -120,15 +121,16 @@ def keep_iterators(
 ) -> dict[str, object]:
     """Return a walk's arguments, those read once made fit for every page.
 
-    A query argument is read into a list. A header's encoder is handed a
-    generator itself, so one it reads to the end for the first page has
-    nothing left for the next, which `open_generators` can then tell.
+    A query argument that reads once is made a list. A header's encoder is
+    handed a generator itself, so one it reads to the end for the first page
+    has nothing left for the next, which `open_generators` can then tell.
     """
     sent = dict(given)
     for spec in binding.query:
         value = sent[spec.name]
-        if isinstance(value, Iterator):
-            sent[spec.name] = [*value]
+        # An encoder may call methods of a collection's own.
+        if spec.marker.encoder is None or isinstance(value, Iterator):
+            sent[spec.name] = read_iterators(value)
     for spec in binding.headers:
         if spec.marker.encoder is not None:
             sent[spec.name] = tracked(sent[spec.name])
