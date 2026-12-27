@@ -49,13 +49,13 @@ Seven open, low-severity performance reports. Individual Python 3.14.3 measureme
 
 | Report | Workload | Before | After | Speedup |
 |---|---|---:|---:|---:|
-| [PERFORMANCE-0014](../reports/PERFORMANCE-0014.md) | Encode 1,000 msgspec structs through AdapterRegistry | 3.291 ms | 0.435 ms | 7.6× |
-| [PERFORMANCE-0017](../reports/PERFORMANCE-0017.md) | Decode 1,000 typed references in a generic page | 10.741 ms | 2.172 ms | 4.9× |
-| [PERFORMANCE-0016](../reports/PERFORMANCE-0016.md) | Write 1,000 CSV rows with eight strings each | 6.859 ms | 4.333 ms | 1.6× |
-| [PERFORMANCE-0015](../reports/PERFORMANCE-0015.md) | Bind 512 keyword arguments | 1,248.76 µs | 105.37 µs | 11.9× |
-| [PERFORMANCE-0012](../reports/PERFORMANCE-0012.md) | Read a 512 KiB line in 16,384 fragments | 13.77 ms | 11.48 ms | 1.2× |
-| [PERFORMANCE-0013](../reports/PERFORMANCE-0013.md) | Mock GET with 32 default headers | 144.37 µs | 121.81 µs | 1.2× |
-| [PERFORMANCE-0018](../reports/PERFORMANCE-0018.md) | Mock GET to /cards, corrected guard | 79.56 µs | 68.98 µs | 1.2× |
+| [PERFORMANCE-0014](../closed.md) | Encode 1,000 msgspec structs through AdapterRegistry | 3.291 ms | 0.435 ms | 7.6× |
+| [PERFORMANCE-0017](../closed.md) | Decode 1,000 typed references in a generic page | 10.741 ms | 2.172 ms | 4.9× |
+| [PERFORMANCE-0016](../closed.md) | Write 1,000 CSV rows with eight strings each | 6.859 ms | 4.333 ms | 1.6× |
+| [PERFORMANCE-0015](../closed.md) | Bind 512 keyword arguments | 1,248.76 µs | 105.37 µs | 11.9× |
+| [PERFORMANCE-0012](../closed.md) | Read a 512 KiB line in 16,384 fragments | 13.77 ms | 11.48 ms | 1.2× |
+| [PERFORMANCE-0013](../closed.md) | Mock GET with 32 default headers | 144.37 µs | 121.81 µs | 1.2× |
+| [PERFORMANCE-0018](../closed.md) | Mock GET to /cards, corrected guard | 79.56 µs | 68.98 µs | 1.2× |
 
 The largest isolated gain requires an unusually wide operation. Four keywords and one model sometimes got slower. Stream timings varied, especially on short async lines. Empty input chunks had a clearer allocation effect. Repeated merges fell from three to one, although async timings varied. The two GET ratios measure different individual changes and cannot be multiplied.
 
