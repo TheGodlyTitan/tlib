@@ -496,3 +496,21 @@ def test_an_error_rule_that_is_neither_none_nor_callable_is_refused(mode, rule):
     kind = type("Api", (mode.client,), {"ERRORS": {404: rule}})
     with pytest.raises(ConfigurationError, match="neither an exception class"):
         kind("https://h.test", transport=mode.mock())
+
+
+def test_a_codec_of_none_leaves_the_body_to_the_adapter(mode):
+    class Upper:
+        """An adapter that reads CSV itself."""
+
+        def decode(self, content, target):
+            return content.decode().upper()
+
+        convert = encode = decode
+
+    class Plain(mode.client):
+        HOST   = "https://h.test"
+        CODECS = {"text/csv": None}
+
+    csv = Route("GET", "/x", 200, b"a\n1\n", {"content-type": "text/csv"})
+    api = Plain(transport=mode.mock(csv), adapter=Upper())
+    assert mode.run(lambda: api.request("GET", "/x", dict)) == "A\n1\n"

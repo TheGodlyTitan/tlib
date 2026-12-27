@@ -30,6 +30,7 @@ from endpoint import (
     Result,
     RetryPolicy,
     Stream,
+    XMLCodec,
 )
 from endpoint.testing import AsyncMockTransport, from_manifest, MockTransport
 
@@ -265,3 +266,7 @@ class Restored(Resource[Book]):
 
 class RestoredLibrary(Library):
     ERRORS = {404: None}
+
+
+class PlainLibrary(Library):
+    CODECS = {"text/csv": None, "text/xml": XMLCodec()}

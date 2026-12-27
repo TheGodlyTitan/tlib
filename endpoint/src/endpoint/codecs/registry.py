@@ -31,7 +31,7 @@ DEFAULT_CODECS: Mapping[str, Codec] = {
 
 
 def find_codec(
-    codecs: Mapping[str, Codec],
+    codecs: Mapping[str, Codec | None],
     media:  str | None,
 ) -> Codec | None:
     """Return the codec for one media type, or `None` to use the adapter.

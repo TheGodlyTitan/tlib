@@ -61,7 +61,9 @@ def with_decoder(runtime: Runtime, response: Response) -> Response:
     return replace(response, _decode=partial(decode_error, codecs))
 
 
-def decode_error(codecs: Mapping[str, Codec], response: Response) -> Any:
+def decode_error(
+    codecs: Mapping[str, Codec | None], response: Response,
+) -> Any:
     """Return an error body as plain values, or `None` if it has none.
 
     JSON is tried whatever the label says, since servers mislabel their

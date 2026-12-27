@@ -23,7 +23,7 @@ class Congress(AsyncClient):
 | `QUERY_PARAMS` | empty | Sent with every request Endpoint addresses; a URL an API gave, such as a next link, is sent as written. Keep an API key in `ApiKeyAuth` |
 | `ERRORS` | empty | Exception per status |
 | `ERROR_BASE` | none | The API's own error, which every status failure also belongs to |
-| `CODECS` | empty | Codecs added to the built-in ones |
+| `CODECS` | empty | Codecs added to the built-in ones. `None` for a media type switches its built-in one off, and the adapter then reads the body |
 | `MAX_REDIRECTS` | 0 | Redirects to follow; 0 raises on a 3xx |
 | `IDEMPOTENCY_HEADER` | none | Header that carries an idempotency key |
 

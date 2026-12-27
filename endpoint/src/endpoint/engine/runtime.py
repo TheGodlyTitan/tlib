@@ -95,8 +95,9 @@ class Runtime:
     idempotency_header : `str` | `None`
         The header carrying an idempotency key. `None` where the API
         reads none.
-    codecs : `Mapping[str, Codec]`
-        The codec per media type, for a body that is not JSON.
+    codecs : `Mapping[str, Codec | None]`
+        The codec per media type, for a body that is not JSON. `None` leaves
+        that type to the adapter.
     error_message : `Callable[[Any], str | None]` | `None`
         Finds the API's explanation in a decoded error body. `None`
         looks for none.
@@ -138,7 +139,7 @@ class Runtime:
     deadline:     float | None                 = None
     max_redirects:      int                    = 0
     idempotency_header: str | None             = None
-    codecs:       Mapping[str, Codec]          = field(
+    codecs:       Mapping[str, Codec | None]   = field(
         default_factory = lambda: DEFAULT_CODECS,
     )
     error_message: Callable[[Any], str | None] | None = None

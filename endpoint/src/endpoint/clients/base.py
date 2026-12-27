@@ -92,9 +92,10 @@ class BaseClient:
         The API's own error. Every status failure is an instance of it
         and of the class its status has, so a caller may catch either.
         A class in `ERRORS` that already extends it is raised as is.
-    CODECS : `ClassVar[Mapping[str, Codec]]`
+    CODECS : `ClassVar[Mapping[str, Codec | None]]`
         Codecs added to the framework's own, keyed by media type in any
-        case. Parameters on a key are ignored.
+        case. Parameters on a key are ignored. `None` switches one of the
+        framework's own off, so the adapter reads and writes that body.
     MAX_REDIRECTS : `ClassVar[int]`
         Redirects to follow. Zero, the default, raises on a 3xx.
         Credentials are dropped at the first hop to another origin.
@@ -121,7 +122,7 @@ class BaseClient:
     ADAPTER:      ClassVar[type[ResponseAdapter] | None]   = None
     ERRORS:       ClassVar[Mapping[int, ErrorRule]]        = {}
     ERROR_BASE:   ClassVar[type[HTTPStatusError] | None]   = None
-    CODECS:       ClassVar[Mapping[str, Codec]]            = {}
+    CODECS:       ClassVar[Mapping[str, Codec | None]]     = {}
 
     MAX_REDIRECTS:      ClassVar[int]        = 0
     IDEMPOTENCY_HEADER: ClassVar[str | None] = None
@@ -396,7 +397,7 @@ def merge_declared(kind: type[BaseClient], name: str) -> dict[Any, Any]:
     }
 
 
-def declared_codecs(kind: type[BaseClient]) -> dict[str, Codec]:
+def declared_codecs(kind: type[BaseClient]) -> dict[str, Codec | None]:
     """Return the codecs each class of `kind` declares, by bare media type.
 
     Within one class, a bare key wins over one with parameters, and one
