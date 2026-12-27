@@ -5,6 +5,8 @@ from datetime import datetime, timedelta, timezone, UTC
 from decimal import Decimal
 from enum import Enum
 from time import process_time
+import itertools
+import re
 
 import pytest
 
@@ -28,6 +30,7 @@ from endpoint.messages import (
     decode_text,
     ROOT_PATH,
 )
+from endpoint.messages.addresses import LITERAL
 from endpoint.messages.origins import origin_of
 
 
@@ -159,6 +162,14 @@ def test_what_follows_the_path_of_a_url_is_sent_as_given(path, sent):
 def test_a_literal_path_under_the_root_is_not_parsed(path, monkeypatch):
     monkeypatch.setattr(PathTemplate, "parse", None)
     assert fill_address(ROOT_PATH, path, {}, {}) == path
+
+
+def test_a_path_is_literal_where_it_is_sent_as_written():
+    plain = re.compile(r"/(?:[^{}?#]*[^{}?#/]/?)?")
+    for size in range(7):
+        for letters in itertools.product("/a{?\n", repeat=size):
+            path = "".join(letters)
+            assert bool(LITERAL.fullmatch(path)) == bool(plain.fullmatch(path))
 
 
 @pytest.mark.parametrize("path, sent", [

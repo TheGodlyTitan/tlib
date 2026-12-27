@@ -39,8 +39,11 @@ HOST_END = re.compile(
 """Matches a complete URL whose host name begins as text and ends as values."""
 
 
-LITERAL = re.compile(r"/(?:[^{}?#]*[^{}?#/]/?)?")
-"""Matches a path sent as written: one slash first, and at most one last."""
+LITERAL = re.compile(r"/(?:[^{}?#]++(?<!//))?")
+"""Matches a path sent as written: one slash first, and at most one last.
+
+Possessive, so a path with a query is given up at once.
+"""
 
 
 def is_complete(url: str) -> bool:
