@@ -161,8 +161,10 @@ def headers_without(request: Request, *names: str | None) -> dict[str, str]:
 
 
 def check_headers(headers: Mapping[str, str]) -> None:
-    """Raise if a header's value is not text."""
+    """Raise if a header's value is not text, or its name is empty."""
     for name, value in headers.items():
+        if not name:
+            raise RequestValidationError("a header has an empty name")
         if not isinstance(value, str):
             raise RequestValidationError(
                 f"header {name!r} must be text, got {type(value).__name__}",

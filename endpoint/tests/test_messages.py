@@ -445,3 +445,15 @@ def test_only_an_http_scheme_makes_a_url_complete():
 def test_a_fragment_of_a_complete_url_is_returned_as_given():
     url = "https://a.test/x#{y}"
     assert fill_address(PathTemplate.parse("/"), url, {}, {}) == url
+
+
+def test_a_header_with_an_empty_name_is_refused(mode):
+    """h2 reads the first letter of each name."""
+    with pytest.raises(RequestValidationError, match="empty name"):
+        Request("GET", "https://a.test", headers={"": "SECRET"})
+    with pytest.raises(RequestValidationError, match="empty name"):
+        Request("GET", "https://a.test").with_headers({"": "SECRET"})
+    library = mode.library(mode.mock())
+    with pytest.raises(RequestValidationError, match="empty name") as caught:
+        mode.run(lambda: library.request("GET", "/x", dict, headers={"": "SECRET"}))
+    assert "SECRET" not in str(caught.value)
