@@ -6,6 +6,7 @@ import json
 import pytest
 
 from endpoint import ResponseDecodingError, Response
+from endpoint.messages.lines import LineReader
 
 from library import BLOCKING
 
@@ -55,6 +56,17 @@ def test_lines_do_not_depend_on_where_chunks_end(mode, size):
 ])
 def test_an_ending_is_not_a_line_of_its_own(mode, chunks, lines):
     assert read_lines(mode, chunks) == (lines, True)
+
+
+def test_a_chunk_that_adds_no_text_keeps_nothing():
+    reader = LineReader("utf-8")
+    assert [reader.feed(b"") for _ in range(3)] == [[], [], []]
+    assert reader.partial == []
+    assert reader.feed(b"a") == reader.feed(b"") == reader.feed(b"b") == []
+    assert reader.partial == ["a", "b"]
+    assert reader.feed(b"c\n\nd\n") == ["abc", "", "d"]
+    assert reader.partial == []
+    assert reader.feed(b"e", final=True) == ["e"]
 
 
 def test_a_mark_is_dropped_however_utf_8_is_spelled(mode):

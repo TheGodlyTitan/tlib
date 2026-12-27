@@ -56,14 +56,16 @@ class LineReader:
         if final and self.decoder.getstate()[0]:
             raise self.failure()
 
-        first, *others = text.split("\n")
-        self.partial.append(first)
-        if not others and not final:
+        if not final and "\n" not in text:
+            if text:
+                self.partial.append(text)
             return []
-        lines        = ["".join(self.partial), *others]
-        self.partial = [lines.pop()]
-        if final and self.partial[0]:
-            lines.append(self.partial[0])
+        lines        = text.split("\n")
+        lines[0]     = "".join((*self.partial, lines[0]))
+        last         = lines.pop()
+        self.partial = [last] if last else []
+        if final and last:
+            lines.append(last)
         return lines
 
     def failure(self) -> ResponseDecodingError:
