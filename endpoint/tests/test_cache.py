@@ -2,7 +2,6 @@
 from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
 from threading import Thread
-import json
 import sqlite3
 
 import pytest
@@ -346,6 +345,43 @@ def test_an_entry_that_cannot_be_used_reads_as_absent(stored):
     assert read_entry(stored) is None
 
 
+LEGACY = b'{"format": 3, "headers": {"etag": "a"}, "content": "AP8K"}'
+"""As written before a body was stored as it is, holding ``00 ff 0a``."""
+
+
+@pytest.mark.parametrize("body", [
+    b"", b"\n", b"\x00\xff\n{}\r\n", b" ", bytes(range(256)) * 40,
+])
+def test_an_entry_stores_the_body_as_it_is(body):
+    stored = write_entry(Response(200, {"ETag": "a", "X-Note": "a\nb\u00e9"}, body))
+    assert stored.endswith(b"\n" + body)
+    assert len(stored) < len(body) + 120
+    read = read_entry(stored)
+    assert read == Response(200, {"etag": "a", "x-note": "a\nb\u00e9"}, body)
+    assert type(read.content) is bytes
+
+
+def test_an_entry_written_with_its_body_in_base64_is_still_read():
+    assert read_entry(LEGACY) == Response(200, {"etag": "a"}, b"\x00\xff\n")
+    assert read_entry(LEGACY.replace(b"3", b"2", 1)) is None
+
+
+@pytest.mark.parametrize("damage", [
+    lambda entry: entry[:-1],
+    lambda entry: entry + b"x",
+    lambda entry: entry.replace(b"\n", b"", 1),
+    lambda entry: entry[1:],
+    lambda entry: entry.replace(b'"size"', b'"length"'),
+    lambda entry: entry.replace(b'"format": 3', b'"format": 2'),
+    lambda entry: entry.replace(b'"etag"', b'"gate"'),
+    lambda entry: b"[]" + entry[entry.index(b"\n"):],
+], ids=["cut", "longer", "joined", "headless", "sizeless", "old", "untagged", "list"])
+def test_a_damaged_entry_reads_as_absent(damage):
+    entry = write_entry(Response(200, {"ETag": "a"}, b"body"))
+    assert read_entry(entry) is not None
+    assert read_entry(damage(entry)) is None
+
+
 def test_an_entry_of_the_previous_format_is_fetched_anew(mode):
     """It may hold another user's page, stored under this user's key."""
     held = {}
@@ -366,7 +402,7 @@ def test_an_entry_of_the_previous_format_is_fetched_anew(mode):
 
     assert [ask(), ask()] == [False, True]
     [(key, value)] = held.items()
-    cache.set(key, json.dumps({**json.loads(value), "format": 2}).encode())
+    cache.set(key, value.replace(b'"format": 3', b'"format": 2'))
     assert ask() is False
 
 

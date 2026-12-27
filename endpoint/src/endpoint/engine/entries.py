@@ -1,6 +1,6 @@
 """Converts responses to and from the bytes a cache stores."""
 from __future__ import annotations
-from base64 import b64decode, b64encode
+from base64 import b64decode
 import json
 
 from endpoint.messages import Response
@@ -26,14 +26,16 @@ reads as absent.
 def write_entry(response: Response) -> bytes:
     """Return one response as the bytes a cache stores.
 
-    ``Set-Cookie`` is left out, so a session never reaches the store.
+    One line of JSON, then the body as it is. ``Set-Cookie`` is left out, so
+    a session never reaches the store.
     """
     headers = {k: v for k, v in response.headers.items() if k != "set-cookie"}
-    return json.dumps({
+    head    = json.dumps({
         "format":  ENTRY_FORMAT,
         "headers": headers,
-        "content": b64encode(response.content).decode("ascii"),
-    }).encode("utf-8")
+        "size":    len(response.content),
+    })
+    return b"%b\n%b" % (head.encode("utf-8"), response.content)
 
 
 def read_entry(stored: bytes | None) -> Response | None:
@@ -41,18 +43,25 @@ def read_entry(stored: bytes | None) -> Response | None:
 
     An entry that does not parse reads as absent, so a store shared with
     something else costs a request instead of a failure. So does one of
-    another `ENTRY_FORMAT`.
+    another `ENTRY_FORMAT`, or whose body is not of the size it names. One
+    written when the body was Base64 within the JSON is still read.
     """
     if stored is None:
         return None
     try:
-        entry = json.loads(stored)
+        # JSON is written without a line break, so the first ends it.
+        head, framed, content = stored.partition(b"\n")
+        entry = json.loads(head)
         if entry["format"] != ENTRY_FORMAT:
+            return None
+        if not framed:
+            content = b64decode(entry["content"], validate=True)
+        elif len(content) != entry["size"]:
             return None
         response = Response(
             status_code = 200,
             headers     = dict(entry["headers"]),
-            content     = b64decode(entry["content"], validate=True),
+            content     = bytes(content),
         )
     except (ValueError, KeyError, TypeError):
         return None

@@ -260,6 +260,10 @@ Not published. Changes since the first pre-alpha state:
   standard dataclass in an untyped field of one is sent by its Python names,
   with `null` for `None`, and a subclass in a typed field sends only the fields
   of the declared type.
+- A cached body is stored as it is, not as Base64, so an entry is smaller and
+  read sooner. Entries cached before are still read, but an older Endpoint
+  sharing the store fetches the new ones again, and a store has to keep bytes
+  that are not text.
 
 ### Added
 
