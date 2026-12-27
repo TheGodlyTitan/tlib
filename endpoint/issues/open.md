@@ -82,7 +82,7 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 
 | ID | Finding | Type | Severity | Note |
 |---|---|---|---|---|
-| [PERFORMANCE-0007](reports/PERFORMANCE-0007.md) | Every cached GET parses JSON and decodes Base64 for the entire stored body | performance | low |  |
+| [PERFORMANCE-0007](reports/PERFORMANCE-0007.md) | Every cached GET parses JSON and decodes Base64 for the entire stored body | performance | low | Candidate 1555bd3 on branch endpoint-performance, needs an independent check before fixed. |
 | [PERFORMANCE-0008](reports/PERFORMANCE-0008.md) | RequestOptions walks every string parameter as a possible nested iterator | performance | low | Candidate 1363f0a on branch endpoint-performance, needs an independent check before fixed. |
 | [PERFORMANCE-0009](reports/PERFORMANCE-0009.md) | PathTemplate.parse scans the full placeholder list for every name | performance | low | Candidate 198816a on branch endpoint-performance, needs an independent check before fixed. |
 | [PERFORMANCE-0010](reports/PERFORMANCE-0010.md) | StdlibAdapter walks every item even when the response needs only a shallow copy | performance | low | Candidate 64145bb on branch endpoint-performance, needs an independent check before fixed. |
