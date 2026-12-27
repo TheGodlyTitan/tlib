@@ -3,7 +3,7 @@ id: PERFORMANCE-0016
 title: "CSV encoding sends every plain string cell through scalar conversion"
 type: performance
 severity: low
-status: open
+status: fixed
 where: "src/endpoint/codecs/csv_codec.py:28-30"
 symbol: "cell_text"
 files:
@@ -15,8 +15,9 @@ known_as:
   - "submission/HUNT-004/codecs.csv_codec-01"
 question: ""
 answer: ""
-note: "Candidate 9a0df5e on branch endpoint-performance, needs an independent check before fixed."
-commits: []
+note: ""
+commits:
+  - "9a0df5e6b1139c9652fea34969523c0538b3c693"
 duplicate_of: ""
 ---
 
@@ -76,3 +77,5 @@ Check byte equality for plain text, quoting, Unicode, str subclasses, enums, Non
 2026-12-25. Independent decode verifier reproduced with a fresh copy. Median microseconds before and after on 3.14, 3.12 and 3.12 with minimum versions respectively. Encoding 1000 rows of eight strings took 13758.1 to 10429.71, 13353.56 to 8268.79 and 12072.5 to 5582.96. The complete round trip preserved the input. 1153 tests passed on patched 3.14. Python 3.13 unavailable.
 
 2026-12-26. Author's own check of 9a0df5e, not independent. Regression test failed before the fix and passes after. 3.14 median us, before to after: 1000 rows 6735 to 4124, one row 14.0 to 11.2. 174337 odd-input cases across all ten fixes gave the same output as f0d0d80 on 3.14 and on 3.12 with minimum dependencies. Suites matched the baseline in all three environments.
+
+2026-12-26. Independent checker passed 9a0df5e. Its regression test fails without the source change. About 170000 generated cases matched f0d0d80 on all three environments. 1000 rows 6768 to 4004 us, one row 13.8 to 11.0. Baselines matched, with only TEST-0118 failing on minimum dependencies.

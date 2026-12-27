@@ -3,7 +3,7 @@ id: PERFORMANCE-0015
 title: "Binding wide operations scans every accepted name for each keyword"
 type: performance
 severity: low
-status: open
+status: fixed
 where: "src/endpoint/binding/plan.py:89-91"
 symbol: "BindingPlan.arguments"
 files:
@@ -15,8 +15,9 @@ known_as:
   - "submission/HUNT-004/binding.plan-01"
 question: ""
 answer: ""
-note: "Candidate 4847a37 on branch endpoint-performance, needs an independent check before fixed."
-commits: []
+note: ""
+commits:
+  - "4847a3780b9dd69fb5b88ce538367cb066afce2d"
 duplicate_of: ""
 ---
 
@@ -88,3 +89,5 @@ Check missing, duplicate, unexpected and bound arguments, preserving the ordered
 2026-12-25. Independent decode verifier reproduced with a fresh copy. Median microseconds before and after on 3.14, 3.12 and 3.12 with minimum versions respectively. 512 keywords took 1246.145 to 176.635, 1509.82 to 178.005 and 1760.29 to 118.57. Diagnostics retained declaration order. Four keywords on 3.14 regressed from 1.406 to 2.129. 1153 tests passed on patched 3.14. Python 3.13 unavailable.
 
 2026-12-26. Author's own check of 4847a37, not independent. Regression test failed before the fix and passes after. Differs from the report: a set is made per call above 16 keywords, so no plan stores an index and short calls stay on the tuple. 3.14 median us, before to after: 512 keywords 1218 to 99, four 1.40 to 1.44. 174337 odd-input cases across all ten fixes gave the same output as f0d0d80 on 3.14 and on 3.12 with minimum dependencies. Suites matched the baseline in all three environments.
+
+2026-12-26. Independent checker passed 4847a37. Its regression test fails without the source change. About 170000 generated cases matched f0d0d80 on all three environments. 512 keywords 1159 to 93 us, four 1.38 to 1.39. Baselines matched, with only TEST-0118 failing on minimum dependencies.

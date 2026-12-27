@@ -3,7 +3,7 @@ id: PERFORMANCE-0008
 title: "RequestOptions walks every string parameter as a possible nested iterator"
 type: performance
 severity: low
-status: open
+status: fixed
 where: "src/endpoint/messages/query.py:192"
 symbol: "replace_iterators"
 files:
@@ -15,8 +15,9 @@ known_as:
   - "submission/HUNT-003/messages.query-01"
 question: ""
 answer: ""
-note: "Candidate 1363f0a on branch endpoint-performance, needs an independent check before fixed."
-commits: []
+note: ""
+commits:
+  - "1363f0a9e6ab17f1033583b5a76a7fb62cfb2a87"
 duplicate_of: ""
 ---
 
@@ -83,3 +84,5 @@ Check that flat dictionaries with strings and None retain identity, mixed nested
 2026-12-25. Independent decode verifier reproduced constructor cost with 128 strings. Median microseconds before and after were 109.49 to 13.25 on 3.14, 198.90 to 15.44 on 3.12 and 139.27 to 10.75 on minimum dependencies. One string on 3.14 regressed from 3.41 to 4.21 in this run. Check common small inputs before landing. Verified dict and UserDict identity and nested iterators in all three environments. 300 core and messages tests passed on 3.14. Python 3.13 unavailable.
 
 2026-12-26. Author's own check of 1363f0a, not independent. Regression test failed before the fix and passes after. 3.14 median us, before to after: 128 strings 98.3 to 5.1, one string 3.1 to 1.8, so the small-input regression is gone. A mapping whose last of four values is an int 5.5 to 5.8. 174337 odd-input cases across all ten fixes gave the same output as f0d0d80 on 3.14 and on 3.12 with minimum dependencies. Suites matched the baseline in all three environments.
+
+2026-12-26. Independent checker passed 1363f0a. Its regression test fails without the source change. About 170000 generated cases matched f0d0d80 on all three environments. 128 strings 97 to 5.2 us, one string 3.06 to 1.74. Baselines matched, with only TEST-0118 failing on minimum dependencies.

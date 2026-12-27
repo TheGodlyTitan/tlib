@@ -4,11 +4,11 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 
 | Status | Count |
 |---|---:|
-| unverified | 46 |
-| open | 11 |
+| unverified | 47 |
+| open | 0 |
 | blocked | 1 |
 | deferred | 1 |
-| Total | 59 |
+| Total | 49 |
 
 | Type | Serious | High | Medium | Low | Total |
 |---|---:|---:|---:|---:|---:|
@@ -17,7 +17,7 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 | security | 0 | 0 | 0 | 1 | 1 |
 | concurrency | 0 | 0 | 0 | 0 | 0 |
 | resource | 0 | 0 | 0 | 1 | 1 |
-| performance | 0 | 0 | 0 | 11 | 11 |
+| performance | 0 | 0 | 0 | 1 | 1 |
 | compatibility | 0 | 0 | 0 | 0 | 0 |
 | typing | 0 | 0 | 0 | 5 | 5 |
 | test | 0 | 0 | 0 | 4 | 4 |
@@ -66,6 +66,7 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 | [CONTRACT-0086](reports/CONTRACT-0086.md) | `type_argument` refuses `Row[*tuple[int]]`, which names exactly one type | contract | low | Found while checking CONTRACT-0068. Before it, the answer was `*tuple[int]`, which decodes a list an |
 | [CONTRACT-0087](reports/CONTRACT-0087.md) | A client cannot undo an inherited `ERRORS` entry with `None`, though a component and an operation can | contract | low | Found by the refactoring review of 2026-12-25, as B4. |
 | [CONTRACT-0088](reports/CONTRACT-0088.md) | No client hook reports a request that got no response, such as a timeout | contract | low | Found by the adoption review `local/endpoint/adoptions/01-corvid-freight.md`, Improvement 2, and lis |
+| [PERFORMANCE-0019](reports/PERFORMANCE-0019.md) | A relative path with a query is matched slowly before it is parsed | performance | low | Found by the independent check of PERFORMANCE-0018, which introduced it. |
 | [RESOURCE-0001](reports/RESOURCE-0001.md) | A blocking client that refuses an awaited `refresh` or `before_send` leaves its HTTPX client open | resource | low | The fix is in the working tree, not committed. Found by the refactoring review of 2026-12-25, as B2. |
 | [SECURITY-0012](reports/SECURITY-0012.md) | A value filled into the end of a host name can send the request to another host | security | low |  |
 | [TEST-0115](reports/TEST-0115.md) | Three adapter tests fail on Pydantic 2.7 to 2.13, which the compatibility page supports | test | low | Found while checking ep17/adapters; the same at base 52ba996. Not run on 2.6, 2.8 or 2.9 |
@@ -82,17 +83,6 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 
 | ID | Finding | Type | Severity | Note |
 |---|---|---|---|---|
-| [PERFORMANCE-0007](reports/PERFORMANCE-0007.md) | Every cached GET parses JSON and decodes Base64 for the entire stored body | performance | low | Candidate 1555bd3 on branch endpoint-performance, needs an independent check before fixed. |
-| [PERFORMANCE-0008](reports/PERFORMANCE-0008.md) | RequestOptions walks every string parameter as a possible nested iterator | performance | low | Candidate 1363f0a on branch endpoint-performance, needs an independent check before fixed. |
-| [PERFORMANCE-0009](reports/PERFORMANCE-0009.md) | PathTemplate.parse scans the full placeholder list for every name | performance | low | Candidate 198816a on branch endpoint-performance, needs an independent check before fixed. |
-| [PERFORMANCE-0010](reports/PERFORMANCE-0010.md) | StdlibAdapter walks every item even when the response needs only a shallow copy | performance | low | Candidate 64145bb on branch endpoint-performance, needs an independent check before fixed. |
-| [PERFORMANCE-0012](reports/PERFORMANCE-0012.md) | Reading streamed lines builds temporary lists even when a chunk completes no line | performance | low | Candidate d4960aa on branch endpoint-performance, needs an independent check before fixed. |
-| [PERFORMANCE-0013](reports/PERFORMANCE-0013.md) | Request construction rebuilds headers for empty overrides and looks up multipart metadata on GET | performance | low | Candidate b7373a9 on branch endpoint-performance, needs an independent check before fixed. |
-| [PERFORMANCE-0014](reports/PERFORMANCE-0014.md) | AdapterRegistry repeats model library detection for every object of the same class | performance | low | Candidate 97cad22 on branch endpoint-performance, needs an independent check before fixed. |
-| [PERFORMANCE-0015](reports/PERFORMANCE-0015.md) | Binding wide operations scans every accepted name for each keyword | performance | low | Candidate 4847a37 on branch endpoint-performance, needs an independent check before fixed. |
-| [PERFORMANCE-0016](reports/PERFORMANCE-0016.md) | CSV encoding sends every plain string cell through scalar conversion | performance | low | Candidate 9a0df5e on branch endpoint-performance, needs an independent check before fixed. |
-| [PERFORMANCE-0017](reports/PERFORMANCE-0017.md) | StdlibAdapter resolves the same dataclass and field types for every row in a list | performance | low | Candidate 890c156 on branch endpoint-performance, needs an independent check before fixed. |
-| [PERFORMANCE-0018](reports/PERFORMANCE-0018.md) | A literal request path is parsed and rendered as a template on each call | performance | low | Candidate eb73933 on branch endpoint-performance, needs an independent check before fixed. |
 
 ## Blocked
 

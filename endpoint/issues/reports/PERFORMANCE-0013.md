@@ -3,7 +3,7 @@ id: PERFORMANCE-0013
 title: "Request construction rebuilds headers for empty overrides and looks up multipart metadata on GET"
 type: performance
 severity: low
-status: open
+status: fixed
 where: "src/endpoint/engine/requests.py:100-109"
 symbol: "build_call"
 files:
@@ -15,8 +15,9 @@ known_as:
   - "submission/HUNT-004/engine.requests-01"
 question: ""
 answer: ""
-note: "Candidate b7373a9 on branch endpoint-performance, needs an independent check before fixed."
-commits: []
+note: ""
+commits:
+  - "b7373a9be956d8f47d9e69a2edfe2893e4654746"
 duplicate_of: ""
 ---
 
@@ -109,3 +110,5 @@ Compare final header items for casing conflicts, deletions, multipart boundaries
 2026-12-25. Independent models verifier observed three merges fall to one on both clients, preserving ordered items, overrides and deletions. A mutation dropping extra headers failed six operation cases. Median microseconds with 32 headers for sync and async on 3.14 were 169.48 to 151.69 and 369.50 to 430.32, on 3.12 were 248.55 to 212.82 and 439.39 to 319.68, and on minimum dependencies were 208 to 173.57 and 289.82 to 243.03. Async timings varied including the slower 3.14 sample. 614 tests passed on 3.14. Python 3.13 unavailable.
 
 2026-12-26. Author's own check of b7373a9, not independent. Regression test failed before the fix and passes after. The two merges moved to resolve_headers since the report. With 0018, 3.14 median us per GET with 32 headers, before to after: Client 140 to 109, AsyncClient 199 to 161. 174337 odd-input cases across all ten fixes gave the same output as f0d0d80 on 3.14 and on 3.12 with minimum dependencies. Suites matched the baseline in all three environments.
+
+2026-12-26. Independent checker passed b7373a9. Its regression test fails without the source change. About 170000 generated cases matched f0d0d80 on all three environments. With 0018, Client with 32 headers 136 to 107 us, AsyncClient 190 to 157. Baselines matched, with only TEST-0118 failing on minimum dependencies.

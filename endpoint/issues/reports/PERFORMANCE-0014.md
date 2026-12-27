@@ -3,7 +3,7 @@ id: PERFORMANCE-0014
 title: "AdapterRegistry repeats model library detection for every object of the same class"
 type: performance
 severity: low
-status: open
+status: fixed
 where: "src/endpoint/adapters/libraries.py:108-122"
 symbol: "value_libraries"
 files:
@@ -15,8 +15,9 @@ known_as:
   - "submission/HUNT-004/adapters.libraries-01"
 question: ""
 answer: ""
-note: "Candidate 97cad22 on branch endpoint-performance, needs an independent check before fixed."
-commits: []
+note: ""
+commits:
+  - "97cad22cb0a019acd3fc67bd656aefc854bf30cd"
 duplicate_of: ""
 ---
 
@@ -87,3 +88,5 @@ Assert once per class within a body, independent scans on later calls, exact byt
 2026-12-25. Independent decode verifier reproduced with a fresh copy. Median microseconds before and after on 3.14, 3.12 and 3.12 with minimum versions respectively. 1000 structs took 3417.75 to 467.51, 4284.84 to 659.23 and 6150.69 to 449.69. Library checks fell from 1000 to one with byte equality. One object on 3.14 regressed from 5.421 to 6.21. 1153 tests passed on patched 3.14. Python 3.13 unavailable.
 
 2026-12-26. Author's own check of 97cad22, not independent. Regression test failed before the fix and passes after. 3.14 median us, before to after: 1000 structs 3236 to 440, one struct 5.31 to 5.34. 174337 odd-input cases across all ten fixes gave the same output as f0d0d80 on 3.14 and on 3.12 with minimum dependencies. Suites matched the baseline in all three environments.
+
+2026-12-26. Independent checker passed 97cad22. Its regression test fails without the source change. About 170000 generated cases matched f0d0d80 on all three environments. 1000 structs 3148 to 437 us, one 5.08 to 5.33. Baselines matched, with only TEST-0118 failing on minimum dependencies.
