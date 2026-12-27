@@ -238,8 +238,10 @@ def renamed_text(source: str, nodes: list[ast.AST], name: str) -> list[str]:
 def spaced_names(source: str, nodes: list[ast.AST], name: str) -> list[str]:
     """Return each attribute the twin would misread for a space at its dot.
 
-    The rewrite of ``t . Awaitable[int]`` would leave ``t . int``.
+    The rewrite of ``t . Awaitable[int]`` would leave ``t . int``, and that
+    of ``queue. anext()`` a call of its `next`.
     """
+    lines = source.encode().splitlines()
     found: list[str] = []
     for node in nodes:
         match node:
@@ -251,6 +253,18 @@ def spaced_names(source: str, nodes: list[ast.AST], name: str) -> list[str]:
                     found.append(
                         f"{name}:{line}: Awaitable after a space at its dot "
                         f"has no blocking form",
+                    )
+            case ast.Attribute(
+                attr           = "aiter" | "anext" as called,
+                end_lineno     = int(line),
+                end_col_offset = int(end),
+            ):
+                after = lines[line - 1][end:]
+                text  = ast.get_source_segment(source, node) or ""
+                if after.startswith(b"(") and not text.endswith(f".{called}"):
+                    found.append(
+                        f"{name}:{line}: the twin would rename the method "
+                        f"{called!r}",
                     )
     return found
 

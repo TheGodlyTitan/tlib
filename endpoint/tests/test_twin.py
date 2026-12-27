@@ -451,3 +451,23 @@ def test_a_dotted_awaitable_with_a_space_at_the_dot_is_refused(source, line):
 def test_prose_before_an_awaitable_is_kept():
     body = write_twin('"""Reads it. Awaitable[int] is what it gives."""\n', "aio.py")
     assert body.endswith('"""Reads it. int is what it gives."""\n')
+
+
+@pytest.mark.parametrize("source, line, called", [
+    ("async def go(q):\n    return await (q.\n        anext())\n", 3, "anext"),
+    ("def go(q):\n    return q. aiter()\n", 2, "aiter"),
+    ("match x:\n    case lib. anext(): ...\n", 2, "anext"),
+])
+def test_a_method_call_split_after_its_dot_is_refused(source, line, called):
+    said = f"^aio.py:{line}: the twin would rename the method '{called}'$"
+    with pytest.raises(ValueError, match=said):
+        write_twin(source, "aio.py")
+
+
+@pytest.mark.parametrize("kept", [
+    "def go(q):\n    return (q\n        .anext())\n",
+    "def go(q):\n    return q. anext\n",
+    "def go(q):\n    return q. anext (1)\n",
+])
+def test_a_method_the_rewrite_leaves_is_written(kept):
+    assert write_twin(kept, "aio.py").endswith(f"\n{kept}")
