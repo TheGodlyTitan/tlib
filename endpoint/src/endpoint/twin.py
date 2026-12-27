@@ -32,6 +32,7 @@ from typing import TYPE_CHECKING
 from pathlib import Path
 from keyword import kwlist
 import warnings
+import symtable
 import argparse
 import ast
 import re
@@ -205,7 +206,65 @@ def changed_text(source: str, name: str) -> list[str]:
         *spaced_names(source, nodes, name),
         *shadowed_calls(source, nodes, name, bound),
         *captured_calls(source, nodes, name, bound),
+        *merged_names(source, nodes, name),
     ]
+
+
+def merged_names(source: str, nodes: list[ast.AST], name: str) -> list[str]:
+    """Return each name the twin would merge with its own shorter form.
+
+    ``x_async`` becomes `x`, which is another name where a scope has both and
+    binds either. Two that are only imported may be the two forms of one.
+    """
+    try:
+        module = symtable.symtable(source, name, "exec")
+    except SyntaxError:
+        return []               # Compiling the twin reports it.
+    scopes: list[symtable.SymbolTable] = [module]
+    # By name: 0 where only used, 1 where imported, 2 where bound otherwise.
+    shared: dict[str, int] = {}
+    merged: set[str] = set()
+    for scope in scopes:
+        scopes += scope.get_children()
+        held = shared if scope is module else {}
+        for symbol in scope.get_symbols():
+            text  = symbol.get_name()
+            bound = 1 if symbol.is_imported() else 0
+            if (symbol.is_assigned() or symbol.is_parameter()
+                    or symbol.is_namespace()):
+                bound = 2
+            held.setdefault(text, 0)
+            into = shared if symbol.is_global() else held
+            into[text] = max(into.get(text, 0), bound)
+        merged |= clashes(held)
+    merged |= clashes(shared)
+    places = {
+        text: min(
+            getattr(node, "lineno", 0) for node in nodes
+            if text in (
+                getattr(node, "id", None), getattr(node, "name", None),
+                getattr(node, "arg", None), getattr(node, "asname", None),
+            )
+        )
+        for text in merged
+    }
+    return [
+        f"{name}:{line}: the twin would merge {text!r} with "
+        f"{text.removesuffix("_async")!r}"
+        for text, line in sorted(places.items(), key=lambda pair: pair[1])
+    ]
+
+
+def clashes(held: dict[str, int]) -> set[str]:
+    """Return the names in one scope whose shorter form is another there."""
+    found: set[str] = set()
+    for text, bound in held.items():
+        other = held.get(text.removesuffix("_async"))
+        if other is None or not SUFFIXED.fullmatch(text):
+            continue
+        if (bound or other) and (bound, other) != (1, 1):
+            found.add(text)
+    return found
 
 
 def renamed_text(source: str, nodes: list[ast.AST], name: str) -> list[str]:

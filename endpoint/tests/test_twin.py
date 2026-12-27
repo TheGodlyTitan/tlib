@@ -517,7 +517,7 @@ def test_a_nested_class_sees_the_name_its_outer_class_made_global():
 
 
 @pytest.mark.parametrize("source, line", [
-    ("def f():\n    x_async = 1\n    global x\n    x = 2\n", 3),
+    ("def f():\n    x_async = 1\n    global x\n    x = 2\n", 2),
     ("X = 1\ndef f(AsyncKind, Kind): ...\n", 2),
     ("def f():\n    AsyncX = 1\n    global X\n    X = 2\n", 3),
 ])
@@ -529,3 +529,33 @@ def test_a_twin_that_does_not_compile_is_refused_with_its_line(source, line):
 
 def test_checking_a_twin_warns_of_nothing_new():
     write_twin("def f():\n    try: ...\n    finally: return 1\n", "aio.py")
+
+
+@pytest.mark.parametrize("source, line, name", [
+    ("async def go(x):\n    x_async = 2\n    return x\n", 2, "x"),
+    ("def go():\n    x = 1\n    x_async = 2\n    return x\n", 3, "x"),
+    ("def fetch(): ...\nasync def fetch_async(): ...\n", 2, "fetch"),
+    ("class C:\n    def go(self): ...\n    def go_async(self): ...\n", 3, "go"),
+    ("async def input_async():\n    return input()\n", 1, "input"),
+    ("def f(x):\n    def g():\n        x_async = 1\n        return x\n", 3, "x"),
+    ("x_async = 1\ndef f(x):\n    return x_async\n", 1, "x"),
+    ("import a as x\nfrom b import x_async\nx = 1\n", 2, "x"),
+])
+def test_a_name_beside_its_async_form_is_refused(source, line, name):
+    said = f"^aio.py:{line}: the twin would merge '{name}_async' with '{name}'$"
+    with pytest.raises(ValueError, match=said):
+        write_twin(source, "aio.py")
+
+
+@pytest.mark.parametrize("source", [
+    "async def fetch_async(): ...\n",
+    "from endpoint import paginate, paginate_async\npaginate(1)\n",
+    "from endpoint import AsyncClient, Client\n",
+    "class AsyncBooks: ...\nclass Books: ...\n",
+    "def f():\n    x_async = 1\ndef g(x):\n    return x\n",
+    "class C:\n    async def go_async(self): return self.go\n",
+    "class C:\n    async def go_async(self, go): return go\n",
+    "is_async = 1\ndef f(): ...\n",
+])
+def test_a_name_and_an_async_form_kept_apart_are_written(source):
+    assert write_twin(source, "aio.py").startswith("# Generated from aio.py ")
