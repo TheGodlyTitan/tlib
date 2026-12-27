@@ -1644,9 +1644,10 @@ class Costed:
 
 @pytest.mark.parametrize("body, target, error", [
     (b'{"name": null}', Trimmed, AttributeError),
-    (b'{"tint": null}', Tinted, AttributeError),
-    (b'{"tint": 3}', dict[str, Renamed], KeyError),
-    (b'{"tint": []}', dict[str, Renamed], TypeError),
+    # Pydantic 2.7 to 2.13 reports a failing `_missing_` as its own error.
+    (b'{"tint": null}', Tinted, (AttributeError, pydantic.ValidationError)),
+    (b'{"tint": 3}', dict[str, Renamed], (KeyError, pydantic.ValidationError)),
+    (b'{"tint": []}', dict[str, Renamed], (TypeError, pydantic.ValidationError)),
     (b'{"amount": "n/a"}', Costed, ArithmeticError),
 ])
 def test_an_ordinary_error_from_a_pydantic_models_code_is_a_validation_error(
