@@ -119,6 +119,16 @@ def test_a_csv_column_named_twice_is_refused(content):
 
 def test_a_csv_header_may_end_in_unnamed_columns():
     assert CSVCodec().decode(b"a,,\n1,,\n") == [{"a": "1", "": ""}]
+    assert CSVCodec().decode(b"id,,\n\n1,,3\n") == [{"id": "1", "": "3"}]
+    assert CSVCodec().decode(b"id,\n1,2\n") == [{"id": "1", "": "2"}]
+
+
+@pytest.mark.parametrize("content", [
+    b"id,,\n1,,3\n\n1,2,3\n", b",id,\n1,,\n1,2,\n", b'id,,\n1,,\n1,"\n",\n',
+])
+def test_a_csv_value_in_an_unnamed_column_is_not_dropped(content):
+    with pytest.raises(ResponseDecodingError, match="column with no name"):
+        CSVCodec().decode(content)
 
 
 @pytest.mark.parametrize("content", [

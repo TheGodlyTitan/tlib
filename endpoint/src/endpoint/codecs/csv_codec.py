@@ -17,6 +17,7 @@ from endpoint.messages import (
 )
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
     from typing import Any
 
 
@@ -54,6 +55,29 @@ def check_spanning_records(text: str) -> None:
             list(csv.reader(record, strict=True))
 
 
+def check_unnamed(text: str, names: Sequence[str]) -> None:
+    """Raise if a column with no name holds a value that would be dropped.
+
+    A row keeps one value under an empty name, that of the last such column.
+
+    Raises
+    ------
+    `ResponseDecodingError`
+        If any other holds a value.
+    """
+    dropped = [at for at, name in enumerate(names) if not name][:-1]
+    if not dropped:
+        return
+    rows = csv.reader(io.StringIO(text, newline=""))
+    next(rows)
+    for number, row in enumerate(filter(None, rows), start=1):
+        if any(row[at] for at in dropped):
+            raise ResponseDecodingError(
+                f"CSV row {number} has a value in a column with no name, "
+                f"which another such column would replace",
+            )
+
+
 class CSVCodec:
     """Reads a headed CSV document into one mapping per row."""
 
@@ -65,7 +89,8 @@ class CSVCodec:
         `ResponseDecodingError`
             If the document cannot be read, a quote is never closed or closes
             badly over several lines, the header names a column twice, or a
-            row has more or fewer cells than the header names.
+            row has more or fewer cells than the header names. Also if a
+            value is in a column with no name that is not the last such.
         """
         text = decode_text(content, charset)
         try:
@@ -95,6 +120,7 @@ class CSVCodec:
                 raise ResponseDecodingError(
                     f"CSV row {number} has fewer cells than the header",
                 )
+        check_unnamed(text, reader.fieldnames or ())
         return rows
 
     def encode(self, value: Any) -> bytes:
