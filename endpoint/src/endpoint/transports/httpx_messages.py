@@ -161,8 +161,8 @@ def build_call(
     ----------
     owned
         Whether Endpoint made `client`. A foreign request then goes without
-        the client's params, cookies and `CREDENTIAL_HEADERS`, keeping only
-        those it names.
+        the client's params, cookies, ``Host`` and `CREDENTIAL_HEADERS`,
+        keeping only those it names.
     """
     import httpx2
 
@@ -189,6 +189,9 @@ def build_call(
         for name in CREDENTIAL_HEADERS:
             if name not in given:
                 built.headers.pop(name, None)
+        # Named by the client for its own server. HTTPX needs one here.
+        if "host" in client.headers and "host" not in given:
+            built.headers["Host"] = built.url.netloc.decode("ascii")
     return built
 
 

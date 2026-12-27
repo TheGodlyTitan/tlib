@@ -579,3 +579,22 @@ def test_a_transport_timeout_longer_than_a_socket_holds_is_none(wire, given):
 def test_a_transport_timeout_no_call_could_keep_is_refused(wire, given):
     with pytest.raises(ConfigurationError, match="timeout= must be a positive"):
         wire(timeout=given)
+
+
+def test_a_host_header_of_the_transport_stays_with_its_own_server(
+    mode, carrying, seen,
+):
+    """A client passed in sends its own wherever it would by itself."""
+    sent      = []
+    transport = carrying(numbered(sent), headers={"Host": "site.test"})
+    assert seen(transport, Request("GET", HOST), sent).headers["host"] == "site.test"
+
+    for url, name in (
+        ("https://cdn.test/f", "cdn.test"), ("https://cdn.test:8/f", "cdn.test:8"),
+    ):
+        away = seen(transport, Request("GET", url, is_foreign=True), sent)
+        assert away.headers.get_list("host") == [
+            name if transport.owns_client else "site.test",
+        ]
+        named = Request("GET", url, headers={"Host": "own"}, is_foreign=True)
+        assert seen(transport, named, sent).headers["host"] == "own"
