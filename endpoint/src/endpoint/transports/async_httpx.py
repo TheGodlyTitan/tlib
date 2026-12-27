@@ -18,6 +18,7 @@ from .httpx_messages import (
 )
 
 if TYPE_CHECKING:
+    from .client_options import ClientTimeout
     from collections.abc import AsyncIterator
     from types import TracebackType
     from typing import Any
@@ -43,7 +44,8 @@ class AsyncHTTPXTransport:
         transport does not close a client it was given.
 
     timeout
-        Seconds a new client waits. `None` is 30, and infinity no limit.
+        Seconds a new client waits. `None` is 30, and infinity no limit. An
+        ``httpx2.Timeout``, or its four numbers, is passed on as it is.
     options
         Passed to the new client. ``cookies``, ``auth``, ``params`` and
         credential ``headers`` go to the client's own origin and a
@@ -64,7 +66,7 @@ class AsyncHTTPXTransport:
     def __init__(
         self,
         client:  httpx2.AsyncClient | None = None,
-        timeout: float | None              = None,
+        timeout: ClientTimeout             = None,
         **options: Any,
     ) -> None:
         import httpx2

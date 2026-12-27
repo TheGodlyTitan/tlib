@@ -9,6 +9,8 @@ from operator import attrgetter
 from pathlib import Path
 from typing import Annotated, Unpack, assert_type
 
+import httpx2
+
 from endpoint import (
     AsyncCache,
     AsyncClient,
@@ -22,6 +24,7 @@ from endpoint import (
     MemoryCache,
     Resource,
     mount,
+    AsyncHTTPXTransport,
     NotFoundError,
     operation,
     paginate,
@@ -270,3 +273,11 @@ class RestoredLibrary(Library):
 
 class PlainLibrary(Library):
     CODECS = {"text/csv": None, "text/xml": XMLCodec()}
+
+
+split_waits = (
+    HTTPXTransport(timeout=httpx2.Timeout(3, connect=1)),
+    HTTPXTransport(timeout=(1, 3, 3, None)),
+    AsyncHTTPXTransport(timeout=httpx2.Timeout(3, connect=1)),
+    AsyncHTTPXTransport(timeout=(1, 3, 3, None)),
+)

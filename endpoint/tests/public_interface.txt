@@ -36,7 +36,7 @@ class endpoint.AsyncClient(BaseClient)(host: str | None = None, auth: Auth | Non
     endpoint.AsyncClient.request(self, method: str, path: str, response: Any, path_params: Mapping[str, object] | None = None, params: Mapping[str, object] | None = None, headers: Mapping[str, str | None] | None = None, body: object = None, media_type: str = application/json, options: RequestOptions | None = None) -> Any
     endpoint.AsyncClient.require_runtime(self) -> Runtime
     endpoint.AsyncClient.url_for(self, path: str, values: Mapping[str, object]) -> str
-class endpoint.AsyncHTTPXTransport(object)(client: httpx2.AsyncClient | None = None, timeout: float | None = None, **options: Any) -> None
+class endpoint.AsyncHTTPXTransport(object)(client: httpx2.AsyncClient | None = None, timeout: ClientTimeout = None, **options: Any) -> None
     endpoint.AsyncHTTPXTransport.close(self) -> None
     endpoint.AsyncHTTPXTransport.send(self, request: Request) -> Response
     endpoint.AsyncHTTPXTransport.stream(self, request: Request) -> AsyncStream
@@ -70,7 +70,7 @@ class endpoint.AsyncStream(object)(response: Response, chunks: AsyncIterable[byt
 class endpoint.AsyncTransport(Protocol)(*args, **kwargs)
     endpoint.AsyncTransport.close(self) -> None
     endpoint.AsyncTransport.send(self, request: Request) -> Response
-class endpoint.AttemptEvent(object)(call: CallContext, status: int | None, error: TransportError | None, elapsed: float) -> None
+class endpoint.AttemptEvent(object)(call: CallContext, status: int | None, error: TransportError | ResponseDecodingError | None, elapsed: float) -> None
     endpoint.AttemptEvent.call
     endpoint.AttemptEvent.elapsed
     endpoint.AttemptEvent.error
@@ -184,7 +184,7 @@ class endpoint.HTTPStatusError(EndpointError)(message: str, response: Response) 
     endpoint.HTTPStatusError.body
     endpoint.HTTPStatusError.detail
     endpoint.HTTPStatusError.status_code
-class endpoint.HTTPXTransport(object)(client: httpx2.Client | None = None, timeout: float | None = None, **options: Any) -> None
+class endpoint.HTTPXTransport(object)(client: httpx2.Client | None = None, timeout: ClientTimeout = None, **options: Any) -> None
     endpoint.HTTPXTransport.close(self) -> None
     endpoint.HTTPXTransport.send(self, request: Request) -> Response
     endpoint.HTTPXTransport.stream(self, request: Request) -> Stream

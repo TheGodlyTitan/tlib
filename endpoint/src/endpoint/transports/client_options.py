@@ -10,17 +10,28 @@ from .sent_cookies import fixed_jar
 if TYPE_CHECKING:
     from collections.abc import Mapping
     from typing import Any
+    import httpx2
 
 
 __all__ = (
     "read_client_options",
+    "ClientTimeout",
 )
+
+
+type ClientTimeout = (
+    float
+    | httpx2.Timeout
+    | tuple[float | None, float | None, float | None, float | None]
+    | None
+)
+"""Seconds, or HTTPX's own four: connecting, reading, writing, the pool."""
 
 
 def read_client_options(
     client:  object,
     kind:    type,
-    timeout: float | None,
+    timeout: ClientTimeout,
     options: Mapping[str, Any],
 ) -> dict[str, Any]:
     """Return the keyword arguments a transport makes its HTTPX client with.
