@@ -1910,7 +1910,21 @@ class LabelledData:
         return undefined  # noqa: F821 -- the missing name is the test
 
 
+class Unwritable(pydantic.BaseModel):
+    @pydantic.computed_field
+    @property
+    def total(self) -> int:
+        raise RuntimeError("boom")
+
+
+class OwnDump(pydantic.BaseModel):
+    def model_dump(self, **options):
+        raise RuntimeError("boom")
+
+
 @pytest.mark.parametrize("body, error", [
+    (Unwritable(), RuntimeError),
+    (OwnDump(), RuntimeError),
     (Labelled(), AttributeError),
     ([Labelled()], AttributeError),
     (Bill.model_construct(total=1), KeyError),

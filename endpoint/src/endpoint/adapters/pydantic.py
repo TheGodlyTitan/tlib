@@ -135,7 +135,7 @@ class PydanticAdapter:
             content = json.dumps(value, default=self.dump_model, allow_nan=False)
             return content.encode("utf-8")
         except (
-            PydanticUserError, NameError, SyntaxError, RecursionError, *REFUSALS,
+            PydanticUserError, NameError, SyntaxError, RuntimeError, *REFUSALS,
         ) as exc:
             raise RequestEncodingError(
                 f"cannot serialise {type(value).__name__} as JSON: {exc}",
