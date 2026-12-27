@@ -81,6 +81,12 @@ __all__ = (
 SCALARS = (str, int, float, bool)
 """Types a JSON scalar already is, passed through without a check."""
 
+UNBUILT_IDS: frozenset[int] = frozenset(map(id, (*SCALARS, Any)))
+"""Ids of the types whose values are returned as they came.
+
+Ids, so that no metaclass is asked to hash or compare its class.
+"""
+
 PARSED = (Decimal, UUID)
 """Types constructed from their text."""
 
@@ -588,7 +594,10 @@ def build_items(value: Any, target: Any, kind: type, at: str) -> Any:
         )
 
     member = members[0] if members else Any
-    built  = [
+    plain  = type(value) is list or type(value) is tuple
+    if kind is list and plain and is_unbuilt(member):
+        return list(value)
+    built = [
         build_value(item, member, f"{at}[{index}]")
         for index, item in enumerate(value)
     ]
@@ -602,6 +611,11 @@ def build_items(value: Any, target: Any, kind: type, at: str) -> Any:
         return kind(built)
     except REFUSALS as exc:
         raise Mismatch(f"{at}: {exc}") from exc
+
+
+def is_unbuilt(member: Any) -> bool:
+    """Return whether a value of this type is returned as it came."""
+    return id(member) in UNBUILT_IDS
 
 
 def spread_members(members: tuple[Any, ...], count: int) -> tuple[Any, ...]:
@@ -638,6 +652,10 @@ def build_mapping(value: Any, target: Any, kind: type, at: str) -> Any:
     if kind is Counter and members:     # It names only its key.
         members = (*members, int)
     named, member = members if len(members) == 2 else (Any, Any)
+    if (kind is dict and type(source) is dict
+            and named is str and is_unbuilt(member)
+            and all(type(key) is str for key in source)):
+        return source.copy()
     built = {
         build_value(key, named, f"{at}.{key}"):
             build_value(item, member, f"{at}.{key}")

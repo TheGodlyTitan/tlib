@@ -65,6 +65,7 @@ from endpoint.adapters import (
     fill_parameters,
     type_arguments,
     open_alias,
+    structure,
     fields,
 )
 
@@ -2861,6 +2862,47 @@ def test_the_standard_walk_keeps_what_it_promises(value, target, expected):
     built = StdlibAdapter().convert(value, target)
     assert built == expected
     assert type(built) is type(expected)
+
+
+@pytest.mark.parametrize("value, target", [
+    ([1, "a", None, {"b": [2]}], list[Any]),
+    ((1, 2), list),
+    ([1, "not a number"], list[int]),
+    ({"a": 1, "b": [2]}, dict[str, Any]),
+    ({"a": "not a number"}, dict[str, float]),
+    ([], list[str]),
+    ({}, dict[str, Any]),
+])
+def test_items_that_need_no_building_are_copied_at_once(value, target, monkeypatch):
+    seen  = []
+    build = structure.build_value
+
+    def spy(item, *rest):
+        seen.append(item)
+        return build(item, *rest)
+
+    monkeypatch.setattr(structure, "build_value", spy)
+    made  = structure.build_value(value, target)
+    items = made.values() if isinstance(made, dict) else made
+    given = value.values() if isinstance(value, dict) else value
+
+    assert made == (value if isinstance(value, dict) else list(value))
+    assert made is not value
+    assert all(item is old for item, old in zip(items, given, strict=True))
+    assert len(seen) == 1
+
+
+def test_a_list_with_its_own_iteration_is_read_through_it():
+    class Doubled(list):
+        def __iter__(self):
+            return (item * 2 for item in list.__iter__(self))
+
+    class Renamed(dict):
+        def items(self):
+            return [("x", 1)]
+
+    assert StdlibAdapter().convert(Doubled([1, 2]), list[int]) == [2, 4]
+    assert StdlibAdapter().convert(Renamed(a=1), dict[str, Any]) == {"x": 1}
 
 
 @pytest.mark.parametrize("value, target, message", [
