@@ -28,11 +28,15 @@ A `builtins` module passed to a function's parameter or returned by one is
 not followed, and nor is a name held in a string or a class pattern.
 """
 from __future__ import annotations
+from typing import TYPE_CHECKING
 from pathlib import Path
 from keyword import kwlist
 import argparse
 import ast
 import re
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Iterator
 
 
 __all__ = (
@@ -54,12 +58,17 @@ SUFFIXED = re.compile(
 )
 """Text the rewrite changes that may name something on the wire."""
 
+AWAITABLE = (
+    r"\b(?:\w+\.)*Awaitable\[((?:[^\[\]]|\[(?:[^\[\]]|\[[^\[\]]*\])*\])+)\]", r"\1",
+)
+"""The one rewrite whose match has an end of its own, and may run on to it."""
+
 REWRITES: tuple[tuple[str, str], ...] = (
     (rf"\b(?!(?:{KEYWORDS})_async\b)(\w+)_async\b", r"\1"),
     (r"\bAsync(?=[A-Z])",             ""),
     (r"\basync (?=def |with |for )",  ""),
     (r"\bawait ",                     ""),
-    (r"\b(?:\w+\.)*Awaitable\[((?:[^\[\]]|\[(?:[^\[\]]|\[[^\[\]]*\])*\])+)\]", r"\1"),
+    AWAITABLE,
     (r"\b__a(iter|next|enter|exit)__\b", r"__\1__"),
     (r"(?<![.\w])(?<!def )(?<!class )a(iter|next)\(", r"\1("),
     (r"\bStopAsyncIteration\b",       "StopIteration"),
@@ -98,6 +107,7 @@ def write_twin(source: str, name: str) -> str:
         `builtins`, naming each line.
     """
     refuse(changed_text(source, name))
+    before = rewritten(source, [each for each in REWRITES if each != AWAITABLE])
     source = rewritten(source)
     try:
         tree = ast.parse(source)
@@ -112,14 +122,47 @@ def write_twin(source: str, name: str) -> str:
         for node in nodes if (found := awaited_part(node) or kept.get(node))
     ]
     refuse(left)
+    refuse(crossed_literals(before, tree, name))
     return BANNER.format(source=name) + source
 
 
-def rewritten(source: str) -> str:
-    """Return source with each of `REWRITES` applied in order."""
-    for pattern, replacement in REWRITES:
+def rewritten(
+    source: str, rules: Iterable[tuple[str, str]] = REWRITES,
+) -> str:
+    """Return source with each of `rules` applied in order."""
+    for pattern, replacement in rules:
         source = re.sub(pattern, replacement, source)
     return source
+
+
+def crossed_literals(before: str, twin: ast.Module, name: str) -> list[str]:
+    """Return each literal that an ``Awaitable[`` outside it has changed.
+
+    One that opens in a literal or a comment may be closed by a bracket in
+    another, and both then lose a part.
+
+    Parameters
+    ----------
+    before
+        The source with every rewrite applied but `AWAITABLE`.
+    """
+    # The two hold the same literals in the same order.
+    pairs = zip(literals(ast.parse(before)), literals(twin))
+    return [
+        f"{name}:{node.lineno}: the twin would change {text}"
+        for (node, text), (_, found) in pairs
+        if found not in (text, re.sub(*AWAITABLE, text))
+    ]
+
+
+def literals(node: ast.AST) -> Iterator[tuple[ast.expr, str]]:
+    """Yield each string and `bytes` in a tree, as it is written."""
+    match node:
+        case ast.Constant(value=str() | bytes()) | ast.JoinedStr():
+            yield node, ast.unparse(node)
+        case _:
+            for part in ast.iter_child_nodes(node):
+                yield from literals(part)
 
 
 def refuse(found: list[str]) -> None:

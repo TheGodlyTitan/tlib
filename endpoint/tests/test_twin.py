@@ -409,3 +409,29 @@ def test_a_source_is_not_written_over(files, monkeypatch):
     with pytest.raises(SystemExit):
         main([str(source), source.name])
     assert source.read_text(encoding="utf-8") == AWAITED
+
+
+@pytest.mark.parametrize("source, line, held", [
+    ("X = b'Awaitable['\nY = b']'\n", 1, "b'Awaitable['"),
+    ("X = 'Awaitable['\nY = ']'\n", 1, "'Awaitable['"),
+    ("X = 1\nY = f'Awaitable[{X}'\nZ = ']'\n", 2, "f'Awaitable[{X}'"),
+    ("# Awaitable[\nX = ']'\n", 2, "']'"),
+])
+def test_a_rewrite_that_reaches_out_of_a_literal_is_refused(source, line, held):
+    with pytest.raises(ValueError) as refused:
+        write_twin(source, "aio.py")
+    said = f"aio.py:{line}: the twin would change {held}"
+    assert str(refused.value).splitlines()[0] == said
+
+
+@pytest.mark.parametrize("source, written", [
+    ("def f() -> 'Awaitable[Book]': ...\n", "def f() -> 'Book': ...\n"),
+    ("X = f'Awaitable[{x}] here'\n", "X = f'{x} here'\n"),
+    (
+        "def f(x: Awaitable[\n    Literal['a']\n]): ...\n",
+        "def f(x: \n    Literal['a']\n): ...\n",
+    ),
+    ("X = ('Awaitable['\n     'int]')\n", "X = (''\n     'int')\n"),
+])
+def test_an_awaitable_that_ends_where_it_starts_is_opened(source, written):
+    assert write_twin(source, "aio.py").endswith(f"\n{written}")
