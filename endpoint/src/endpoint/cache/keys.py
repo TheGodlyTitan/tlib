@@ -28,7 +28,11 @@ def request_key(request: Request) -> str:
     """
     params  = sorted(request.params, key=lambda pair: pair[0])
     headers = sorted((k.lower(), v) for k, v in request.headers.items())
-    raw     = json.dumps([request.method, request.url, params, headers])
+    # Only a query value of bytes is not text, and JSON has none.
+    raw     = json.dumps(
+        [request.method, request.url, params, headers],
+        default = lambda value: {"bytes": value.hex()},
+    )
     digest  = sha256(raw.encode("utf-8"))
     if isinstance(request.content, bytes):
         digest.update(request.content)

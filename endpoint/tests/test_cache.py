@@ -8,6 +8,7 @@ import pytest
 
 from endpoint import (
     RequestValidationError,
+    RequestOptions,
     MemoryCache,
     SQLiteCache,
     Response,
@@ -303,6 +304,40 @@ def test_order_and_header_case_do_not_change_a_key():
         {"prefer": "b", "ACCEPT": "a"},
     )
     assert request_key(first) == request_key(second)
+
+
+def test_a_key_of_text_alone_is_the_one_entries_are_stored_under():
+    assert request_key(BASE) == (
+        "23cee96e552a2e7b4155ca66afec9464a2b2cb4e20900d1f9d8325bcf21a949c"
+    )
+
+
+def test_bytes_that_are_not_utf_8_have_keys_of_their_own():
+    keys = {
+        request_key(Request("GET", "https://a.test/x", (("q", value),)))
+        for value in (b"caf\xe9", b"caf\xe8", b"caf", "636166")
+    }
+    assert len(keys) == 4
+
+
+@pytest.mark.parametrize("given", ["client", "call"])
+def test_a_query_value_of_bytes_is_cached_and_revalidated(mode, given):
+    params    = {"q": b"caf\xe9"}
+    transport = mode.mock(
+        Route("GET", "/x", 200, b'{"n": 1}', {
+            "ETag": '"1"', "Content-Type": "application/json",
+        }),
+        Route("GET", "/x", 304),
+    )
+    library   = mode.library(transport, {
+        "cache": MemoryCache(), "params": params if given == "client" else None,
+    })
+    options   = RequestOptions(params=params) if given == "call" else None
+    for _ in range(2):
+        assert mode.run(
+            lambda: library.request("GET", "/x", dict, options=options),
+        ) == {"n": 1}
+    assert transport.last.headers["if-none-match"] == '"1"'
 
 
 def test_the_order_of_a_repeated_parameter_changes_a_key():
