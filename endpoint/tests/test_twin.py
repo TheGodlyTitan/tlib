@@ -490,3 +490,27 @@ def test_code_that_does_not_see_a_class_body_calls_the_builtin(line):
     source = f"class C:\n    def anext(self): ...\n    {line}\n"
     body   = write_twin(source, "aio.py")
     assert body.endswith(f"\n{source.replace('anext(q)', 'next(q)')}")
+
+
+@pytest.mark.parametrize("name, line, said", [
+    ("iter", 7, "the twin would call your 'iter', not the builtin"),
+    ("aiter", 7, "the twin would call the builtin, not your 'aiter'"),
+])
+def test_a_method_its_class_makes_global_is_the_modules(name, line, said):
+    source = (
+        "class Ones:\n    def __aiter__(self): return self\n"
+        "    __anext__ = __aiter__\n"
+        f"class C:\n    global {name}\n    def {name}(x): return 'mine'\n"
+        "got = aiter(Ones())\n"
+    )
+    with pytest.raises(ValueError, match=f"^aio.py:{line}: {said}$"):
+        write_twin(source, "aio.py")
+
+
+def test_a_nested_class_sees_the_name_its_outer_class_made_global():
+    source = (
+        "class C:\n    global iter\n    def iter(x): ...\n"
+        "    class D:\n        def f() -> aiter(x): ...\n"
+    )
+    with pytest.raises(ValueError, match="^aio.py:5: the twin would call your"):
+        write_twin(source, "aio.py")
