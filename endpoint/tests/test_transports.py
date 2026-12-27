@@ -288,14 +288,24 @@ def h2_refusal(refuse, text):
     return answer
 
 
+def bad_status(request, status="SECRET"):
+    """Raise as httpcore2 does, from a function of its name in its module."""
+    scope = {"__name__": "httpcore2._sync.http2"}
+    exec("def _receive_response(status): return int(status)", scope)
+    scope["_receive_response"](status)
+
+
 @pytest.mark.parametrize("answer", [
+    bad_status,
     lambda request: httpx2.Response(200, stream=BrokenStream()),
     h2_refusal(receive_data, "Invalid content-length header: b'x9'"),
     h2_refusal(receive_data, "Error decoding header block: x"),
     h2_refusal(receive_data, "cannot receive data before headers"),
     h2_refusal(receive_data, "Oversized header block: x"),
     h2_refusal(receive_data, "Trailers must have END_STREAM set"),
-], ids=["body", "length", "header block", "early", "oversized", "trailers"])
+], ids=[
+    "status", "body", "length", "header block", "early", "oversized", "trailers",
+])
 @pytest.mark.parametrize("streamed", [False, True], ids=["whole", "stream"])
 def test_an_answer_h2_refuses_is_a_transport_error(mode, answer, streamed):
     library = mode.library(wire_of(mode, answer))
@@ -305,8 +315,9 @@ def test_an_answer_h2_refuses_is_a_transport_error(mode, answer, streamed):
             return mode.read(lambda: library.request("GET", "/x", mode.stream))
         return mode.run(lambda: library.request("GET", "/x", bytes))
 
-    with pytest.raises(TransportError, match="not valid HTTP/2"):
+    with pytest.raises(TransportError, match="not valid HTTP/2") as caught:
         ask()
+    assert "SECRET" not in "".join(traceback.format_exception(caught.value))
 
 
 @pytest.mark.parametrize("value", [

@@ -19,6 +19,7 @@ if TYPE_CHECKING:
 __all__ = (
     "translate_errors",
     "is_answer_fault",
+    "is_status_fault",
     "refused_error",
     "wrong_length",
 )
@@ -60,6 +61,10 @@ def translate_errors(request: Request) -> Iterator[None]:
             f"query text that UTF-8 can write",
         ) from None
     except ValueError as exc:
+        if is_status_fault(exc):
+            raise TransportError(
+                f"{request} failed: the answer is not valid HTTP/2",
+            ) from None
         # HTTPX prepares the request a redirect asks for even when told not
         # to follow it, and raises this where the address has no host.
         if "to have an origin" not in str(exc):
@@ -162,4 +167,13 @@ def is_answer_fault(exc: Exception) -> bool:
     return any(
         frame.f_code.co_name == "receive_data"
         for frame, _ in walk_tb(source.__traceback__)
+    )
+
+
+def is_status_fault(exc: ValueError) -> bool:
+    """Return whether HTTPCore could not read an HTTP/2 status as a number."""
+    *_, (frame, _) = walk_tb(exc.__traceback__)
+    return (
+        frame.f_code.co_name == "_receive_response"
+        and frame.f_globals.get("__name__", "").startswith("httpcore2.")
     )
