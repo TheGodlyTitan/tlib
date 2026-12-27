@@ -341,6 +341,9 @@ class BaseClient:
         )
 
     def __repr__(self) -> str:
+        # A debugger may show one whose `__init__` failed.
+        if not (hasattr(self, "host") and hasattr(self, "closed")):
+            return f"<{type(self).__name__} not set up>"
         state = "closed" if self.closed else "open"
         host  = hide_credentials(self.host)
         return f"<{type(self).__name__} {host} {state}>"

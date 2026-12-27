@@ -514,3 +514,19 @@ def test_a_codec_of_none_leaves_the_body_to_the_adapter(mode):
     csv = Route("GET", "/x", 200, b"a\n1\n", {"content-type": "text/csv"})
     api = Plain(transport=mode.mock(csv), adapter=Upper())
     assert mode.run(lambda: api.request("GET", "/x", dict)) == "A\n1\n"
+
+
+def test_a_client_that_was_not_set_up_can_be_shown(mode):
+    seen = []
+
+    class Api(mode.client):
+        def __init__(self, **settings):
+            try:
+                super().__init__(**settings)
+            finally:
+                seen.append(repr(self))
+
+    with pytest.raises(ConfigurationError):
+        Api(host="https://h.test", timeout=-1)
+    seen.append(repr(Api.__new__(Api)))
+    assert seen == ["<Api not set up>"] * 2
