@@ -70,8 +70,9 @@ class Mount[CompT: BaseComponent](Declaration):
         fn:      Callable[..., CompT],
         statics: Mapping[str, object],
     ) -> None:
-        # Only a function, or what wraps one, has a name of its own.
-        if not hasattr(fn, "__name__"):
+        # Only a function, or what wraps one, has a name of its own. So do an
+        # operation, a mount and, since Python 3.13, a property.
+        if not hasattr(fn, "__name__") or isinstance(fn, (Declaration, property)):
             raise DefinitionError(
                 f"a mount is declared on a function, not a "
                 f"{type(fn).__name__}; write a `def` for it",

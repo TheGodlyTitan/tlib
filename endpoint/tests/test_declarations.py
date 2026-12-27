@@ -609,3 +609,20 @@ def test_a_declaration_on_a_builtin_has_no_annotations(given):
         assert serve(Counted, b'{"n": 1}').c.count() == {"n": 1}
     with pytest.raises(DefinitionError, match="has no return annotation"):
         Api(transport=MockTransport()).other
+
+
+def returns_books(self): ...
+
+
+@pytest.mark.parametrize("given, kind", [
+    (operation.get("/y")(returns_books), "Operation"),
+    (mount("/y")(returns_books), "Mount"),
+    (property(returns_books), "property"),
+])
+def test_a_mount_on_another_declaration_is_refused(given, kind):
+    with pytest.raises(DefinitionError, match=f"on a function, not a {kind};"):
+        mount("/x")(given)
+
+
+def test_a_mount_on_a_classmethod_is_kept():
+    assert mount("/x")(classmethod(returns_books)).name == "returns_books"
