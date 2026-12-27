@@ -15,7 +15,7 @@ known_as:
   - "submission/HUNT-003/messages.template-01"
 question: ""
 answer: ""
-note: ""
+note: "Candidate 198816a on branch endpoint-performance, needs an independent check before fixed."
 commits: []
 duplicate_of: ""
 ---
@@ -87,3 +87,5 @@ Check order and membership for distinct names, and the sorted error listing for 
 ## Verified
 
 2026-12-25. Independent decode verifier reproduced 1024 names, median microseconds before and after 17689.78 to 459.54 on 3.14, 14267.06 to 470.22 on 3.12 and 17576.04 to 473.20 on minimum dependencies. Checked empty paths, slash normalization and sorted duplicate diagnostics in all three environments. 300 core and messages tests passed on 3.14. Large inputs are atypical. Python 3.13 unavailable.
+
+2026-12-26. Author's own check of 198816a, not independent. Regression test failed before the fix and passes after. 3.14 median us, before to after: 1024 names 10417 to 365, one name 2.9 to 2.8. 174337 odd-input cases across all ten fixes gave the same output as f0d0d80 on 3.14 and on 3.12 with minimum dependencies. Suites matched the baseline in all three environments.

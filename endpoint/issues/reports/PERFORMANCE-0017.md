@@ -16,7 +16,7 @@ known_as:
   - "submission/HUNT-004/adapters.structure-01"
 question: ""
 answer: ""
-note: ""
+note: "Candidate 890c156 on branch endpoint-performance, needs an independent check before fixed."
 commits: []
 duplicate_of: ""
 ---
@@ -195,3 +195,5 @@ Compare empty and populated lists, mismatched scalar inputs, missing and extra k
 ## Verified
 
 2026-12-25. Independent calls verifier measured 1000 generic references in ms before and after. 3.14 gave 19.171 to 3.928, 3.12 gave 16.627 to 3.438 and minimum dependencies gave 12.987 to 2.813. Nested Box[Item] improved 1.6 times in all three. 50 paired controls per environment compared values or exact exception type and message for aliases, defaults, InitVar, mixed rows, mappings, nested data and refusals. The scratch change passed 947 tests on 3.14. Python 3.13 unavailable.
+
+2026-12-26. Author's own check of 890c156, not independent. Regression test failed before the fix and passes after. Differs from the report: one field plan is read per list and used for every row, with no separate path for flat rows. 3.14 median us, before to after: 1000 Item 5767 to 2054, Ref[Item] 10019 to 2325, Box[Item] 17744 to 9007. A single record outside a list 5.6 to 6.4. 174337 odd-input cases across all ten fixes gave the same output as f0d0d80 on 3.14 and on 3.12 with minimum dependencies. Suites matched the baseline in all three environments.

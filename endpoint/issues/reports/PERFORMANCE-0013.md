@@ -15,7 +15,7 @@ known_as:
   - "submission/HUNT-004/engine.requests-01"
 question: ""
 answer: ""
-note: ""
+note: "Candidate b7373a9 on branch endpoint-performance, needs an independent check before fixed."
 commits: []
 duplicate_of: ""
 ---
@@ -107,3 +107,5 @@ Compare final header items for casing conflicts, deletions, multipart boundaries
 ## Verified
 
 2026-12-25. Independent models verifier observed three merges fall to one on both clients, preserving ordered items, overrides and deletions. A mutation dropping extra headers failed six operation cases. Median microseconds with 32 headers for sync and async on 3.14 were 169.48 to 151.69 and 369.50 to 430.32, on 3.12 were 248.55 to 212.82 and 439.39 to 319.68, and on minimum dependencies were 208 to 173.57 and 289.82 to 243.03. Async timings varied including the slower 3.14 sample. 614 tests passed on 3.14. Python 3.13 unavailable.
+
+2026-12-26. Author's own check of b7373a9, not independent. Regression test failed before the fix and passes after. The two merges moved to resolve_headers since the report. With 0018, 3.14 median us per GET with 32 headers, before to after: Client 140 to 109, AsyncClient 199 to 161. 174337 odd-input cases across all ten fixes gave the same output as f0d0d80 on 3.14 and on 3.12 with minimum dependencies. Suites matched the baseline in all three environments.

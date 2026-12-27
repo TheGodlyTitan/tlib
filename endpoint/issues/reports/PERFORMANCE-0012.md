@@ -15,7 +15,7 @@ known_as:
   - "submission/HUNT-004/messages.lines-01"
 question: ""
 answer: ""
-note: ""
+note: "Candidate d4960aa on branch endpoint-performance, needs an independent check before fixed."
 commits: []
 duplicate_of: ""
 ---
@@ -144,3 +144,5 @@ Check empty chunks between partial characters, a split CRLF, blank lines, final 
 ## Verified
 
 2026-12-25. Independent models verifier reproduced long-line sync and async medians in milliseconds. 3.14 gave 13.87 to 11.91 and 24.99 to 21.38, 3.12 gave 16.10 to 11.75 and 24.46 to 22.37, minimum dependencies gave 21.28 to 18.59 and 25.01 to 21.19. Allocation peaks reproduced. Short async lines varied. 614 tests passed on 3.14 with the headers change. Python 3.13 unavailable.
+
+2026-12-26. Author's own check of d4960aa, not independent. Regression test failed before the fix and passes after. 3.14 median us, before to after: one line in 4096 chunks 3129 to 2636, 65536 short lines 849 to 562. 174337 odd-input cases across all ten fixes gave the same output as f0d0d80 on 3.14 and on 3.12 with minimum dependencies. Suites matched the baseline in all three environments.

@@ -4,8 +4,8 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 
 | Status | Count |
 |---|---:|
-| unverified | 45 |
-| open | 12 |
+| unverified | 46 |
+| open | 11 |
 | blocked | 1 |
 | deferred | 1 |
 | Total | 59 |
@@ -17,10 +17,10 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 | security | 0 | 0 | 0 | 1 | 1 |
 | concurrency | 0 | 0 | 0 | 0 | 0 |
 | resource | 0 | 0 | 0 | 1 | 1 |
-| performance | 0 | 0 | 0 | 12 | 12 |
+| performance | 0 | 0 | 0 | 11 | 11 |
 | compatibility | 0 | 0 | 0 | 0 | 0 |
 | typing | 0 | 0 | 0 | 5 | 5 |
-| test | 0 | 0 | 0 | 3 | 3 |
+| test | 0 | 0 | 0 | 4 | 4 |
 | docs | 0 | 0 | 0 | 0 | 0 |
 | simplicity | 0 | 0 | 0 | 0 | 0 |
 | boundary | 0 | 0 | 0 | 0 | 0 |
@@ -71,6 +71,7 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 | [TEST-0115](reports/TEST-0115.md) | Three adapter tests fail on Pydantic 2.7 to 2.13, which the compatibility page supports | test | low | Found while checking ep17/adapters; the same at base 52ba996. Not run on 2.6, 2.8 or 2.9 |
 | [TEST-0116](reports/TEST-0116.md) | Endpoint's tests cannot start where `pytest-asyncio` is installed | test | low | Found on 2026-12-26 while installing httpx2 in the workspace's environment. |
 | [TEST-0117](reports/TEST-0117.md) | A test of spread bytes fails at random on Python 3.14 under coverage | test | low | Found by the refactoring review of 2026-12-26. |
+| [TEST-0118](reports/TEST-0118.md) | The Pydantic alias key test fails on the oldest supported Pydantic | test | low |  |
 | [TYPING-0002](reports/TYPING-0002.md) | Type checkers reject `ERRORS = {404: None}`, which components and operations accept | typing | low | Found by the refactoring review of 2026-12-25, as B3. |
 | [TYPING-0003](reports/TYPING-0003.md) | Type checkers reject `None` in `CODECS`, which switches a built-in codec off | typing | low | Found by the refactoring review of 2026-12-25, as B5. |
 | [TYPING-0004](reports/TYPING-0004.md) | Type checkers reject `HTTPXTransport(timeout=httpx2.Timeout(...))`, which works | typing | low | Found by the refactoring review of 2026-12-25, as B9. |
@@ -82,17 +83,16 @@ Generated from reports. Closed issues: [closed.md](closed.md).
 | ID | Finding | Type | Severity | Note |
 |---|---|---|---|---|
 | [PERFORMANCE-0007](reports/PERFORMANCE-0007.md) | Every cached GET parses JSON and decodes Base64 for the entire stored body | performance | low |  |
-| [PERFORMANCE-0008](reports/PERFORMANCE-0008.md) | RequestOptions walks every string parameter as a possible nested iterator | performance | low |  |
-| [PERFORMANCE-0009](reports/PERFORMANCE-0009.md) | PathTemplate.parse scans the full placeholder list for every name | performance | low |  |
-| [PERFORMANCE-0010](reports/PERFORMANCE-0010.md) | StdlibAdapter walks every item even when the response needs only a shallow copy | performance | low |  |
-| [PERFORMANCE-0011](reports/PERFORMANCE-0011.md) | Client.url_for reparses the fixed root path on every imperative request | performance | low | The fix is in the working tree, not committed: url_for uses ROOT_PATH. |
-| [PERFORMANCE-0012](reports/PERFORMANCE-0012.md) | Reading streamed lines builds temporary lists even when a chunk completes no line | performance | low |  |
-| [PERFORMANCE-0013](reports/PERFORMANCE-0013.md) | Request construction rebuilds headers for empty overrides and looks up multipart metadata on GET | performance | low |  |
-| [PERFORMANCE-0014](reports/PERFORMANCE-0014.md) | AdapterRegistry repeats model library detection for every object of the same class | performance | low |  |
-| [PERFORMANCE-0015](reports/PERFORMANCE-0015.md) | Binding wide operations scans every accepted name for each keyword | performance | low |  |
-| [PERFORMANCE-0016](reports/PERFORMANCE-0016.md) | CSV encoding sends every plain string cell through scalar conversion | performance | low |  |
-| [PERFORMANCE-0017](reports/PERFORMANCE-0017.md) | StdlibAdapter resolves the same dataclass and field types for every row in a list | performance | low |  |
-| [PERFORMANCE-0018](reports/PERFORMANCE-0018.md) | A literal request path is parsed and rendered as a template on each call | performance | low |  |
+| [PERFORMANCE-0008](reports/PERFORMANCE-0008.md) | RequestOptions walks every string parameter as a possible nested iterator | performance | low | Candidate 1363f0a on branch endpoint-performance, needs an independent check before fixed. |
+| [PERFORMANCE-0009](reports/PERFORMANCE-0009.md) | PathTemplate.parse scans the full placeholder list for every name | performance | low | Candidate 198816a on branch endpoint-performance, needs an independent check before fixed. |
+| [PERFORMANCE-0010](reports/PERFORMANCE-0010.md) | StdlibAdapter walks every item even when the response needs only a shallow copy | performance | low | Candidate 64145bb on branch endpoint-performance, needs an independent check before fixed. |
+| [PERFORMANCE-0012](reports/PERFORMANCE-0012.md) | Reading streamed lines builds temporary lists even when a chunk completes no line | performance | low | Candidate d4960aa on branch endpoint-performance, needs an independent check before fixed. |
+| [PERFORMANCE-0013](reports/PERFORMANCE-0013.md) | Request construction rebuilds headers for empty overrides and looks up multipart metadata on GET | performance | low | Candidate b7373a9 on branch endpoint-performance, needs an independent check before fixed. |
+| [PERFORMANCE-0014](reports/PERFORMANCE-0014.md) | AdapterRegistry repeats model library detection for every object of the same class | performance | low | Candidate 97cad22 on branch endpoint-performance, needs an independent check before fixed. |
+| [PERFORMANCE-0015](reports/PERFORMANCE-0015.md) | Binding wide operations scans every accepted name for each keyword | performance | low | Candidate 4847a37 on branch endpoint-performance, needs an independent check before fixed. |
+| [PERFORMANCE-0016](reports/PERFORMANCE-0016.md) | CSV encoding sends every plain string cell through scalar conversion | performance | low | Candidate 9a0df5e on branch endpoint-performance, needs an independent check before fixed. |
+| [PERFORMANCE-0017](reports/PERFORMANCE-0017.md) | StdlibAdapter resolves the same dataclass and field types for every row in a list | performance | low | Candidate 890c156 on branch endpoint-performance, needs an independent check before fixed. |
+| [PERFORMANCE-0018](reports/PERFORMANCE-0018.md) | A literal request path is parsed and rendered as a template on each call | performance | low | Candidate eb73933 on branch endpoint-performance, needs an independent check before fixed. |
 
 ## Blocked
 

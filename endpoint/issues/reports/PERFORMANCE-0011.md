@@ -3,7 +3,7 @@ id: PERFORMANCE-0011
 title: "Client.url_for reparses the fixed root path on every imperative request"
 type: performance
 severity: low
-status: open
+status: fixed
 where: "src/endpoint/clients/base.py:333-351"
 symbol: "BaseClient.url_for"
 files:
@@ -15,8 +15,9 @@ known_as:
   - "submission/HUNT-003/clients.base-01"
 question: ""
 answer: ""
-note: "The fix is in the working tree, not committed: url_for uses ROOT_PATH."
-commits: []
+note: ""
+commits:
+  - "f0d0d8091e8a62da0491b7ad5b6564ab37304fc2"
 duplicate_of: ""
 ---
 
@@ -81,3 +82,5 @@ Count slash parses for repeated non-root requests, then verify placeholder encod
 ## Verified
 
 2026-12-25. Independent models verifier saw 200 parses fall to 100 for 100 calls on both clients in all three environments. Outputs matched. Median microseconds before and after for sync and async respectively were 17.970 to 8.057 and 15.643 to 6.748 on 3.14, 11.676 to 9.003 and 10.557 to 13.380 on 3.12, 10.432 to 7.271 and 10.020 to 7.159 on minimum dependencies. The slower async sample illustrates timing variability. ROOT_PATH is frozen and caller paths still go through validation. 102 client tests passed on 3.14. Python 3.13 unavailable.
+
+2026-12-26. Checked by a session that did not write the fix. PathTemplate.parse calls for 100 url_for calls were 200 on both clients at f0d0d80's parent and 100 at f0d0d80. Placeholder encoding and complete URLs matched. Full suite on that commit: 4540 passed on 3.14, 4519 on 3.12.

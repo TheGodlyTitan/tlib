@@ -15,7 +15,7 @@ known_as:
   - "submission/HUNT-003/adapters.structure-pass-01"
 question: ""
 answer: ""
-note: ""
+note: "Candidate 64145bb on branch endpoint-performance, needs an independent check before fixed."
 commits: []
 duplicate_of: ""
 ---
@@ -162,3 +162,5 @@ Check empty and nested values, tuple input, mismatched scalar values, independen
 ## Verified
 
 2026-12-25. Independent calls verifier confirmed in a fresh copy. Median list[Any] decode for 10000 integers in ms before and after was 17.6907 to 1.2174 on 3.12, 19.4115 to 1.4860 on 3.14 and 22.0580 to 1.3594 on minimum dependencies. list[int] improved 3.2 to 4.4 times and dict[str, Any] 4.3 to 6.1 times. Mock Client.request with the patched file took 17.4733 to 1.6679 on 3.14 and 18.8522 to 1.4081 on 3.12. No consistent speedup for small lists or dataclasses. 721 tests passed on patched 3.14. Empty lists, nested identity, tuples, mismatched scalars, unions, nonstring keys, invalid shapes and dataclasses checked in all three environments. Python 3.13 unavailable.
+
+2026-12-26. Author's own check of 64145bb, not independent. Regression test failed before the fix and passes after. 3.14 median us for convert, before to after: list[Any] of 10000 12672 to 23, list[int] 2682 to 23, dict[str, Any] 13403 to 529. The mapping copy also covers scalar values. 174337 odd-input cases across all ten fixes gave the same output as f0d0d80 on 3.14 and on 3.12 with minimum dependencies. Suites matched the baseline in all three environments.

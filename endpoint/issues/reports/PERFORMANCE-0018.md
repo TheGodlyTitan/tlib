@@ -15,7 +15,7 @@ known_as:
   - "submission/HUNT-004/messages.addresses-01"
 question: ""
 answer: ""
-note: ""
+note: "Candidate eb73933 on branch endpoint-performance, needs an independent check before fixed."
 commits: []
 duplicate_of: ""
 ---
@@ -112,3 +112,5 @@ Compare root literals, repeated trailing slashes, malformed placeholders, absolu
 ## Verified
 
 2026-12-25. Independent models verifier requires an additional guard in the experiment above. Insert 'and not prefix.params' immediately after the prefix.template comparison. Without it a directly constructed root prefix with parameter x incorrectly skips the missing-value error. The guard restored the error, passed 876 tests and retained speedups on 3.14. Median synchronous URL and full call times in microseconds were 15.832 to 6.120 and 79.558 to 68.975. Async values were 10.417 to 3.893 and 142.471 to 130.203. The original experiment matched 1651 normal prefix cases including repeated slashes, malformed placeholders, absolute paths and queries. Its sync and async calls on 3.12 were 104.1 to 78.122 and 189.857 to 160.975, with minimum dependencies 122.654 to 106.4 and 225.191 to 198.964. Use the corrected version for the combined run. Python 3.13 unavailable.
+
+2026-12-26. Author's own check of eb73933, not independent. Regression test failed before the fix and passes after. Has the prefix.params guard Verified asked for. 3.14 median us, before to after: literal path 6.2 to 0.6, path with a value 8.9 to 9.0. 174337 odd-input cases across all ten fixes gave the same output as f0d0d80 on 3.14 and on 3.12 with minimum dependencies. Suites matched the baseline in all three environments.
